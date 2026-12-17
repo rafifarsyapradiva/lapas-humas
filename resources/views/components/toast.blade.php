@@ -33,7 +33,7 @@
     @toast.window="add($event.detail)"
     aria-live="polite"
     aria-atomic="false"
-    class="fixed top-[84px] right-4 sm:right-6 z-30 w-[calc(100vw-2rem)] max-w-sm space-y-2.5 pointer-events-none"
+    class="fixed top-[84px] right-4 sm:right-6 z-[55] w-[calc(100vw-2rem)] max-w-sm space-y-2.5 pointer-events-none"
 >
     <template x-for="toast in toasts" :key="toast.id">
         <div

@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\InstagramHighlightController;
 use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\SiteSettingController;
 use App\Http\Controllers\Admin\VideoController;
+use App\Http\Controllers\Public\GalleryController;
 use App\Http\Controllers\Public\HomeController;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
@@ -20,6 +21,8 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/beranda/albums', [HomeController::class, 'albums'])
     ->middleware('throttle:60,1')
     ->name('home.albums');
+Route::get('/galeri', [GalleryController::class, 'index'])->name('gallery.index');
+Route::get('/galeri/{slug}', [GalleryController::class, 'show'])->name('gallery.show');
 
 Route::prefix('admin')->name('admin.')->group(function (): void {
     Route::get('/', function (): RedirectResponse {

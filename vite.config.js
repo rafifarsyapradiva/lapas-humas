@@ -9,6 +9,7 @@ export default defineConfig({
                 'resources/css/app.css',
                 'resources/js/app.js',
                 'resources/js/public-landing.js',
+                'resources/js/public-gallery.js',
                 'resources/js/admin-charts.js',
                 'resources/js/admin-album-photos.js',
                 'resources/js/admin-media-forms.js',
