@@ -4,8 +4,12 @@
 @section('meta_description', $seo['description'])
 @section('canonical', $seo['canonical'])
 @section('og_type', 'website')
+@section('og_title', $seo['title'])
+@section('og_description', $seo['description'])
+@section('twitter_card', 'summary_large_image')
 @if ($seo['og_image'] !== '')
     @section('og_image', $seo['og_image'])
+    @section('og_image_alt', $seo['og_image_alt'])
 @endif
 
 @php
@@ -120,6 +124,7 @@
             {{-- Panel Pencarian, Urutan & Filter Kategori --}}
             <div class="rounded-lg border border-hairline bg-surface p-4 sm:p-5 space-y-4">
                 <form
+                    x-data
                     method="GET"
                     action="{{ route('gallery.index') }}"
                     role="search"
@@ -163,7 +168,7 @@
                         <select
                             id="gallery-sort"
                             name="urut"
-                            onchange="this.form.submit()"
+                            @change="$el.form.submit()"
                             class="editorial-field px-3.5 py-2.5 pr-10 text-[15px]"
                         >
                             <option value="terbaru" @selected($filters['urut'] === 'terbaru')>Terbaru</option>

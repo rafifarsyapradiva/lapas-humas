@@ -51,7 +51,8 @@ class PublicLandingService
     ];
 
     public function __construct(
-        private readonly SiteSettingService $siteSettingService
+        private readonly SiteSettingService $siteSettingService,
+        private readonly InstagramEmbedService $instagramEmbedService
     ) {}
 
     /**
@@ -129,15 +130,24 @@ class PublicLandingService
             ))
             : [];
 
+        $firstHeroUrl = is_string($heroImages[0]['url'] ?? null) ? $heroImages[0]['url'] : null;
         $ogImageUrl = $this->resolveAbsoluteMediaUrl($settings['seo_og_image_path'] ?? null)
-            ?? $this->resolveAbsoluteMediaUrl($settings['hero_image_path'] ?? null);
+            ?? $this->resolveAbsoluteMediaUrl($settings['hero_image_path'] ?? null)
+            ?? ($firstHeroUrl !== null
+                ? (Str::startsWith($firstHeroUrl, ['http://', 'https://']) ? $firstHeroUrl : url($firstHeroUrl))
+                : null);
+
+        $seoTitle = $settings['seo_meta_title'] !== '' ? $settings['seo_meta_title'] : $settings['site_name'];
+        $seoDescription = $settings['seo_meta_description'] !== '' ? $settings['seo_meta_description'] : $settings['hero_subtitle'];
 
         return [
             'settings' => $settings,
             'seo' => [
-                'title' => $settings['seo_meta_title'] !== '' ? $settings['seo_meta_title'] : $settings['site_name'],
-                'description' => $settings['seo_meta_description'] !== '' ? $settings['seo_meta_description'] : $settings['hero_subtitle'],
+                'title' => $seoTitle,
+                'description' => Str::limit(trim((string) preg_replace('/\s+/', ' ', strip_tags($seoDescription))), 155),
+                'canonical' => route('home'),
                 'og_image' => $ogImageUrl ?? '',
+                'og_image_alt' => $seoTitle,
             ],
             'hero' => [
                 'tagline' => $settings['site_tagline'],
@@ -168,6 +178,10 @@ class PublicLandingService
                 'title' => $settings['instagram_section_title'],
                 'description' => $settings['instagram_section_description'],
                 'highlights' => $instagramHighlights,
+                'highlights_json' => $instagramHighlights
+                    ->map(fn (InstagramHighlight $highlight): array => $this->serializeInstagramHighlight($highlight, $settings['instagram_handle']))
+                    ->values()
+                    ->all(),
             ],
             'video' => [
                 'title' => $settings['video_section_title'],
@@ -333,6 +347,36 @@ class PublicLandingService
             'event_date_iso' => $album->event_date?->format('Y-m-d') ?? '',
             'formatted_event_date' => $album->formatted_event_date ?? '',
             'photos_count' => $photosCount,
+        ];
+    }
+
+    /**
+     * Format metadata Highlight Instagram aman untuk Modal Pratinjau & Embed on-demand (FR-08).
+     *
+     * @return array<string, mixed>
+     */
+    public function serializeInstagramHighlight(InstagramHighlight $highlight, string $handle): array
+    {
+        $parsed = $this->instagramEmbedService->parsePost($highlight->post_url);
+        $trimmedCaption = trim((string) ($highlight->caption ?? ''));
+        $trackUrl = Route::has('go.instagram.highlight')
+            ? route('go.instagram.highlight', ['highlight' => $highlight->id])
+            : ($parsed['canonical_url'] ?? $highlight->post_url);
+
+        return [
+            'id' => (int) $highlight->id,
+            'post_type' => $highlight->post_type?->value ?? 'post',
+            'post_type_label' => $highlight->post_type_label,
+            'caption' => $trimmedCaption,
+            'alt' => $trimmedCaption !== ''
+                ? Str::limit($trimmedCaption, 110)
+                : sprintf('Unggahan %s %s', $highlight->post_type_label, $handle),
+            'thumbnail_url' => $highlight->thumbnail_url,
+            'formatted_posted_at' => $highlight->formatted_posted_at ?? '',
+            'posted_at_iso' => $highlight->posted_at?->format('Y-m-d') ?? '',
+            'post_url' => $parsed['canonical_url'] ?? $highlight->post_url,
+            'track_url' => $trackUrl,
+            'embed_iframe_url' => $parsed['embed_iframe_url'] ?? null,
         ];
     }
 

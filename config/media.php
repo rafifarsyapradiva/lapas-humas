@@ -35,4 +35,12 @@ return [
             'quality' => (int) env('MEDIA_WEBP_QUALITY', 82),
         ],
     ],
+
+    // Konfigurasi Watermark Teks Opsional Fase 2 (hanya diterapkan pada versi large/lightbox)
+    'watermark' => [
+        'font_path' => env('MEDIA_WATERMARK_FONT_PATH', resource_path('fonts/watermark-sans.ttf')),
+        'text_color' => env('MEDIA_WATERMARK_TEXT_COLOR', 'rgba(255, 255, 255, 0.50)'),
+        'shadow_color' => env('MEDIA_WATERMARK_SHADOW_COLOR', 'rgba(10, 25, 43, 0.35)'),
+        'min_width' => (int) env('MEDIA_WATERMARK_MIN_WIDTH', 240),
+    ],
 ];

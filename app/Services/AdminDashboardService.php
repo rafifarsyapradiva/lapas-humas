@@ -18,14 +18,19 @@ use Illuminate\Support\Str;
 
 class AdminDashboardService
 {
+    public function __construct(
+        private readonly SiteSettingService $siteSettingService
+    ) {}
+
     /**
      * Kumpulkan seluruh data metrik, grafik Chart.js, aktivitas terbaru,
-     * pengingat izin publikasi, dan pintasan aksi untuk Dashboard Admin.
+     * album paling banyak dilihat, pengingat izin publikasi, dan pintasan aksi untuk Dashboard Admin.
      *
      * @return array{
      *     metrics: array<string, mixed>,
      *     charts: array<string, mixed>,
      *     recentAlbums: Collection<int, Album>,
+     *     topViewedAlbums: Collection<int, Album>,
      *     attention: array<string, mixed>,
      *     quickActions: list<array<string, string>>
      * }
@@ -33,21 +38,24 @@ class AdminDashboardService
     public function getDashboardData(): array
     {
         $metrics = $this->getSummaryMetrics();
+        $topViewedAlbums = $this->getTopViewedAlbums(5);
 
         return [
             'metrics' => $metrics,
             'charts' => [
                 'categoryDistribution' => $this->getCategoryDistributionChart(),
                 'monthlyTrend' => $this->getMonthlyTrendChart(12),
+                'engagement' => $this->getEngagementChart($topViewedAlbums, $metrics),
             ],
             'recentAlbums' => $this->getRecentAlbums(5),
+            'topViewedAlbums' => $topViewedAlbums,
             'attention' => $this->getPendingAttentionData($metrics, 6),
             'quickActions' => $this->getQuickActions(),
         ];
     }
 
     /**
-     * 4 query agregasi ringkas untuk kartu metrik utama (0 N+1 query).
+     * 4 query agregasi ringkas untuk kartu metrik utama & analitik interaksi (0 N+1 query).
      *
      * @return array<string, array<string, int>>
      */
@@ -61,7 +69,8 @@ class AdminDashboardService
                 'COUNT(*) as total,
                 SUM(CASE WHEN status = ? AND is_cleared_for_public = 1 THEN 1 ELSE 0 END) as published,
                 SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as draft,
-                SUM(CASE WHEN status = ? AND is_cleared_for_public = 0 THEN 1 ELSE 0 END) as pending_clearance',
+                SUM(CASE WHEN status = ? AND is_cleared_for_public = 0 THEN 1 ELSE 0 END) as pending_clearance,
+                COALESCE(SUM(views_count), 0) as total_views',
                 [$published, $draft, $published]
             )
             ->first();
@@ -80,7 +89,8 @@ class AdminDashboardService
                 'COUNT(*) as total,
                 SUM(CASE WHEN status = ? AND is_cleared_for_public = 1 THEN 1 ELSE 0 END) as published,
                 SUM(CASE WHEN status = ? THEN 1 ELSE 0 END) as draft,
-                SUM(CASE WHEN status = ? AND is_cleared_for_public = 0 THEN 1 ELSE 0 END) as pending_clearance',
+                SUM(CASE WHEN status = ? AND is_cleared_for_public = 0 THEN 1 ELSE 0 END) as pending_clearance,
+                COALESCE(SUM(clicks_count), 0) as total_clicks',
                 [$published, $draft, $published]
             )
             ->first();
@@ -98,6 +108,10 @@ class AdminDashboardService
 
         $totalPhotos = (int) ($photoAgg->total ?? 0);
         $publishedPhotos = (int) ($photoAgg->published ?? 0);
+        $totalAlbumViews = max(0, (int) ($albumAgg->total_views ?? 0));
+        $instagramHighlightClicks = max(0, (int) ($instagramAgg->total_clicks ?? 0));
+        $instagramProfileClicks = max(0, (int) $this->siteSettingService->get('instagram_profile_clicks', 0));
+        $instagramTotalClicks = $instagramHighlightClicks + $instagramProfileClicks;
 
         return [
             'albums' => [
@@ -105,6 +119,7 @@ class AdminDashboardService
                 'published' => (int) ($albumAgg->published ?? 0),
                 'draft' => (int) ($albumAgg->draft ?? 0),
                 'pending_clearance' => (int) ($albumAgg->pending_clearance ?? 0),
+                'total_views' => $totalAlbumViews,
             ],
             'photos' => [
                 'total' => $totalPhotos,
@@ -116,6 +131,9 @@ class AdminDashboardService
                 'published' => (int) ($instagramAgg->published ?? 0),
                 'draft' => (int) ($instagramAgg->draft ?? 0),
                 'pending_clearance' => (int) ($instagramAgg->pending_clearance ?? 0),
+                'highlight_clicks' => $instagramHighlightClicks,
+                'profile_clicks' => $instagramProfileClicks,
+                'total_clicks' => $instagramTotalClicks,
             ],
             'videos' => [
                 'total' => (int) ($videoAgg->total ?? 0),
@@ -123,6 +141,12 @@ class AdminDashboardService
                 'draft' => (int) ($videoAgg->draft ?? 0),
                 'pending_clearance' => (int) ($videoAgg->pending_clearance ?? 0),
                 'featured' => (int) ($videoAgg->featured ?? 0),
+            ],
+            'engagement' => [
+                'total_album_views' => $totalAlbumViews,
+                'instagram_highlight_clicks' => $instagramHighlightClicks,
+                'instagram_profile_clicks' => $instagramProfileClicks,
+                'instagram_total_clicks' => $instagramTotalClicks,
             ],
         ];
     }
@@ -251,6 +275,134 @@ class AdminDashboardService
             'videos' => $videosSeries,
             'totalInWindow' => $totalPublishedInWindow,
             'hasData' => $totalPublishedInWindow > 0,
+        ];
+    }
+
+    /**
+     * Daftar 5 album publik paling banyak dilihat dalam 1 query tunggal (leftJoin kategori + withCount foto).
+     *
+     * @return Collection<int, Album>
+     */
+    public function getTopViewedAlbums(int $limit = 5): Collection
+    {
+        return Album::query()
+            ->published()
+            ->leftJoin('categories', 'albums.category_id', '=', 'categories.id')
+            ->select([
+                'albums.id',
+                'albums.category_id',
+                'albums.title',
+                'albums.slug',
+                'albums.event_date',
+                'albums.views_count',
+                'categories.name as category_name',
+            ])
+            ->withCount('photos')
+            ->where('albums.views_count', '>', 0)
+            ->orderByDesc('albums.views_count')
+            ->orderByDesc('albums.event_date')
+            ->orderByDesc('albums.id')
+            ->limit($limit)
+            ->get();
+    }
+
+    /**
+     * Grafik 3 (Fase 2): Perbandingan Interaksi Publik — Album Terpopuler vs Klik Menuju Instagram.
+     *
+     * @param  Collection<int, Album>  $topViewedAlbums
+     * @param  array<string, array<string, int>>  $metrics
+     * @return array<string, mixed>
+     */
+    public function getEngagementChart(Collection $topViewedAlbums, array $metrics): array
+    {
+        $topHighlights = InstagramHighlight::query()
+            ->published()
+            ->where('clicks_count', '>', 0)
+            ->orderByDesc('clicks_count')
+            ->orderBy('sort_order')
+            ->orderByDesc('id')
+            ->limit(5)
+            ->get(['id', 'post_type', 'caption', 'post_url', 'clicks_count']);
+
+        $instagramHandle = trim((string) $this->siteSettingService->get('instagram_handle', '@lapasperempuansemarang'));
+        if ($instagramHandle === '') {
+            $instagramHandle = '@lapasperempuansemarang';
+        }
+
+        $totalAlbumViews = (int) ($metrics['engagement']['total_album_views'] ?? 0);
+        $instagramProfileClicks = (int) ($metrics['engagement']['instagram_profile_clicks'] ?? 0);
+        $instagramHighlightClicks = (int) ($metrics['engagement']['instagram_highlight_clicks'] ?? 0);
+        $instagramTotalClicks = (int) ($metrics['engagement']['instagram_total_clicks'] ?? 0);
+
+        $comparisonLabels = [];
+        $comparisonFullLabels = [];
+        $comparisonValues = [];
+        $comparisonTypes = [];
+
+        foreach ($topViewedAlbums as $album) {
+            $comparisonLabels[] = Str::limit($album->title, 34);
+            $comparisonFullLabels[] = 'Album: '.$album->title;
+            $comparisonValues[] = (int) $album->views_count;
+            $comparisonTypes[] = 'album';
+        }
+
+        if ($instagramProfileClicks > 0 || $instagramHighlightClicks > 0 || $topViewedAlbums->isNotEmpty()) {
+            $comparisonLabels[] = 'Klik Profil Instagram';
+            $comparisonFullLabels[] = "Klik Profil {$instagramHandle}";
+            $comparisonValues[] = $instagramProfileClicks;
+            $comparisonTypes[] = 'ig_profile';
+
+            $comparisonLabels[] = 'Klik Postingan IG';
+            $comparisonFullLabels[] = 'Total Klik Postingan Highlight Instagram';
+            $comparisonValues[] = $instagramHighlightClicks;
+            $comparisonTypes[] = 'ig_highlights';
+        }
+
+        $igLabels = [];
+        $igFullLabels = [];
+        $igValues = [];
+        $igTypes = [];
+
+        if ($instagramTotalClicks > 0) {
+            $igLabels[] = 'Profil '.$instagramHandle;
+            $igFullLabels[] = "Klik Tombol Profil {$instagramHandle}";
+            $igValues[] = $instagramProfileClicks;
+            $igTypes[] = 'ig_profile';
+
+            foreach ($topHighlights as $highlight) {
+                $captionSnippet = trim((string) ($highlight->caption ?? ''));
+                $displayTitle = $captionSnippet !== ''
+                    ? Str::limit($captionSnippet, 32)
+                    : sprintf('Highlight #%d (%s)', $highlight->id, $highlight->post_type_label);
+
+                $igLabels[] = $displayTitle;
+                $igFullLabels[] = $captionSnippet !== ''
+                    ? sprintf('%s — %s', $highlight->post_type_label, Str::limit($captionSnippet, 80))
+                    : sprintf('%s — %s', $highlight->post_type_label, $highlight->post_url);
+                $igValues[] = (int) $highlight->clicks_count;
+                $igTypes[] = 'ig_highlights';
+            }
+        }
+
+        return [
+            'comparison' => [
+                'labels' => $comparisonLabels,
+                'fullLabels' => $comparisonFullLabels,
+                'values' => $comparisonValues,
+                'types' => $comparisonTypes,
+            ],
+            'instagram' => [
+                'labels' => $igLabels,
+                'fullLabels' => $igFullLabels,
+                'values' => $igValues,
+                'types' => $igTypes,
+            ],
+            'totalAlbumViews' => $totalAlbumViews,
+            'instagramProfileClicks' => $instagramProfileClicks,
+            'instagramHighlightClicks' => $instagramHighlightClicks,
+            'instagramTotalClicks' => $instagramTotalClicks,
+            'hasData' => $totalAlbumViews > 0 || $instagramTotalClicks > 0,
+            'hasInstagramClicks' => $instagramTotalClicks > 0,
         ];
     }
 

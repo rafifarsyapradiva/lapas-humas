@@ -359,6 +359,99 @@ function buildMonthlyTrendConfig(data, rangeMonths, reducedMotion) {
     };
 }
 
+function resolveEngagementColor(type, hover = false) {
+    if (type === 'ig_profile') {
+        return hover ? '#1F5A61' : THEME.teal;
+    }
+
+    if (type === 'ig_highlights') {
+        return hover ? THEME.goldLight : THEME.gold;
+    }
+
+    return hover ? THEME.navy700 : THEME.navy;
+}
+
+function buildEngagementBarConfig(data, mode, reducedMotion) {
+    const viewData = mode === 'instagram' && data.hasInstagramClicks
+        ? data.instagram
+        : data.comparison;
+
+    const labels = Array.isArray(viewData?.labels) ? viewData.labels : [];
+    const fullLabels = Array.isArray(viewData?.fullLabels) ? viewData.fullLabels : labels;
+    const values = Array.isArray(viewData?.values) ? viewData.values : [];
+    const types = Array.isArray(viewData?.types) ? viewData.types : [];
+
+    return {
+        type: 'bar',
+        data: {
+            labels,
+            datasets: [
+                {
+                    label: mode === 'instagram' ? 'Klik Menuju Instagram' : 'Kunjungan / Klik',
+                    data: values,
+                    backgroundColor: types.map((t) => resolveEngagementColor(t, false)),
+                    hoverBackgroundColor: types.map((t) => resolveEngagementColor(t, true)),
+                    borderRadius: 4,
+                    maxBarThickness: 26,
+                },
+            ],
+        },
+        options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            animation: reducedMotion ? false : { duration: 420 },
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    backgroundColor: THEME.navy,
+                    titleColor: THEME.surface,
+                    bodyColor: THEME.surface,
+                    padding: 10,
+                    cornerRadius: 6,
+                    titleFont: { family: THEME.fontFamily, size: 13, weight: '600' },
+                    bodyFont: { family: THEME.fontFamily, size: 12 },
+                    callbacks: {
+                        title(items) {
+                            const idx = items[0]?.dataIndex ?? 0;
+
+                            return fullLabels[idx] || items[0]?.label || '';
+                        },
+                        label(ctx) {
+                            const idx = ctx.dataIndex;
+                            const unit = types[idx] === 'album' ? 'kunjungan' : 'klik';
+                            const count = Number(ctx.parsed?.x ?? 0).toLocaleString('id-ID');
+
+                            return ` ${count} ${unit}`;
+                        },
+                    },
+                },
+            },
+            scales: {
+                x: {
+                    beginAtZero: true,
+                    suggestedMax: 5,
+                    grid: { color: THEME.grid },
+                    border: { display: false },
+                    ticks: {
+                        precision: 0,
+                        color: THEME.slate,
+                        font: { family: THEME.fontFamily, size: 12 },
+                    },
+                },
+                y: {
+                    grid: { display: false },
+                    border: { color: THEME.grid },
+                    ticks: {
+                        color: THEME.ink,
+                        font: { family: THEME.fontFamily, size: 12, weight: '500' },
+                    },
+                },
+            },
+        },
+    };
+}
+
 function initAdminDashboardCharts() {
     const payload = readChartsPayload();
     if (!payload) {
@@ -404,6 +497,30 @@ function initAdminDashboardCharts() {
                 applyToggleButtonState(rangeButtons, 'data-trend-range', range);
                 trendChart.destroy();
                 trendChart = new Chart(trendCanvas, buildMonthlyTrendConfig(trendData, range, reducedMotion));
+            });
+        });
+    }
+
+    // Grafik 3 (Fase 2): Perbandingan Interaksi Publik (Album Terpopuler vs Klik Instagram)
+    const engagementCanvas = document.getElementById('chart-engagement');
+    const engagementData = payload.engagement;
+
+    if (engagementCanvas && engagementData?.hasData && Array.isArray(engagementData.comparison?.labels)) {
+        let engagementChart = new Chart(
+            engagementCanvas,
+            buildEngagementBarConfig(engagementData, 'comparison', reducedMotion),
+        );
+        const engagementButtons = Array.from(document.querySelectorAll('[data-engagement-mode]'));
+
+        engagementButtons.forEach((button) => {
+            button.addEventListener('click', () => {
+                const mode = button.getAttribute('data-engagement-mode') === 'instagram' ? 'instagram' : 'comparison';
+                applyToggleButtonState(engagementButtons, 'data-engagement-mode', mode);
+                engagementChart.destroy();
+                engagementChart = new Chart(
+                    engagementCanvas,
+                    buildEngagementBarConfig(engagementData, mode, reducedMotion),
+                );
             });
         });
     }

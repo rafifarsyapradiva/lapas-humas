@@ -6,8 +6,16 @@
 @section('og_type', $seo['og_type'])
 @section('og_title', $seo['title'])
 @section('og_description', $seo['description'])
+@section('twitter_card', 'summary_large_image')
 @if ($seo['og_image'] !== '')
     @section('og_image', $seo['og_image'])
+    @section('og_image_alt', $seo['og_image_alt'])
+@endif
+
+@if (! empty($seo['published_time']))
+    @push('head')
+        <meta property="article:published_time" content="{{ $seo['published_time'] }}">
+    @endpush
 @endif
 
 @push('scripts')

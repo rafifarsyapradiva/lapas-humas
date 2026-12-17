@@ -27,6 +27,9 @@
 
         $categoryChart = $charts['categoryDistribution'];
         $trendChart = $charts['monthlyTrend'];
+        $engagementChart = $charts['engagement'];
+        $engagement = $metrics['engagement'];
+        $instagramHandle = trim((string) site_setting('instagram_handle', '@lapasperempuansemarang')) ?: '@lapasperempuansemarang';
     @endphp
 
     <div class="space-y-6">
@@ -167,6 +170,63 @@
                                 {{ $metrics['videos']['featured'] }} Unggulan
                             </span>
                         @endif
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        {{-- Baris Metrik Interaksi Publik Fase 2 (Klik Instagram & Kunjungan Album) --}}
+        <section aria-labelledby="heading-dashboard-engagement-metrics">
+            <h2 id="heading-dashboard-engagement-metrics" class="sr-only">Ringkasan Interaksi Pengunjung Publik</h2>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {{-- Kartu Total Klik Menuju Instagram --}}
+                <article class="rounded-lg border border-hairline bg-surface p-5 flex flex-col justify-between gap-4">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="text-[13px] font-medium text-ink-muted">Total Klik Menuju Instagram</p>
+                            <p class="mt-2 font-editorial text-[34px] font-medium text-navy-900 leading-none tabular-nums">
+                                {{ number_format($engagement['instagram_total_clicks'], 0, ',', '.') }}
+                            </p>
+                        </div>
+                        <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-teal-soft text-teal-dark border border-teal-border" aria-hidden="true">
+                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5h5v5M10 14L19 5"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 13v5a1 1 0 01-1 1H6a1 1 0 01-1-1V6a1 1 0 011-1h5"/>
+                            </svg>
+                        </span>
+                    </div>
+                    <div class="pt-3 border-t border-hairline flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-ink-muted">
+                        <span class="inline-flex items-center gap-1.5">
+                            <span class="h-1.5 w-1.5 rounded-full bg-gold" aria-hidden="true"></span>
+                            <span>Postingan Highlight: <strong class="font-medium text-ink-900 tabular-nums">{{ number_format($engagement['instagram_highlight_clicks'], 0, ',', '.') }}</strong></span>
+                        </span>
+                        <span class="inline-flex items-center gap-1.5">
+                            <span class="h-1.5 w-1.5 rounded-full bg-teal" aria-hidden="true"></span>
+                            <span>Profil {{ $instagramHandle }}: <strong class="font-medium text-ink-900 tabular-nums">{{ number_format($engagement['instagram_profile_clicks'], 0, ',', '.') }}</strong></span>
+                        </span>
+                    </div>
+                </article>
+
+                {{-- Kartu Total Kunjungan Album --}}
+                <article class="rounded-lg border border-hairline bg-surface p-5 flex flex-col justify-between gap-4">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="text-[13px] font-medium text-ink-muted">Total Kunjungan Album</p>
+                            <p class="mt-2 font-editorial text-[34px] font-medium text-navy-900 leading-none tabular-nums">
+                                {{ number_format($engagement['total_album_views'], 0, ',', '.') }}
+                            </p>
+                        </div>
+                        <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-md bg-navy-50 text-navy-900 border border-navy-100" aria-hidden="true">
+                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
+                                <circle cx="12" cy="12" r="3"/>
+                            </svg>
+                        </span>
+                    </div>
+                    <div class="pt-3 border-t border-hairline flex flex-wrap items-center justify-between gap-2 text-[13px] text-ink-muted">
+                        <span>Akumulasi kunjungan detail album publik (<code class="font-mono text-[12px]">views_count</code>).</span>
+                        <span class="text-navy-900 font-medium tabular-nums">{{ $topViewedAlbums->count() }} album teratas aktif</span>
                     </div>
                 </article>
             </div>
@@ -322,6 +382,155 @@
                         description="Tren bulanan akan terbentuk secara otomatis setelah ada album, highlight Instagram, atau video yang diterbitkan."
                         class="my-auto"
                     />
+                @endif
+            </article>
+        </section>
+
+        {{-- Analitik Interaksi Fase 2: Grafik Perbandingan Interaksi (Chart.js) & Album Paling Banyak Dilihat --}}
+        <section aria-labelledby="heading-dashboard-engagement" class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+            <h2 id="heading-dashboard-engagement" class="sr-only">Analitik Kunjungan Album dan Klik Menuju Instagram</h2>
+
+            {{-- Kiri: Grafik Chart.js Perbandingan Interaksi --}}
+            <article class="xl:col-span-7 rounded-lg border border-hairline bg-surface p-5 sm:p-6 flex flex-col">
+                <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3 mb-5">
+                    <div>
+                        <h3 class="font-editorial text-xl font-medium text-navy-900">
+                            Perbandingan Interaksi Publik
+                        </h3>
+                        <p class="mt-0.5 text-[13px] text-ink-muted">
+                            Perbandingan kunjungan album terpopuler dengan klik menuju kanal Instagram.
+                        </p>
+                    </div>
+
+                    @if ($engagementChart['hasData'] && $engagementChart['hasInstagramClicks'])
+                        <div class="inline-flex rounded-md border border-hairline bg-warm-paper p-0.5 self-start shrink-0" role="group" aria-label="Mode tampilan grafik interaksi publik">
+                            <button
+                                type="button"
+                                data-engagement-mode="comparison"
+                                aria-pressed="true"
+                                class="min-h-[44px] sm:min-h-[36px] px-3 rounded-[5px] text-[13px] font-medium bg-navy text-white transition-colors duration-150 cursor-pointer"
+                            >
+                                Perbandingan
+                            </button>
+                            <button
+                                type="button"
+                                data-engagement-mode="instagram"
+                                aria-pressed="false"
+                                class="min-h-[44px] sm:min-h-[36px] px-3 rounded-[5px] text-[13px] font-medium text-ink-700 hover:text-navy-900 transition-colors duration-150 cursor-pointer"
+                            >
+                                Klik Instagram
+                            </button>
+                        </div>
+                    @endif
+                </div>
+
+                @if ($engagementChart['hasData'])
+                    <div class="relative h-[290px] sm:h-[320px] w-full">
+                        <canvas
+                            id="chart-engagement"
+                            role="img"
+                            aria-label="Grafik perbandingan kunjungan album terpopuler dan klik menuju Instagram"
+                        ></canvas>
+                    </div>
+
+                    <table class="sr-only">
+                        <caption>Ringkasan perbandingan interaksi album terpopuler dan klik Instagram</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col">Item</th>
+                                <th scope="col">Jumlah Interaksi</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach ($engagementChart['comparison']['fullLabels'] as $idx => $itemLabel)
+                                <tr>
+                                    <td>{{ $itemLabel }}</td>
+                                    <td>{{ $engagementChart['comparison']['values'][$idx] ?? 0 }}</td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                @else
+                    <x-empty-state
+                        icon="chart"
+                        :compact="true"
+                        title="Belum ada data interaksi publik"
+                        description="Grafik perbandingan kunjungan album dan klik menuju Instagram akan tampil otomatis setelah pengunjung membuka album atau mengklik tautan Instagram."
+                        class="my-auto"
+                    />
+                @endif
+            </article>
+
+            {{-- Kanan: Widget Album Paling Banyak Dilihat --}}
+            <article class="xl:col-span-5 rounded-lg border border-hairline bg-surface overflow-hidden flex flex-col">
+                <div class="px-5 py-4 sm:px-6 border-b border-hairline flex items-start justify-between gap-3">
+                    <div>
+                        <h3 class="font-editorial text-xl font-medium text-navy-900">
+                            Album Paling Banyak Dilihat
+                        </h3>
+                        <p class="mt-0.5 text-[13px] text-ink-muted">
+                            5 album dokumentasi publik dengan jumlah kunjungan tertinggi.
+                        </p>
+                    </div>
+                    <span class="inline-flex items-center rounded-full border border-navy-100 bg-navy-50 px-2.5 py-1 text-[13px] font-medium text-navy-900 tabular-nums shrink-0">
+                        Top {{ $topViewedAlbums->count() }}
+                    </span>
+                </div>
+
+                @if ($topViewedAlbums->isNotEmpty())
+                    <ol class="divide-y divide-hairline">
+                        @foreach ($topViewedAlbums as $rankIndex => $popularAlbum)
+                            <li class="px-5 py-3.5 sm:px-6 flex items-start justify-between gap-3 hover:bg-warm-paper/60 transition-colors duration-150">
+                                <div class="flex items-start gap-3 min-w-0">
+                                    <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border {{ $rankIndex === 0 ? 'border-gold/50 bg-gold-soft text-gold-dark' : 'border-hairline bg-warm-paper text-ink-muted' }} text-[12px] font-semibold tabular-nums mt-0.5">
+                                        #{{ $rankIndex + 1 }}
+                                    </span>
+                                    <div class="min-w-0 space-y-1">
+                                        <p class="text-[14px] font-medium text-ink-900 leading-snug break-words">
+                                            {{ $popularAlbum->title }}
+                                        </p>
+                                        <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] text-ink-muted">
+                                            <span>{{ $popularAlbum->category_name ?? 'Dokumentasi' }}</span>
+                                            <span aria-hidden="true">&middot;</span>
+                                            <span class="tabular-nums">{{ $popularAlbum->photos_count }} foto</span>
+                                        </div>
+                                        <div class="flex items-center gap-3 pt-0.5 text-[12px]">
+                                            <a
+                                                href="{{ route('gallery.show', ['slug' => $popularAlbum->slug]) }}"
+                                                target="_blank"
+                                                rel="noopener noreferrer"
+                                                class="editorial-link font-medium text-teal-dark hover:text-navy-900"
+                                            >
+                                                Lihat Publik
+                                            </a>
+                                            <a
+                                                href="{{ $resolveAlbumEditHref($popularAlbum->id) }}"
+                                                class="editorial-link font-medium text-ink-muted hover:text-navy-900"
+                                            >
+                                                Edit Album
+                                            </a>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="shrink-0 text-right">
+                                    <p class="font-editorial text-[20px] font-medium text-navy-900 leading-none tabular-nums">
+                                        {{ number_format((int) $popularAlbum->views_count, 0, ',', '.') }}
+                                    </p>
+                                    <p class="mt-1 text-[11px] text-ink-muted">kunjungan</p>
+                                </div>
+                            </li>
+                        @endforeach
+                    </ol>
+                @else
+                    <div class="p-5 sm:p-6 my-auto">
+                        <x-empty-state
+                            icon="photo"
+                            :compact="true"
+                            title="Belum ada data kunjungan album"
+                            description="Daftar album terpopuler akan muncul otomatis begitu pengunjung membuka halaman detail album publik."
+                        />
+                    </div>
                 @endif
             </article>
         </section>

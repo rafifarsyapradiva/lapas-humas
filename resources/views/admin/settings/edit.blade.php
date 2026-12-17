@@ -847,7 +847,7 @@
                                         Aktifkan Watermark Teks Otomatis pada Unggahan Foto Baru
                                     </span>
                                     <span class="block text-[13px] text-ink-700 leading-relaxed">
-                                        Foto yang diunggah setelah opsi ini aktif akan diberi cap teks tipis semi-transparan di sudut kanan bawah (fitur pemrosesan watermark aktif penuh pada Fase 2 / Task 09).
+                                        Setiap foto album yang diunggah setelah opsi ini aktif akan diberi watermark teks tipis semi-transparan di sudut kanan bawah pada versi tampilan lightbox (<code class="font-mono text-[12px]">large</code>), sementara thumbnail grid tetap bersih.
                                     </span>
                                 </span>
                             </label>

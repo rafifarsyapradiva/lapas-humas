@@ -134,6 +134,7 @@ class PublicGalleryService
                 'description' => $seoDescription,
                 'canonical' => $canonicalUrl,
                 'og_image' => $ogImageUrl ?? '',
+                'og_image_alt' => $seoTitle,
             ],
             'categories' => $categories,
             'activeCategory' => $activeCategory,
@@ -222,12 +223,15 @@ class PublicGalleryService
 
         $plainDescription = trim((string) preg_replace('/\s+/', ' ', strip_tags($descriptionText)));
         $seoDescription = $plainDescription !== ''
-            ? Str::limit($plainDescription, 155)
-            : sprintf(
-                'Dokumentasi foto kegiatan %s (%s) — %s.',
-                $album->title,
-                $album->formatted_event_date ?? '',
-                $siteName
+            ? Str::limit($plainDescription, 152)
+            : Str::limit(
+                sprintf(
+                    'Dokumentasi foto kegiatan %s (%s) — %s.',
+                    $album->title,
+                    $album->formatted_event_date ?? '',
+                    $siteName
+                ),
+                152
             );
 
         $firstPhotoLarge = $photos[0]['large_url'] ?? null;
@@ -250,6 +254,8 @@ class PublicGalleryService
                 'canonical' => $canonicalUrl,
                 'og_type' => 'article',
                 'og_image' => $ogImageUrl ?? '',
+                'og_image_alt' => $album->title,
+                'published_time' => $album->event_date?->toIso8601String() ?? '',
             ],
         ];
     }
@@ -295,20 +301,20 @@ class PublicGalleryService
     private function buildArchiveSeoDescription(array $settings, ?Category $activeCategory, string $keyword): string
     {
         if ($activeCategory !== null && is_string($activeCategory->description) && trim($activeCategory->description) !== '') {
-            return Str::limit(trim($activeCategory->description), 155);
+            return Str::limit(trim((string) preg_replace('/\s+/', ' ', strip_tags($activeCategory->description))), 152);
         }
 
         if ($activeCategory !== null) {
             return Str::limit(
                 sprintf('Arsip album dokumentasi foto kegiatan kategori %s — %s.', $activeCategory->name, $settings['site_name']),
-                155
+                152
             );
         }
 
         if ($keyword !== '') {
             return Str::limit(
                 sprintf('Hasil pencarian dokumentasi foto untuk kata kunci "%s" di %s.', $keyword, $settings['site_name']),
-                155
+                152
             );
         }
 
@@ -316,7 +322,7 @@ class PublicGalleryService
             ? $settings['gallery_section_subtitle']
             : $settings['seo_meta_description'];
 
-        return Str::limit($fallback, 155);
+        return Str::limit(trim((string) preg_replace('/\s+/', ' ', strip_tags($fallback))), 152);
     }
 
     /**

@@ -13,6 +13,8 @@ use App\Http\Controllers\Admin\SiteSettingController;
 use App\Http\Controllers\Admin\VideoController;
 use App\Http\Controllers\Public\GalleryController;
 use App\Http\Controllers\Public\HomeController;
+use App\Http\Controllers\Public\InstagramRedirectController;
+use App\Http\Controllers\Public\SitemapController;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -23,6 +25,16 @@ Route::get('/beranda/albums', [HomeController::class, 'albums'])
     ->name('home.albums');
 Route::get('/galeri', [GalleryController::class, 'index'])->name('gallery.index');
 Route::get('/galeri/{slug}', [GalleryController::class, 'show'])->name('gallery.show');
+Route::get('/sitemap.xml', SitemapController::class)
+    ->middleware('throttle:60,1')
+    ->name('sitemap');
+Route::get('/go/instagram/{highlight}', [InstagramRedirectController::class, 'highlight'])
+    ->whereNumber('highlight')
+    ->middleware('throttle:60,1')
+    ->name('go.instagram.highlight');
+Route::get('/go/instagram-profile', [InstagramRedirectController::class, 'profile'])
+    ->middleware('throttle:60,1')
+    ->name('go.instagram.profile');
 
 Route::prefix('admin')->name('admin.')->group(function (): void {
     Route::get('/', function (): RedirectResponse {

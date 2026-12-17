@@ -14,7 +14,11 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(SiteSettingService::class);
-        $this->app->singleton(ImageService::class);
+        $this->app->singleton(ImageService::class, function ($app): ImageService {
+            return new ImageService(
+                siteSettingService: $app->make(SiteSettingService::class),
+            );
+        });
     }
 
     /**

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests\Admin;
 
+use App\Rules\ValidRasterImage;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UploadPhotosRequest extends FormRequest
@@ -27,9 +28,11 @@ class UploadPhotosRequest extends FormRequest
             'photos.*' => [
                 'required',
                 'file',
+                'image',
                 "mimes:{$allowedMimes}",
                 "mimetypes:{$allowedMimeTypes}",
                 "max:{$maxKb}",
+                new ValidRasterImage,
             ],
         ];
     }
@@ -48,6 +51,7 @@ class UploadPhotosRequest extends FormRequest
             'photos.max' => 'Maksimal 30 foto dalam satu permintaan unggah.',
             'photos.*.required' => 'Salah satu file foto yang dikirim kosong.',
             'photos.*.file' => 'Berkas yang diunggah tidak valid.',
+            'photos.*.image' => 'Setiap berkas yang diunggah harus berupa gambar yang valid.',
             'photos.*.mimes' => 'Format foto tidak didukung. Gunakan JPG, JPEG, PNG, atau WebP.',
             'photos.*.mimetypes' => 'Tipe file asli bukan gambar JPG, PNG, atau WebP yang valid.',
             'photos.*.max' => "Ukuran setiap foto maksimal {$maxMb} MB.",

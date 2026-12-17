@@ -11,6 +11,7 @@ use App\Models\InstagramHighlight;
 use App\Models\Photo;
 use App\Models\User;
 use App\Models\Video;
+use App\Services\SiteSettingService;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -39,6 +40,8 @@ class AdminDashboardTest extends TestCase
         $response->assertSee('+ Tambah Video', false);
         $response->assertSee('Belum ada distribusi kategori', false);
         $response->assertSee('Belum ada data tren publikasi', false);
+        $response->assertSee('Belum ada data interaksi publik', false);
+        $response->assertSee('Belum ada data kunjungan album', false);
         $response->assertSee('Belum ada album dokumentasi', false);
         $response->assertSee('Belum ada konten perlu ditinjau', false);
         $response->assertSee('admin-charts', false);
@@ -46,6 +49,7 @@ class AdminDashboardTest extends TestCase
         $charts = $response->viewData('charts');
         $this->assertFalse($charts['categoryDistribution']['hasData']);
         $this->assertFalse($charts['monthlyTrend']['hasData']);
+        $this->assertFalse($charts['engagement']['hasData']);
         $this->assertCount(12, $charts['monthlyTrend']['labels']);
         $this->assertSame(array_fill(0, 12, 0), $charts['monthlyTrend']['albums']);
     }
@@ -59,16 +63,18 @@ class AdminDashboardTest extends TestCase
         $catPembinaan = Category::factory()->create(['name' => 'Pembinaan', 'slug' => 'pembinaan', 'sort_order' => 1]);
         $catKunjungan = Category::factory()->create(['name' => 'Kunjungan', 'slug' => 'kunjungan', 'sort_order' => 2]);
 
-        // 2 album publik terverifikasi (Nov 2026 & Apr 2026).
+        // 2 album publik terverifikasi (Nov 2026 & Apr 2026) lengkap dengan metrik views_count Fase 2.
         $albumNov = Album::factory()->for($catPembinaan)->published()->create([
             'title' => 'Pelatihan Batik November',
             'event_date' => '2026-11-18',
+            'views_count' => 45,
         ]);
         Photo::factory()->count(4)->for($albumNov)->create();
 
         $albumApr = Album::factory()->for($catKunjungan)->published()->create([
             'title' => 'Kunjungan Kerja April',
             'event_date' => '2026-04-27',
+            'views_count' => 120,
         ]);
         Photo::factory()->count(3)->for($albumApr)->create();
 
@@ -88,10 +94,14 @@ class AdminDashboardTest extends TestCase
         ]);
         Photo::factory()->count(1)->for($albumUncleared)->create();
 
-        // Highlight Instagram: 2 publik (Nov & Des 2026), 1 draft.
-        InstagramHighlight::factory()->published()->create(['posted_at' => '2026-11-20']);
-        InstagramHighlight::factory()->published()->create(['posted_at' => '2026-12-05']);
-        InstagramHighlight::factory()->draft()->create(['caption' => 'Highlight Draft Menunggu Review', 'posted_at' => '2026-12-11']);
+        // Highlight Instagram: 2 publik (Nov & Des 2026) dengan klik, 1 draft.
+        InstagramHighlight::factory()->published()->create(['posted_at' => '2026-11-20', 'clicks_count' => 14]);
+        InstagramHighlight::factory()->published()->create(['posted_at' => '2026-12-05', 'clicks_count' => 9]);
+        InstagramHighlight::factory()->draft()->create(['caption' => 'Highlight Draft Menunggu Review', 'posted_at' => '2026-12-11', 'clicks_count' => 0]);
+
+        app(SiteSettingService::class)->setMany([
+            'instagram_profile_clicks' => '17',
+        ]);
 
         // Video: 1 publik unggulan (Des 2026), 1 publik biasa (Okt 2026), 1 draft.
         Video::factory()->published()->featured()->create(['created_at' => '2026-12-02 09:00:00']);
@@ -104,6 +114,9 @@ class AdminDashboardTest extends TestCase
         $response->assertSee('admin-charts', false);
         $response->assertSee('id="chart-category-distribution"', false);
         $response->assertSee('id="chart-monthly-trend"', false);
+        $response->assertSee('id="chart-engagement"', false);
+        $response->assertSee('Total Klik Menuju Instagram', false);
+        $response->assertSee('Album Paling Banyak Dilihat', false);
         $response->assertSee('Konten Menunggu Checklist Izin Publikasi', false);
         $response->assertSee('Album Menunggu Verifikasi Izin', false);
         $response->assertSee('Highlight Draft Menunggu Review', false);
@@ -128,6 +141,21 @@ class AdminDashboardTest extends TestCase
         $this->assertSame(2, $metrics['videos']['published']);
         $this->assertSame(1, $metrics['videos']['draft']);
         $this->assertSame(1, $metrics['videos']['featured']);
+
+        // Verifikasi metrik analitik interaksi Fase 2.
+        $this->assertSame(165, $metrics['engagement']['total_album_views']);
+        $this->assertSame(23, $metrics['engagement']['instagram_highlight_clicks']);
+        $this->assertSame(17, $metrics['engagement']['instagram_profile_clicks']);
+        $this->assertSame(40, $metrics['engagement']['instagram_total_clicks']);
+
+        $topViewedAlbums = $response->viewData('topViewedAlbums');
+        $this->assertSame([$albumApr->id, $albumNov->id], $topViewedAlbums->pluck('id')->all());
+
+        $engagementChart = $response->viewData('charts')['engagement'];
+        $this->assertTrue($engagementChart['hasData']);
+        $this->assertTrue($engagementChart['hasInstagramClicks']);
+        $this->assertSame(165, $engagementChart['totalAlbumViews']);
+        $this->assertSame(40, $engagementChart['instagramTotalClicks']);
 
         // Verifikasi Grafik 1: Distribusi Kategori.
         $categoryChart = $response->viewData('charts')['categoryDistribution'];

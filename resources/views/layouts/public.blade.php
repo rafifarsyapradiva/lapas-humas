@@ -1,6 +1,7 @@
 @php
     use Illuminate\Support\Facades\Route;
     use Illuminate\Support\Facades\Storage;
+    use Illuminate\Support\Facades\Vite;
     use Illuminate\Support\Str;
 
     $siteName = trim((string) site_setting('site_name', 'Portal Dokumentasi Lapas Perempuan Semarang'));
@@ -40,13 +41,19 @@
     }
 
     $pageDescription = $yieldPlain('meta_description', $defaultMetaDescription);
+    $metaRobots = $yieldPlain('robots', 'index, follow');
     $canonicalUrl = $yieldPlain('canonical', url()->current());
     $ogType = $yieldPlain('og_type', 'website');
     $ogTitle = $yieldPlain('og_title', $pageTitle);
     $ogDescription = $yieldPlain('og_description', $pageDescription);
     $ogUrl = $yieldPlain('og_url', $canonicalUrl);
     $ogImage = $yieldPlain('og_image', $defaultOgImageUrl);
-    $twitterCard = $yieldPlain('twitter_card', $ogImage !== '' ? 'summary_large_image' : 'summary');
+    if ($ogImage !== '' && ! Str::startsWith($ogImage, ['http://', 'https://'])) {
+        $ogImage = url($ogImage);
+    }
+    $ogImageAlt = $yieldPlain('og_image_alt', $ogTitle);
+    $twitterCard = $yieldPlain('twitter_card', 'summary_large_image');
+    $cspNonce = Vite::cspNonce();
 
     $instagramHandle = trim((string) site_setting('instagram_handle', '@lapasperempuansemarang'));
     if ($instagramHandle === '') {
@@ -117,6 +124,7 @@
     @if ($pageDescription !== '')
         <meta name="description" content="{{ $pageDescription }}">
     @endif
+    <meta name="robots" content="{{ $metaRobots }}">
     <link rel="canonical" href="{{ $canonicalUrl }}">
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
 
@@ -131,6 +139,9 @@
     <meta property="og:url" content="{{ $ogUrl }}">
     @if ($ogImage !== '')
         <meta property="og:image" content="{{ $ogImage }}">
+        @if ($ogImageAlt !== '')
+            <meta property="og:image:alt" content="{{ $ogImageAlt }}">
+        @endif
     @endif
 
     <meta name="twitter:card" content="{{ $twitterCard }}">
@@ -149,7 +160,11 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
-    <script>
+    @if (is_string($cspNonce) && $cspNonce !== '')
+        <script nonce="{{ $cspNonce }}">
+    @else
+        <script>
+    @endif
         if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
             document.documentElement.classList.add('m-enter');
             window.setTimeout(function () {

@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
+use App\Models\Album;
+use App\Services\PublicAnalyticsService;
 use App\Services\PublicGalleryService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -12,7 +14,8 @@ use Illuminate\View\View;
 class GalleryController extends Controller
 {
     public function __construct(
-        private readonly PublicGalleryService $galleryService
+        private readonly PublicGalleryService $galleryService,
+        private readonly PublicAnalyticsService $analyticsService
     ) {}
 
     /**
@@ -30,10 +33,16 @@ class GalleryController extends Controller
     }
 
     /**
-     * Halaman Detail Album Publik (GET /galeri/{slug}) dengan grid foto & Lightbox interaktif (FR-03).
+     * Halaman Detail Album Publik (GET /galeri/{slug}) dengan grid foto, Lightbox & pencatatan views_count (FR-03, Fase 2).
      */
-    public function show(string $slug): View
+    public function show(Request $request, string $slug): View
     {
-        return view('public.gallery.show', $this->galleryService->getAlbumDetailData($slug));
+        $data = $this->galleryService->getAlbumDetailData($slug);
+
+        if (($data['album'] ?? null) instanceof Album) {
+            $this->analyticsService->recordAlbumView($data['album'], $request);
+        }
+
+        return view('public.gallery.show', $data);
     }
 }

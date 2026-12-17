@@ -11,6 +11,8 @@ use Intervention\Image\Drivers\Gd\Driver as GdDriver;
 use Intervention\Image\Drivers\Imagick\Driver as ImagickDriver;
 use Intervention\Image\Encoders\WebpEncoder;
 use Intervention\Image\ImageManager;
+use Intervention\Image\Interfaces\ImageInterface;
+use Intervention\Image\Typography\FontFactory;
 use InvalidArgumentException;
 use RuntimeException;
 use Throwable;
@@ -21,17 +23,25 @@ class ImageService
 
     private const MAX_IMAGE_PIXELS = 64_000_000;
 
+    private const MAX_WATERMARK_TEXT_LENGTH = 120;
+
     private readonly ImageManager $manager;
 
     private readonly string $driverName;
 
     private readonly string $disk;
 
-    public function __construct(?string $driver = null, ?string $disk = null)
-    {
+    private readonly ?SiteSettingService $siteSettingService;
+
+    public function __construct(
+        ?string $driver = null,
+        ?string $disk = null,
+        ?SiteSettingService $siteSettingService = null
+    ) {
         $this->driverName = strtolower($driver ?? (string) config('media.driver', 'gd'));
         $this->disk = $disk ?? (string) config('media.disk', 'public');
         $this->manager = $this->createManager($this->driverName);
+        $this->siteSettingService = $siteSettingService;
     }
 
     /**
@@ -153,12 +163,17 @@ class ImageService
 
     /**
      * Proses foto dokumentasi album menjadi dua versi WebP (thumb & large)
-     * dengan rotasi EXIF otomatis dan pembersihan seluruh metadata EXIF.
+     * dengan rotasi EXIF otomatis, pembersihan seluruh metadata EXIF,
+     * serta watermark teks tipis semi-transparan opsional pada versi large (lightbox).
      *
      * @return array{thumb_path: string, large_path: string}
      */
-    public function processAlbumPhoto(UploadedFile $file, string $directory = 'albums'): array
-    {
+    public function processAlbumPhoto(
+        UploadedFile $file,
+        string $directory = 'albums',
+        ?bool $applyWatermark = null,
+        ?string $watermarkText = null
+    ): array {
         $sourcePath = $this->validateUploadedImage($file);
 
         $baseDir = trim($directory, '/');
@@ -173,18 +188,26 @@ class ImageService
         $thumbPath = "{$baseDir}/thumb/{$uuid}.webp";
         $writtenPaths = [];
 
+        $resolvedWatermarkText = $this->resolveWatermarkText($applyWatermark, $watermarkText);
+
         try {
             $image = $this->manager->read($sourcePath)->orient();
             $image->scaleDown(width: $largeMaxWidth);
+
+            // Jika watermark aktif, kloning kanvas bersih terlebih dahulu untuk versi thumb
+            // agar grid thumbnail tetap bersih dan watermark hanya menempel pada versi large (lightbox).
+            $thumbImage = $thumbMaxWidth <= $largeMaxWidth
+                ? ($resolvedWatermarkText !== null ? clone $image : $image)
+                : $this->manager->read($sourcePath)->orient();
+
+            if ($resolvedWatermarkText !== null) {
+                $this->applySubtleTextWatermark($image, $resolvedWatermarkText);
+            }
 
             $largeEncoded = $image->encode(new WebpEncoder(quality: $largeQuality, strip: true));
             $this->putFile($largePath, (string) $largeEncoded);
             $writtenPaths[] = $largePath;
 
-            // Jika lebar thumb <= large, gunakan kembali instance yang sudah di-orient untuk efisiensi memori.
-            $thumbImage = $thumbMaxWidth <= $largeMaxWidth
-                ? $image
-                : $this->manager->read($sourcePath)->orient();
             $thumbImage->scaleDown(width: $thumbMaxWidth);
 
             $thumbEncoded = $thumbImage->encode(new WebpEncoder(quality: $thumbQuality, strip: true));
@@ -302,6 +325,117 @@ class ImageService
         if ($storage->allFiles($normalized) === []) {
             $storage->deleteDirectory($normalized);
         }
+    }
+
+    private function resolveWatermarkText(?bool $explicitEnabled, ?string $explicitText): ?string
+    {
+        $settings = $this->siteSettingService;
+
+        $enabled = $explicitEnabled;
+        if ($enabled === null) {
+            $rawEnabled = $settings?->get('watermark_enabled', '0') ?? '0';
+            $enabled = filter_var($rawEnabled, FILTER_VALIDATE_BOOLEAN);
+        }
+
+        if (! $enabled) {
+            return null;
+        }
+
+        $rawText = $explicitText ?? (string) ($settings?->get('watermark_text', '') ?? '');
+        $cleaned = preg_replace('/[\x00-\x1F\x7F]+/u', ' ', $rawText) ?? '';
+        $cleaned = trim((string) (preg_replace('/\s+/u', ' ', $cleaned) ?? ''));
+
+        if ($cleaned === '') {
+            return null;
+        }
+
+        return Str::substr($cleaned, 0, self::MAX_WATERMARK_TEXT_LENGTH);
+    }
+
+    /**
+     * Gambar watermark teks tipis semi-transparan di sudut kanan bawah foto lightbox.
+     */
+    private function applySubtleTextWatermark(ImageInterface $image, string $text): void
+    {
+        $width = $image->width();
+        $height = $image->height();
+        $minWidth = max(120, (int) config('media.watermark.min_width', 240));
+
+        if ($width < $minWidth || $height < 120) {
+            return;
+        }
+
+        $fontPath = $this->resolveWatermarkFontPath();
+        $fontSize = max(13, min(26, (int) round($width * 0.018)));
+        $padding = max(16, (int) round($width * 0.025));
+
+        $x = max($padding, $width - $padding);
+        $y = max($padding, $height - $padding);
+
+        $shadowColor = (string) config('media.watermark.shadow_color', 'rgba(10, 25, 43, 0.35)');
+        $textColor = (string) config('media.watermark.text_color', 'rgba(255, 255, 255, 0.50)');
+
+        // Jika FreeType/TTF tidak tersedia dan jatuh ke font internal GD, ubah karakter non-ASCII sederhana.
+        $renderText = $fontPath !== null
+            ? $text
+            : str_replace(['©', '—', '–'], ['(c)', '-', '-'], $text);
+
+        // Pass 1: bayangan halus (+1px, +1px) agar terbaca di atas area foto terang maupun gelap.
+        $image->text($renderText, $x + 1, $y + 1, static function (FontFactory $font) use ($fontPath, $fontSize, $shadowColor): void {
+            if ($fontPath !== null) {
+                $font->filename($fontPath);
+                $font->size($fontSize);
+            } else {
+                $font->filename('5');
+            }
+            $font->color($shadowColor);
+            $font->align('right');
+            $font->valign('bottom');
+        });
+
+        // Pass 2: teks utama semi-transparan di sudut kanan bawah.
+        $image->text($renderText, $x, $y, static function (FontFactory $font) use ($fontPath, $fontSize, $textColor): void {
+            if ($fontPath !== null) {
+                $font->filename($fontPath);
+                $font->size($fontSize);
+            } else {
+                $font->filename('5');
+            }
+            $font->color($textColor);
+            $font->align('right');
+            $font->valign('bottom');
+        });
+    }
+
+    /**
+     * Resolusi 3-tier path font TTF: bundled resources/fonts -> font sistem OS -> fallback GD internal.
+     */
+    private function resolveWatermarkFontPath(): ?string
+    {
+        if ($this->driverName === 'gd') {
+            $gdInfo = function_exists('gd_info') ? gd_info() : [];
+            if (empty($gdInfo['FreeType Support'])) {
+                return null;
+            }
+        }
+
+        $candidates = array_filter([
+            config('media.watermark.font_path'),
+            resource_path('fonts/watermark-sans.ttf'),
+            '/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf',
+            '/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf',
+            'C:\\Windows\\Fonts\\segoeui.ttf',
+            'C:\\Windows\\Fonts\\arial.ttf',
+        ], static fn (mixed $path): bool => is_string($path) && trim($path) !== '');
+
+        foreach ($candidates as $candidate) {
+            $real = realpath($candidate);
+            if ($real !== false && is_file($real) && is_readable($real)) {
+                return $real;
+            }
+        }
+
+        return null;
     }
 
     private function detectBinaryMimeType(string $sourcePath, UploadedFile $file): string

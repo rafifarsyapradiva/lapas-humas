@@ -141,6 +141,75 @@ class ImageServiceTest extends TestCase
         $this->assertTrue(true);
     }
 
+    public function test_optional_text_watermark_applies_only_to_large_photo_and_preserves_exif_stripping(): void
+    {
+        Storage::fake('public');
+
+        // Buat foto JPEG dengan EXIF nyata dan latar gelap solid agar kontras watermark putih terukur deterministik.
+        $tempPath = $this->createJpegWithRealExifMetadata('WatermarkTestCam', 'GPSDevice42');
+
+        try {
+            $service = app(ImageService::class);
+            $uploadedClean = new UploadedFile($tempPath, 'foto-clean.jpg', 'image/jpeg', null, true);
+            $uploadedWatermarked = new UploadedFile($tempPath, 'foto-wm.jpg', 'image/jpeg', null, true);
+
+            $cleanPaths = $service->processAlbumPhoto(
+                $uploadedClean,
+                'albums/wm-off',
+                applyWatermark: false,
+                watermarkText: 'Dokumentasi © Lapas Perempuan Semarang'
+            );
+
+            $wmPaths = $service->processAlbumPhoto(
+                $uploadedWatermarked,
+                'albums/wm-on',
+                applyWatermark: true,
+                watermarkText: 'Dokumentasi © Lapas Perempuan Semarang'
+            );
+
+            $cleanLargeBin = Storage::disk('public')->get($cleanPaths['large_path']);
+            $wmLargeBin = Storage::disk('public')->get($wmPaths['large_path']);
+            $cleanThumbBin = Storage::disk('public')->get($cleanPaths['thumb_path']);
+            $wmThumbBin = Storage::disk('public')->get($wmPaths['thumb_path']);
+
+            // Versi large dengan watermark wajib berbeda dari versi tanpa watermark (teks tergambar di kanan bawah).
+            $this->assertNotSame($cleanLargeBin, $wmLargeBin);
+
+            // Versi thumb wajib tetap bersih identik (watermark tidak boleh menempel pada thumbnail grid).
+            $this->assertSame($cleanThumbBin, $wmThumbBin);
+
+            // Verifikasi piksel sudut kanan bawah pada large berubah lebih terang akibat teks watermark putih semi-transparan.
+            $wmGd = imagecreatefromwebp('data://image/webp;base64,'.base64_encode($wmLargeBin));
+            $cleanGd = imagecreatefromwebp('data://image/webp;base64,'.base64_encode($cleanLargeBin));
+            $this->assertNotFalse($wmGd);
+            $this->assertNotFalse($cleanGd);
+
+            $width = imagesx($wmGd);
+            $height = imagesy($wmGd);
+            $diffPixels = 0;
+
+            for ($y = (int) floor($height * 0.75); $y < $height; $y += 2) {
+                for ($x = (int) floor($width * 0.30); $x < $width; $x += 2) {
+                    if (imagecolorat($wmGd, $x, $y) !== imagecolorat($cleanGd, $x, $y)) {
+                        $diffPixels++;
+                    }
+                }
+            }
+
+            imagedestroy($wmGd);
+            imagedestroy($cleanGd);
+
+            $this->assertGreaterThan(20, $diffPixels, 'Area sudut kanan bawah versi large seharusnya memiliki piksel teks watermark.');
+
+            // Pastikan file WebP ber-watermark tetap bersih total dari metadata EXIF.
+            $this->assertStringNotContainsString('WatermarkTestCam', $wmLargeBin);
+            $this->assertStringNotContainsString('GPSDevice42', $wmLargeBin);
+            $this->assertFalse($this->webpContainsChunk($wmLargeBin, 'EXIF'));
+        } finally {
+            @unlink($tempPath);
+        }
+    }
+
     /**
      * Hasilkan file JPEG sementara dengan segmen APP1 EXIF biner valid (Make & Model).
      */
