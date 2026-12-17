@@ -10,6 +10,7 @@ export default defineConfig({
                 'resources/js/app.js',
                 'resources/js/admin-charts.js',
                 'resources/js/admin-album-photos.js',
+                'resources/js/admin-media-forms.js',
             ],
             refresh: true,
         }),

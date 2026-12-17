@@ -1,0 +1,180 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Http\Controllers\Admin;
+
+use App\Enums\PublishStatus;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreVideoRequest;
+use App\Http\Requests\Admin\UpdateVideoRequest;
+use App\Models\Video;
+use App\Services\VideoService;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\View\View;
+
+class VideoController extends Controller
+{
+    /**
+     * Saran kategori label video default sesuai PRD Bagian 4.
+     *
+     * @var list<string>
+     */
+    private const DEFAULT_CATEGORY_SUGGESTIONS = [
+        'Dokumenter',
+        'Aftermovie',
+        'Reels/Short',
+        'Profil',
+        'Liputan Kegiatan',
+    ];
+
+    public function __construct(
+        private readonly VideoService $videoService
+    ) {}
+
+    public function index(Request $request): View
+    {
+        $search = trim((string) $request->query('search', ''));
+        $categoryLabel = trim((string) $request->query('category_label', ''));
+        $status = strtolower(trim((string) $request->query('status', '')));
+
+        if (! in_array($status, ['published', 'draft', 'pending_clearance'], true)) {
+            $status = '';
+        }
+
+        $videos = Video::query()
+            ->when($search !== '', function (Builder $query) use ($search): void {
+                $pattern = '%'.addcslashes($search, '\\%_').'%';
+
+                $query->where(function (Builder $subQuery) use ($pattern): void {
+                    $subQuery->where('title', 'like', $pattern)
+                        ->orWhere('slug', 'like', $pattern)
+                        ->orWhere('category_label', 'like', $pattern)
+                        ->orWhere('creator_role', 'like', $pattern)
+                        ->orWhere('synopsis', 'like', $pattern);
+                });
+            })
+            ->when($categoryLabel !== '', static function (Builder $query) use ($categoryLabel): void {
+                $query->where('category_label', $categoryLabel);
+            })
+            ->when($status === 'published', static function (Builder $query): void {
+                $query->where('status', PublishStatus::Published->value);
+            })
+            ->when($status === 'draft', static function (Builder $query): void {
+                $query->where('status', PublishStatus::Draft->value);
+            })
+            ->when($status === 'pending_clearance', static function (Builder $query): void {
+                $query->where('status', PublishStatus::Published->value)
+                    ->where('is_cleared_for_public', false);
+            })
+            ->ordered()
+            ->paginate(12)
+            ->withQueryString();
+
+        $categoryLabels = Video::query()
+            ->whereNotNull('category_label')
+            ->where('category_label', '!=', '')
+            ->distinct()
+            ->orderBy('category_label')
+            ->pluck('category_label');
+
+        return view('admin.videos.index', [
+            'videos' => $videos,
+            'categoryLabels' => $categoryLabels,
+            'filters' => [
+                'search' => $search,
+                'category_label' => $categoryLabel,
+                'status' => $status,
+            ],
+        ]);
+    }
+
+    public function create(): View
+    {
+        $nextSortOrder = ((int) Video::query()->max('sort_order')) + 1;
+        $currentFeatured = Video::query()->featured()->first(['id', 'title']);
+
+        return view('admin.videos.create', [
+            'nextSortOrder' => $nextSortOrder,
+            'categorySuggestions' => $this->categorySuggestions(),
+            'currentFeatured' => $currentFeatured,
+            'maxUploadKb' => (int) config('media.max_upload_kb', 10240),
+        ]);
+    }
+
+    public function store(StoreVideoRequest $request): RedirectResponse
+    {
+        $thumbnail = $request->file('thumbnail');
+
+        $video = $this->videoService->create(
+            $request->validated(),
+            $thumbnail instanceof UploadedFile ? $thumbnail : null
+        );
+
+        return redirect()
+            ->route('admin.videos.index')
+            ->with('success', sprintf('Video "%s" berhasil ditambahkan dengan URL embed terverifikasi.', $video->title));
+    }
+
+    public function edit(Video $video): View
+    {
+        $currentFeatured = Video::query()
+            ->featured()
+            ->whereKeyNot($video->id)
+            ->first(['id', 'title']);
+
+        return view('admin.videos.edit', [
+            'video' => $video,
+            'categorySuggestions' => $this->categorySuggestions(),
+            'currentFeatured' => $currentFeatured,
+            'maxUploadKb' => (int) config('media.max_upload_kb', 10240),
+        ]);
+    }
+
+    public function update(UpdateVideoRequest $request, Video $video): RedirectResponse
+    {
+        $thumbnail = $request->file('thumbnail');
+
+        $updated = $this->videoService->update(
+            $video,
+            $request->validated(),
+            $thumbnail instanceof UploadedFile ? $thumbnail : null,
+            $request->boolean('remove_thumbnail')
+        );
+
+        return redirect()
+            ->route('admin.videos.index')
+            ->with('success', sprintf('Perubahan video "%s" berhasil disimpan.', $updated->title));
+    }
+
+    public function destroy(Video $video): RedirectResponse
+    {
+        $title = $video->title;
+        $this->videoService->delete($video);
+
+        return redirect()
+            ->route('admin.videos.index')
+            ->with('success', sprintf('Video "%s" beserta file thumbnail kustom terkait berhasil dihapus.', $title));
+    }
+
+    /**
+     * @return list<string>
+     */
+    private function categorySuggestions(): array
+    {
+        $existing = Video::query()
+            ->whereNotNull('category_label')
+            ->where('category_label', '!=', '')
+            ->distinct()
+            ->orderBy('category_label')
+            ->pluck('category_label')
+            ->map(static fn (mixed $label): string => trim((string) $label))
+            ->filter(static fn (string $label): bool => $label !== '')
+            ->all();
+
+        return array_values(array_unique(array_merge(self::DEFAULT_CATEGORY_SUGGESTIONS, $existing)));
+    }
+}

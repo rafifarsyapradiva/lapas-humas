@@ -7,7 +7,10 @@ use App\Http\Controllers\Admin\AlbumPhotoController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\InstagramHighlightController;
 use App\Http\Controllers\Admin\ProfileController;
+use App\Http\Controllers\Admin\SiteSettingController;
+use App\Http\Controllers\Admin\VideoController;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
@@ -55,5 +58,12 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
             ->name('photos.update');
         Route::delete('/photos/{photo}', [AlbumPhotoController::class, 'destroy'])
             ->name('photos.destroy');
+
+        Route::resource('instagram', InstagramHighlightController::class)->except(['show']);
+        Route::resource('videos', VideoController::class)->except(['show']);
+
+        Route::get('/settings', [SiteSettingController::class, 'edit'])->name('settings.edit');
+        Route::put('/settings', [SiteSettingController::class, 'update'])->name('settings.update');
+        Route::post('/settings/reset-defaults', [SiteSettingController::class, 'resetDefaults'])->name('settings.reset');
     });
 });
