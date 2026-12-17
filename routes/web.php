@@ -2,7 +2,10 @@
 
 declare(strict_types=1);
 
+use App\Http\Controllers\Admin\AlbumController;
+use App\Http\Controllers\Admin\AlbumPhotoController;
 use App\Http\Controllers\Admin\AuthController;
+use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\ProfileController;
 use Illuminate\Http\RedirectResponse;
@@ -34,5 +37,23 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
         Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
         Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
         Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password.update');
+
+        Route::resource('categories', CategoryController::class)->except(['show']);
+        Route::resource('albums', AlbumController::class)->except(['show']);
+
+        Route::post('/albums/{album}/photos', [AlbumPhotoController::class, 'store'])
+            ->name('albums.photos.store');
+        Route::patch('/albums/{album}/cover/{photo}', [AlbumPhotoController::class, 'setCover'])
+            ->scopeBindings()
+            ->name('albums.cover.update');
+        Route::patch('/albums/{album}/photos/reorder', [AlbumPhotoController::class, 'reorder'])
+            ->name('albums.photos.reorder');
+        Route::delete('/albums/{album}/photos/bulk', [AlbumPhotoController::class, 'bulkDestroy'])
+            ->name('albums.photos.bulk-destroy');
+
+        Route::patch('/photos/{photo}', [AlbumPhotoController::class, 'update'])
+            ->name('photos.update');
+        Route::delete('/photos/{photo}', [AlbumPhotoController::class, 'destroy'])
+            ->name('photos.destroy');
     });
 });

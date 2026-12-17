@@ -11,11 +11,16 @@ use Intervention\Image\Drivers\Gd\Driver as GdDriver;
 use Intervention\Image\Drivers\Imagick\Driver as ImagickDriver;
 use Intervention\Image\Encoders\WebpEncoder;
 use Intervention\Image\ImageManager;
+use InvalidArgumentException;
 use RuntimeException;
 use Throwable;
 
 class ImageService
 {
+    private const MAX_IMAGE_DIMENSION = 12000;
+
+    private const MAX_IMAGE_PIXELS = 64_000_000;
+
     private readonly ImageManager $manager;
 
     private readonly string $driverName;
@@ -74,6 +79,79 @@ class ImageService
     }
 
     /**
+     * Validasi fail-fast file gambar unggahan (validitas upload, ukuran maks 10 MB,
+     * MIME aktual via finfo, tipe raster, dan batas dimensi anti-decompression bomb).
+     *
+     * @throws InvalidArgumentException
+     */
+    public function validateUploadedImage(UploadedFile $file): string
+    {
+        if (! $file->isValid()) {
+            throw new InvalidArgumentException('File gambar tidak valid atau gagal diunggah ke server.');
+        }
+
+        $sourcePath = $file->getRealPath();
+        if ($sourcePath === false || ! is_file($sourcePath)) {
+            throw new InvalidArgumentException('File unggahan tidak memiliki path fisik yang dapat dibaca.');
+        }
+
+        $maxKb = max(1, (int) config('media.max_upload_kb', 10240));
+        $maxBytes = $maxKb * 1024;
+        $fileSize = $file->getSize();
+        if (! is_int($fileSize) || $fileSize <= 0) {
+            $fallbackSize = @filesize($sourcePath);
+            $fileSize = is_int($fallbackSize) ? $fallbackSize : 0;
+        }
+
+        if ($fileSize <= 0) {
+            throw new InvalidArgumentException('File gambar kosong atau tidak dapat dibaca.');
+        }
+
+        if ($fileSize > $maxBytes) {
+            $maxMb = (int) round($maxKb / 1024);
+
+            throw new InvalidArgumentException("Ukuran file gambar melebihi batas maksimal {$maxMb} MB.");
+        }
+
+        // Gunakan deteksi MIME berbasis isi biner aktual (finfo) langsung pada file fisik.
+        $detectedMime = $this->detectBinaryMimeType($sourcePath, $file);
+        $allowedMimeTypes = array_map(
+            static fn (mixed $mime): string => strtolower((string) $mime),
+            (array) config('media.allowed_mime_types', ['image/jpeg', 'image/png', 'image/webp'])
+        );
+
+        if ($detectedMime === '' || ! in_array($detectedMime, $allowedMimeTypes, true)) {
+            throw new InvalidArgumentException('Format gambar tidak didukung. Gunakan file JPG, JPEG, PNG, atau WebP yang valid.');
+        }
+
+        $imageInfo = @getimagesize($sourcePath);
+        if ($imageInfo === false) {
+            throw new InvalidArgumentException('File gambar rusak atau bukan berkas gambar raster yang valid.');
+        }
+
+        $width = (int) ($imageInfo[0] ?? 0);
+        $height = (int) ($imageInfo[1] ?? 0);
+        $imageType = (int) ($imageInfo[2] ?? 0);
+
+        $allowedImageTypes = [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP];
+        if (! in_array($imageType, $allowedImageTypes, true)) {
+            throw new InvalidArgumentException('Tipe berkas gambar tidak diizinkan. Hanya JPG, PNG, dan WebP yang diperbolehkan.');
+        }
+
+        if (
+            $width <= 0
+            || $height <= 0
+            || $width > self::MAX_IMAGE_DIMENSION
+            || $height > self::MAX_IMAGE_DIMENSION
+            || ($width * $height) > self::MAX_IMAGE_PIXELS
+        ) {
+            throw new InvalidArgumentException('Dimensi gambar terlalu besar untuk diproses secara aman.');
+        }
+
+        return $sourcePath;
+    }
+
+    /**
      * Proses foto dokumentasi album menjadi dua versi WebP (thumb & large)
      * dengan rotasi EXIF otomatis dan pembersihan seluruh metadata EXIF.
      *
@@ -81,6 +159,8 @@ class ImageService
      */
     public function processAlbumPhoto(UploadedFile $file, string $directory = 'albums'): array
     {
+        $sourcePath = $this->validateUploadedImage($file);
+
         $baseDir = trim($directory, '/');
         $uuid = (string) Str::uuid();
 
@@ -94,11 +174,6 @@ class ImageService
         $writtenPaths = [];
 
         try {
-            $sourcePath = $file->getRealPath();
-            if ($sourcePath === false) {
-                throw new RuntimeException('File unggahan tidak memiliki path fisik yang valid.');
-            }
-
             $image = $this->manager->read($sourcePath)->orient();
             $image->scaleDown(width: $largeMaxWidth);
 
@@ -140,6 +215,8 @@ class ImageService
         ?int $maxWidth = null,
         ?int $quality = null
     ): string {
+        $sourcePath = $this->validateUploadedImage($file);
+
         $baseDir = trim($directory, '/');
         $uuid = (string) Str::uuid();
         $targetWidth = $maxWidth ?? (int) config('media.sizes.thumb.max_width', 720);
@@ -147,11 +224,6 @@ class ImageService
         $path = "{$baseDir}/{$uuid}.webp";
 
         try {
-            $sourcePath = $file->getRealPath();
-            if ($sourcePath === false) {
-                throw new RuntimeException('File unggahan tidak memiliki path fisik yang valid.');
-            }
-
             $encoded = $this->manager
                 ->read($sourcePath)
                 ->orient()
@@ -192,7 +264,11 @@ class ImageService
             }
 
             $normalized = ltrim(trim($path), '/');
-            if ($normalized === '' || Str::startsWith($normalized, ['http://', 'https://'])) {
+            if (
+                $normalized === ''
+                || Str::startsWith($normalized, ['http://', 'https://'])
+                || str_contains($normalized, '..')
+            ) {
                 continue;
             }
 
@@ -201,9 +277,44 @@ class ImageService
             }
         }
 
+        $deletable = array_values(array_unique($deletable));
+
         if ($deletable !== []) {
             $storage->delete($deletable);
         }
+    }
+
+    /**
+     * Hapus direktori media bila sudah kosong untuk menjaga kebersihan storage.
+     */
+    public function deleteDirectoryIfEmpty(string $directory): void
+    {
+        $normalized = trim(ltrim($directory, '/'), '/');
+        if ($normalized === '' || str_contains($normalized, '..')) {
+            return;
+        }
+
+        $storage = Storage::disk($this->disk);
+        if (! $storage->directoryExists($normalized)) {
+            return;
+        }
+
+        if ($storage->allFiles($normalized) === []) {
+            $storage->deleteDirectory($normalized);
+        }
+    }
+
+    private function detectBinaryMimeType(string $sourcePath, UploadedFile $file): string
+    {
+        if (class_exists(\finfo::class)) {
+            $finfo = new \finfo(FILEINFO_MIME_TYPE);
+            $sniffed = $finfo->file($sourcePath);
+            if (is_string($sniffed) && trim($sniffed) !== '') {
+                return strtolower(trim($sniffed));
+            }
+        }
+
+        return strtolower((string) ($file->getMimeType() ?? ''));
     }
 
     private function putFile(string $path, string $contents): void

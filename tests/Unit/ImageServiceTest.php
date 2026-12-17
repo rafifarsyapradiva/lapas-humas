@@ -1,0 +1,208 @@
+<?php
+
+declare(strict_types=1);
+
+namespace Tests\Unit;
+
+use App\Services\ImageService;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use InvalidArgumentException;
+use Tests\TestCase;
+
+class ImageServiceTest extends TestCase
+{
+    public function test_process_album_photo_converts_images_to_webp_and_never_upscales_small_photos(): void
+    {
+        Storage::fake('public');
+
+        $service = app(ImageService::class);
+
+        // Gambar besar (2200x1400 JPG) harus di-scaleDown menjadi 720px dan 1500px dengan rasio terjaga.
+        $largeJpg = UploadedFile::fake()->image('kegiatan-besar.jpg', 2200, 1400);
+        $largeResult = $service->processAlbumPhoto($largeJpg, 'albums/10');
+
+        Storage::disk('public')->assertExists($largeResult['thumb_path']);
+        Storage::disk('public')->assertExists($largeResult['large_path']);
+
+        $thumbBin = Storage::disk('public')->get($largeResult['thumb_path']);
+        $largeBin = Storage::disk('public')->get($largeResult['large_path']);
+
+        $this->assertStringStartsWith('RIFF', $thumbBin);
+        $this->assertSame('WEBP', substr($thumbBin, 8, 4));
+        $this->assertStringStartsWith('RIFF', $largeBin);
+        $this->assertSame('WEBP', substr($largeBin, 8, 4));
+
+        $thumbImg = $service->manager()->read($thumbBin);
+        $largeImg = $service->manager()->read($largeBin);
+        $this->assertSame(720, $thumbImg->width());
+        $this->assertSame(1500, $largeImg->width());
+        $this->assertLessThan($thumbImg->width(), $thumbImg->height());
+
+        // Gambar kecil (420x300 PNG) TIDAK boleh dibesarkan (no upscaling).
+        $smallPng = UploadedFile::fake()->image('kecil.png', 420, 300);
+        $smallResult = $service->processAlbumPhoto($smallPng, 'albums/10');
+
+        $smallThumbImg = $service->manager()->read(Storage::disk('public')->get($smallResult['thumb_path']));
+        $smallLargeImg = $service->manager()->read(Storage::disk('public')->get($smallResult['large_path']));
+
+        $this->assertSame(420, $smallThumbImg->width());
+        $this->assertSame(300, $smallThumbImg->height());
+        $this->assertSame(420, $smallLargeImg->width());
+        $this->assertSame(300, $smallLargeImg->height());
+    }
+
+    public function test_image_service_strips_all_exif_metadata_from_album_photos_and_thumbnails(): void
+    {
+        Storage::fake('public');
+
+        $tempPath = $this->createJpegWithRealExifMetadata('LapasTestCamera', 'SensitiveGPSDevice99');
+
+        try {
+            // Pastikan file sumber benar-benar membawa metadata EXIF yang terbaca PHP.
+            if (function_exists('exif_read_data')) {
+                $sourceExif = @exif_read_data($tempPath);
+                $this->assertIsArray($sourceExif);
+                $this->assertSame('LapasTestCamera', $sourceExif['Make'] ?? null);
+                $this->assertSame('SensitiveGPSDevice99', $sourceExif['Model'] ?? null);
+            }
+
+            $uploaded = new UploadedFile($tempPath, 'foto-dengan-exif.jpg', 'image/jpeg', null, true);
+            $service = app(ImageService::class);
+
+            $albumPaths = $service->processAlbumPhoto($uploaded, 'albums/exif-check');
+            $coverPath = $service->processCoverOrThumbnail($uploaded, 'thumbnails/exif-check', 800, 80);
+
+            foreach ([$albumPaths['thumb_path'], $albumPaths['large_path'], $coverPath] as $storedPath) {
+                Storage::disk('public')->assertExists($storedPath);
+                $binary = Storage::disk('public')->get($storedPath);
+
+                $this->assertStringStartsWith('RIFF', $binary);
+                $this->assertSame('WEBP', substr($binary, 8, 4));
+                $this->assertStringNotContainsString('LapasTestCamera', $binary);
+                $this->assertStringNotContainsString('SensitiveGPSDevice99', $binary);
+                $this->assertStringNotContainsString('Exif', $binary);
+                $this->assertFalse($this->webpContainsChunk($binary, 'EXIF'), 'Output WebP tidak boleh menyimpan chunk EXIF.');
+            }
+        } finally {
+            @unlink($tempPath);
+        }
+    }
+
+    public function test_image_service_rejects_spoofed_non_images_and_oversized_files_fail_fast(): void
+    {
+        Storage::fake('public');
+
+        $service = app(ImageService::class);
+
+        // 1. File skrip teks dengan ekstensi .jpg palsu wajib ditolak.
+        $spoofed = UploadedFile::fake()->createWithContent('berbahaya.jpg', '<?php echo "hello";');
+
+        try {
+            $service->processAlbumPhoto($spoofed, 'albums/reject');
+            $this->fail('File non-gambar dengan ekstensi .jpg palsu seharusnya ditolak.');
+        } catch (InvalidArgumentException $e) {
+            $this->assertStringContainsString('Format gambar', $e->getMessage());
+        }
+
+        // 2. File melebihi batas maksimal 10 MB (10241 KB) wajib ditolak sebelum pemrosesan.
+        $oversized = UploadedFile::fake()->create('terlalu-besar.jpg', 10241, 'image/jpeg');
+
+        try {
+            $service->processAlbumPhoto($oversized, 'albums/reject');
+            $this->fail('File melebihi 10 MB seharusnya ditolak.');
+        } catch (InvalidArgumentException $e) {
+            $this->assertStringContainsString('10 MB', $e->getMessage());
+        }
+
+        $this->assertSame([], Storage::disk('public')->allFiles(), 'Tidak boleh ada file orphan tertulis saat validasi gagal.');
+    }
+
+    public function test_delete_files_is_idempotent_and_ignores_external_urls_or_traversal_paths(): void
+    {
+        Storage::fake('public');
+
+        Storage::disk('public')->put('albums/1/thumb/sample.webp', 'dummy-webp');
+
+        $service = app(ImageService::class);
+        $service->deleteFiles([
+            'albums/1/thumb/sample.webp',
+            'albums/1/thumb/sample.webp',
+            'https://example.com/external.webp',
+            '../secret.env',
+            '',
+            null,
+        ]);
+
+        Storage::disk('public')->assertMissing('albums/1/thumb/sample.webp');
+
+        // Panggil ulang untuk membuktikan idempotensi (tidak melempar exception).
+        $service->deleteFiles('albums/1/thumb/sample.webp');
+        $this->assertTrue(true);
+    }
+
+    /**
+     * Hasilkan file JPEG sementara dengan segmen APP1 EXIF biner valid (Make & Model).
+     */
+    private function createJpegWithRealExifMetadata(string $make, string $model): string
+    {
+        $canvas = imagecreatetruecolor(640, 480);
+        $navy = imagecolorallocate($canvas, 15, 36, 62);
+        imagefilledrectangle($canvas, 0, 0, 640, 480, $navy);
+
+        ob_start();
+        imagejpeg($canvas, null, 85);
+        $rawJpeg = (string) ob_get_clean();
+        imagedestroy($canvas);
+
+        $makeVal = $make."\0";
+        $modelVal = $model."\0";
+
+        // TIFF header (8 byte) + count (2 byte) + 2 entries (24 byte) + next IFD offset (4 byte) = 38 byte.
+        $makeOffset = 38;
+        $modelOffset = $makeOffset + strlen($makeVal);
+
+        $tiff = 'II'
+            .pack('vV', 42, 8)
+            .pack('v', 2)
+            .pack('vvVV', 0x010F, 2, strlen($makeVal), $makeOffset)
+            .pack('vvVV', 0x0110, 2, strlen($modelVal), $modelOffset)
+            .pack('V', 0)
+            .$makeVal
+            .$modelVal;
+
+        $app1Payload = "Exif\x00\x00".$tiff;
+        $app1Segment = "\xFF\xE1".pack('n', strlen($app1Payload) + 2).$app1Payload;
+
+        // Sisipkan APP1 tepat setelah marker SOI (\xFF\xD8).
+        $jpegWithExif = substr($rawJpeg, 0, 2).$app1Segment.substr($rawJpeg, 2);
+
+        $tempPath = tempnam(sys_get_temp_dir(), 'lpp_exif_');
+        $jpgPath = $tempPath.'.jpg';
+        @unlink($tempPath);
+        file_put_contents($jpgPath, $jpegWithExif);
+
+        return $jpgPath;
+    }
+
+    private function webpContainsChunk(string $binary, string $fourCc): bool
+    {
+        $length = strlen($binary);
+        $offset = 12; // Lewati header RIFF (4) + file size (4) + WEBP (4).
+
+        while ($offset + 8 <= $length) {
+            $chunkId = substr($binary, $offset, 4);
+            $chunkSizeData = unpack('Vsize', substr($binary, $offset + 4, 4));
+            $chunkSize = (int) ($chunkSizeData['size'] ?? 0);
+
+            if ($chunkId === $fourCc) {
+                return true;
+            }
+
+            // RIFF chunk padding ke kelipatan 2 byte.
+            $offset += 8 + $chunkSize + ($chunkSize % 2);
+        }
+
+        return false;
+    }
+}

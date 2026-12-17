@@ -9,6 +9,7 @@ export default defineConfig({
                 'resources/css/app.css',
                 'resources/js/app.js',
                 'resources/js/admin-charts.js',
+                'resources/js/admin-album-photos.js',
             ],
             refresh: true,
         }),

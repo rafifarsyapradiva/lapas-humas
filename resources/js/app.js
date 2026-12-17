@@ -296,6 +296,71 @@ Alpine.data('editorialConfirmModal', (defaults = {}) => ({
     },
 }));
 
+function slugifyText(value) {
+    return String(value || '')
+        .toLowerCase()
+        .normalize('NFKD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-+|-+$/g, '')
+        .slice(0, 180);
+}
+
+/**
+ * Auto-slug helper for Category admin forms.
+ * Keeps slug synchronized with name until the user customizes slug manually.
+ */
+Alpine.data('editorialSlugField', (config = {}) => ({
+    source: typeof config.source === 'string' ? config.source : '',
+    slug: typeof config.slug === 'string' ? config.slug : '',
+    manual: Boolean(config.locked || (typeof config.slug === 'string' && config.slug.trim() !== '')),
+
+    onSourceInput() {
+        if (!this.manual) {
+            this.slug = slugifyText(this.source);
+        }
+    },
+
+    onSlugInput() {
+        this.manual = this.slug.trim() !== '';
+    },
+
+    regenerate() {
+        this.manual = false;
+        this.slug = slugifyText(this.source);
+    },
+}));
+
+/**
+ * Album metadata form controller (auto-slug + FR-13 public clearance indicator).
+ */
+Alpine.data('editorialAlbumForm', (config = {}) => ({
+    source: typeof config.source === 'string' ? config.source : '',
+    slug: typeof config.slug === 'string' ? config.slug : '',
+    manual: Boolean(config.locked || (typeof config.slug === 'string' && config.slug.trim() !== '')),
+    status: typeof config.status === 'string' ? config.status : 'draft',
+    cleared: Boolean(config.cleared),
+
+    get needsClearanceWarning() {
+        return this.status === 'published' && !this.cleared;
+    },
+
+    onSourceInput() {
+        if (!this.manual) {
+            this.slug = slugifyText(this.source);
+        }
+    },
+
+    onSlugInput() {
+        this.manual = this.slug.trim() !== '';
+    },
+
+    regenerate() {
+        this.manual = false;
+        this.slug = slugifyText(this.source);
+    },
+}));
+
 /**
  * One-time Hero entrance release after first paint (respects reduced motion).
  */
@@ -317,11 +382,23 @@ function initHeroEntrance() {
     });
 }
 
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initHeroEntrance, { once: true });
-} else {
+window.Alpine = Alpine;
+
+function bootEditorialFrontend() {
     initHeroEntrance();
+
+    if (!window.__editorialAlpineStarted) {
+        window.__editorialAlpineStarted = true;
+        Alpine.start();
+    }
 }
 
-window.Alpine = Alpine;
-Alpine.start();
+if (document.readyState === 'complete') {
+    bootEditorialFrontend();
+} else {
+    // Module scripts execute while readyState is 'interactive' and before DOMContentLoaded,
+    // so deferring Alpine.start() ensures page-specific modules (e.g. admin-album-photos.js)
+    // can register Alpine.data() hooks via `alpine:init` before Alpine walks the DOM.
+    document.addEventListener('DOMContentLoaded', bootEditorialFrontend, { once: true });
+    window.addEventListener('load', bootEditorialFrontend, { once: true });
+}
