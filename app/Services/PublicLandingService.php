@@ -9,25 +9,26 @@ use App\Models\Album;
 use App\Models\Category;
 use App\Models\InstagramHighlight;
 use App\Models\Video;
-use Database\Seeders\SiteSettingSeeder;
+use App\Services\Concerns\ResolvesPublicSettings;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class PublicLandingService
 {
+    use ResolvesPublicSettings;
+
     public const STATS_CACHE_KEY = 'lapas_humas.public.auto_stats';
 
     private const STATS_CACHE_TTL_SECONDS = 300;
 
     public const INITIAL_ALBUMS_LIMIT = 6;
 
-    public const INSTAGRAM_LIMIT = 9;
+    public const INSTAGRAM_LIMIT = 6;
 
-    public const VIDEOS_LIMIT = 13;
+    public const VIDEOS_LIMIT = 4;
 
     /**
      * Key teks esensial yang wajib punya fallback ke default seeder bila nilainya kosong.
@@ -70,7 +71,7 @@ class PublicLandingService
      */
     public function getLandingData(): array
     {
-        $settings = $this->resolveSettings();
+        $settings = $this->resolvePublicSettings($this->siteSettingService, self::REQUIRED_TEXT_KEYS);
         $stats = $this->getPublishedStats($settings);
 
         $categories = Category::query()
@@ -117,25 +118,21 @@ class PublicLandingService
         $heroImages = $this->resolveHeroImages($settings, $albums);
 
         $galleryArchiveHref = $this->resolveGalleryArchiveUrl();
+        $instagramPageHref = Route::has('instagram.index') ? route('instagram.index') : url('/instagram');
+        $videoPageHref = Route::has('video.index') ? route('video.index') : url('/video');
+        $aboutPageHref = Route::has('about.index') ? route('about.index') : url('/tentang');
         $instagramUrl = $settings['instagram_url'];
         $instagramProfileHref = Route::has('go.instagram.profile')
             ? route('go.instagram.profile')
             : $instagramUrl;
 
-        $aboutDescription = trim((string) ($settings['about_description'] ?? ''));
-        $aboutParagraphs = $aboutDescription !== ''
-            ? array_values(array_filter(
-                array_map(static fn (string $line): string => trim($line), preg_split('/\R+/', $aboutDescription) ?: []),
-                static fn (string $line): bool => $line !== ''
-            ))
-            : [];
+        $aboutParagraphs = $this->splitParagraphs($settings['about_description'] ?? '');
+        $aboutSummaryParagraphs = $this->summarizeAboutParagraphs($aboutParagraphs);
 
         $firstHeroUrl = is_string($heroImages[0]['url'] ?? null) ? $heroImages[0]['url'] : null;
         $ogImageUrl = $this->resolveAbsoluteMediaUrl($settings['seo_og_image_path'] ?? null)
             ?? $this->resolveAbsoluteMediaUrl($settings['hero_image_path'] ?? null)
-            ?? ($firstHeroUrl !== null
-                ? (Str::startsWith($firstHeroUrl, ['http://', 'https://']) ? $firstHeroUrl : url($firstHeroUrl))
-                : null);
+            ?? $this->toAbsoluteUrl($firstHeroUrl);
 
         $seoTitle = $settings['seo_meta_title'] !== '' ? $settings['seo_meta_title'] : $settings['site_name'];
         $seoDescription = $settings['seo_meta_description'] !== '' ? $settings['seo_meta_description'] : $settings['hero_subtitle'];
@@ -144,7 +141,7 @@ class PublicLandingService
             'settings' => $settings,
             'seo' => [
                 'title' => $seoTitle,
-                'description' => Str::limit(trim((string) preg_replace('/\s+/', ' ', strip_tags($seoDescription))), 155),
+                'description' => $this->formatSeoDescription($seoDescription, 155),
                 'canonical' => route('home'),
                 'og_image' => $ogImageUrl ?? '',
                 'og_image_alt' => $seoTitle,
@@ -155,6 +152,8 @@ class PublicLandingService
                 'subtitle' => $settings['hero_subtitle'],
                 'cta_primary_label' => $settings['hero_cta_primary_label'],
                 'cta_secondary_label' => $settings['hero_cta_secondary_label'],
+                'cta_primary_href' => $galleryArchiveHref,
+                'cta_secondary_href' => $videoPageHref,
                 'images' => $heroImages,
             ],
             'stats' => $stats,
@@ -175,6 +174,7 @@ class PublicLandingService
                 'handle' => $settings['instagram_handle'],
                 'url' => $instagramUrl,
                 'profile_href' => $instagramProfileHref,
+                'page_href' => $instagramPageHref,
                 'title' => $settings['instagram_section_title'],
                 'description' => $settings['instagram_section_description'],
                 'highlights' => $instagramHighlights,
@@ -186,6 +186,7 @@ class PublicLandingService
             'video' => [
                 'title' => $settings['video_section_title'],
                 'subtitle' => $settings['video_section_subtitle'],
+                'page_href' => $videoPageHref,
                 'featured' => $featuredVideo,
                 'others' => $otherVideos,
                 'categories' => $videoCategories,
@@ -197,9 +198,12 @@ class PublicLandingService
             'about' => [
                 'title' => $settings['about_title'],
                 'paragraphs' => $aboutParagraphs,
+                'summary_paragraphs' => $aboutSummaryParagraphs,
+                'has_more_narrative' => count($aboutParagraphs) > count($aboutSummaryParagraphs),
                 'credit' => $settings['about_credit'],
                 'publication_notice' => $settings['about_publication_notice'],
                 'image_url' => $this->resolveMediaUrl($settings['about_image_path'] ?? null),
+                'page_href' => $aboutPageHref,
             ],
         ];
     }
@@ -278,7 +282,7 @@ class PublicLandingService
      */
     public function getPublishedStats(?array $settings = null): array
     {
-        $resolvedSettings = $settings ?? $this->resolveSettings();
+        $resolvedSettings = $settings ?? $this->resolvePublicSettings($this->siteSettingService, self::REQUIRED_TEXT_KEYS);
         $mode = strtolower(trim($resolvedSettings['stats_mode'] ?? 'auto')) === 'manual' ? 'manual' : 'auto';
 
         if ($mode === 'manual') {
@@ -429,33 +433,39 @@ class PublicLandingService
     }
 
     /**
-     * Gabungkan nilai cache site_settings dengan default resmi SiteSettingSeeder.
+     * Ringkas narasi Tentang Website di Beranda maksimal 2 paragraf pembuka agar tetap ringkas
+     * dan mendorong pengunjung membaca selengkapnya di halaman dedikasi /tentang.
      *
-     * @return array<string, string>
+     * @param  list<string>  $paragraphs
+     * @return list<string>
      */
-    private function resolveSettings(): array
+    private function summarizeAboutParagraphs(array $paragraphs): array
     {
-        $defaults = SiteSettingSeeder::defaults();
-        $stored = $this->siteSettingService->allCached();
-        $resolved = [];
-
-        foreach ($defaults as $key => $config) {
-            $defaultVal = $config['value'] !== null ? (string) $config['value'] : '';
-
-            if (array_key_exists($key, $stored)) {
-                $candidate = $stored[$key] !== null ? trim((string) $stored[$key]) : '';
-
-                if ($candidate === '' && in_array($key, self::REQUIRED_TEXT_KEYS, true)) {
-                    $resolved[$key] = $defaultVal;
-                } else {
-                    $resolved[$key] = $candidate;
-                }
-            } else {
-                $resolved[$key] = $defaultVal;
-            }
+        if ($paragraphs === []) {
+            return [];
         }
 
-        return $resolved;
+        $selected = array_slice($paragraphs, 0, 2);
+        $maxTotalChars = 460;
+        $accumulated = 0;
+        $summary = [];
+
+        foreach ($selected as $paragraph) {
+            $remaining = $maxTotalChars - $accumulated;
+            if ($remaining <= 60) {
+                break;
+            }
+
+            if (mb_strlen($paragraph) > $remaining) {
+                $summary[] = Str::limit($paragraph, $remaining);
+                break;
+            }
+
+            $summary[] = $paragraph;
+            $accumulated += mb_strlen($paragraph);
+        }
+
+        return $summary;
     }
 
     /**
@@ -539,34 +549,6 @@ class PublicLandingService
         }
 
         return $categories;
-    }
-
-    private function resolveMediaUrl(?string $path): ?string
-    {
-        if (! is_string($path)) {
-            return null;
-        }
-
-        $trimmed = trim($path);
-        if ($trimmed === '') {
-            return null;
-        }
-
-        if (Str::startsWith($trimmed, ['http://', 'https://'])) {
-            return $trimmed;
-        }
-
-        return Storage::disk((string) config('media.disk', 'public'))->url(ltrim($trimmed, '/'));
-    }
-
-    private function resolveAbsoluteMediaUrl(?string $path): ?string
-    {
-        $url = $this->resolveMediaUrl($path);
-        if ($url === null) {
-            return null;
-        }
-
-        return Str::startsWith($url, ['http://', 'https://']) ? $url : url($url);
     }
 
     private function resolveGalleryArchiveUrl(?string $categorySlug = null): string

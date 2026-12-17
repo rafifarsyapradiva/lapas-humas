@@ -85,8 +85,8 @@ class PublicLandingPageTest extends TestCase
         ]);
         Photo::factory()->count(2)->create(['album_id' => $album2->id]);
 
-        // 11 highlight publik -> hanya maksimal 9 yang boleh tampil di landing page.
-        for ($i = 1; $i <= 11; $i++) {
+        // 9 highlight publik -> ringkasan Beranda menampilkan maksimal 6 sorotan terbaru.
+        for ($i = 1; $i <= 9; $i++) {
             InstagramHighlight::factory()->published()->create([
                 'post_url' => "https://www.instagram.com/p/LPP_PUB_{$i}/",
                 'post_type' => $i % 3 === 0 ? InstagramPostType::Reels : ($i % 2 === 0 ? InstagramPostType::Carousel : InstagramPostType::Post),
@@ -146,10 +146,12 @@ class PublicLandingPageTest extends TestCase
         $response->assertSee('id="video"', false);
         $response->assertSee('id="tentang"', false);
 
-        // Section 2 (Hero 3-photo collage + LCP attributes)
+        // Section 2 (Hero 3-photo collage + LCP attributes + CTA menuju /galeri & /video)
         $response->assertSee('Arsip Visual Kegiatan Lapas Perempuan Semarang 2026');
         $response->assertSee('Jelajahi Album Foto');
         $response->assertSee('Putar Karya Video');
+        $response->assertSee('href="'.route('gallery.index').'"', false);
+        $response->assertSee('href="'.route('video.index').'"', false);
         $response->assertSee('fetchpriority="high"', false);
         $heroUrl = Storage::disk((string) config('media.disk', 'public'))->url('settings/hero/utama.webp');
         $response->assertSee($heroUrl, false);
@@ -159,24 +161,26 @@ class PublicLandingPageTest extends TestCase
         $response->assertSee('Foto Terpublikasi');
         $response->assertSee('Karya Video');
 
-        // Section 4 (Album & kategori + format tanggal Indonesia)
+        // Section 4 (Album & kategori + format tanggal Indonesia + CTA /galeri)
         $response->assertSee('Galeri Kegiatan Terkurasi');
         $response->assertSee('Pelatihan Batik Pesisir Warga Binaan');
         $response->assertSee('17 Desember 2026');
         $response->assertSee('4 foto');
         $response->assertSee('Monitoring Layanan Publik Kanwil Jateng');
         $response->assertSee('/galeri/pelatihan-batik-pesisir', false);
-        $response->assertSee('Lihat Semua Arsip Foto');
+        $response->assertSee('Lihat Semua Foto Acara');
 
-        // Section 5 (Highlight IG maks. 9 item)
+        // Section 5 (Ringkasan Highlight IG maks. 6 item + CTA /instagram)
         $response->assertSee('Sorotan Kanal Instagram');
         $response->assertSee('Caption sorotan publik ke-1 kegiatan pembinaan.');
-        $response->assertSee('Caption sorotan publik ke-9 kegiatan pembinaan.');
-        $response->assertDontSee('Caption sorotan publik ke-10 kegiatan pembinaan.');
-        $response->assertDontSee('Caption sorotan publik ke-11 kegiatan pembinaan.');
+        $response->assertSee('Caption sorotan publik ke-6 kegiatan pembinaan.');
+        $response->assertDontSee('Caption sorotan publik ke-7 kegiatan pembinaan.');
+        $response->assertDontSee('Caption sorotan publik ke-9 kegiatan pembinaan.');
         $response->assertSee('Lihat di Instagram');
+        $response->assertSee('Lihat Semua Highlight Instagram');
+        $response->assertSee('href="'.route('instagram.index').'"', false);
 
-        // Section 6 (Featured Video + Video Lainnya + Filter + ZERO <iframe> di HTML awal)
+        // Section 6 (Featured Video + Video Lainnya + Filter + ZERO <iframe> di HTML awal + CTA /video)
         $response->assertSee('Etalase Karya Audio Visual');
         $response->assertSee($featuredVideo->title);
         $response->assertSee('Videografer · Editor · Colorist');
@@ -185,14 +189,17 @@ class PublicLandingPageTest extends TestCase
         $response->assertSee($otherVideo2->title);
         $response->assertSee('Dokumenter');
         $response->assertSee('Aftermovie');
+        $response->assertSee('Lihat Semua Video Karya');
         $response->assertDontSee('<iframe', false);
 
-        // Section 7 (Tentang & Catatan Etika Publikasi)
+        // Section 7 (Ringkasan Tentang & Catatan Etika Publikasi + CTA /tentang)
         $response->assertSee('Tentang Etalase Dokumentasi Publik');
         $response->assertSee('Paragraf pertama tentang tujuan portal.');
         $response->assertSee('Paragraf kedua mengenai transparansi visual.');
         $response->assertSee('Disusun oleh Tim Humas &amp; Dokumentasi LPP Semarang', false);
         $response->assertSee('Seluruh foto dan video telah diverifikasi izin publikasinya sesuai etika pemasyarakatan.');
+        $response->assertSee('Selengkapnya Tentang Portal &amp; Etika Publikasi', false);
+        $response->assertSee('href="'.route('about.index').'"', false);
 
         // Bundle publik wajib bersih dari Chart.js / skrip admin
         $response->assertDontSee('admin-charts', false);

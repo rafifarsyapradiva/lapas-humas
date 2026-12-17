@@ -260,7 +260,7 @@
                                 :value="$settings['hero_cta_primary_label'] ?? ''"
                                 maxlength="60"
                                 placeholder="Lihat Dokumentasi Foto"
-                                hint="Mengarah ke section Dokumentasi Foto Acara."
+                                hint="Mengarah ke halaman Foto Acara (/galeri)."
                                 :required="true"
                             />
 
@@ -270,7 +270,7 @@
                                 :value="$settings['hero_cta_secondary_label'] ?? ''"
                                 maxlength="60"
                                 placeholder="Tonton Galeri Video"
-                                hint="Mengarah ke section Galeri Video Karya."
+                                hint="Mengarah ke halaman Galeri Video (/video)."
                                 :required="true"
                             />
                         </div>
@@ -328,7 +328,7 @@
                             Tajuk Section Galeri &amp; Video
                         </h3>
                         <p class="text-[14px] text-ink-muted leading-relaxed">
-                            Atur judul dan keterangan singkat section Dokumentasi Foto Acara dan Galeri Video Karya agar 100% bebas teks statis.
+                            Atur judul dan keterangan singkat Dokumentasi Foto Acara dan Galeri Video Karya. Tampil pada ringkasan Beranda sekaligus menjadi tajuk utama halaman dedikasi <code class="font-mono text-[12px]">/galeri</code> dan <code class="font-mono text-[12px]">/video</code>.
                         </p>
                     </div>
 
@@ -388,7 +388,7 @@
                             Mode Pita Statistik
                         </h2>
                         <p class="text-[14px] text-ink-muted leading-relaxed">
-                            Pilih apakah angka statistik pada halaman utama dihitung otomatis dari konten terpublikasi di database, atau memakai nilai override manual.
+                            Pilih apakah angka statistik pada Beranda dan halaman Tentang (<code class="font-mono text-[12px]">/tentang</code>) dihitung otomatis dari konten terpublikasi di database, atau memakai nilai override manual.
                         </p>
                     </div>
 
@@ -570,8 +570,21 @@
                             Tentang Portal &amp; Etika Publikasi
                         </h2>
                         <p class="text-[14px] text-ink-muted leading-relaxed">
-                            Jelaskan tujuan portal dokumentasi, kredit pengelola/kreator, serta pernyataan resmi status situs dan etika publikasi di lingkungan lembaga pemasyarakatan (PRD Bagian 9).
+                            Jelaskan tujuan portal dokumentasi, kredit pengelola/kreator, serta pernyataan resmi status situs dan etika publikasi (PRD Bagian 9). Tampil ringkas di Beranda dan lengkap pada halaman dedikasi <code class="font-mono text-[12px]">/tentang</code>.
                         </p>
+                        <div class="pt-1">
+                            <a
+                                href="{{ route('about.index') }}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="editorial-link inline-flex items-center gap-1.5 text-[13px] font-medium text-navy-900 hover:text-navy-700"
+                            >
+                                <span>Lihat Halaman Tentang Publik</span>
+                                <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M9 7h8v8"/>
+                                </svg>
+                            </a>
+                        </div>
                     </div>
 
                     <div class="lg:col-span-8 rounded-lg border border-hairline bg-surface p-5 sm:p-6 space-y-5">
@@ -615,7 +628,7 @@
                                 'name' => 'about_image',
                                 'removeField' => 'remove_about_image',
                                 'label' => 'Foto / Ilustrasi Bagian Tentang (Opsional)',
-                                'hint' => 'Ditampilkan berdampingan dengan narasi Tentang di halaman utama.',
+                                'hint' => 'Ditampilkan berdampingan dengan narasi Tentang di Beranda dan halaman /tentang.',
                                 'currentUrl' => $imageUrls['about_image'] ?? null,
                                 'aspectClass' => 'aspect-editorial-card',
                                 'maxUploadKb' => $maxUploadKb,
@@ -644,7 +657,7 @@
                             Kanal Instagram Resmi
                         </h2>
                         <p class="text-[14px] text-ink-muted leading-relaxed">
-                            Digunakan pada tombol <strong>Ikuti Instagram</strong> di header, section Highlight Instagram, serta atribusi resmi di footer.
+                            Digunakan pada tombol <strong>Ikuti Instagram</strong> di header, ringkasan Beranda, halaman dedikasi <code class="font-mono text-[12px]">/instagram</code>, blok kanal resmi <code class="font-mono text-[12px]">/tentang</code>, serta atribusi resmi di footer.
                         </p>
                     </div>
 
@@ -696,7 +709,7 @@
                             Kontak Admin &amp; Footer
                         </h3>
                         <p class="text-[14px] text-ink-muted leading-relaxed">
-                            Menyediakan jalur pertanyaan dokumentasi bagi publik/media serta baris hak cipta dan disclaimer ringkas di bagian bawah website.
+                            Menyediakan jalur pertanyaan dokumentasi bagi publik/media pada Footer serta blok Kanal Resmi &amp; Kontak di halaman <code class="font-mono text-[12px]">/tentang</code>, lengkap dengan hak cipta dan disclaimer.
                         </p>
                     </div>
 

@@ -1,7 +1,16 @@
+@php
+    $resolvedItemLabel = is_string($itemLabel ?? null) && trim($itemLabel) !== ''
+        ? trim($itemLabel)
+        : 'album';
+    $resolvedAriaLabel = is_string($ariaLabel ?? null) && trim($ariaLabel) !== ''
+        ? trim($ariaLabel)
+        : 'Navigasi halaman arsip galeri';
+@endphp
+
 @if ($paginator->hasPages())
     <nav
         role="navigation"
-        aria-label="Navigasi halaman arsip galeri"
+        aria-label="{{ $resolvedAriaLabel }}"
         class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-8 border-t border-hairline"
     >
         {{-- Ringkasan Jumlah Item --}}
@@ -10,7 +19,7 @@
             <span class="font-medium text-navy-900">{{ $paginator->firstItem() }}</span>–<span class="font-medium text-navy-900">{{ $paginator->lastItem() }}</span>
             dari
             <span class="font-medium text-navy-900">{{ $paginator->total() }}</span>
-            album
+            {{ $resolvedItemLabel }}
         </p>
 
         {{-- Navigasi Ringkas Mobile (< 640px) --}}

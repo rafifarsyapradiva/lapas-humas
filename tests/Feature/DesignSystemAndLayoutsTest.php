@@ -63,11 +63,12 @@ class DesignSystemAndLayoutsTest extends TestCase
 
         $view->assertSee('property="og:image" content="'.$expectedOgImage.'"', false);
         $view->assertSee('href="#konten-utama"', false);
-        $view->assertSee('href="#beranda"', false);
-        $view->assertSee('href="#foto-acara"', false);
-        $view->assertSee('href="#instagram"', false);
-        $view->assertSee('href="#video"', false);
-        $view->assertSee('href="#tentang"', false);
+        $view->assertSee('href="'.route('home').'"', false);
+        $view->assertSee('href="'.route('gallery.index').'"', false);
+        $view->assertSee('href="'.route('instagram.index').'"', false);
+        $view->assertSee('href="'.route('video.index').'"', false);
+        $view->assertSee('href="'.route('about.index').'"', false);
+        $view->assertSee('aria-current="page"', false);
         $view->assertSee('Ikuti Instagram', false);
         $view->assertSee('target="_blank"', false);
         $view->assertSee('rel="noopener noreferrer"', false);
@@ -80,7 +81,7 @@ class DesignSystemAndLayoutsTest extends TestCase
         $view->assertDontSee('admin-charts', false);
     }
 
-    public function test_public_layout_uses_root_anchor_urls_on_gallery_route_and_safe_fallbacks_when_settings_empty(): void
+    public function test_public_layout_uses_dedicated_page_routes_on_gallery_route_and_safe_fallbacks_when_settings_empty(): void
     {
         SiteSetting::query()->delete();
         app(SiteSettingService::class)->clearCache();
@@ -95,11 +96,11 @@ class DesignSystemAndLayoutsTest extends TestCase
         BLADE);
 
         $view->assertSee('Portal Dokumentasi Lapas Perempuan Semarang', false);
-        $view->assertSee('href="http://localhost/#beranda"', false);
-        $view->assertSee('href="http://localhost/#foto-acara"', false);
-        $view->assertSee('href="http://localhost/#instagram"', false);
-        $view->assertSee('href="http://localhost/#video"', false);
-        $view->assertSee('href="http://localhost/#tentang"', false);
+        $view->assertSee('href="'.route('home').'"', false);
+        $view->assertSee('href="'.route('gallery.index').'"', false);
+        $view->assertSee('href="'.route('instagram.index').'"', false);
+        $view->assertSee('href="'.route('video.index').'"', false);
+        $view->assertSee('href="'.route('about.index').'"', false);
         $view->assertSee('aria-current="page"', false);
         $view->assertSee('@lapasperempuansemarang', false);
     }

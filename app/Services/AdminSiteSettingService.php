@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Http\Controllers\Public\SitemapController;
 use App\Models\Album;
 use App\Models\Photo;
 use App\Models\Video;
@@ -266,6 +267,7 @@ class AdminSiteSettingService
         }
 
         $this->siteSettingService->clearCache();
+        SitemapController::clearCache();
     }
 
     /**
@@ -289,6 +291,7 @@ class AdminSiteSettingService
 
         $this->siteSettingService->setMany($payload);
         $this->siteSettingService->clearCache();
+        SitemapController::clearCache();
     }
 
     private function resolveImageUrl(?string $path): ?string

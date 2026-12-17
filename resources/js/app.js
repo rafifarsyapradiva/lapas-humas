@@ -10,40 +10,16 @@ const FOCUSABLE_SELECTOR = [
 ].join(', ');
 
 /**
- * Sticky Public Navigation mobile drawer & in-page anchor active state controller.
+ * Sticky Public Navigation responsive mobile drawer controller.
+ * Status aktif menu (`aria-current="page"`) kini ditentukan deterministik di sisi server per route.
  */
-const PUBLIC_HOME_ANCHORS = new Set(['#beranda', '#foto-acara', '#instagram', '#video', '#tentang']);
-
-Alpine.data('editorialPublicNav', (isHome = false) => ({
+Alpine.data('editorialPublicNav', () => ({
     mobileMenuOpen: false,
-    isHome: Boolean(isHome),
-    activeSection: '#beranda',
 
     init() {
-        this.syncHash();
-
         this.$watch('mobileMenuOpen', (isOpen) => {
             document.documentElement.classList.toggle('overflow-hidden', isOpen && window.innerWidth < 1024);
         });
-    },
-
-    syncHash() {
-        if (!this.isHome) {
-            return;
-        }
-
-        const hash = window.location.hash;
-        this.activeSection = PUBLIC_HOME_ANCHORS.has(hash) ? hash : '#beranda';
-    },
-
-    setActiveSection(href) {
-        if (!this.isHome || typeof href !== 'string') {
-            return;
-        }
-
-        if (PUBLIC_HOME_ANCHORS.has(href)) {
-            this.activeSection = href;
-        }
     },
 
     toggle() {

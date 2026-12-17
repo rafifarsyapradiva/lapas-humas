@@ -133,6 +133,9 @@ class Task09SeoSecurityPhase2Test extends TestCase
 
         $this->assertContains(route('home'), $locs);
         $this->assertContains(route('gallery.index'), $locs);
+        $this->assertContains(route('instagram.index'), $locs);
+        $this->assertContains(route('video.index'), $locs);
+        $this->assertContains(route('about.index'), $locs);
         $this->assertContains(route('gallery.show', ['slug' => $publishedAlbum->slug]), $locs);
         $this->assertNotContains(route('gallery.show', ['slug' => 'album-draft-rahasia']), $locs);
         $this->assertNotContains(route('gallery.show', ['slug' => 'album-belum-izin-sitemap']), $locs);

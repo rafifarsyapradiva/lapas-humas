@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\PublishStatus;
+use App\Http\Controllers\Public\SitemapController;
 use App\Services\PublicLandingService;
 use App\Services\VideoEmbedService;
 use Database\Factories\VideoFactory;
@@ -55,6 +56,7 @@ class Video extends Model
     {
         $invalidate = static function (): void {
             PublicLandingService::clearStatsCache();
+            SitemapController::clearCache();
         };
 
         static::saved($invalidate);

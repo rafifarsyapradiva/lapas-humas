@@ -6,6 +6,9 @@ namespace App\Http\Controllers\Public;
 
 use App\Http\Controllers\Controller;
 use App\Models\Album;
+use App\Models\InstagramHighlight;
+use App\Models\SiteSetting;
+use App\Models\Video;
 use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
@@ -25,7 +28,8 @@ class SitemapController extends Controller
     }
 
     /**
-     * Hasilkan XML sitemap dinamis untuk /, /galeri, dan seluruh /galeri/{slug} yang published & cleared.
+     * Hasilkan XML sitemap dinamis untuk /, /galeri, /instagram, /video, /tentang,
+     * dan seluruh /galeri/{slug} yang published & cleared.
      */
     public function __invoke(): Response
     {
@@ -49,14 +53,44 @@ class SitemapController extends Controller
             ->ordered()
             ->get(['slug', 'event_date', 'updated_at']);
 
-        /** @var Carbon|null $latestLastMod */
-        $latestLastMod = $albums
+        /** @var Carbon|null $latestAlbumLastMod */
+        $latestAlbumLastMod = $albums
             ->map(static fn (Album $album): ?Carbon => $album->updated_at ?? $album->event_date)
             ->filter()
             ->sortDesc()
             ->first();
 
-        $rootLastMod = ($latestLastMod ?? now())->toAtomString();
+        $latestInstagramRaw = InstagramHighlight::query()->published()->max('updated_at');
+        $latestInstagramLastMod = is_string($latestInstagramRaw) && $latestInstagramRaw !== ''
+            ? Carbon::parse($latestInstagramRaw)
+            : null;
+
+        $latestVideoRaw = Video::query()->published()->max('updated_at');
+        $latestVideoLastMod = is_string($latestVideoRaw) && $latestVideoRaw !== ''
+            ? Carbon::parse($latestVideoRaw)
+            : null;
+
+        $latestAboutRaw = SiteSetting::query()
+            ->whereIn('group', ['about', 'contact', 'stats'])
+            ->max('updated_at');
+        $latestAboutLastMod = is_string($latestAboutRaw) && $latestAboutRaw !== ''
+            ? Carbon::parse($latestAboutRaw)
+            : null;
+
+        /** @var Carbon|null $overallLatest */
+        $overallLatest = collect([
+            $latestAlbumLastMod,
+            $latestInstagramLastMod,
+            $latestVideoLastMod,
+            $latestAboutLastMod,
+        ])->filter()->sortDesc()->first();
+
+        $fallbackNow = now();
+        $rootLastMod = ($overallLatest ?? $fallbackNow)->toAtomString();
+        $galleryLastMod = ($latestAlbumLastMod ?? $overallLatest ?? $fallbackNow)->toAtomString();
+        $instagramLastMod = ($latestInstagramLastMod ?? $overallLatest ?? $fallbackNow)->toAtomString();
+        $videoLastMod = ($latestVideoLastMod ?? $overallLatest ?? $fallbackNow)->toAtomString();
+        $aboutLastMod = ($latestAboutLastMod ?? $overallLatest ?? $fallbackNow)->toAtomString();
 
         $urls = [
             [
@@ -67,9 +101,27 @@ class SitemapController extends Controller
             ],
             [
                 'loc' => route('gallery.index'),
-                'lastmod' => $rootLastMod,
+                'lastmod' => $galleryLastMod,
                 'changefreq' => 'daily',
                 'priority' => '0.9',
+            ],
+            [
+                'loc' => route('instagram.index'),
+                'lastmod' => $instagramLastMod,
+                'changefreq' => 'daily',
+                'priority' => '0.8',
+            ],
+            [
+                'loc' => route('video.index'),
+                'lastmod' => $videoLastMod,
+                'changefreq' => 'weekly',
+                'priority' => '0.8',
+            ],
+            [
+                'loc' => route('about.index'),
+                'lastmod' => $aboutLastMod,
+                'changefreq' => 'monthly',
+                'priority' => '0.7',
             ],
         ];
 

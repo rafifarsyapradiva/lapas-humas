@@ -1,0 +1,131 @@
+{{--
+    Kartu video karya publik (16:9 Facade trigger membuka Modal Cinema pada parent Alpine `editorialVideoGallery`).
+    Mendukung `clientFilter` opsional untuk tab instan di Beranda maupun mode SSR penuh di /video.
+--}}
+@props([
+    'video',
+    'headingLevel' => 'h3',
+    'clientFilter' => false,
+])
+
+@php
+    $headingTag = in_array($headingLevel, ['h2', 'h3', 'h4'], true) ? $headingLevel : 'h3';
+    $useClientFilter = filter_var($clientFilter, FILTER_VALIDATE_BOOLEAN);
+    $itemCategoryLabel = trim((string) ($video->category_label ?? ''));
+    $itemDuration = trim((string) ($video->duration ?? ''));
+    $itemCreatorRole = trim((string) ($video->creator_role ?? ''));
+    $itemSynopsis = trim((string) ($video->synopsis ?? ''));
+    $itemPlayable = $video->autoplay_embed_src !== null;
+@endphp
+
+<article
+    @if ($useClientFilter) x-show="matchesCategory(@js($itemCategoryLabel))" @endif
+    {{ $attributes->merge(['class' => 'editorial-card group flex flex-col rounded-lg border border-hairline bg-surface overflow-hidden']) }}
+>
+    <div class="aspect-video-stage editorial-zoom bg-navy-950 relative">
+        @if ($itemPlayable)
+            <button
+                type="button"
+                @click="openVideoById({{ $video->id }}, $event.currentTarget)"
+                aria-label="Putar video: {{ $video->title }}"
+                class="group/vbtn relative block h-full w-full text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-light focus-visible:ring-inset"
+            >
+                @if ($video->thumbnail_url !== null)
+                    <img
+                        src="{{ $video->thumbnail_url }}"
+                        alt="{{ $video->title }}"
+                        width="1280"
+                        height="720"
+                        loading="lazy"
+                        decoding="async"
+                        class="h-full w-full object-cover"
+                    >
+                @else
+                    <div class="h-full w-full bg-navy-900" aria-hidden="true"></div>
+                @endif
+
+                <span class="absolute inset-0 bg-navy-950/35 group-hover/vbtn:bg-navy-950/20 transition-colors duration-150" aria-hidden="true"></span>
+
+                <span class="absolute inset-0 flex items-center justify-center" aria-hidden="true">
+                    <span class="inline-flex h-13 w-13 items-center justify-center rounded-full bg-surface/95 text-navy-900 border border-white/70 shadow-md transition-transform duration-150 group-hover/vbtn:scale-105">
+                        <svg class="h-5 w-5 translate-x-0.5" viewBox="0 0 24 24" fill="currentColor">
+                            <polygon points="6 4 20 12 6 20 6 4"/>
+                        </svg>
+                    </span>
+                </span>
+
+                @if ($itemDuration !== '')
+                    <span class="absolute bottom-2.5 right-2.5 rounded bg-navy-950/85 px-2 py-0.5 text-[12px] font-medium text-white tabular-nums">
+                        {{ $itemDuration }}
+                    </span>
+                @endif
+            </button>
+        @else
+            <div class="h-full w-full flex items-center justify-center bg-navy-900 text-white/70 text-[13px]">
+                Video tidak tersedia
+            </div>
+        @endif
+    </div>
+
+    <div class="p-5 flex-1 flex flex-col">
+        <div class="flex items-center justify-between gap-2 text-[13px]">
+            @if ($itemCategoryLabel !== '')
+                <span class="inline-flex items-center rounded-full border border-navy-100 bg-navy-50 px-2.5 py-0.5 font-medium text-navy-800 truncate">
+                    {{ $itemCategoryLabel }}
+                </span>
+            @else
+                <span class="inline-flex items-center rounded-full border border-hairline bg-warm-stone px-2.5 py-0.5 font-medium text-ink-700">
+                    Video
+                </span>
+            @endif
+
+            @if ($video->created_at !== null)
+                <time
+                    datetime="{{ $video->created_at->format('Y-m-d') }}"
+                    class="text-ink-muted whitespace-nowrap"
+                >
+                    {{ $video->created_at->translatedFormat('d F Y') }}
+                </time>
+            @endif
+        </div>
+
+        <{{ $headingTag }} class="mt-3 font-editorial text-[20px] leading-[1.3] font-normal text-navy-900 group-hover:text-navy-700 transition-colors duration-150">
+            @if ($itemPlayable)
+                <button
+                    type="button"
+                    @click="openVideoById({{ $video->id }}, $event.currentTarget)"
+                    class="text-left cursor-pointer hover:text-navy-700 focus-visible:outline-none focus-visible:underline"
+                >
+                    {{ $video->title }}
+                </button>
+            @else
+                {{ $video->title }}
+            @endif
+        </{{ $headingTag }}>
+
+        @if ($itemSynopsis !== '')
+            <p class="mt-2 mb-4 text-[14px] leading-relaxed text-ink-muted line-clamp-2">
+                {{ $itemSynopsis }}
+            </p>
+        @endif
+
+        <div class="mt-auto pt-4 border-t border-hairline/70 flex items-center justify-between gap-3 text-[13px]">
+            <span class="text-ink-muted truncate">
+                {{ $itemCreatorRole !== '' ? $itemCreatorRole : ($video->provider_label ?? 'Karya Video') }}
+            </span>
+
+            @if ($itemPlayable)
+                <button
+                    type="button"
+                    @click="openVideoById({{ $video->id }}, $event.currentTarget)"
+                    class="editorial-link inline-flex items-center gap-1 min-h-[44px] py-1 font-medium text-navy-900 whitespace-nowrap cursor-pointer shrink-0"
+                >
+                    <span>Tonton</span>
+                    <svg class="editorial-arrow h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6"/>
+                    </svg>
+                </button>
+            @endif
+        </div>
+    </div>
+</article>

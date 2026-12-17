@@ -4,6 +4,19 @@
 @section('page_subtitle', 'Kurasi unggahan @lapasperempuansemarang dengan thumbnail lokal WebP agar grid publik selalu stabil.')
 
 @section('header_actions')
+    <x-button
+        variant="outline"
+        size="sm"
+        :href="route('instagram.index')"
+        target="_blank"
+        rel="noopener noreferrer"
+    >
+        <span>Lihat Halaman Publik</span>
+        <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M9 7h8v8"/>
+        </svg>
+    </x-button>
+
     <x-button variant="primary" size="sm" :href="route('admin.instagram.create')">
         + Tambah Highlight IG
     </x-button>

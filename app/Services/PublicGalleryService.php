@@ -7,13 +7,13 @@ namespace App\Services;
 use App\Models\Album;
 use App\Models\Category;
 use App\Models\Photo;
-use Database\Seeders\SiteSettingSeeder;
+use App\Services\Concerns\ResolvesPublicSettings;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class PublicGalleryService
 {
+    use ResolvesPublicSettings;
     public const PER_PAGE = 12;
 
     public const RELATED_ALBUMS_LIMIT = 3;
@@ -45,7 +45,7 @@ class PublicGalleryService
      */
     public function getArchiveData(array $rawFilters): array
     {
-        $settings = $this->resolveSettings();
+        $settings = $this->resolvePublicSettings($this->siteSettingService, self::REQUIRED_TEXT_KEYS);
 
         $rawCategory = is_string($rawFilters['kategori'] ?? null)
             ? strtolower(trim($rawFilters['kategori']))
@@ -93,8 +93,7 @@ class PublicGalleryService
 
             if ($keyword !== '') {
                 // Gunakan ESCAPE '!' (ANSI SQL) agar escape wildcard % dan _ konsisten di MySQL & SQLite.
-                $escaped = str_replace(['!', '%', '_'], ['!!', '!%', '!_'], $keyword);
-                $pattern = '%'.$escaped.'%';
+                $pattern = '%'.$this->escapeLikeKeyword($keyword).'%';
 
                 $albumsQuery->where(static function (Builder $subQuery) use ($pattern): void {
                     $subQuery
@@ -159,7 +158,7 @@ class PublicGalleryService
      */
     public function getAlbumDetailData(string $slug): array
     {
-        $settings = $this->resolveSettings();
+        $settings = $this->resolvePublicSettings($this->siteSettingService, self::REQUIRED_TEXT_KEYS);
 
         $album = Album::query()
             ->published()
@@ -205,15 +204,7 @@ class PublicGalleryService
             ->get();
 
         $descriptionText = trim((string) ($album->description ?? ''));
-        $descriptionParagraphs = $descriptionText !== ''
-            ? array_values(array_filter(
-                array_map(
-                    static fn (string $line): string => trim($line),
-                    preg_split('/\R+/', $descriptionText) ?: []
-                ),
-                static fn (string $line): bool => $line !== ''
-            ))
-            : [];
+        $descriptionParagraphs = $this->splitParagraphs($descriptionText);
 
         $siteName = $settings['site_name'];
         $canonicalUrl = route('gallery.show', ['slug' => $album->slug]);
@@ -323,69 +314,5 @@ class PublicGalleryService
             : $settings['seo_meta_description'];
 
         return Str::limit(trim((string) preg_replace('/\s+/', ' ', strip_tags($fallback))), 152);
-    }
-
-    /**
-     * Gabungkan site_settings ter-cache dengan nilai default resmi SiteSettingSeeder.
-     *
-     * @return array<string, string>
-     */
-    private function resolveSettings(): array
-    {
-        $defaults = SiteSettingSeeder::defaults();
-        $stored = $this->siteSettingService->allCached();
-        $resolved = [];
-
-        foreach ($defaults as $key => $config) {
-            $defaultVal = $config['value'] !== null ? (string) $config['value'] : '';
-
-            if (array_key_exists($key, $stored)) {
-                $candidate = $stored[$key] !== null ? trim((string) $stored[$key]) : '';
-
-                if ($candidate === '' && in_array($key, self::REQUIRED_TEXT_KEYS, true)) {
-                    $resolved[$key] = $defaultVal;
-                } else {
-                    $resolved[$key] = $candidate;
-                }
-            } else {
-                $resolved[$key] = $defaultVal;
-            }
-        }
-
-        return $resolved;
-    }
-
-    private function resolveAbsoluteMediaUrl(?string $path): ?string
-    {
-        if (! is_string($path)) {
-            return null;
-        }
-
-        $trimmed = trim($path);
-        if ($trimmed === '') {
-            return null;
-        }
-
-        if (Str::startsWith($trimmed, ['http://', 'https://'])) {
-            return $trimmed;
-        }
-
-        $diskUrl = Storage::disk((string) config('media.disk', 'public'))->url(ltrim($trimmed, '/'));
-
-        return $this->toAbsoluteUrl($diskUrl);
-    }
-
-    private function toAbsoluteUrl(?string $url): ?string
-    {
-        if (! is_string($url)) {
-            return null;
-        }
-
-        $trimmed = trim($url);
-        if ($trimmed === '') {
-            return null;
-        }
-
-        return Str::startsWith($trimmed, ['http://', 'https://']) ? $trimmed : url($trimmed);
     }
 }

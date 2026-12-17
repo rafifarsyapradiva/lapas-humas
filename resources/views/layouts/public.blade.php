@@ -79,38 +79,45 @@
         $footerCopyright = '© ' . now()->year . ' ' . $siteName;
     }
 
-    $isHome = request()->is('/');
-    $isGallery = request()->is('galeri') || request()->is('galeri/*');
+    $isHome = request()->routeIs('home') || request()->is('/');
+    $isGallery = request()->routeIs('gallery.*') || request()->is('galeri') || request()->is('galeri/*');
+    $isInstagram = request()->routeIs('instagram.*') || request()->is('instagram') || request()->is('instagram/*');
+    $isVideo = request()->routeIs('video.*') || request()->is('video') || request()->is('video/*');
+    $isAbout = request()->routeIs('about.*') || request()->is('tentang') || request()->is('tentang/*');
+
+    $homeHref = Route::has('home') ? route('home') : url('/');
+    $galleryHref = Route::has('gallery.index') ? route('gallery.index') : url('/galeri');
+    $instagramPageHref = Route::has('instagram.index') ? route('instagram.index') : url('/instagram');
+    $videoPageHref = Route::has('video.index') ? route('video.index') : url('/video');
+    $aboutPageHref = Route::has('about.index') ? route('about.index') : url('/tentang');
 
     $navItems = [
         [
             'label' => 'Beranda',
-            'href' => $isHome ? '#beranda' : url('/#beranda'),
+            'href' => $homeHref,
             'active' => $isHome,
         ],
         [
             'label' => 'Foto Acara',
-            'href' => $isHome ? '#foto-acara' : url('/#foto-acara'),
+            'href' => $galleryHref,
             'active' => $isGallery,
         ],
         [
             'label' => 'Instagram',
-            'href' => $isHome ? '#instagram' : url('/#instagram'),
-            'active' => false,
+            'href' => $instagramPageHref,
+            'active' => $isInstagram,
         ],
         [
             'label' => 'Video',
-            'href' => $isHome ? '#video' : url('/#video'),
-            'active' => false,
+            'href' => $videoPageHref,
+            'active' => $isVideo,
         ],
         [
             'label' => 'Tentang',
-            'href' => $isHome ? '#tentang' : url('/#tentang'),
-            'active' => false,
+            'href' => $aboutPageHref,
+            'active' => $isAbout,
         ],
     ];
-
-    $galleryArchiveHref = Route::has('gallery.index') ? route('gallery.index') : url('/galeri');
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -180,16 +187,15 @@
 
     {{-- Sticky Public Navigation Bar (Flat opaque ground, 1px hairline border) --}}
     <header
-        x-data="editorialPublicNav(@js($isHome))"
+        x-data="editorialPublicNav()"
         @keydown.escape.window="close(true)"
         @resize.window="handleResize()"
-        @hashchange.window="syncHash()"
         class="sticky top-0 z-40 w-full bg-surface border-b border-hairline"
     >
         <div class="editorial-wrap h-[72px] flex items-center justify-between gap-4">
             {{-- Site Identity --}}
             <a
-                href="{{ url('/') }}"
+                href="{{ $homeHref }}"
                 class="group inline-flex items-center gap-3 min-w-0 max-w-[250px] sm:max-w-[340px] lg:max-w-[280px] xl:max-w-[460px] rounded-sm"
             >
                 <span
@@ -220,11 +226,6 @@
                     <a
                         href="{{ $item['href'] }}"
                         @if ($item['active']) aria-current="page" @endif
-                        @if ($isHome)
-                            @click="setActiveSection('{{ $item['href'] }}')"
-                            :aria-current="activeSection === '{{ $item['href'] }}' ? 'page' : false"
-                            :class="activeSection === '{{ $item['href'] }}' ? 'text-navy-900' : 'text-ink-700 hover:text-navy-900'"
-                        @endif
                         class="editorial-link whitespace-nowrap py-1 text-[15px] font-medium {{ $item['active'] ? 'text-navy-900' : 'text-ink-700 hover:text-navy-900' }}"
                     >
                         {{ $item['label'] }}
@@ -286,23 +287,12 @@
                         <li>
                             <a
                                 href="{{ $item['href'] }}"
-                                @click="setActiveSection('{{ $item['href'] }}'); close(false)"
+                                @click="close(false)"
                                 @if ($item['active']) aria-current="page" @endif
-                                @if ($isHome)
-                                    :aria-current="activeSection === '{{ $item['href'] }}' ? 'page' : false"
-                                    :class="activeSection === '{{ $item['href'] }}' ? 'text-navy-900' : 'text-ink-700 hover:text-navy-900'"
-                                @endif
                                 class="flex items-center justify-between min-h-[52px] text-[16px] font-medium {{ $item['active'] ? 'text-navy-900' : 'text-ink-700 hover:text-navy-900' }}"
                             >
                                 <span>{{ $item['label'] }}</span>
-                                @if ($isHome)
-                                    <span
-                                        x-show="activeSection === '{{ $item['href'] }}'"
-                                        @if (! $item['active']) x-cloak @endif
-                                        class="h-2 w-2 rounded-full bg-gold"
-                                        aria-hidden="true"
-                                    ></span>
-                                @elseif ($item['active'])
+                                @if ($item['active'])
                                     <span class="h-2 w-2 rounded-full bg-gold" aria-hidden="true"></span>
                                 @endif
                             </a>
@@ -381,20 +371,13 @@
                                 <li>
                                     <a
                                         href="{{ $item['href'] }}"
+                                        @if ($item['active']) aria-current="page" @endif
                                         class="editorial-link text-white/85 hover:text-white py-0.5"
                                     >
                                         {{ $item['label'] }}
                                     </a>
                                 </li>
                             @endforeach
-                            <li>
-                                <a
-                                    href="{{ $galleryArchiveHref }}"
-                                    class="editorial-link text-white/85 hover:text-white py-0.5"
-                                >
-                                    Arsip Galeri Foto
-                                </a>
-                            </li>
                         </ul>
                     </nav>
                 </div>
