@@ -59,6 +59,25 @@ class VideoEmbedService
     }
 
     /**
+     * Normalisasi URL embed YouTube/Vimeo dengan parameter autoplay=1
+     * khusus untuk Facade Video Player setelah tombol Play diklik pengunjung (FR-05).
+     */
+    public function autoplayEmbedUrl(?string $rawUrl): ?string
+    {
+        $youtubeId = $this->extractYoutubeId($rawUrl);
+        if ($youtubeId !== null) {
+            return "https://www.youtube-nocookie.com/embed/{$youtubeId}?rel=0&autoplay=1";
+        }
+
+        $vimeoId = $this->extractVimeoId($rawUrl);
+        if ($vimeoId !== null) {
+            return "https://player.vimeo.com/video/{$vimeoId}?autoplay=1";
+        }
+
+        return null;
+    }
+
+    /**
      * Inspeksi lengkap URL video tervalidasi beserta provider dan fallback thumbnail.
      *
      * @return array{

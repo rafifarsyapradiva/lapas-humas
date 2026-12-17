@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\PublishStatus;
+use App\Services\PublicLandingService;
 use Database\Factories\AlbumFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -47,6 +48,16 @@ class Album extends Model
             'is_cleared_for_public' => 'boolean',
             'views_count' => 'integer',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        $invalidate = static function (): void {
+            PublicLandingService::clearStatsCache();
+        };
+
+        static::saved($invalidate);
+        static::deleted($invalidate);
     }
 
     /**

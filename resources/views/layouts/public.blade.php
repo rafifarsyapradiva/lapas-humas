@@ -165,16 +165,17 @@
 
     {{-- Sticky Public Navigation Bar (Flat opaque ground, 1px hairline border) --}}
     <header
-        x-data="editorialPublicNav"
+        x-data="editorialPublicNav(@js($isHome))"
         @keydown.escape.window="close(true)"
         @resize.window="handleResize()"
+        @hashchange.window="syncHash()"
         class="sticky top-0 z-40 w-full bg-surface border-b border-hairline"
     >
         <div class="editorial-wrap h-[72px] flex items-center justify-between gap-4">
             {{-- Site Identity --}}
             <a
                 href="{{ url('/') }}"
-                class="group inline-flex items-center gap-3 min-w-0 max-w-[240px] sm:max-w-[320px] lg:max-w-[240px] xl:max-w-[380px] rounded-sm"
+                class="group inline-flex items-center gap-3 min-w-0 max-w-[250px] sm:max-w-[340px] lg:max-w-[280px] xl:max-w-[460px] rounded-sm"
             >
                 <span
                     class="shrink-0 inline-flex h-9 w-9 items-center justify-center rounded-md bg-navy text-white border border-navy-800"
@@ -204,6 +205,11 @@
                     <a
                         href="{{ $item['href'] }}"
                         @if ($item['active']) aria-current="page" @endif
+                        @if ($isHome)
+                            @click="setActiveSection('{{ $item['href'] }}')"
+                            :aria-current="activeSection === '{{ $item['href'] }}' ? 'page' : false"
+                            :class="activeSection === '{{ $item['href'] }}' ? 'text-navy-900' : 'text-ink-700 hover:text-navy-900'"
+                        @endif
                         class="editorial-link whitespace-nowrap py-1 text-[15px] font-medium {{ $item['active'] ? 'text-navy-900' : 'text-ink-700 hover:text-navy-900' }}"
                     >
                         {{ $item['label'] }}
@@ -257,7 +263,7 @@
             x-transition:leave="transition ease-in duration-120"
             x-transition:leave-start="opacity-100 translate-y-0"
             x-transition:leave-end="opacity-0 -translate-y-1.5"
-            class="lg:hidden border-t border-hairline bg-surface"
+            class="lg:hidden border-t border-hairline bg-surface max-h-[calc(100svh-var(--nav-height))] overflow-y-auto"
         >
             <nav aria-label="Navigasi seluler" class="editorial-wrap py-4">
                 <ul class="divide-y divide-hairline">
@@ -265,12 +271,23 @@
                         <li>
                             <a
                                 href="{{ $item['href'] }}"
-                                @click="close(false)"
+                                @click="setActiveSection('{{ $item['href'] }}'); close(false)"
                                 @if ($item['active']) aria-current="page" @endif
+                                @if ($isHome)
+                                    :aria-current="activeSection === '{{ $item['href'] }}' ? 'page' : false"
+                                    :class="activeSection === '{{ $item['href'] }}' ? 'text-navy-900' : 'text-ink-700 hover:text-navy-900'"
+                                @endif
                                 class="flex items-center justify-between min-h-[52px] text-[16px] font-medium {{ $item['active'] ? 'text-navy-900' : 'text-ink-700 hover:text-navy-900' }}"
                             >
                                 <span>{{ $item['label'] }}</span>
-                                @if ($item['active'])
+                                @if ($isHome)
+                                    <span
+                                        x-show="activeSection === '{{ $item['href'] }}'"
+                                        @if (! $item['active']) x-cloak @endif
+                                        class="h-2 w-2 rounded-full bg-gold"
+                                        aria-hidden="true"
+                                    ></span>
+                                @elseif ($item['active'])
                                     <span class="h-2 w-2 rounded-full bg-gold" aria-hidden="true"></span>
                                 @endif
                             </a>

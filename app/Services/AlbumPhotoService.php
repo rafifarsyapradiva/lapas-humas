@@ -348,6 +348,9 @@ class AlbumPhotoService
         });
 
         $this->imageService->deleteFiles($filesToDelete);
+        if ($result['deleted_ids'] !== []) {
+            PublicLandingService::clearStatsCache();
+        }
         $album->refresh();
 
         return [

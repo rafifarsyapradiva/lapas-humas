@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Enums\PublishStatus;
+use App\Services\PublicLandingService;
 use App\Services\VideoEmbedService;
 use Database\Factories\VideoFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -48,6 +49,16 @@ class Video extends Model
             'is_cleared_for_public' => 'boolean',
             'sort_order' => 'integer',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        $invalidate = static function (): void {
+            PublicLandingService::clearStatsCache();
+        };
+
+        static::saved($invalidate);
+        static::deleted($invalidate);
     }
 
     /**
@@ -102,6 +113,18 @@ class Video extends Model
     {
         return Attribute::make(
             get: fn (): ?string => self::normalizeEmbedUrl($this->embed_url),
+        );
+    }
+
+    /**
+     * URL iframe embed dengan parameter autoplay=1 khusus saat Facade Video Player diklik (FR-05).
+     *
+     * @return Attribute<?string, never>
+     */
+    protected function autoplayEmbedSrc(): Attribute
+    {
+        return Attribute::make(
+            get: fn (): ?string => app(VideoEmbedService::class)->autoplayEmbedUrl($this->embed_url),
         );
     }
 

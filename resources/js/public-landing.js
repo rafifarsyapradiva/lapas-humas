@@ -1,0 +1,459 @@
+const FOCUSABLE_SELECTOR = [
+    'a[href]',
+    'button:not([disabled])',
+    'input:not([disabled]):not([type="hidden"])',
+    'select:not([disabled])',
+    'textarea:not([disabled])',
+    'iframe',
+    '[tabindex]:not([tabindex="-1"])',
+].join(', ');
+
+function createSafeEmbedIframe(embedSrc, title) {
+    const iframe = document.createElement('iframe');
+    iframe.src = embedSrc;
+    iframe.title = title || 'Pemutar Video';
+    iframe.className = 'absolute inset-0 h-full w-full border-0';
+    iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+    iframe.allowFullscreen = true;
+    iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+    iframe.loading = 'eager';
+    return iframe;
+}
+
+function registerPublicLandingComponents() {
+    const Alpine = window.Alpine;
+    if (!Alpine || window.__editorialPublicLandingRegistered) {
+        return;
+    }
+
+    window.__editorialPublicLandingRegistered = true;
+
+    /**
+     * Filter kategori dokumentasi foto acara (FR-02).
+     * Mempertahankan grid Blade SSR untuk tab "Semua", memfilter instan di klien bila
+     * seluruh album sudah ter-load (<= 6), atau mengambil JSON ringan + cache per kategori.
+     */
+    Alpine.data('editorialAlbumShowcase', (config = {}) => {
+        const tabs = Array.isArray(config.tabs) && config.tabs.length > 0 ? config.tabs : ['all'];
+        const categories = config.categories && typeof config.categories === 'object' ? config.categories : {};
+        const initialItems = Array.isArray(config.initialItems) ? config.initialItems : [];
+        const totalPublished = Number.isFinite(Number(config.totalPublished)) ? Number(config.totalPublished) : initialItems.length;
+        const endpoint = typeof config.endpoint === 'string' ? config.endpoint : '/beranda/albums';
+        const archiveBaseUrl = typeof config.archiveBaseUrl === 'string' ? config.archiveBaseUrl : '/galeri';
+
+        return {
+            tabs,
+            categories,
+            initialItems,
+            totalPublished,
+            isCompleteSet: totalPublished <= initialItems.length,
+            endpoint,
+            archiveBaseUrl,
+
+            activeCategory: 'all',
+            activeCategoryName: 'Semua',
+            totalInCategory: totalPublished,
+            archiveUrl: archiveBaseUrl,
+            items: [],
+            cache: {},
+            loading: false,
+            error: '',
+            statusMessage: '',
+            abortController: null,
+
+            buildArchiveUrl(slug) {
+                if (!slug || slug === 'all') {
+                    return this.archiveBaseUrl;
+                }
+
+                const separator = this.archiveBaseUrl.includes('?') ? '&' : '?';
+                return `${this.archiveBaseUrl}${separator}kategori=${encodeURIComponent(slug)}`;
+            },
+
+            async selectCategory(slug, shouldFocus = false) {
+                const targetSlug = typeof slug === 'string' && slug.trim() !== '' ? slug.trim() : 'all';
+
+                if (shouldFocus) {
+                    const targetRef = this.$refs[`albumTab_${targetSlug}`];
+                    if (targetRef instanceof HTMLElement) {
+                        targetRef.focus();
+                    }
+                }
+
+                if (this.abortController) {
+                    this.abortController.abort();
+                    this.abortController = null;
+                }
+
+                this.error = '';
+
+                if (targetSlug === 'all') {
+                    this.activeCategory = 'all';
+                    this.activeCategoryName = 'Semua';
+                    this.totalInCategory = this.totalPublished;
+                    this.archiveUrl = this.archiveBaseUrl;
+                    this.loading = false;
+                    this.statusMessage = `Menampilkan dokumentasi terbaru dari semua kategori (${this.totalPublished} album).`;
+                    return;
+                }
+
+                const categoryMeta = this.categories[targetSlug] || null;
+                const categoryName = categoryMeta?.name || targetSlug;
+
+                this.activeCategory = targetSlug;
+                this.activeCategoryName = categoryName;
+                this.archiveUrl = this.buildArchiveUrl(targetSlug);
+
+                if (Object.prototype.hasOwnProperty.call(this.cache, targetSlug)) {
+                    const cached = this.cache[targetSlug];
+                    this.items = cached.albums;
+                    this.totalInCategory = cached.total_in_category;
+                    this.archiveUrl = cached.archive_url || this.buildArchiveUrl(targetSlug);
+                    this.loading = false;
+                    this.statusMessage = this.formatCategoryStatus(categoryName, cached.albums.length, cached.total_in_category);
+                    return;
+                }
+
+                if (this.isCompleteSet) {
+                    const filtered = this.initialItems.filter((album) => album.category_slug === targetSlug);
+                    const entry = {
+                        albums: filtered,
+                        total_in_category: filtered.length,
+                        archive_url: this.buildArchiveUrl(targetSlug),
+                        category_name: categoryName,
+                    };
+
+                    this.cache[targetSlug] = entry;
+                    this.items = entry.albums;
+                    this.totalInCategory = entry.total_in_category;
+                    this.archiveUrl = entry.archive_url;
+                    this.loading = false;
+                    this.statusMessage = this.formatCategoryStatus(categoryName, entry.albums.length, entry.total_in_category);
+                    return;
+                }
+
+                this.loading = true;
+                this.items = [];
+                this.statusMessage = `Memuat dokumentasi kategori ${categoryName}...`;
+
+                const controller = new AbortController();
+                this.abortController = controller;
+
+                try {
+                    const separator = this.endpoint.includes('?') ? '&' : '?';
+                    const requestUrl = `${this.endpoint}${separator}kategori=${encodeURIComponent(targetSlug)}`;
+                    const response = await window.fetch(requestUrl, {
+                        headers: {
+                            Accept: 'application/json',
+                            'X-Requested-With': 'XMLHttpRequest',
+                        },
+                        signal: controller.signal,
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+
+                    const payload = await response.json();
+                    const albums = Array.isArray(payload.albums) ? payload.albums : [];
+                    const total = Number.isFinite(Number(payload.total_in_category))
+                        ? Number(payload.total_in_category)
+                        : albums.length;
+                    const resolvedName = typeof payload.category_name === 'string' && payload.category_name !== ''
+                        ? payload.category_name
+                        : categoryName;
+                    const resolvedArchiveUrl = typeof payload.archive_url === 'string' && payload.archive_url !== ''
+                        ? payload.archive_url
+                        : this.buildArchiveUrl(targetSlug);
+
+                    const entry = {
+                        albums,
+                        total_in_category: total,
+                        archive_url: resolvedArchiveUrl,
+                        category_name: resolvedName,
+                    };
+
+                    this.cache[targetSlug] = entry;
+
+                    if (this.activeCategory === targetSlug) {
+                        this.items = entry.albums;
+                        this.totalInCategory = entry.total_in_category;
+                        this.activeCategoryName = entry.category_name;
+                        this.archiveUrl = entry.archive_url;
+                        this.statusMessage = this.formatCategoryStatus(entry.category_name, entry.albums.length, entry.total_in_category);
+                    }
+                } catch (err) {
+                    if (err && err.name === 'AbortError') {
+                        return;
+                    }
+
+                    if (this.activeCategory === targetSlug) {
+                        this.error = 'Gagal memuat daftar album untuk kategori ini. Silakan coba lagi atau buka arsip lengkap.';
+                        this.statusMessage = this.error;
+                    }
+                } finally {
+                    if (this.abortController === controller) {
+                        this.abortController = null;
+                        this.loading = false;
+                    }
+                }
+            },
+
+            retryCategory() {
+                if (this.activeCategory !== 'all') {
+                    delete this.cache[this.activeCategory];
+                    this.selectCategory(this.activeCategory, false);
+                }
+            },
+
+            formatCategoryStatus(categoryName, shownCount, totalCount) {
+                if (shownCount === 0) {
+                    return `Belum ada album dokumentasi pada kategori ${categoryName}.`;
+                }
+
+                if (totalCount > shownCount) {
+                    return `Menampilkan ${shownCount} dari ${totalCount} album pada kategori ${categoryName}.`;
+                }
+
+                return `Menampilkan ${shownCount} album pada kategori ${categoryName}.`;
+            },
+
+            handleTabKeydown(event, currentIndex) {
+                const total = this.tabs.length;
+                let nextIndex = null;
+
+                switch (event.key) {
+                    case 'ArrowRight':
+                    case 'ArrowDown':
+                        nextIndex = (currentIndex + 1) % total;
+                        break;
+                    case 'ArrowLeft':
+                    case 'ArrowUp':
+                        nextIndex = (currentIndex - 1 + total) % total;
+                        break;
+                    case 'Home':
+                        nextIndex = 0;
+                        break;
+                    case 'End':
+                        nextIndex = total - 1;
+                        break;
+                    default:
+                        return;
+                }
+
+                event.preventDefault();
+                this.selectCategory(this.tabs[nextIndex], true);
+            },
+        };
+    });
+
+    /**
+     * Facade Video Player untuk Video Unggulan (FR-05).
+     * Iframe tidak pernah ada di HTML awal; baru dibuat secara terprogram via DOM saat Play diklik.
+     */
+    Alpine.data('editorialFeaturedVideo', (config = {}) => ({
+        playing: false,
+        embedSrc: typeof config.autoplayEmbedSrc === 'string' ? config.autoplayEmbedSrc : '',
+        title: typeof config.title === 'string' ? config.title : 'Video Unggulan',
+
+        play() {
+            if (!this.embedSrc) {
+                return;
+            }
+
+            window.dispatchEvent(new CustomEvent('editorial-video-modal-close'));
+            this.playing = true;
+
+            this.$nextTick(() => {
+                const host = this.$refs.playerHost;
+                if (host instanceof HTMLElement) {
+                    host.replaceChildren(createSafeEmbedIframe(this.embedSrc, this.title));
+                }
+            });
+        },
+
+        stop() {
+            this.playing = false;
+
+            const host = this.$refs.playerHost;
+            if (host instanceof HTMLElement) {
+                host.replaceChildren();
+            }
+        },
+    }));
+
+    /**
+     * Filter jenis video (category_label) & Modal Cinema Facade Player aksesibel untuk Video Lainnya (FR-05).
+     * Mendukung focus trap, tombol Escape, body scroll lock, dan focus restore saat modal ditutup.
+     */
+    Alpine.data('editorialVideoGallery', (config = {}) => {
+        const categories = Array.isArray(config.categories) && config.categories.length > 0 ? config.categories : ['all'];
+        const videos = Array.isArray(config.videos) ? config.videos : [];
+        const videoIndex = new Map();
+
+        videos.forEach((video) => {
+            if (video && typeof video.id !== 'undefined') {
+                videoIndex.set(Number(video.id), video);
+            }
+        });
+
+        return {
+            categories,
+            videos,
+            selectedCategory: 'all',
+            modalOpen: false,
+            activeVideo: null,
+            previousFocus: null,
+
+            init() {
+                this.$watch('modalOpen', (isOpen) => {
+                    document.documentElement.classList.toggle('overflow-hidden', isOpen);
+                });
+            },
+
+            selectCategory(label, shouldFocus = false) {
+                const target = typeof label === 'string' && label.trim() !== '' ? label.trim() : 'all';
+                this.selectedCategory = target;
+
+                if (shouldFocus) {
+                    const idx = this.categories.indexOf(target);
+                    const refEl = this.$refs[`videoTab_${idx}`];
+                    if (refEl instanceof HTMLElement) {
+                        refEl.focus();
+                    }
+                }
+            },
+
+            matchesCategory(label) {
+                if (this.selectedCategory === 'all') {
+                    return true;
+                }
+
+                return String(label || '').trim() === this.selectedCategory;
+            },
+
+            handleCategoryKeydown(event, currentIndex) {
+                const total = this.categories.length;
+                let nextIndex = null;
+
+                switch (event.key) {
+                    case 'ArrowRight':
+                    case 'ArrowDown':
+                        nextIndex = (currentIndex + 1) % total;
+                        break;
+                    case 'ArrowLeft':
+                    case 'ArrowUp':
+                        nextIndex = (currentIndex - 1 + total) % total;
+                        break;
+                    case 'Home':
+                        nextIndex = 0;
+                        break;
+                    case 'End':
+                        nextIndex = total - 1;
+                        break;
+                    default:
+                        return;
+                }
+
+                event.preventDefault();
+                this.selectCategory(this.categories[nextIndex], true);
+            },
+
+            openVideoById(videoId, triggerEl = null) {
+                const video = videoIndex.get(Number(videoId));
+                if (!video || !video.autoplay_embed_src) {
+                    return;
+                }
+
+                // Hentikan video unggulan bila sedang diputar agar tidak bertumpuk.
+                window.dispatchEvent(new CustomEvent('editorial-stop-featured-video'));
+
+                this.previousFocus = triggerEl instanceof HTMLElement
+                    ? triggerEl
+                    : (document.activeElement instanceof HTMLElement ? document.activeElement : null);
+
+                this.activeVideo = video;
+                this.modalOpen = true;
+
+                this.$nextTick(() => {
+                    const host = this.$refs.modalPlayerHost;
+                    if (host instanceof HTMLElement) {
+                        host.replaceChildren(createSafeEmbedIframe(video.autoplay_embed_src, video.title));
+                    }
+
+                    if (this.$refs.closeVideoModal instanceof HTMLElement) {
+                        this.$refs.closeVideoModal.focus();
+                    }
+                });
+            },
+
+            closeModal() {
+                if (!this.modalOpen) {
+                    return;
+                }
+
+                const host = this.$refs.modalPlayerHost;
+                if (host instanceof HTMLElement) {
+                    host.replaceChildren();
+                }
+
+                this.modalOpen = false;
+                this.activeVideo = null;
+
+                this.$nextTick(() => {
+                    if (this.previousFocus && document.contains(this.previousFocus)) {
+                        this.previousFocus.focus();
+                    }
+                    this.previousFocus = null;
+                });
+            },
+
+            getFocusableElements() {
+                if (!this.$refs.videoDialog) {
+                    return [];
+                }
+
+                return Array.from(this.$refs.videoDialog.querySelectorAll(FOCUSABLE_SELECTOR)).filter(
+                    (el) => el.offsetParent !== null
+                );
+            },
+
+            handleModalKeydown(event) {
+                if (!this.modalOpen) {
+                    return;
+                }
+
+                if (event.key === 'Escape') {
+                    event.preventDefault();
+                    this.closeModal();
+                    return;
+                }
+
+                if (event.key !== 'Tab') {
+                    return;
+                }
+
+                const focusables = this.getFocusableElements();
+                if (focusables.length === 0) {
+                    return;
+                }
+
+                const first = focusables[0];
+                const last = focusables[focusables.length - 1];
+
+                if (event.shiftKey && document.activeElement === first) {
+                    event.preventDefault();
+                    last.focus();
+                } else if (!event.shiftKey && document.activeElement === last) {
+                    event.preventDefault();
+                    first.focus();
+                }
+            },
+        };
+    });
+}
+
+document.addEventListener('alpine:init', registerPublicLandingComponents, { once: true });
+if (window.Alpine && window.__editorialAlpineStarted) {
+    registerPublicLandingComponents();
+}

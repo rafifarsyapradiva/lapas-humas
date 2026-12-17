@@ -109,6 +109,25 @@ class VideoEmbedServiceTest extends TestCase
             );
             $this->assertFalse($this->service->isValid($unsafe));
             $this->assertNull($this->service->inspect($unsafe));
+            $this->assertNull($this->service->autoplayEmbedUrl($unsafe));
         }
+    }
+
+    public function test_it_builds_safe_autoplay_embed_urls_for_facade_video_player(): void
+    {
+        $this->assertSame(
+            'https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ?rel=0&autoplay=1',
+            $this->service->autoplayEmbedUrl('https://www.youtube.com/watch?v=aqz-KE-bpKQ')
+        );
+
+        $this->assertSame(
+            'https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ?rel=0&autoplay=1',
+            $this->service->autoplayEmbedUrl('https://youtu.be/aqz-KE-bpKQ')
+        );
+
+        $this->assertSame(
+            'https://player.vimeo.com/video/76979871?autoplay=1',
+            $this->service->autoplayEmbedUrl('https://vimeo.com/76979871')
+        );
     }
 }

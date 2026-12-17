@@ -263,6 +263,21 @@
         will-change: transform;
     }
 
+    /* Subtle directional cue arrow (3px shift on fine-pointer hover) */
+    .editorial-arrow {
+        transition: transform var(--m-out) var(--ease-ui);
+    }
+
+    /* Mobile horizontal filter pill rail without visible scrollbar or page overflow */
+    .editorial-pill-scroll {
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+
+    .editorial-pill-scroll::-webkit-scrollbar {
+        display: none;
+    }
+
     /* Consistent accessible form controls */
     .editorial-field {
         width: 100%;
@@ -333,6 +348,14 @@
         transform: scale(1.025);
         transition-duration: var(--m-image);
     }
+
+    .editorial-card:hover .editorial-arrow,
+    .editorial-card:focus-within .editorial-arrow,
+    .btn-editorial:hover .editorial-arrow,
+    .group:hover .editorial-arrow {
+        transform: translateX(3px);
+        transition-duration: var(--m-in);
+    }
 }
 
 /* One-time Hero Entrance on Page Load ([data-enter]) */
@@ -365,6 +388,7 @@
 
     .editorial-card,
     .editorial-zoom img,
+    .editorial-arrow,
     .btn-editorial,
     [data-enter] [data-enter-item],
     [data-enter] [data-enter-media] {

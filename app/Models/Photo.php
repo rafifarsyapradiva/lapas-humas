@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Services\PublicLandingService;
 use Database\Factories\PhotoFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -38,6 +39,16 @@ class Photo extends Model
         return [
             'sort_order' => 'integer',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        $invalidate = static function (): void {
+            PublicLandingService::clearStatsCache();
+        };
+
+        static::saved($invalidate);
+        static::deleted($invalidate);
     }
 
     /**
