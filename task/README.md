@@ -12,13 +12,13 @@ Seluruh sistem dirancang **100% dinamis (Zero Hardcoded Content)** menggunakan t
 Setiap prompt task telah ditautkan secara spesifik dengan **3 skill lokal** yang terpasang di `.agents/skills/`:
 
 1. **`senior-backend-dev`** ([SKILL.md](../.agents/skills/senior-backend-dev/SKILL.md))
-   * **Digunakan pada:** Task 01, 02, 04, 05, 06, 07, 08, 09, 10.
+   * **Digunakan pada:** Task 01, 02, 04, 05, 06, 07, 08, 09, 10, 11.
    * **Fokus:** Arsitektur monolith Laravel yang bersih, migrations reversible & indexing terencana, pencegahan N+1 query, DB transaction & cleanup file, cache-aside + invalidation, validasi fail-fast, keamanan least-privilege, dan otomasi testing.
 2. **`design-taste-frontend`** ([SKILL.md](../.agents/skills/design-taste-frontend/SKILL.md))
-   * **Digunakan pada:** Task 03, 04, 05, 06, 07, 08, 09, 10.
+   * **Digunakan pada:** Task 03, 04, 05, 06, 07, 08, 09, 10, 11.
    * **Fokus:** Arah visual & desain editorial modern anti-slop untuk situs non-tech (foto-sentris, flat editorial grounds, equal left/right edges, hover micro-animations halus: card lift `2px` & photo zoom `1.02–1.03`, hero entrance `data-enter`, bebas efek shader/glow/AI-slop, serta audit responsif pada viewport `1440`, `1024`, `768`, dan `390px`).
 3. **`senior-frontend`** ([SKILL.md](../.agents/skills/senior-frontend/SKILL.md))
-   * **Digunakan pada:** Task 01, 03, 04, 05, 06, 07, 08, 09, 10.
+   * **Digunakan pada:** Task 01, 03, 04, 05, 06, 07, 08, 09, 10, 11.
    * **Fokus:** Engineering frontend tingkat produksi — semantic HTML & aksesibilitas sejak awal (`references/frontend_best_practices.md`: ARIA, keyboard navigation, focus trap/restore, visible focus states), arsitektur *server-first* (render di Blade SSR, JS/Alpine.js hanya di elemen interaktif kecil), pemisahan bundle Vite (misal Chart.js hanya di-load di Admin, bukan halaman publik), audit dependensi berat via `scripts/bundle_analyzer.py`, dan budget performa LCP < 2,5 detik.
    * **Batasan Penting:** Jangan menggunakan scaffolder React/Next.js milik `senior-frontend`; tetap gunakan stack resmi PRD (**Laravel 12 + Blade + Tailwind CSS + Alpine.js + Chart.js + Vite**).
 
@@ -26,7 +26,7 @@ Setiap prompt task telah ditautkan secara spesifik dengan **3 skill lokal** yang
 
 ## Cara Menggunakan Prompt
 
-1. Jalankan task secara **berurutan dari `task-01` hingga `task-10`** agar setiap fondasi, tabel database, layout, dan modul saling terhubung tanpa konflik.
+1. Jalankan task secara **berurutan dari `task-01` hingga `task-11`** agar setiap fondasi, tabel database, layout, dan modul saling terhubung tanpa konflik.
 2. Buka satu file task, salin seluruh isi prompt (atau minta agent membaca file task tersebut secara langsung, misalnya: *"Kerjakan `task/task-01-setup-project.md`"*).
 3. Pastikan agent membaca file `SKILL.md` yang tercantum di bagian **Skill Wajib** pada tiap task sebelum menulis kode.
 4. Pastikan seluruh poin pada bagian **Kriteria Selesai (Definition of Done)** terpenuhi dan diuji sebelum lanjut ke task berikutnya.
@@ -46,7 +46,8 @@ Setiap prompt task telah ditautkan secara spesifik dengan **3 skill lokal** yang
 | 07 | `[ ]` | [task-07-landing-page-publik.md](./task-07-landing-page-publik.md) | `design-taste-frontend`, `senior-frontend`, `senior-backend-dev` | Landing page publik (`GET /`) 100% dinamis, server-first Blade SSR, Sticky Navbar, Hero, Statistik, Foto Acara + filter, Highlight IG, *Facade Video Player*, Tentang, Footer. | Bagian 4, FR-01, FR-02, FR-04, FR-05 |
 | 08 | `[ ]` | [task-08-arsip-detail-album-lightbox.md](./task-08-arsip-detail-album-lightbox.md) | `design-taste-frontend`, `senior-frontend`, `senior-backend-dev` | Halaman Arsip Galeri (`/galeri`) + pencarian & filter, Detail Album (`/galeri/{slug}`), salin tautan album & per foto (`#foto-{id}`), serta Lightbox aksesibel (ARIA dialog, focus trap, keyboard & swipe). | FR-02, FR-03, FR-07, Fase 2 |
 | 09 | `[ ]` | [task-09-seo-keamanan-fase2.md](./task-09-seo-keamanan-fase2.md) | `senior-backend-dev`, `senior-frontend`, `design-taste-frontend` | SEO & Open Graph dinamis, audit keamanan & bundle (`bundle_analyzer.py`), modal embed IG (P2), watermark opsional, analitik kunjungan album & klik Instagram di Chart.js. | FR-06, FR-08, Bagian 9, Fase 2 |
-| 10 | `[ ]` | [task-10-testing-deployment.md](./task-10-testing-deployment.md) | `senior-backend-dev`, `senior-frontend`, `design-taste-frontend` | Feature tests otomatis Laravel, audit a11y & bundle gate, QA manual multi-viewport (`1440/1024/768/390px`) & performa LCP, serta panduan deployment produksi. | Bagian 2, 6, 9, 10 |
+| 10 | `[ ]` | [task-10-halaman-terpisah-multi-page.md](./task-10-halaman-terpisah-multi-page.md) | `senior-backend-dev`, `design-taste-frontend`, `senior-frontend` | Pemisahan halaman publik per section (`/galeri`, `/instagram`, `/video`, `/tentang`), Beranda (`/`) sebagai ringkasan + Hero & Pita Statistik, navigasi multi-page, komponen DRY, SEO/sitemap diperbarui, & tetap 100% dinamis via CRUD/CMS Admin. | Bagian 4, FR-01 s.d. FR-08 |
+| 11 | `[ ]` | [task-11-testing-deployment.md](./task-11-testing-deployment.md) | `senior-backend-dev`, `senior-frontend`, `design-taste-frontend` | Feature tests otomatis Laravel, audit a11y & bundle gate, QA manual multi-viewport (`1440/1024/768/390px`) & performa LCP, serta panduan deployment produksi. | Bagian 2, 6, 9, 10 |
 
 ---
 

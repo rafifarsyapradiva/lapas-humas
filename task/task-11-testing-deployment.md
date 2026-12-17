@@ -1,7 +1,7 @@
-# Task 10 — Pengujian Otomatis (Feature Tests), QA Manual & Persiapan Deployment
+# Task 11 — Pengujian Otomatis (Feature Tests), QA Manual & Persiapan Deployment
 
-> **Tahap:** 10 dari 10 (Verification, Quality Assurance & Production Readiness)
-> **Prasyarat:** Task 01–09 selesai.
+> **Tahap:** 11 dari 11 (Verification, Quality Assurance & Production Readiness)
+> **Prasyarat:** Task 01–10 selesai.
 > **Acuan Utama:** `documentation/PRD-lapas-humas.md` (Bagian 2, 5, 6, 9, 10).
 > **Skill Wajib:** Baca dan terapkan `.agents/skills/senior-backend-dev/SKILL.md` (*Automation is a feature*: automated tests, reversible migration check, backup & rollback plan), `.agents/skills/senior-frontend/SKILL.md` (verifikasi a11y keyboard/ARIA per komponen, `scripts/bundle_analyzer.py` & production `npm run build` gate, serta budget LCP < 2,5s), dan `.agents/skills/design-taste-frontend/SKILL.md` (audit visual menyeluruh di 4 viewport: `1440`, `1024`, `768`, `390px`, konsistensi copy & hover micro-interactions).
 
@@ -40,13 +40,16 @@ Menulis suite **Automated Feature Tests** Laravel yang komprehensif, menjalankan
      - `GET /` mengembalikan `200`, hanya menampilkan album/highlight/video yang `published` DAN `is_cleared_for_public = true` (konten `draft` atau belum izin tayang tidak boleh tampil).
      - `GET /galeri` mendukung filter `?kategori=` dan pencarian `?q=`.
      - `GET /galeri/{slug}` mengembalikan `200` untuk album publik (beserta meta tag `og:title` & `og:image`), menambah `views_count` (terdeduplikasi per session), dan mengembalikan `404` untuk album `draft`.
+     - `GET /instagram` mengembalikan `200`, mendukung filter `?tipe=` & pencarian `?q=`, hanya menampilkan highlight `published`, dan tidak membocorkan item `draft`.
+     - `GET /video` mengembalikan `200`, mendukung filter `?kategori=` & pencarian `?q=`, hanya menampilkan video `published`, dan tidak merender `<iframe>` pada HTML awal.
+     - `GET /tentang` mengembalikan `200` dan menampilkan narasi, kredit, catatan publikasi, statistik (auto/manual), serta kontak secara dinamis dari `site_settings`.
      - `GET /go/instagram/{highlight}` menambah `clicks_count` dan redirect ke URL Instagram asli (serta menolak highlight `draft` dengan `404`), dan `GET /go/instagram-profile` menambah counter klik profil IG.
-     - `GET /sitemap.xml` mengembalikan XML valid berisi album publik saja.
+     - `GET /sitemap.xml` mengembalikan XML valid berisi `/`, `/galeri`, `/instagram`, `/video`, `/tentang`, dan seluruh `/galeri/{slug}` publik saja.
    - Jalankan `php artisan test` dan pastikan **100% test lulus (PASS)**.
 
 2. **Audit Kualitas & QA Manual (Alur PRD Bagian 6)**
    Verifikasi langsung (perbaiki jika ditemukan masalah):
-   - **Alur 1 (Pengunjung Publik & Audit Visual `design-taste-frontend`):** Buka `/`, cek tata letak & equal edges pada 4 viewport (`390px`, `768px`, `1024px`, `1440px`) tanpa overflow/elemen kosong, uji filter kategori album, buka `/galeri/{slug}`, uji Lightbox (panah keyboard, `Esc`, swipe mobile, tombol salin tautan album & salin tautan per foto `#foto-{id}`), uji Modal Highlight Instagram & tracking klik IG, uji Facade Video Player (pastikan iframe hanya dimuat saat Play diklik).
+   - **Alur 1 (Pengunjung Publik & Audit Visual `design-taste-frontend`):** Buka `/`, `/galeri`, `/instagram`, `/video`, dan `/tentang`, cek tata letak, status aktif Navbar (`aria-current="page"`), & equal edges pada 4 viewport (`390px`, `768px`, `1024px`, `1440px`) tanpa overflow/elemen kosong, uji filter kategori album, buka `/galeri/{slug}`, uji Lightbox (panah keyboard, `Esc`, swipe mobile, tombol salin tautan album & salin tautan per foto `#foto-{id}`), uji filter & Modal Highlight Instagram + tracking klik IG, uji filter & Facade Video Player (pastikan iframe hanya dimuat saat Play diklik), serta cek halaman `/tentang`.
    - **Alur 2 (Admin):** Login -> buat album -> multi-upload foto -> edit caption/urutan -> set sampul -> centang izin publikasi -> ubah ke `Publik` -> pastikan langsung muncul di `/` dan statistik ter-update -> hapus data uji dan cek storage bersih.
    - **Audit Aksesibilitas & Bundle Gate (`senior-frontend`):** Cek navigasi keyboard penuh (`Tab`, `Shift+Tab`, `Enter`, `Esc`, panah) pada Navbar mobile, filter kategori, modal konfirmasi admin, tab `/admin/settings`, dan Lightbox; jalankan `bundle_analyzer.py . --verbose` & `npm run build` untuk memastikan bundle produksi tetap ramping sesuai budget LCP < 2,5 detik.
    - Pastikan tidak ada error PHP di `storage/logs/laravel.log` dan tidak ada error JavaScript di browser console.
