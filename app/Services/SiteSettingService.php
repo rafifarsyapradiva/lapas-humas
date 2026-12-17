@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Models\SiteSetting;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -75,12 +76,12 @@ class SiteSettingService
      * Simpan banyak pengaturan sekaligus secara atomik lalu bersihkan cache.
      *
      * Mendukung format:
-     * - ['site_name' => 'Portal Dokumentasi'] (dengan parameter $defaultGroup)
+     * - ['site_name' => 'Portal Dokumentasi'] (mempertahankan group eksisting jika sudah ada)
      * - ['site_name' => ['value' => 'Portal Dokumentasi', 'group' => 'hero']]
      *
      * @param  array<string, mixed>  $data
      */
-    public function setMany(array $data, string $defaultGroup = 'general'): void
+    public function setMany(array $data, ?string $defaultGroup = null): void
     {
         if ($data === []) {
             return;
@@ -90,31 +91,41 @@ class SiteSettingService
 
         DB::transaction(function () use ($data, $defaultGroup, $now): void {
             foreach ($data as $key => $entry) {
+                $explicitGroup = null;
+
                 if (is_array($entry) && array_key_exists('value', $entry)) {
                     $value = $entry['value'];
-                    $group = is_string($entry['group'] ?? null) ? $entry['group'] : $defaultGroup;
+                    $explicitGroup = is_string($entry['group'] ?? null) && trim($entry['group']) !== ''
+                        ? trim($entry['group'])
+                        : null;
                 } else {
                     $value = $entry;
-                    $group = $defaultGroup;
                 }
 
                 $stringValue = $value === null ? null : (string) $value;
+                $targetGroup = $explicitGroup ?? $defaultGroup;
 
-                $exists = DB::table('site_settings')->where('key', $key)->exists();
+                $existing = SiteSetting::query()->where('key', $key)->first();
 
-                if ($exists) {
+                if ($existing !== null) {
+                    $payload = [
+                        'value' => $stringValue,
+                        'updated_at' => $now,
+                    ];
+
+                    // Hanya ubah group apabila dipasok eksplisit agar pembaruan parsial tidak merusak grup asal.
+                    if ($targetGroup !== null) {
+                        $payload['group'] = $targetGroup;
+                    }
+
                     DB::table('site_settings')
-                        ->where('key', $key)
-                        ->update([
-                            'value' => $stringValue,
-                            'group' => $group,
-                            'updated_at' => $now,
-                        ]);
+                        ->where('id', $existing->id)
+                        ->update($payload);
                 } else {
                     DB::table('site_settings')->insert([
                         'key' => $key,
                         'value' => $stringValue,
-                        'group' => $group,
+                        'group' => $targetGroup ?? 'general',
                         'created_at' => $now,
                         'updated_at' => $now,
                     ]);
@@ -123,6 +134,50 @@ class SiteSettingService
         });
 
         $this->clearCache();
+    }
+
+    /**
+     * Tambah nilai metrik numerik secara atomik (misal klik profil Instagram pada Fase 2).
+     */
+    public function increment(string $key, int $amount = 1, string $defaultGroup = 'social'): int
+    {
+        $now = now();
+
+        $updated = DB::transaction(function () use ($key, $amount, $defaultGroup, $now): int {
+            $existing = DB::table('site_settings')
+                ->where('key', $key)
+                ->lockForUpdate()
+                ->first();
+
+            if ($existing === null) {
+                $nextValue = max(0, $amount);
+                DB::table('site_settings')->insert([
+                    'key' => $key,
+                    'value' => (string) $nextValue,
+                    'group' => $defaultGroup,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ]);
+
+                return $nextValue;
+            }
+
+            $currentValue = is_numeric($existing->value) ? (int) $existing->value : 0;
+            $nextValue = max(0, $currentValue + $amount);
+
+            DB::table('site_settings')
+                ->where('id', $existing->id)
+                ->update([
+                    'value' => (string) $nextValue,
+                    'updated_at' => $now,
+                ]);
+
+            return $nextValue;
+        });
+
+        $this->clearCache();
+
+        return $updated;
     }
 
     /**
@@ -135,7 +190,7 @@ class SiteSettingService
     }
 
     /**
-     * Muat seluruh baris site_settings dari cache atau database secara aman.
+     * Muat seluruh baris site_settings dari cache (0 SQL query saat cache hangat) atau database.
      *
      * @return array<string, array{value: ?string, group: string}>
      */
@@ -146,28 +201,31 @@ class SiteSettingService
         }
 
         try {
-            // Aman ketika aplikasi dijalankan sebelum tabel site_settings dimigrasi (Task 01 / CLI boot).
-            if (! Schema::hasTable('site_settings')) {
-                return $this->resolvedRows = [];
+            // Cek cache lebih dulu agar warm request mengeksekusi 0 query SQL (termasuk tanpa Schema::hasTable).
+            $cached = Cache::get(self::CACHE_KEY);
+            if (is_array($cached)) {
+                /** @var array<string, array{value: ?string, group: string}> $cached */
+                return $this->resolvedRows = $cached;
             }
 
-            /** @var array<string, array{value: ?string, group: string}> $rows */
-            $rows = Cache::remember(self::CACHE_KEY, self::CACHE_TTL_SECONDS, static function (): array {
-                $records = DB::table('site_settings')
-                    ->select(['key', 'value', 'group'])
-                    ->get();
+            // Aman ketika aplikasi dijalankan sebelum tabel site_settings dimigrasi.
+            if (! Schema::hasTable('site_settings')) {
+                return [];
+            }
 
-                $mapped = [];
+            $records = SiteSetting::query()
+                ->select(['key', 'value', 'group'])
+                ->get();
 
-                foreach ($records as $record) {
-                    $mapped[(string) $record->key] = [
-                        'value' => $record->value !== null ? (string) $record->value : null,
-                        'group' => (string) ($record->group ?? 'general'),
-                    ];
-                }
+            $rows = [];
+            foreach ($records as $record) {
+                $rows[(string) $record->key] = [
+                    'value' => $record->value !== null ? (string) $record->value : null,
+                    'group' => (string) ($record->group ?: 'general'),
+                ];
+            }
 
-                return $mapped;
-            });
+            Cache::put(self::CACHE_KEY, $rows, self::CACHE_TTL_SECONDS);
 
             return $this->resolvedRows = $rows;
         } catch (Throwable $e) {
