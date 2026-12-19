@@ -31,7 +31,7 @@
 
         <{{ $tag }}
             @if (is_string($headingId) && trim($headingId) !== '') id="{{ $headingId }}" @endif
-            class="font-editorial font-normal text-navy-900 {{ $headingSizeClasses }}"
+            class="font-editorial font-bold text-navy-900 {{ $headingSizeClasses }}"
         >
             {{ $title }}
         </{{ $tag }}>

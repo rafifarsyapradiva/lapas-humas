@@ -106,10 +106,10 @@
     <title>{{ $pageTitle }} — Panel Admin {{ $siteName }}</title>
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
 
-    {{-- Typography: Newsreader + Hanken Grotesk + JetBrains Mono (for slugs & technical metadata) --}}
+    {{-- Typography: Plus Jakarta Sans --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:opsz,wght@6..72,400..600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
@@ -147,19 +147,17 @@
             class="fixed inset-y-0 left-0 z-50 w-[264px] bg-navy-900 text-white border-r border-white/10 flex flex-col transition-transform duration-200 ease-out lg:z-30"
         >
             {{-- Sidebar Header --}}
-            <div class="h-16 px-5 flex items-center justify-between gap-3 border-b border-white/10 shrink-0">
+            <div class="h-[72px] px-4 flex items-center justify-between gap-3 border-b border-white/10 shrink-0">
                 <a
                     href="{{ $resolveAdminHref('admin.dashboard', '/admin/dashboard') }}"
                     class="flex items-center gap-3 min-w-0"
                 >
-                    <span
-                        class="shrink-0 inline-flex h-8 w-8 items-center justify-center rounded-md bg-navy-950 border border-white/15"
-                        aria-hidden="true"
-                    >
-                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
-                            <rect x="3.75" y="5.75" width="16.5" height="12.5" rx="2" stroke="#C6A15B"/>
-                            <circle cx="12" cy="12" r="2.75" stroke="#FFFFFF"/>
-                        </svg>
+                    <span class="shrink-0 inline-flex items-center justify-center rounded-md bg-white px-2 py-1">
+                        <img
+                            src="{{ site_logo_url() }}"
+                            alt="Logo {{ $siteName }}"
+                            class="h-11 w-auto max-w-[120px] object-contain"
+                        >
                     </span>
                     <span class="min-w-0">
                         <span class="block text-[13px] font-medium text-gold-light leading-tight">Panel Admin</span>

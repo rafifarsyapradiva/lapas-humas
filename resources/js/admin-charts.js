@@ -45,7 +45,7 @@ const THEME = {
     ink: '#1E293B',
     grid: '#E4E0D8',
     surface: '#FFFFFF',
-    fontFamily: "'Hanken Grotesk', ui-sans-serif, system-ui, -apple-system, sans-serif",
+    fontFamily: "'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif",
 };
 
 const DOUGHNUT_PALETTE = [

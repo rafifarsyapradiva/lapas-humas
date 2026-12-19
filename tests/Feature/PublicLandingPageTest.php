@@ -189,7 +189,7 @@ class PublicLandingPageTest extends TestCase
         $response->assertSee($otherVideo2->title);
         $response->assertSee('Dokumenter');
         $response->assertSee('Aftermovie');
-        $response->assertSee('Lihat Semua Video Karya');
+        $response->assertSee('Lihat Semua Video');
         $response->assertDontSee('<iframe', false);
 
         // Section 7 (Ringkasan Tentang & Catatan Etika Publikasi + CTA /tentang)

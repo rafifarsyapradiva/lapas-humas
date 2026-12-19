@@ -50,13 +50,13 @@
         <div class="editorial-wrap py-10 sm:py-14 lg:py-16 xl:py-20">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-12 items-center">
                 {{-- Kolom Teks Hero (selalu tampil pertama pada perangkat seluler) --}}
-                <div class="lg:col-span-6 space-y-5 sm:space-y-6">
+                <div data-gsap-hero-text class="lg:col-span-6 space-y-5 sm:space-y-6">
                     @if ($hero['tagline'] !== '')
                         <p
                             data-enter-item
                             class="inline-flex items-center gap-2.5 text-[13px] font-medium text-gold-dark leading-snug"
                         >
-                            <span class="w-6 h-px bg-gold shrink-0" aria-hidden="true"></span>
+                            <span class="editorial-accent-line w-6 h-px bg-gold shrink-0" aria-hidden="true"></span>
                             <span>{{ $hero['tagline'] }}</span>
                         </p>
                     @endif
@@ -65,7 +65,7 @@
                         id="hero-heading"
                         data-enter-item
                         style="--enter-delay: 50ms"
-                        class="font-editorial text-[clamp(2.125rem,3.4vw+1rem,3.5rem)] leading-[1.1] font-normal text-navy-900"
+                        class="font-editorial text-[clamp(2.125rem,3.4vw+1rem,3.5rem)] leading-[1.1] font-bold text-navy-900"
                     >
                         {{ $hero['title'] }}
                     </h1>
@@ -101,77 +101,98 @@
                     </div>
                 </div>
 
-                {{-- Kolom Visual / Kolase Editorial Hero (tanpa loading="lazy", fetchpriority="high" untuk LCP) --}}
+                {{-- Kolom Visual / Slideshow Otomatis Hero (tanpa loading="lazy", fetchpriority="high" untuk LCP) --}}
                 <div class="lg:col-span-6" data-enter-media>
-                    @if ($heroImageCount >= 3)
-                        <div class="grid grid-cols-12 gap-3 sm:gap-4">
-                            <div class="col-span-12 aspect-[16/10] rounded-lg overflow-hidden border border-hairline bg-warm-stone">
-                                <img
-                                    src="{{ $heroImages[0]['url'] }}"
-                                    alt="{{ $heroImages[0]['alt'] }}"
-                                    width="1600"
-                                    height="1000"
-                                    fetchpriority="high"
-                                    decoding="sync"
-                                    class="h-full w-full object-cover"
+                    @if ($heroImageCount >= 1)
+                        <div
+                            x-data="editorialHeroSlideshow({ total: {{ $heroImageCount }}, interval: 2000 })"
+                            @mouseenter="pause()"
+                            @mouseleave="resume()"
+                            @focusin="pause()"
+                            @focusout="resume()"
+                            :class="{ 'is-paused': paused }"
+                            style="--slide-interval: 2000ms"
+                            class="relative aspect-[4/3] sm:aspect-[16/11] rounded-lg overflow-hidden border border-hairline bg-warm-stone group"
+                            aria-roledescription="carousel"
+                            aria-label="Sorotan foto kegiatan Lapas Perempuan Semarang"
+                        >
+                            @foreach ($heroImages as $heroIndex => $heroImage)
+                                <div
+                                    class="absolute inset-0 transition-opacity duration-[700ms] ease-in-out"
+                                    :class="current === {{ $heroIndex }} ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'"
+                                    aria-hidden="{{ $heroIndex === 0 ? 'false' : 'true' }}"
+                                    :aria-hidden="(current !== {{ $heroIndex }}).toString()"
                                 >
-                            </div>
-                            <div class="col-span-6 aspect-[4/3] rounded-lg overflow-hidden border border-hairline bg-warm-stone">
-                                <img
-                                    src="{{ $heroImages[1]['url'] }}"
-                                    alt="{{ $heroImages[1]['alt'] }}"
-                                    width="800"
-                                    height="600"
-                                    decoding="async"
-                                    class="h-full w-full object-cover"
+                                    <img
+                                        src="{{ $heroImage['url'] }}"
+                                        alt="{{ $heroImage['alt'] }}"
+                                        width="1600"
+                                        height="1100"
+                                        @if ($heroIndex === 0)
+                                            fetchpriority="high"
+                                            decoding="sync"
+                                            data-gsap-hero-media
+                                        @else
+                                            decoding="async"
+                                        @endif
+                                        class="h-full w-full object-cover transition-transform duration-[2600ms] ease-out motion-reduce:transition-none"
+                                        :class="current === {{ $heroIndex }} ? 'scale-105' : 'scale-100'"
+                                    >
+                                </div>
+                            @endforeach
+
+                            @if ($heroImageCount > 1)
+                                {{-- Tombol navigasi slide sebelumnya / berikutnya (iOS Liquid Glass Droplet) --}}
+                                <button
+                                    type="button"
+                                    @click="prev()"
+                                    aria-label="Foto sebelumnya"
+                                    class="liquid-glass-control ios-liquid-droplet ios-bevel-ring absolute left-3 top-1/2 -translate-y-1/2 z-30 inline-flex h-11 w-11 items-center justify-center rounded-full text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/90 cursor-pointer"
                                 >
-                            </div>
-                            <div class="col-span-6 aspect-[4/3] rounded-lg overflow-hidden border border-hairline bg-warm-stone">
-                                <img
-                                    src="{{ $heroImages[2]['url'] }}"
-                                    alt="{{ $heroImages[2]['alt'] }}"
-                                    width="800"
-                                    height="600"
-                                    decoding="async"
-                                    class="h-full w-full object-cover"
+                                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 18l-6-6 6-6"/>
+                                    </svg>
+                                </button>
+
+                                <button
+                                    type="button"
+                                    @click="next()"
+                                    aria-label="Foto berikutnya"
+                                    class="liquid-glass-control ios-liquid-droplet ios-bevel-ring absolute right-3 top-1/2 -translate-y-1/2 z-30 inline-flex h-11 w-11 items-center justify-center rounded-full text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/90 cursor-pointer"
                                 >
-                            </div>
-                        </div>
-                    @elseif ($heroImageCount === 2)
-                        <div class="grid grid-cols-12 gap-3 sm:gap-4">
-                            <div class="col-span-12 aspect-[16/10] rounded-lg overflow-hidden border border-hairline bg-warm-stone">
-                                <img
-                                    src="{{ $heroImages[0]['url'] }}"
-                                    alt="{{ $heroImages[0]['alt'] }}"
-                                    width="1600"
-                                    height="1000"
-                                    fetchpriority="high"
-                                    decoding="sync"
-                                    class="h-full w-full object-cover"
-                                >
-                            </div>
-                            <div class="col-span-12 aspect-[16/7] rounded-lg overflow-hidden border border-hairline bg-warm-stone">
-                                <img
-                                    src="{{ $heroImages[1]['url'] }}"
-                                    alt="{{ $heroImages[1]['alt'] }}"
-                                    width="1200"
-                                    height="525"
-                                    decoding="async"
-                                    class="h-full w-full object-cover"
-                                >
-                            </div>
-                        </div>
-                    @elseif ($heroImageCount === 1)
-                        <div class="aspect-[4/3] sm:aspect-[16/11] rounded-lg overflow-hidden border border-hairline bg-warm-stone">
-                            <img
-                                src="{{ $heroImages[0]['url'] }}"
-                                alt="{{ $heroImages[0]['alt'] }}"
-                                width="1600"
-                                height="1100"
-                                fetchpriority="high"
-                                decoding="sync"
-                                class="h-full w-full object-cover"
-                            >
+                                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 18l6-6-6-6"/>
+                                    </svg>
+                                </button>
+
+                                {{-- Scrim tipis di bawah agar kapsul indikator selalu kontras --}}
+                                <div class="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-navy-950/40 via-navy-950/10 to-transparent z-20" aria-hidden="true"></div>
+
+                                {{-- Kapsul Kaca Indikator Slide Otomatis + Progress Bar --}}
+                                <div class="pointer-events-none absolute bottom-3.5 inset-x-0 z-30 flex items-center justify-center">
+                                    <div
+                                        class="pointer-events-auto liquid-glass-capsule ios-liquid-droplet ios-bevel-ring inline-flex items-center justify-center gap-2 rounded-full px-3.5 py-2"
+                                        role="tablist"
+                                        aria-label="Pilih foto sorotan"
+                                    >
+                                        @foreach ($heroImages as $dotIndex => $heroImage)
+                                            <button
+                                                type="button"
+                                                role="tab"
+                                                aria-label="Tampilkan foto {{ $dotIndex + 1 }} dari {{ $heroImageCount }}"
+                                                :aria-selected="(current === {{ $dotIndex }}).toString()"
+                                                @click="goTo({{ $dotIndex }})"
+                                                class="relative h-1.5 overflow-hidden rounded-full transition-all duration-500 ease-out cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/90"
+                                                :class="current === {{ $dotIndex }} ? 'w-9 bg-white/30' : 'w-2.5 bg-white/45 hover:bg-white/80'"
+                                            >
+                                                <template x-if="current === {{ $dotIndex }}">
+                                                    <span class="hero-dot-progress" aria-hidden="true"></span>
+                                                </template>
+                                            </button>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endif
                         </div>
                     @else
                         {{-- Fallback Visual Institusional Elegan saat belum ada gambar Hero maupun Album Publik --}}
@@ -226,20 +247,22 @@
         class="bg-warm-paper py-16 sm:py-20 lg:py-24"
     >
         <div class="editorial-wrap">
-            <x-section-header
-                :title="$gallery['title']"
-                :description="$gallery['subtitle']"
-                heading-id="heading-foto-acara"
-            >
-                <x-slot:actions>
-                    <x-button variant="outline" :href="$gallery['archive_href']">
-                        <span>Lihat Semua Foto Acara</span>
-                        <svg class="editorial-arrow h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6"/>
-                        </svg>
-                    </x-button>
-                </x-slot:actions>
-            </x-section-header>
+            <div data-gsap-header data-gsap-managed>
+                <x-section-header
+                    :title="$gallery['title']"
+                    :description="$gallery['subtitle']"
+                    heading-id="heading-foto-acara"
+                >
+                    <x-slot:actions>
+                        <x-button variant="outline" :href="$gallery['archive_href']">
+                            <span>Lihat Semua Dokumentasi</span>
+                            <svg class="editorial-arrow h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6"/>
+                            </svg>
+                        </x-button>
+                    </x-slot:actions>
+                </x-section-header>
+            </div>
 
             @if ($gallery['total_published'] > 0 && $gallery['albums']->isNotEmpty())
                 <div
@@ -253,15 +276,25 @@
                         'archiveBaseUrl' => $gallery['archive_href'],
                     ]))"
                 >
-                    {{-- Bar Filter Kategori Dinamis (WAI-ARIA Tablist) --}}
+                    {{-- Bar Filter Kategori Dinamis (WAI-ARIA Tablist + Sliding Liquid Glass Pill) --}}
                     @if ($gallery['categories']->isNotEmpty())
                         <div class="editorial-pill-scroll overflow-x-auto pb-1 -mx-1 px-1">
                             <div
+                                x-ref="albumTabTrack"
                                 role="tablist"
                                 aria-label="Filter kategori dokumentasi foto"
                                 aria-orientation="horizontal"
-                                class="flex items-center gap-2 min-w-max sm:min-w-0 sm:flex-wrap"
+                                class="liquid-glass-track ios-liquid-refract ios-bevel-ring inline-flex items-center gap-1 min-w-max sm:min-w-0 sm:flex-wrap"
                             >
+                                <span
+                                    x-show="pillReady"
+                                    x-cloak
+                                    :class="{ 'is-animated': pillAnimated, 'is-sliding': pillSliding }"
+                                    :style="pillStyle"
+                                    aria-hidden="true"
+                                    class="liquid-glass-pill"
+                                ></span>
+
                                 <button
                                     type="button"
                                     id="album-tab-all"
@@ -273,14 +306,14 @@
                                     @click="selectCategory('all')"
                                     @keydown="handleTabKeydown($event, 0)"
                                     :class="activeCategory === 'all'
-                                        ? 'bg-navy text-white border-navy'
-                                        : 'bg-surface text-ink-700 border-hairline hover:border-border-strong hover:text-navy-900'"
-                                    class="btn-editorial inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-md border text-[14px] font-medium whitespace-nowrap cursor-pointer bg-navy text-white border-navy"
+                                        ? (pillReady ? 'text-white border-transparent' : 'bg-navy text-white border-navy')
+                                        : 'bg-transparent text-ink-700 border-transparent hover:text-navy-900'"
+                                    class="relative z-10 inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-full border text-[14px] font-medium whitespace-nowrap cursor-pointer transition-colors duration-200"
                                 >
                                     <span>Semua</span>
                                     <span
-                                        :class="activeCategory === 'all' ? 'bg-white/15 text-white' : 'bg-warm-stone text-ink-muted'"
-                                        class="inline-flex min-w-[22px] items-center justify-center rounded-full px-1.5 py-0.5 text-[12px] tabular-nums bg-white/15 text-white"
+                                        :class="activeCategory === 'all' ? 'bg-white/20 text-white' : 'bg-navy-900/6 text-ink-muted'"
+                                        class="inline-flex min-w-[22px] items-center justify-center rounded-full px-1.5 py-0.5 text-[12px] tabular-nums transition-colors duration-200"
                                     >
                                         {{ $gallery['total_published'] }}
                                     </span>
@@ -298,14 +331,14 @@
                                         @click="selectCategory('{{ $category->slug }}')"
                                         @keydown="handleTabKeydown($event, {{ $catIndex + 1 }})"
                                         :class="activeCategory === '{{ $category->slug }}'
-                                            ? 'bg-navy text-white border-navy'
-                                            : 'bg-surface text-ink-700 border-hairline hover:border-border-strong hover:text-navy-900'"
-                                        class="btn-editorial inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-md border text-[14px] font-medium whitespace-nowrap cursor-pointer bg-surface text-ink-700 border-hairline"
+                                            ? (pillReady ? 'text-white border-transparent' : 'bg-navy text-white border-navy')
+                                            : 'bg-transparent text-ink-700 border-transparent hover:text-navy-900'"
+                                        class="relative z-10 inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-full border text-[14px] font-medium whitespace-nowrap cursor-pointer transition-colors duration-200"
                                     >
                                         <span>{{ $category->name }}</span>
                                         <span
-                                            :class="activeCategory === '{{ $category->slug }}' ? 'bg-white/15 text-white' : 'bg-warm-stone text-ink-muted'"
-                                            class="inline-flex min-w-[22px] items-center justify-center rounded-full px-1.5 py-0.5 text-[12px] tabular-nums bg-warm-stone text-ink-muted"
+                                            :class="activeCategory === '{{ $category->slug }}' ? 'bg-white/20 text-white' : 'bg-navy-900/6 text-ink-muted'"
+                                            class="inline-flex min-w-[22px] items-center justify-center rounded-full px-1.5 py-0.5 text-[12px] tabular-nums transition-colors duration-200"
                                         >
                                             {{ (int) $category->published_albums_count }}
                                         </span>
@@ -321,10 +354,19 @@
                         {{-- Grid SSR Default (Tab "Semua") memakai komponen reusable album-card --}}
                         <div
                             x-show="activeCategory === 'all'"
+                            x-transition:enter="transition ease-out duration-250"
+                            x-transition:enter-start="opacity-0 translate-y-2"
+                            x-transition:enter-end="opacity-100 translate-y-0"
                             class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7"
                         >
-                            @foreach ($gallery['albums'] as $album)
-                                <x-public.album-card :album="$album" heading-level="h3" />
+                            @foreach ($gallery['albums'] as $albumIndex => $album)
+                                <div
+                                    data-gsap-curtain
+                                    data-gsap-managed
+                                    class="flex"
+                                >
+                                    <x-public.album-card :album="$album" heading-level="h3" class="w-full" />
+                                </div>
                             @endforeach
                         </div>
 
@@ -375,6 +417,9 @@
                             {{-- Empty State Kategori Tanpa Album Publik --}}
                             <div
                                 x-show="!loading && error === '' && items.length === 0"
+                                x-transition:enter="transition ease-out duration-200"
+                                x-transition:enter-start="opacity-0 translate-y-1.5"
+                                x-transition:enter-end="opacity-100 translate-y-0"
                                 class="rounded-lg border border-dashed border-border-strong bg-surface px-6 py-12 text-center"
                             >
                                 <h3 class="font-editorial text-xl font-medium text-navy-900">
@@ -397,6 +442,9 @@
                             {{-- Kartu Album Terfilter --}}
                             <div
                                 x-show="!loading && error === '' && items.length > 0"
+                                x-transition:enter="transition ease-out duration-250"
+                                x-transition:enter-start="opacity-0 translate-y-2"
+                                x-transition:enter-end="opacity-100 translate-y-0"
                                 class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7"
                             >
                                 <template x-for="album in items" :key="album.id">
@@ -468,8 +516,8 @@
                         </div>
                     </div>
 
-                    {{-- Tautan Arsip Bawah (kontekstual membawa ?kategori={slug} saat tab aktif) --}}
-                    <div class="mt-8 pt-6 border-t border-hairline flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                    {{-- Ringkasan jumlah arsip kontekstual (CTA utama cukup di header section) --}}
+                    <div class="mt-8 pt-6 border-t border-hairline">
                         <p class="text-[14px] text-ink-muted">
                             <span x-show="activeCategory === 'all'">
                                 Menampilkan {{ $gallery['albums']->count() }} dari {{ $gallery['total_published'] }} album kegiatan terpublikasi.
@@ -479,17 +527,6 @@
                                 (<span class="tabular-nums" x-text="totalInCategory"></span> album terpublikasi).
                             </span>
                         </p>
-
-                        <a
-                            :href="archiveUrl"
-                            href="{{ $gallery['archive_href'] }}"
-                            class="btn-editorial inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2 rounded-md border border-navy/35 bg-surface text-navy-900 text-[15px] font-medium hover:bg-navy-50 hover:border-navy w-full sm:w-auto"
-                        >
-                            <span>Lihat Semua Foto Acara</span>
-                            <svg class="editorial-arrow h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6"/>
-                            </svg>
-                        </a>
                     </div>
                 </div>
             @else
@@ -513,35 +550,37 @@
         class="bg-surface border-t border-hairline py-16 sm:py-20 lg:py-24"
     >
         <div class="editorial-wrap">
-            <x-section-header
-                :eyebrow="$instagram['handle']"
-                :title="$instagram['title']"
-                :description="$instagram['description']"
-                heading-id="heading-instagram"
-            >
-                <x-slot:actions>
-                    <x-button variant="outline" :href="$instagram['page_href']">
-                        <span>Lihat Semua Konten Kita</span>
-                        <svg class="editorial-arrow h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6"/>
-                        </svg>
-                    </x-button>
+            <div data-gsap-header data-gsap-managed>
+                <x-section-header
+                    :eyebrow="$instagram['handle']"
+                    :title="$instagram['title']"
+                    :description="$instagram['description']"
+                    heading-id="heading-instagram"
+                >
+                    <x-slot:actions>
+                        <x-button variant="outline" :href="$instagram['page_href']">
+                            <span>Lihat Semua Berita</span>
+                            <svg class="editorial-arrow h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6"/>
+                            </svg>
+                        </x-button>
 
-                    <x-button
-                        variant="primary"
-                        :href="$instagram['profile_href']"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
-                        <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                            <rect x="3" y="3" width="18" height="18" rx="5"/>
-                            <circle cx="12" cy="12" r="4"/>
-                            <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
-                        </svg>
-                        <span>Buka Profil Instagram</span>
-                    </x-button>
-                </x-slot:actions>
-            </x-section-header>
+                        <x-button
+                            variant="primary"
+                            :href="$instagram['profile_href']"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                <rect x="3" y="3" width="18" height="18" rx="5"/>
+                                <circle cx="12" cy="12" r="4"/>
+                                <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+                            </svg>
+                            <span>Buka Profil Instagram</span>
+                        </x-button>
+                    </x-slot:actions>
+                </x-section-header>
+            </div>
 
             @if ($instagram['highlights']->isNotEmpty())
                 <div
@@ -553,28 +592,22 @@
                     class="mt-8 sm:mt-10"
                 >
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7">
-                        @foreach ($instagram['highlights'] as $highlight)
-                            <x-public.instagram-card
-                                :highlight="$highlight"
-                                :handle="$instagram['handle']"
-                            />
+                        @foreach ($instagram['highlights'] as $igIndex => $highlight)
+                            <div
+                                data-gsap-curtain
+                                data-gsap-managed
+                                class="flex"
+                            >
+                                <x-public.instagram-card
+                                    :highlight="$highlight"
+                                    :handle="$instagram['handle']"
+                                    class="w-full"
+                                />
+                            </div>
                         @endforeach
                     </div>
 
                     <x-public.instagram-preview-modal :handle="$instagram['handle']" />
-
-                    <div class="mt-8 pt-6 border-t border-hairline flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                        <p class="text-[14px] text-ink-muted">
-                            Menampilkan {{ $instagram['highlights']->count() }} sorotan pilihan terbaru dari kanal resmi {{ $instagram['handle'] }}.
-                        </p>
-
-                        <x-button variant="outline" :href="$instagram['page_href']" class="w-full sm:w-auto">
-                            <span>Lihat Semua Konten Kita</span>
-                            <svg class="editorial-arrow h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6"/>
-                            </svg>
-                        </x-button>
-                    </div>
                 </div>
             @else
                 <div class="mt-8">
@@ -606,53 +639,122 @@
         class="bg-warm-stone border-t border-hairline py-16 sm:py-20 lg:py-24"
     >
         <div class="editorial-wrap">
-            <x-section-header
-                :title="$video['title']"
-                :description="$video['subtitle']"
-                heading-id="heading-video"
-            >
-                <x-slot:actions>
-                    <x-button variant="outline" :href="$video['page_href']">
-                        <span>Lihat Semua Video Karya</span>
-                        <svg class="editorial-arrow h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6"/>
-                        </svg>
-                    </x-button>
-                </x-slot:actions>
-            </x-section-header>
+            <div data-gsap-header data-gsap-managed>
+                <x-section-header
+                    :title="$video['title']"
+                    :description="$video['subtitle']"
+                    heading-id="heading-video"
+                >
+                    <x-slot:actions>
+                        <x-button variant="outline" :href="$video['page_href']">
+                            <span>Lihat Semua Video</span>
+                            <svg class="editorial-arrow h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6"/>
+                            </svg>
+                        </x-button>
+                    </x-slot:actions>
+                </x-section-header>
+            </div>
 
             @if ($video['featured'] !== null)
-                {{-- 6A. Video Unggulan (Featured Video) dengan Facade Player Inline --}}
-                <x-public.featured-video
-                    :video="$video['featured']"
-                    heading-level="h3"
-                    class="mt-8 sm:mt-10"
-                />
+                @php
+                    $showcaseVideos = collect([$video['featured']])
+                        ->merge($video['others'])
+                        ->filter()
+                        ->unique('id')
+                        ->take(3)
+                        ->values();
+                    $showcaseVideoIds = $showcaseVideos->pluck('id')->all();
+                    $remainingVideos = $video['others']
+                        ->reject(static fn ($item): bool => in_array($item->id, $showcaseVideoIds, true))
+                        ->values();
+                    $remainingVideosJson = collect($video['other_videos_json'])
+                        ->reject(static fn (array $item): bool => in_array($item['id'] ?? null, $showcaseVideoIds, true))
+                        ->values()
+                        ->all();
+                    $remainingCategories = $remainingVideos
+                        ->map(static fn ($item): string => trim((string) ($item->category_label ?? '')))
+                        ->filter(static fn (string $label): bool => $label !== '')
+                        ->countBy()
+                        ->map(static fn (int $count, string $label): array => [
+                            'label' => $label,
+                            'count' => $count,
+                        ])
+                        ->values()
+                        ->all();
+                    $remainingVideoFilterTabs = array_merge(
+                        ['all'],
+                        array_column($remainingCategories, 'label')
+                    );
+                @endphp
 
-                {{-- 6B. Ringkasan Hingga 3 Video Terbaru + Modal Cinema Facade Player --}}
-                @if ($video['others']->isNotEmpty())
+                {{-- 6A. Etalase 3 Video Portrait 9:16 langsung di atas bidang section (swipe horizontal di mobile, 3 kolom di desktop) --}}
+                <div class="mt-8 sm:mt-10">
+                    <div
+                        data-gsap-video-showcase
+                        class="editorial-pill-scroll flex md:grid md:grid-cols-3 gap-5 sm:gap-6 lg:gap-8 overflow-x-auto md:overflow-visible snap-x snap-mandatory pb-1 md:pb-0"
+                    >
+                        @foreach ($showcaseVideos as $videoIdx => $showcaseVideo)
+                            <div
+                                data-gsap-video-col
+                                class="w-[72vw] max-w-[245px] sm:w-[255px] sm:max-w-none shrink-0 snap-start md:w-auto md:shrink"
+                            >
+                                <div data-gsap-curtain data-gsap-managed>
+                                    <x-public.featured-video
+                                        :video="$showcaseVideo"
+                                        heading-level="h3"
+                                        variant="portrait-card"
+                                        class="w-full"
+                                    />
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+
+                    @if ($showcaseVideos->count() > 1)
+                        <p class="mt-3 pt-2.5 border-t border-hairline/70 text-[12px] text-ink-muted flex items-center justify-end gap-1 md:hidden" aria-hidden="true">
+                            <span>Geser untuk video lainnya</span>
+                            <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6"/>
+                            </svg>
+                        </p>
+                    @endif
+                </div>
+
+                {{-- 6B. Ringkasan Video Lainnya (bila lebih dari 3 video) + Modal Cinema Facade Player --}}
+                @if ($remainingVideos->isNotEmpty())
                     <div
                         class="mt-12 sm:mt-14"
                         x-data="editorialVideoGallery(@js([
-                            'categories' => $videoFilterTabs,
-                            'videos' => $video['other_videos_json'],
+                            'categories' => $remainingVideoFilterTabs,
+                            'videos' => $remainingVideosJson,
                         ]))"
                         @editorial-video-modal-close.window="closeModal()"
                         @keydown.window="handleModalKeydown($event)"
                     >
                         <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                            <h3 class="font-editorial text-[22px] sm:text-[26px] leading-[1.2] font-normal text-navy-900">
+                            <h3 class="font-editorial text-[22px] sm:text-[26px] leading-[1.2] font-bold text-navy-900">
                                 Video Terbaru Lainnya
                             </h3>
 
-                            @if (count($video['categories']) > 1)
+                            @if (count($remainingCategories) > 1)
                                 <div class="editorial-pill-scroll overflow-x-auto pb-1 -mx-1 px-1">
                                     <div
+                                        x-ref="videoTabTrack"
                                         role="tablist"
                                         aria-label="Filter jenis video"
                                         aria-orientation="horizontal"
-                                        class="flex items-center gap-2 min-w-max sm:min-w-0 sm:flex-wrap"
+                                        class="liquid-glass-track ios-liquid-refract ios-bevel-ring inline-flex items-center gap-1 min-w-max sm:min-w-0 sm:flex-wrap"
                                     >
+                                        <span
+                                            x-show="pillReady"
+                                            x-cloak
+                                            :class="{ 'is-animated': pillAnimated, 'is-sliding': pillSliding }"
+                                            :style="pillStyle"
+                                            aria-hidden="true"
+                                            class="liquid-glass-pill"
+                                        ></span>
+
                                         <button
                                             type="button"
                                             x-ref="videoTab_0"
@@ -662,20 +764,20 @@
                                             @click="selectCategory('all')"
                                             @keydown="handleCategoryKeydown($event, 0)"
                                             :class="selectedCategory === 'all'
-                                                ? 'bg-navy text-white border-navy'
-                                                : 'bg-surface text-ink-700 border-hairline hover:border-border-strong hover:text-navy-900'"
-                                            class="btn-editorial inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-md border text-[14px] font-medium whitespace-nowrap cursor-pointer bg-navy text-white border-navy"
+                                                ? (pillReady ? 'text-white border-transparent' : 'bg-navy text-white border-navy')
+                                                : 'bg-transparent text-ink-700 border-transparent hover:text-navy-900'"
+                                            class="relative z-10 inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-full border text-[14px] font-medium whitespace-nowrap cursor-pointer transition-colors duration-200"
                                         >
                                             <span>Semua</span>
                                             <span
-                                                :class="selectedCategory === 'all' ? 'bg-white/15 text-white' : 'bg-warm-stone text-ink-muted'"
-                                                class="inline-flex min-w-[22px] items-center justify-center rounded-full px-1.5 py-0.5 text-[12px] tabular-nums bg-white/15 text-white"
+                                                :class="selectedCategory === 'all' ? 'bg-white/20 text-white' : 'bg-navy-900/6 text-ink-muted'"
+                                                class="inline-flex min-w-[22px] items-center justify-center rounded-full px-1.5 py-0.5 text-[12px] tabular-nums transition-colors duration-200"
                                             >
-                                                {{ $video['others']->count() }}
+                                                {{ $remainingVideos->count() }}
                                             </span>
                                         </button>
 
-                                        @foreach ($video['categories'] as $vCatIdx => $vCat)
+                                        @foreach ($remainingCategories as $vCatIdx => $vCat)
                                             <button
                                                 type="button"
                                                 x-ref="videoTab_{{ $vCatIdx + 1 }}"
@@ -685,14 +787,14 @@
                                                 @click="selectCategory(@js($vCat['label']))"
                                                 @keydown="handleCategoryKeydown($event, {{ $vCatIdx + 1 }})"
                                                 :class="selectedCategory === @js($vCat['label'])
-                                                    ? 'bg-navy text-white border-navy'
-                                                    : 'bg-surface text-ink-700 border-hairline hover:border-border-strong hover:text-navy-900'"
-                                                class="btn-editorial inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-md border text-[14px] font-medium whitespace-nowrap cursor-pointer bg-surface text-ink-700 border-hairline"
+                                                    ? (pillReady ? 'text-white border-transparent' : 'bg-navy text-white border-navy')
+                                                    : 'bg-transparent text-ink-700 border-transparent hover:text-navy-900'"
+                                                class="relative z-10 inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-full border text-[14px] font-medium whitespace-nowrap cursor-pointer transition-colors duration-200"
                                             >
                                                 <span>{{ $vCat['label'] }}</span>
                                                 <span
-                                                    :class="selectedCategory === @js($vCat['label']) ? 'bg-white/15 text-white' : 'bg-warm-stone text-ink-muted'"
-                                                    class="inline-flex min-w-[22px] items-center justify-center rounded-full px-1.5 py-0.5 text-[12px] tabular-nums bg-warm-stone text-ink-muted"
+                                                    :class="selectedCategory === @js($vCat['label']) ? 'bg-white/20 text-white' : 'bg-navy-900/6 text-ink-muted'"
+                                                    class="inline-flex min-w-[22px] items-center justify-center rounded-full px-1.5 py-0.5 text-[12px] tabular-nums transition-colors duration-200"
                                                 >
                                                     {{ $vCat['count'] }}
                                                 </span>
@@ -704,7 +806,7 @@
                         </div>
 
                         <div class="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7">
-                            @foreach ($video['others'] as $item)
+                            @foreach ($remainingVideos as $item)
                                 <x-public.video-card
                                     :video="$item"
                                     heading-level="h4"
@@ -716,19 +818,6 @@
                         <x-public.video-modal />
                     </div>
                 @endif
-
-                <div class="mt-8 pt-6 border-t border-hairline flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-                    <p class="text-[14px] text-ink-muted">
-                        Jelajahi koleksi lengkap video dokumentasi, profil pembinaan, dan karya audio visual berdasarkan kategori.
-                    </p>
-
-                    <x-button variant="outline" :href="$video['page_href']" class="w-full sm:w-auto">
-                        <span>Lihat Semua Video Karya</span>
-                        <svg class="editorial-arrow h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6"/>
-                        </svg>
-                    </x-button>
-                </div>
             @else
                 <div class="mt-8">
                     <x-empty-state
@@ -752,10 +841,10 @@
         <div class="editorial-wrap">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
                 {{-- Kolom Narasi Ringkas, Kredit Pengelola & CTA Halaman Tentang --}}
-                <div class="lg:col-span-7 space-y-5">
+                <div data-gsap-header data-gsap-managed class="lg:col-span-7 space-y-5">
                     <h2
                         id="heading-tentang"
-                        class="font-editorial text-[clamp(1.625rem,1.8vw+1rem,2.5rem)] leading-[1.16] font-normal text-navy-900"
+                        class="font-editorial text-[clamp(1.625rem,1.8vw+1rem,2.5rem)] leading-[1.16] font-bold text-navy-900"
                     >
                         {{ $about['title'] }}
                     </h2>
@@ -780,20 +869,27 @@
                     @if ($about['image_url'] !== null && $about['publication_notice'] !== '')
                         <aside
                             aria-labelledby="heading-catatan-publikasi"
-                            class="mt-6 rounded-lg border border-navy-100 border-l-4 border-l-navy bg-navy-50/75 p-5 sm:p-6 space-y-2.5"
+                            class="liquid-glass-panel ios-liquid-refract ios-bevel-ring mt-6 rounded-2xl border border-white/75 border-l-4 border-l-navy p-5 sm:p-6"
                         >
-                            <div class="flex items-center gap-2.5 text-navy-900">
-                                <svg class="h-5 w-5 shrink-0 text-teal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 4v5c0 4.5-3 8.2-7 9-4-.8-7-4.5-7-9V7l7-4z"/>
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/>
-                                </svg>
-                                <h3 id="heading-catatan-publikasi" class="text-[15px] font-semibold text-navy-900">
-                                    Catatan Resmi &amp; Etika Publikasi
-                                </h3>
+                            <span class="liquid-glass-orb liquid-glass-orb--navy" aria-hidden="true"></span>
+                            <span class="liquid-glass-orb liquid-glass-orb--gold" aria-hidden="true"></span>
+                            <span class="liquid-glass-orb liquid-glass-orb--teal" aria-hidden="true"></span>
+                            <span data-gsap-sheen class="liquid-glass-sheen" aria-hidden="true"></span>
+
+                            <div class="relative z-10 space-y-2.5">
+                                <div class="flex items-center gap-2.5 text-navy-900">
+                                    <svg class="h-5 w-5 shrink-0 text-teal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 4v5c0 4.5-3 8.2-7 9-4-.8-7-4.5-7-9V7l7-4z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/>
+                                    </svg>
+                                    <h3 id="heading-catatan-publikasi" class="text-[15px] font-semibold text-navy-900">
+                                        Catatan Resmi &amp; Etika Publikasi
+                                    </h3>
+                                </div>
+                                <p class="text-[14px] sm:text-[15px] leading-relaxed text-ink-700">
+                                    {{ $about['publication_notice'] }}
+                                </p>
                             </div>
-                            <p class="text-[14px] sm:text-[15px] leading-relaxed text-ink-700">
-                                {{ $about['publication_notice'] }}
-                            </p>
                         </aside>
                     @endif
 
@@ -808,9 +904,9 @@
                 </div>
 
                 {{-- Kolom Kanan: Foto Tentang (jika diunggah) atau Kotak Catatan Resmi Etika Publikasi --}}
-                <div class="lg:col-span-5">
+                <div data-gsap-curtain data-gsap-managed class="lg:col-span-5">
                     @if ($about['image_url'] !== null)
-                        <div class="aspect-editorial-card rounded-lg overflow-hidden border border-hairline bg-warm-stone">
+                        <div data-gsap-parallax class="aspect-editorial-card rounded-lg overflow-hidden border border-hairline bg-warm-stone">
                             <img
                                 src="{{ $about['image_url'] }}"
                                 alt="{{ $about['title'] }}"
@@ -824,20 +920,27 @@
                     @elseif ($about['publication_notice'] !== '')
                         <aside
                             aria-labelledby="heading-catatan-publikasi"
-                            class="rounded-lg border border-navy-100 border-l-4 border-l-navy bg-navy-50/75 p-6 sm:p-7 space-y-3"
+                            class="liquid-glass-panel ios-liquid-refract ios-bevel-ring rounded-2xl border border-white/75 border-l-4 border-l-navy p-6 sm:p-7"
                         >
-                            <div class="flex items-center gap-2.5 text-navy-900">
-                                <svg class="h-5 w-5 shrink-0 text-teal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 4v5c0 4.5-3 8.2-7 9-4-.8-7-4.5-7-9V7l7-4z"/>
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/>
-                                </svg>
-                                <h3 id="heading-catatan-publikasi" class="text-[16px] font-semibold text-navy-900">
-                                    Catatan Resmi &amp; Etika Publikasi
-                                </h3>
+                            <span class="liquid-glass-orb liquid-glass-orb--navy" aria-hidden="true"></span>
+                            <span class="liquid-glass-orb liquid-glass-orb--gold" aria-hidden="true"></span>
+                            <span class="liquid-glass-orb liquid-glass-orb--teal" aria-hidden="true"></span>
+                            <span data-gsap-sheen class="liquid-glass-sheen" aria-hidden="true"></span>
+
+                            <div class="relative z-10 space-y-3">
+                                <div class="flex items-center gap-2.5 text-navy-900">
+                                    <svg class="h-5 w-5 shrink-0 text-teal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 4v5c0 4.5-3 8.2-7 9-4-.8-7-4.5-7-9V7l7-4z"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/>
+                                    </svg>
+                                    <h3 id="heading-catatan-publikasi" class="text-[16px] font-semibold text-navy-900">
+                                        Catatan Resmi &amp; Etika Publikasi
+                                    </h3>
+                                </div>
+                                <p class="text-[15px] leading-relaxed text-ink-700">
+                                    {{ $about['publication_notice'] }}
+                                </p>
                             </div>
-                            <p class="text-[15px] leading-relaxed text-ink-700">
-                                {{ $about['publication_notice'] }}
-                            </p>
                         </aside>
                     @endif
                 </div>

@@ -1,8 +1,11 @@
 @php
     $aspectClass = $aspectClass ?? 'aspect-editorial-card';
+    $fitClass = $fitClass ?? 'object-cover';
+    $previewContainerClass = $previewContainerClass ?? 'bg-warm-stone';
     $maxMb = (int) round(($maxUploadKb ?? 10240) / 1024);
     $removeChecked = filter_var(old($removeField, false), FILTER_VALIDATE_BOOLEAN);
     $hasCurrentImage = is_string($currentUrl) && trim($currentUrl) !== '';
+    $allowRemove = $allowRemove ?? $hasCurrentImage;
     $inputId = 'setting-' . str_replace('_', '-', $name);
 @endphp
 
@@ -16,12 +19,12 @@
 >
     <div class="flex flex-col sm:flex-row items-start gap-4">
         <div class="w-full sm:w-44 shrink-0">
-            <div class="{{ $aspectClass }} w-full rounded-md overflow-hidden border border-hairline bg-warm-stone flex items-center justify-center">
+            <div class="{{ $aspectClass }} w-full rounded-md overflow-hidden border border-hairline {{ $previewContainerClass }} flex items-center justify-center">
                 <template x-if="activePreviewUrl !== ''">
                     <img
                         :src="activePreviewUrl"
                         alt="Pratinjau {{ $label }}"
-                        class="h-full w-full object-cover"
+                        class="h-full w-full {{ $fitClass }}"
                     >
                 </template>
                 <template x-if="activePreviewUrl === ''">
@@ -72,7 +75,7 @@
                 </button>
             </div>
 
-            @if ($hasCurrentImage)
+            @if ($hasCurrentImage && $allowRemove)
                 <div class="pt-0.5">
                     <input type="hidden" name="{{ $removeField }}" value="0">
                     <label for="{{ $inputId }}-remove" class="inline-flex items-center gap-2 text-[13px] font-medium text-danger cursor-pointer">

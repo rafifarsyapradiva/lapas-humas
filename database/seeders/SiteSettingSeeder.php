@@ -28,6 +28,10 @@ class SiteSettingSeeder extends Seeder
                 'value' => 'Etalase Visual Kegiatan Pembinaan & Karya Dokumentasi',
                 'group' => 'hero',
             ],
+            'site_logo_path' => [
+                'value' => null,
+                'group' => 'hero',
+            ],
             'hero_title' => [
                 'value' => 'Dokumentasi Visual Kegiatan Lapas Perempuan Semarang',
                 'group' => 'hero',
@@ -57,15 +61,15 @@ class SiteSettingSeeder extends Seeder
                 'group' => 'hero',
             ],
             'gallery_section_title' => [
-                'value' => 'Dokumentasi Foto Acara',
+                'value' => 'Dokumentasi Lapas Perempuan Semarang',
                 'group' => 'hero',
             ],
             'gallery_section_subtitle' => [
-                'value' => 'Telusuri arsip dokumentasi visual kegiatan berdasarkan kategori dan tanggal pelaksanaan.',
+                'value' => 'Kumpulan arsip foto kegiatan pembinaan, layanan publik, dan agenda resmi yang tersusun rapi dan terbuka untuk masyarakat.',
                 'group' => 'hero',
             ],
             'video_section_title' => [
-                'value' => 'Galeri Video Karya',
+                'value' => 'Video Lapas Perempuan Semarang',
                 'group' => 'hero',
             ],
             'video_section_subtitle' => [
@@ -135,7 +139,7 @@ class SiteSettingSeeder extends Seeder
                 'group' => 'social',
             ],
             'instagram_section_title' => [
-                'value' => 'Highlight Instagram',
+                'value' => 'Berita Lapas Perempuan Semarang',
                 'group' => 'social',
             ],
             'instagram_section_description' => [

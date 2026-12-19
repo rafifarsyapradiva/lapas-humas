@@ -11,7 +11,7 @@
     x-transition:leave="transition ease-in duration-150"
     x-transition:leave-start="opacity-100"
     x-transition:leave-end="opacity-0"
-    class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-navy-950/80"
+    class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-navy-950/70 backdrop-blur-md"
     @click.self="closeModal()"
     role="dialog"
     aria-modal="true"
@@ -20,8 +20,15 @@
 >
     <div
         x-ref="videoDialog"
+        x-show="modalOpen"
+        x-transition:enter="transition ease-out duration-250"
+        x-transition:enter-start="opacity-0 scale-[0.97] translate-y-2"
+        x-transition:enter-end="opacity-100 scale-100 translate-y-0"
+        x-transition:leave="transition ease-in duration-150"
+        x-transition:leave-start="opacity-100 scale-100 translate-y-0"
+        x-transition:leave-end="opacity-0 scale-[0.98] translate-y-1"
         :class="(!activeVideo?.video_file_url && activeVideo?.provider === 'instagram') ? 'max-w-lg' : 'max-w-4xl'"
-        class="w-full max-h-[92svh] flex flex-col rounded-lg border border-white/15 bg-navy-950 text-white shadow-2xl overflow-hidden"
+        class="liquid-glass-modal-dark w-full max-h-[92svh] flex flex-col rounded-lg border border-white/20 bg-navy-950/95 text-white overflow-hidden"
     >
         <div class="shrink-0 flex items-start justify-between gap-4 px-5 py-4 border-b border-white/10">
             <div class="min-w-0">

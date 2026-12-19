@@ -29,6 +29,14 @@ class AdminSiteSettingService
      * }>
      */
     public const IMAGE_SLOTS = [
+        'site_logo' => [
+            'setting_key' => 'site_logo_path',
+            'group' => 'hero',
+            'directory' => 'settings/logo',
+            'max_width' => 800,
+            'quality' => 90,
+            'remove_field' => 'remove_site_logo',
+        ],
         'hero_image' => [
             'setting_key' => 'hero_image_path',
             'group' => 'hero',
@@ -128,6 +136,7 @@ class AdminSiteSettingService
      * @var list<string>
      */
     private const PRESERVED_ON_RESET_KEYS = [
+        'site_logo_path',
         'hero_image_path',
         'hero_collage_image_2_path',
         'hero_collage_image_3_path',

@@ -49,7 +49,7 @@
                 <span class="absolute inset-0 bg-navy-950/20 group-hover/vbtn:bg-navy-950/10 transition-colors duration-150" aria-hidden="true"></span>
 
                 <span class="absolute inset-0 flex items-center justify-center" aria-hidden="true">
-                    <span class="inline-flex h-13 w-13 items-center justify-center rounded-full bg-surface/95 text-navy-900 border border-white/70 shadow-md transition-transform duration-150 group-hover/vbtn:scale-105">
+                    <span class="liquid-glass-play ios-liquid-droplet ios-bevel-ring inline-flex h-13 w-13 items-center justify-center rounded-full text-navy-900">
                         <svg class="h-5 w-5 translate-x-0.5" viewBox="0 0 24 24" fill="currentColor">
                             <polygon points="6 4 20 12 6 20 6 4"/>
                         </svg>
@@ -57,7 +57,7 @@
                 </span>
 
                 @if ($itemDuration !== '')
-                    <span class="absolute bottom-2.5 right-2.5 rounded bg-navy-950/85 px-2 py-0.5 text-[12px] font-medium text-white tabular-nums">
+                    <span class="ios-bevel-ring absolute bottom-2.5 right-2.5 rounded-full bg-white/20 backdrop-blur-md border border-white/35 px-2.5 py-0.5 text-[12px] font-medium text-white tabular-nums shadow-[0_6px_14px_-4px_rgba(10,25,43,0.45)]">
                         {{ $itemDuration }}
                     </span>
                 @endif

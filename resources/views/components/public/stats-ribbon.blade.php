@@ -27,12 +27,25 @@
                             default => 'py-4 sm:py-1 sm:pl-8',
                         };
                     @endphp
-                    <div class="{{ $colPadding }}">
-                        <dd class="font-editorial text-[clamp(2rem,2.2vw+1rem,2.75rem)] leading-none font-normal text-white tabular-nums">
+                    <div
+                        data-reveal-item
+                        style="--reveal-delay: {{ $index * 90 }}ms"
+                        class="{{ $colPadding }}"
+                    >
+                        <dd
+                            x-data="editorialStatCounter(@js($stat['formatted']))"
+                            x-text="display"
+                            class="font-editorial text-[clamp(2rem,2.2vw+1rem,2.75rem)] leading-none font-normal text-white tabular-nums"
+                        >
                             {{ $stat['formatted'] }}
                         </dd>
                         <dt class="mt-2.5 flex items-center gap-2.5 text-[14px] sm:text-[15px] text-white/80 font-normal">
-                            <span class="w-4 h-px bg-gold-light shrink-0" aria-hidden="true"></span>
+                            <span
+                                data-reveal-line
+                                style="--reveal-delay: {{ ($index * 90) + 120 }}ms"
+                                class="w-4 h-px bg-gold-light shrink-0"
+                                aria-hidden="true"
+                            ></span>
                             <span>{{ $stat['label'] }}</span>
                         </dt>
                     </div>

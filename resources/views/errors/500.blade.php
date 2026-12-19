@@ -15,7 +15,7 @@
             min-height: 100%;
             background-color: #F8F7F4;
             color: #1E293B;
-            font-family: 'Hanken Grotesk', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
             line-height: 1.65;
             -webkit-font-smoothing: antialiased;
         }
@@ -50,7 +50,7 @@
             flex-shrink: 0;
         }
         .brand {
-            font-family: 'Newsreader', Georgia, Cambria, 'Times New Roman', serif;
+            font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
             font-size: 17px;
             font-weight: 500;
             color: #0F243E;
@@ -82,7 +82,7 @@
         }
         h1 {
             margin: 0 0 16px;
-            font-family: 'Newsreader', Georgia, Cambria, 'Times New Roman', serif;
+            font-family: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
             font-size: clamp(2rem, 3.4vw + 1rem, 3.25rem);
             font-weight: 400;
             line-height: 1.12;

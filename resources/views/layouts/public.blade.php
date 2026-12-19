@@ -98,12 +98,12 @@
             'active' => $isHome,
         ],
         [
-            'label' => 'Foto Acara',
+            'label' => 'Dokumentasi',
             'href' => $galleryHref,
             'active' => $isGallery,
         ],
         [
-            'label' => 'Instagram',
+            'label' => 'Berita',
             'href' => $instagramPageHref,
             'active' => $isInstagram,
         ],
@@ -160,10 +160,10 @@
         <meta name="twitter:image" content="{{ $ogImage }}">
     @endif
 
-    {{-- Editorial Typography: Newsreader (Display Serif) + Hanken Grotesk (UI & Body) --}}
+    {{-- Typography: Plus Jakarta Sans --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
@@ -173,7 +173,7 @@
         <script>
     @endif
         if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            document.documentElement.classList.add('m-enter');
+            document.documentElement.classList.add('m-enter', 'm-reveal');
             window.setTimeout(function () {
                 document.documentElement.classList.add('m-enter-done');
             }, 700);
@@ -183,103 +183,173 @@
     @stack('head')
 </head>
 <body class="min-h-screen flex flex-col bg-warm-paper text-ink-900 antialiased selection:bg-navy selection:text-white">
+    {{-- Hidden SVG Optical Refraction Filters for iOS-style Liquid Glass (Chromium progressive enhancement) --}}
+    <svg
+        id="ios-liquid-glass-defs"
+        class="pointer-events-none fixed h-0 w-0 overflow-hidden"
+        width="0"
+        height="0"
+        aria-hidden="true"
+        focusable="false"
+    >
+        <defs>
+            {{-- Bevel Lens Filter: tengah bening tajam, tepi membias melengkung halus + chromatic split tipis --}}
+            <filter id="ios-liquid-lens" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
+                <feImage
+                    id="ios-lens-map-bar"
+                    x="0"
+                    y="0"
+                    width="100%"
+                    height="100%"
+                    preserveAspectRatio="none"
+                    result="lensMap"
+                    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' fill='rgb(128,128,128)'/%3E%3C/svg%3E"
+                />
+                <feDisplacementMap
+                    in="SourceGraphic"
+                    in2="lensMap"
+                    scale="26"
+                    xChannelSelector="R"
+                    yChannelSelector="G"
+                    result="displaced"
+                />
+                <feColorMatrix in="displaced" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="redOnly"/>
+                <feOffset in="redOnly" dx="0.6" dy="0" result="redShift"/>
+                <feColorMatrix in="displaced" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="greenOnly"/>
+                <feColorMatrix in="displaced" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="blueOnly"/>
+                <feOffset in="blueOnly" dx="-0.6" dy="0" result="blueShift"/>
+                <feBlend in="redShift" in2="greenOnly" mode="screen" result="rgBlend"/>
+                <feBlend in="rgBlend" in2="blueShift" mode="screen" result="chromatic"/>
+                <feGaussianBlur in="chromatic" stdDeviation="0.35"/>
+            </filter>
+
+            {{-- Convex Droplet Lens Filter: lengkungan lebih kuat untuk tombol bulat & kapsul kecil --}}
+            <filter id="ios-liquid-droplet" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB">
+                <feImage
+                    id="ios-lens-map-droplet"
+                    x="0"
+                    y="0"
+                    width="100%"
+                    height="100%"
+                    preserveAspectRatio="none"
+                    result="dropletMap"
+                    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' fill='rgb(128,128,128)'/%3E%3C/svg%3E"
+                />
+                <feDisplacementMap
+                    in="SourceGraphic"
+                    in2="dropletMap"
+                    scale="32"
+                    xChannelSelector="R"
+                    yChannelSelector="G"
+                    result="dropletDisplaced"
+                />
+                <feGaussianBlur in="dropletDisplaced" stdDeviation="0.25"/>
+            </filter>
+        </defs>
+    </svg>
+
     <a href="#konten-utama" class="skip-link">Lewati ke konten utama</a>
 
-    {{-- Sticky Public Navigation Bar (Flat opaque ground, 1px hairline border) --}}
+    {{-- Sticky Public Navigation Bar (Morphs into Detached Floating iOS Liquid Glass Pill on scroll) --}}
     <header
         x-data="editorialPublicNav()"
         @keydown.escape.window="close(true)"
         @resize.window="handleResize()"
-        class="sticky top-0 z-40 w-full bg-surface border-b border-hairline"
+        :class="scrolled ? 'is-scrolled' : ''"
+        class="editorial-header sticky top-0 z-40 w-full"
     >
-        <div class="editorial-wrap h-[72px] flex items-center justify-between gap-4">
-            {{-- Site Identity --}}
-            <a
-                href="{{ $homeHref }}"
-                class="group inline-flex items-center gap-3 min-w-0 max-w-[250px] sm:max-w-[340px] lg:max-w-[280px] xl:max-w-[460px] rounded-sm"
-            >
-                <span
-                    class="shrink-0 inline-flex h-9 w-9 items-center justify-center rounded-md bg-navy text-white border border-navy-800"
-                    aria-hidden="true"
-                >
-                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-                        <rect x="3.75" y="5.75" width="16.5" height="12.5" rx="2" stroke="#C6A15B"/>
-                        <circle cx="12" cy="12" r="2.75" stroke="#FFFFFF"/>
-                        <path d="M8.5 5.75L9.75 4H14.25L15.5 5.75" stroke="#C6A15B" stroke-linecap="round" stroke-linejoin="round"/>
-                    </svg>
-                </span>
-                <span class="min-w-0">
-                    <span class="block font-editorial text-[16px] sm:text-[17px] font-medium leading-tight text-navy-900 group-hover:text-navy-700 truncate">
-                        {{ $siteName }}
-                    </span>
-                    @if ($siteTagline !== '')
-                        <span class="hidden xl:block text-[13px] leading-tight text-ink-muted truncate mt-0.5">
-                            {{ $siteTagline }}
-                        </span>
-                    @endif
-                </span>
-            </a>
-
-            {{-- Desktop Navigation --}}
-            <nav aria-label="Navigasi utama" class="hidden lg:flex items-center gap-5 xl:gap-7">
-                @foreach ($navItems as $item)
-                    <a
-                        href="{{ $item['href'] }}"
-                        @if ($item['active']) aria-current="page" @endif
-                        class="editorial-link whitespace-nowrap py-1 text-[15px] font-medium {{ $item['active'] ? 'text-navy-900' : 'text-ink-700 hover:text-navy-900' }}"
-                    >
-                        {{ $item['label'] }}
-                    </a>
-                @endforeach
-            </nav>
-
-            {{-- Right Actions (Instagram CTA + Mobile Hamburger) --}}
-            <div class="flex items-center gap-2.5 shrink-0">
+        <div class="editorial-nav-shell ios-liquid-refract">
+            <div
+                class="editorial-scroll-progress"
+                :style="`transform: scaleX(${scrollProgress})`"
+                aria-hidden="true"
+            ></div>
+            <div class="editorial-wrap editorial-nav-inner flex items-center justify-between gap-4">
+                {{-- Site Identity --}}
                 <a
-                    href="{{ $instagramHref }}"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="btn-editorial hidden sm:inline-flex items-center justify-center gap-2 h-11 px-4 rounded-md bg-navy text-white text-[14px] font-medium border border-navy hover:bg-navy-800 whitespace-nowrap"
+                    href="{{ $homeHref }}"
+                    class="group inline-flex items-center gap-3 min-w-0 max-w-[270px] sm:max-w-[360px] lg:max-w-[310px] xl:max-w-[490px] rounded-full"
                 >
-                    <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                        <rect x="3" y="3" width="18" height="18" rx="5"/>
-                        <circle cx="12" cy="12" r="4"/>
-                        <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
-                    </svg>
-                    <span>Ikuti Instagram</span>
+                    <span class="shrink-0 inline-flex items-center justify-center rounded-full bg-white/90 px-1.5 py-0.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.95)] transition-transform duration-300 group-hover:scale-[1.03]">
+                        <img
+                            src="{{ site_logo_url() }}"
+                            alt="Logo {{ $siteName }}"
+                            class="editorial-nav-logo h-12 sm:h-14 w-auto max-w-[160px] object-contain"
+                        >
+                    </span>
+                    <span class="min-w-0">
+                        <span class="block font-editorial text-[16px] sm:text-[17px] font-medium leading-tight text-navy-900 group-hover:text-navy-700 truncate">
+                            {{ $siteName }}
+                        </span>
+                        @if ($siteTagline !== '')
+                            <span class="editorial-nav-tagline hidden xl:block text-[13px] leading-tight text-ink-muted truncate mt-0.5">
+                                {{ $siteTagline }}
+                            </span>
+                        @endif
+                    </span>
                 </a>
 
-                <button
-                    x-ref="menuToggle"
-                    type="button"
-                    @click="toggle()"
-                    :aria-expanded="mobileMenuOpen.toString()"
-                    aria-controls="public-mobile-nav"
-                    :aria-label="mobileMenuOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'"
-                    class="btn-editorial lg:hidden inline-flex h-11 w-11 items-center justify-center rounded-md border border-hairline bg-surface text-navy-900 hover:bg-warm-stone hover:border-border-strong"
-                >
-                    <svg x-show="!mobileMenuOpen" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16"/>
-                    </svg>
-                    <svg x-show="mobileMenuOpen" x-cloak class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18"/>
-                    </svg>
-                </button>
+                {{-- Desktop Navigation (iOS Floating Pill Links) --}}
+                <nav aria-label="Navigasi utama" class="editorial-nav-pill-group hidden lg:flex items-center gap-1">
+                    @foreach ($navItems as $item)
+                        <a
+                            href="{{ $item['href'] }}"
+                            @if ($item['active']) aria-current="page" @endif
+                            class="editorial-nav-item whitespace-nowrap px-3.5 py-2 rounded-full text-[14.5px] font-medium {{ $item['active'] ? 'is-active text-navy-900' : 'text-ink-700 hover:text-navy-900' }}"
+                        >
+                            {{ $item['label'] }}
+                        </a>
+                    @endforeach
+                </nav>
+
+                {{-- Right Actions (Instagram CTA + Mobile Hamburger) --}}
+                <div class="flex items-center gap-2.5 shrink-0">
+                    <a
+                        href="{{ $instagramHref }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="ios-liquid-cta hidden sm:inline-flex items-center justify-center gap-2 h-10 px-4 rounded-full bg-navy text-white text-[14px] font-medium whitespace-nowrap"
+                    >
+                        <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                            <rect x="3" y="3" width="18" height="18" rx="5"/>
+                            <circle cx="12" cy="12" r="4"/>
+                            <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+                        </svg>
+                        <span>Ikuti Instagram</span>
+                    </a>
+
+                    <button
+                        x-ref="menuToggle"
+                        type="button"
+                        @click="toggle()"
+                        :aria-expanded="mobileMenuOpen.toString()"
+                        aria-controls="public-mobile-nav"
+                        :aria-label="mobileMenuOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'"
+                        class="ios-glass-icon-btn lg:hidden inline-flex h-11 w-11 items-center justify-center rounded-full text-navy-900 cursor-pointer"
+                    >
+                        <svg x-show="!mobileMenuOpen" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16"/>
+                        </svg>
+                        <svg x-show="mobileMenuOpen" x-cloak class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18"/>
+                        </svg>
+                    </button>
+                </div>
             </div>
         </div>
 
-        {{-- Mobile Navigation Drawer --}}
+        {{-- Mobile Navigation Drawer (Floating iOS Liquid Glass Sheet) --}}
         <div
             id="public-mobile-nav"
             x-show="mobileMenuOpen"
             x-cloak
-            x-transition:enter="transition ease-out duration-200"
-            x-transition:enter-start="opacity-0 -translate-y-1.5"
-            x-transition:enter-end="opacity-100 translate-y-0"
-            x-transition:leave="transition ease-in duration-120"
-            x-transition:leave-start="opacity-100 translate-y-0"
-            x-transition:leave-end="opacity-0 -translate-y-1.5"
-            class="lg:hidden border-t border-hairline bg-surface max-h-[calc(100svh-var(--nav-height))] overflow-y-auto"
+            x-transition:enter="transition ease-out duration-250"
+            x-transition:enter-start="opacity-0 -translate-y-2 scale-[0.98]"
+            x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+            x-transition:leave="transition ease-in duration-150"
+            x-transition:leave-start="opacity-100 translate-y-0 scale-100"
+            x-transition:leave-end="opacity-0 -translate-y-2 scale-[0.98]"
+            class="editorial-mobile-drawer ios-liquid-refract lg:hidden mx-3 mt-2 rounded-3xl max-h-[calc(100svh-var(--nav-height)-16px)] overflow-y-auto"
         >
             <nav aria-label="Navigasi seluler" class="editorial-wrap py-4">
                 <ul class="divide-y divide-hairline">
@@ -332,15 +402,12 @@
                 {{-- Column 1: Site Identity & Status Disclaimer --}}
                 <div class="md:col-span-12 lg:col-span-5 space-y-4">
                     <div class="flex items-center gap-3">
-                        <span
-                            class="shrink-0 inline-flex h-9 w-9 items-center justify-center rounded-md bg-navy-900 border border-white/15"
-                            aria-hidden="true"
-                        >
-                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
-                                <rect x="3.75" y="5.75" width="16.5" height="12.5" rx="2" stroke="#C6A15B"/>
-                                <circle cx="12" cy="12" r="2.75" stroke="#FFFFFF"/>
-                                <path d="M8.5 5.75L9.75 4H14.25L15.5 5.75" stroke="#C6A15B" stroke-linecap="round" stroke-linejoin="round"/>
-                            </svg>
+                        <span class="shrink-0 inline-flex items-center justify-center rounded-lg bg-white px-3 py-2">
+                            <img
+                                src="{{ site_logo_url() }}"
+                                alt="Logo {{ $siteName }}"
+                                class="h-16 w-auto max-w-[190px] object-contain"
+                            >
                         </span>
                         <p class="font-editorial text-xl font-medium leading-snug text-white">
                             {{ $siteName }}

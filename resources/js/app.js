@@ -15,11 +15,41 @@ const FOCUSABLE_SELECTOR = [
  */
 Alpine.data('editorialPublicNav', () => ({
     mobileMenuOpen: false,
+    scrolled: false,
+    scrollProgress: 0,
+    _scrollTicking: false,
 
     init() {
         this.$watch('mobileMenuOpen', (isOpen) => {
             document.documentElement.classList.toggle('overflow-hidden', isOpen && window.innerWidth < 1024);
         });
+
+        this.updateScrollState();
+        window.addEventListener('scroll', () => {
+            if (this._scrollTicking) {
+                return;
+            }
+            this._scrollTicking = true;
+            window.requestAnimationFrame(() => {
+                this.updateScrollState();
+                this._scrollTicking = false;
+            });
+        }, { passive: true });
+    },
+
+    updateScrollState() {
+        const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+        // Hysteresis mencegah osilasi saat tinggi header menyusut 80px -> 68px
+        this.scrolled = this.scrolled ? scrollTop > 8 : scrollTop > 28;
+
+        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+        if (maxScroll <= 0) {
+            this.scrollProgress = 0;
+            return;
+        }
+
+        const ratio = scrollTop / maxScroll;
+        this.scrollProgress = Math.max(0, Math.min(1, ratio));
     },
 
     toggle() {
@@ -363,6 +393,139 @@ Alpine.data('editorialAlbumForm', (config = {}) => ({
 }));
 
 /**
+ * One-time animated count-up for statistics ribbon numbers (Alpine.js).
+ * Preserves SSR text for SEO / no-JS / reduced motion.
+ */
+Alpine.data('editorialStatCounter', (formattedValue = '') => ({
+    display: String(formattedValue ?? ''),
+    started: false,
+
+    init() {
+        const raw = String(formattedValue ?? '').trim();
+        if (raw === '' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            return;
+        }
+
+        // Parse optional prefix, numeric body, and suffix (e.g. "1.250+", "48", "Rp 10.000")
+        const match = raw.match(/^([^\d]*)([\d.,]+)(.*)$/);
+        if (!match) {
+            return;
+        }
+
+        const prefix = match[1] || '';
+        const numberPart = match[2];
+        const suffix = match[3] || '';
+        const usesDotThousands = numberPart.includes('.') && !numberPart.includes(',');
+        const usesCommaThousands = numberPart.includes(',') && !numberPart.includes('.');
+        const numericString = numberPart.replace(/[.,]/g, '');
+        const target = parseInt(numericString, 10);
+
+        if (!Number.isFinite(target) || target <= 0) {
+            return;
+        }
+
+        const formatValue = (val) => {
+            const rounded = Math.round(val);
+            let formatted = String(rounded);
+            if (usesDotThousands) {
+                formatted = formatted.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+            } else if (usesCommaThousands) {
+                formatted = formatted.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+            }
+            return `${prefix}${formatted}${suffix}`;
+        };
+
+        const runCount = () => {
+            if (this.started) {
+                return;
+            }
+            this.started = true;
+
+            const duration = 1050;
+            const startTime = performance.now();
+
+            const step = (now) => {
+                const elapsed = now - startTime;
+                const progress = Math.min(1, elapsed / duration);
+                // easeOutCubic — calm deceleration, zero bounce
+                const eased = 1 - Math.pow(1 - progress, 3);
+                this.display = progress < 1 ? formatValue(target * eased) : raw;
+
+                if (progress < 1) {
+                    window.requestAnimationFrame(step);
+                }
+            };
+
+            window.requestAnimationFrame(step);
+        };
+
+        if (!('IntersectionObserver' in window)) {
+            return;
+        }
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        runCount();
+                        observer.disconnect();
+                    }
+                });
+            },
+            { threshold: 0.3 }
+        );
+
+        observer.observe(this.$el);
+    },
+}));
+
+/**
+ * One-time Scroll Reveal via IntersectionObserver (respects reduced motion).
+ */
+function initScrollReveals() {
+    const items = Array.from(document.querySelectorAll('[data-reveal-item]:not([data-gsap-managed]), [data-reveal-line]'));
+    if (items.length === 0) {
+        return;
+    }
+
+    const revealAll = () => {
+        items.forEach((el) => el.classList.add('is-revealed'));
+    };
+
+    if (
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        || !('IntersectionObserver' in window)
+    ) {
+        revealAll();
+        return;
+    }
+
+    const observer = new IntersectionObserver(
+        (entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-revealed');
+                    observer.unobserve(entry.target);
+                }
+            });
+        },
+        {
+            rootMargin: '0px 0px -48px 0px',
+            threshold: 0.08,
+        }
+    );
+
+    items.forEach((el) => {
+        const rect = el.getBoundingClientRect();
+        if (rect.top < window.innerHeight * 0.92) {
+            el.classList.add('is-revealed');
+        } else {
+            observer.observe(el);
+        }
+    });
+}
+
+/**
  * One-time Hero entrance release after first paint (respects reduced motion).
  */
 function initHeroEntrance() {
@@ -383,10 +546,157 @@ function initHeroEntrance() {
     });
 }
 
+/**
+ * Generate a mathematically smooth Snell-style convex bevel displacement map
+ * for Chromium `backdrop-filter: url(#ios-liquid-lens)` / `#ios-liquid-droplet`.
+ * Keeps the interior crystal clear while refracting background pixels at edges.
+ */
+function buildLiquidBevelDataUrl({ size = 128, circular = false, bevelX = 0.16, bevelY = 0.26 } = {}) {
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+        return null;
+    }
+
+    const imageData = ctx.createImageData(size, size);
+    const data = imageData.data;
+
+    for (let y = 0; y < size; y++) {
+        const ny = (y / (size - 1)) * 2 - 1;
+        for (let x = 0; x < size; x++) {
+            const nx = (x / (size - 1)) * 2 - 1;
+            let vx = 0;
+            let vy = 0;
+
+            if (circular) {
+                const r = Math.hypot(nx, ny);
+                if (r > 0.0001 && r <= 1) {
+                    const curve = Math.pow(r, 2.35);
+                    vx = -(nx / r) * curve;
+                    vy = -(ny / r) * curve;
+                }
+            } else {
+                const distX = 1 - Math.abs(nx);
+                const distY = 1 - Math.abs(ny);
+
+                if (distX < bevelX) {
+                    const t = 1 - distX / bevelX;
+                    vx = -Math.sign(nx) * Math.pow(t, 2.1);
+                }
+                if (distY < bevelY) {
+                    const t = 1 - distY / bevelY;
+                    vy = -Math.sign(ny) * Math.pow(t, 2.1);
+                }
+            }
+
+            const idx = (y * size + x) * 4;
+            data[idx] = Math.max(0, Math.min(255, Math.round(128 + vx * 124)));
+            data[idx + 1] = Math.max(0, Math.min(255, Math.round(128 + vy * 124)));
+            data[idx + 2] = 128;
+            data[idx + 3] = 255;
+        }
+    }
+
+    ctx.putImageData(imageData, 0, 0);
+    return canvas.toDataURL('image/png');
+}
+
+function initIosLiquidGlassLens() {
+    if (window.__editorialIosLensInitialized) {
+        return;
+    }
+    window.__editorialIosLensInitialized = true;
+
+    const barMapEl = document.getElementById('ios-lens-map-bar');
+    const dropletMapEl = document.getElementById('ios-lens-map-droplet');
+    if (!barMapEl || !dropletMapEl) {
+        return;
+    }
+
+    const ua = navigator.userAgent || '';
+    const isChromium = Boolean(window.chrome) && !/Firefox|FxiOS/i.test(ua);
+    const supportsUrlBackdrop = isChromium
+        && typeof CSS !== 'undefined'
+        && typeof CSS.supports === 'function'
+        && CSS.supports('backdrop-filter', 'url(#ios-liquid-lens)');
+
+    if (!supportsUrlBackdrop) {
+        return;
+    }
+
+    try {
+        const barUrl = buildLiquidBevelDataUrl({ size: 128, circular: false, bevelX: 0.14, bevelY: 0.28 });
+        const dropletUrl = buildLiquidBevelDataUrl({ size: 128, circular: true });
+
+        if (barUrl) {
+            barMapEl.setAttribute('href', barUrl);
+        }
+        if (dropletUrl) {
+            dropletMapEl.setAttribute('href', dropletUrl);
+        }
+
+        document.documentElement.classList.add('supports-svg-backdrop');
+    } catch {
+        // Fallback gracefully to pure CSS crystal glass
+    }
+}
+
+/**
+ * Lightweight fine-pointer specular highlight tracker for `.editorial-card` & `.liquid-glass-panel`.
+ * Updates `--mx` and `--my` CSS custom properties via a single delegated listener.
+ */
+function initCardSpecularTracking() {
+    if (
+        window.__editorialCardSpecularBound
+        || !window.matchMedia('(hover: hover) and (pointer: fine)').matches
+        || window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+        return;
+    }
+
+    window.__editorialCardSpecularBound = true;
+
+    let rafId = null;
+    let pendingTarget = null;
+    let pendingX = 0;
+    let pendingY = 0;
+
+    document.addEventListener('pointermove', (event) => {
+        const target = event.target instanceof Element
+            ? event.target.closest('.editorial-card, .liquid-glass-panel')
+            : null;
+        if (!(target instanceof HTMLElement)) {
+            return;
+        }
+
+        const rect = target.getBoundingClientRect();
+        pendingTarget = target;
+        pendingX = event.clientX - rect.left;
+        pendingY = event.clientY - rect.top;
+
+        if (rafId !== null) {
+            return;
+        }
+
+        rafId = window.requestAnimationFrame(() => {
+            if (pendingTarget && pendingTarget.isConnected) {
+                pendingTarget.style.setProperty('--mx', `${pendingX.toFixed(1)}px`);
+                pendingTarget.style.setProperty('--my', `${pendingY.toFixed(1)}px`);
+            }
+            rafId = null;
+        });
+    }, { passive: true });
+}
+
 window.Alpine = Alpine;
 
 function bootEditorialFrontend() {
+    initIosLiquidGlassLens();
     initHeroEntrance();
+    initScrollReveals();
+    initCardSpecularTracking();
 
     if (!window.__editorialAlpineStarted) {
         window.__editorialAlpineStarted = true;

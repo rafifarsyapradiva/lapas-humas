@@ -1,3 +1,8 @@
+import { gsap } from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+gsap.registerPlugin(ScrollTrigger);
+
 const FOCUSABLE_SELECTOR = [
     'a[href]',
     'button:not([disabled])',
@@ -258,6 +263,23 @@ function createSafeInstagramIframe(embedSrc, title) {
     return iframe;
 }
 
+function measureSlidingPill(trackEl, activeTabEl) {
+    if (!(trackEl instanceof HTMLElement) || !(activeTabEl instanceof HTMLElement)) {
+        return null;
+    }
+
+    const width = activeTabEl.offsetWidth;
+    const height = activeTabEl.offsetHeight;
+    if (width <= 0 || height <= 0) {
+        return null;
+    }
+
+    const left = activeTabEl.offsetLeft;
+    const top = activeTabEl.offsetTop;
+
+    return `transform: translate3d(${left}px, ${top}px, 0); width: ${width}px; height: ${height}px;`;
+}
+
 function registerPublicLandingComponents() {
     const Alpine = window.Alpine;
     if (!Alpine || window.__editorialPublicLandingRegistered) {
@@ -265,6 +287,90 @@ function registerPublicLandingComponents() {
     }
 
     window.__editorialPublicLandingRegistered = true;
+
+    /**
+     * Slideshow otomatis gambar Hero (crossfade + subtle zoom, pause saat hover/focus).
+     */
+    Alpine.data('editorialHeroSlideshow', (config = {}) => {
+        const total = Math.max(1, Number(config.total) || 1);
+        const interval = Math.max(2000, Number(config.interval) || 4500);
+
+        return {
+            current: 0,
+            total,
+            interval,
+            timer: null,
+            paused: false,
+            reducedMotion: false,
+
+            init() {
+                this.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                if (this.total > 1 && !this.reducedMotion) {
+                    this.start();
+                }
+
+                this._onVisibility = () => {
+                    if (document.hidden) {
+                        this.stop();
+                    } else if (!this.paused && this.total > 1 && !this.reducedMotion) {
+                        this.start();
+                    }
+                };
+                document.addEventListener('visibilitychange', this._onVisibility);
+            },
+
+            destroy() {
+                this.stop();
+                if (this._onVisibility) {
+                    document.removeEventListener('visibilitychange', this._onVisibility);
+                }
+            },
+
+            start() {
+                this.stop();
+                if (this.total <= 1) {
+                    return;
+                }
+                this.timer = window.setInterval(() => {
+                    this.current = (this.current + 1) % this.total;
+                }, this.interval);
+            },
+
+            stop() {
+                if (this.timer !== null) {
+                    window.clearInterval(this.timer);
+                    this.timer = null;
+                }
+            },
+
+            pause() {
+                this.paused = true;
+                this.stop();
+            },
+
+            resume() {
+                this.paused = false;
+                if (this.total > 1 && !this.reducedMotion && !document.hidden) {
+                    this.start();
+                }
+            },
+
+            prev() {
+                this.goTo(this.current - 1);
+            },
+
+            next() {
+                this.goTo(this.current + 1);
+            },
+
+            goTo(index) {
+                this.current = ((index % this.total) + this.total) % this.total;
+                if (!this.paused && this.total > 1 && !this.reducedMotion) {
+                    this.start();
+                }
+            },
+        };
+    });
 
     /**
      * Filter kategori dokumentasi foto acara (FR-02).
@@ -298,6 +404,83 @@ function registerPublicLandingComponents() {
             error: '',
             statusMessage: '',
             abortController: null,
+            pillReady: false,
+            pillAnimated: false,
+            pillSliding: false,
+            pillStyle: '',
+            _pillObserver: null,
+            _onPillResize: null,
+            _pillSlideTimer: null,
+
+            init() {
+                this.$watch('activeCategory', () => {
+                    this.$nextTick(() => this.syncPill(true));
+                });
+
+                this.$nextTick(() => {
+                    this.syncPill(false);
+
+                    const track = this.$refs.albumTabTrack;
+                    if (track instanceof HTMLElement && 'ResizeObserver' in window) {
+                        this._pillObserver = new ResizeObserver(() => this.syncPill(false));
+                        this._pillObserver.observe(track);
+                    }
+                });
+
+                this._onPillResize = () => this.syncPill(false);
+                window.addEventListener('resize', this._onPillResize, { passive: true });
+
+                if (document.fonts && typeof document.fonts.ready?.then === 'function') {
+                    document.fonts.ready.then(() => this.syncPill(false));
+                }
+            },
+
+            destroy() {
+                if (this._pillObserver) {
+                    this._pillObserver.disconnect();
+                    this._pillObserver = null;
+                }
+                if (this._onPillResize) {
+                    window.removeEventListener('resize', this._onPillResize);
+                    this._onPillResize = null;
+                }
+                if (this._pillSlideTimer) {
+                    window.clearTimeout(this._pillSlideTimer);
+                    this._pillSlideTimer = null;
+                }
+            },
+
+            syncPill(animate = true) {
+                const track = this.$refs.albumTabTrack;
+                const activeBtn = this.$refs[`albumTab_${this.activeCategory}`];
+                const style = measureSlidingPill(track, activeBtn);
+
+                if (!style) {
+                    return;
+                }
+
+                if (!animate) {
+                    this.pillAnimated = false;
+                } else if (this.pillReady) {
+                    this.pillSliding = true;
+                    if (this._pillSlideTimer) {
+                        window.clearTimeout(this._pillSlideTimer);
+                    }
+                    this._pillSlideTimer = window.setTimeout(() => {
+                        this.pillSliding = false;
+                        this._pillSlideTimer = null;
+                    }, 340);
+                }
+
+                this.pillStyle = style;
+                this.pillReady = true;
+
+                if (!animate) {
+                    window.requestAnimationFrame(() => {
+                        this.pillAnimated = true;
+                    });
+                }
+            },
 
             buildArchiveUrl(slug) {
                 if (!slug || slug === 'all') {
@@ -696,6 +879,7 @@ function registerPublicLandingComponents() {
      * Iframe tidak pernah ada di HTML awal; baru dibuat secara terprogram via DOM saat Play diklik.
      */
     Alpine.data('editorialFeaturedVideo', (config = {}) => ({
+        id: config.id ?? null,
         playing: false,
         embedSrc: typeof config.autoplayEmbedSrc === 'string' ? config.autoplayEmbedSrc : '',
         videoFileUrl: typeof config.videoFileUrl === 'string' ? config.videoFileUrl : '',
@@ -715,6 +899,9 @@ function registerPublicLandingComponents() {
             }
 
             window.dispatchEvent(new CustomEvent('editorial-video-modal-close'));
+            window.dispatchEvent(new CustomEvent('editorial-stop-featured-video', {
+                detail: { exceptId: this.id },
+            }));
             this.playing = true;
 
             this.$nextTick(() => {
@@ -728,7 +915,7 @@ function registerPublicLandingComponents() {
                         this.videoFileUrl,
                         this.thumbnailUrl,
                         this.title,
-                        'block w-full h-full max-h-[560px] object-contain bg-black'
+                        'block w-full h-full object-contain bg-black'
                     );
                     if (videoEl) {
                         host.replaceChildren(videoEl);
@@ -777,11 +964,87 @@ function registerPublicLandingComponents() {
             modalOpen: false,
             activeVideo: null,
             previousFocus: null,
+            pillReady: false,
+            pillAnimated: false,
+            pillSliding: false,
+            pillStyle: '',
+            _pillObserver: null,
+            _onPillResize: null,
+            _pillSlideTimer: null,
 
             init() {
                 this.$watch('modalOpen', (isOpen) => {
                     document.documentElement.classList.toggle('overflow-hidden', isOpen);
                 });
+
+                this.$watch('selectedCategory', () => {
+                    this.$nextTick(() => this.syncPill(true));
+                });
+
+                this.$nextTick(() => {
+                    this.syncPill(false);
+
+                    const track = this.$refs.videoTabTrack;
+                    if (track instanceof HTMLElement && 'ResizeObserver' in window) {
+                        this._pillObserver = new ResizeObserver(() => this.syncPill(false));
+                        this._pillObserver.observe(track);
+                    }
+                });
+
+                this._onPillResize = () => this.syncPill(false);
+                window.addEventListener('resize', this._onPillResize, { passive: true });
+
+                if (document.fonts && typeof document.fonts.ready?.then === 'function') {
+                    document.fonts.ready.then(() => this.syncPill(false));
+                }
+            },
+
+            destroy() {
+                if (this._pillObserver) {
+                    this._pillObserver.disconnect();
+                    this._pillObserver = null;
+                }
+                if (this._onPillResize) {
+                    window.removeEventListener('resize', this._onPillResize);
+                    this._onPillResize = null;
+                }
+                if (this._pillSlideTimer) {
+                    window.clearTimeout(this._pillSlideTimer);
+                    this._pillSlideTimer = null;
+                }
+            },
+
+            syncPill(animate = true) {
+                const track = this.$refs.videoTabTrack;
+                const idx = this.categories.indexOf(this.selectedCategory);
+                const activeBtn = idx >= 0 ? this.$refs[`videoTab_${idx}`] : null;
+                const style = measureSlidingPill(track, activeBtn);
+
+                if (!style) {
+                    return;
+                }
+
+                if (!animate) {
+                    this.pillAnimated = false;
+                } else if (this.pillReady) {
+                    this.pillSliding = true;
+                    if (this._pillSlideTimer) {
+                        window.clearTimeout(this._pillSlideTimer);
+                    }
+                    this._pillSlideTimer = window.setTimeout(() => {
+                        this.pillSliding = false;
+                        this._pillSlideTimer = null;
+                    }, 340);
+                }
+
+                this.pillStyle = style;
+                this.pillReady = true;
+
+                if (!animate) {
+                    window.requestAnimationFrame(() => {
+                        this.pillAnimated = true;
+                    });
+                }
             },
 
             selectCategory(label, shouldFocus = false) {
@@ -954,4 +1217,181 @@ function registerPublicLandingComponents() {
 document.addEventListener('alpine:init', registerPublicLandingComponents, { once: true });
 if (window.Alpine && window.__editorialAlpineStarted) {
     registerPublicLandingComponents();
+}
+
+/**
+ * GSAP + ScrollTrigger Product-Catalog Scroll Choreography (Landing Page only).
+ * Respects `prefers-reduced-motion` via `gsap.matchMedia()`.
+ */
+function initCatalogScrollMotion() {
+    const mm = gsap.matchMedia();
+
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
+        // 1. Hero Parallax & Text Depth (terasa jelas saat mulai scroll keluar dari hero)
+        const heroSection = document.querySelector('#beranda');
+        const heroParallaxImg = document.querySelector('[data-gsap-hero-media]');
+        const heroText = document.querySelector('[data-gsap-hero-text]');
+
+        if (heroSection && heroParallaxImg) {
+            gsap.to(heroParallaxImg, {
+                yPercent: 18,
+                scale: 1.12,
+                ease: 'none',
+                scrollTrigger: {
+                    trigger: heroSection,
+                    start: 'top top',
+                    end: 'bottom top',
+                    scrub: 0.45,
+                },
+            });
+        }
+
+        if (heroSection && heroText) {
+            gsap.to(heroText, {
+                y: -36,
+                opacity: 0.25,
+                ease: 'none',
+                scrollTrigger: {
+                    trigger: heroSection,
+                    start: 'top top',
+                    end: 'bottom top',
+                    scrub: 0.45,
+                },
+            });
+        }
+
+        // 2. Section Headers: timbul saat masuk viewport, menghilang saat keluar, muncul lagi saat scroll balik
+        const headers = gsap.utils.toArray('[data-gsap-header]');
+        headers.forEach((header) => {
+            gsap.fromTo(
+                header,
+                { opacity: 0, y: 40, scale: 0.97 },
+                {
+                    opacity: 1,
+                    y: 0,
+                    scale: 1,
+                    duration: 0.72,
+                    ease: 'power3.out',
+                    scrollTrigger: {
+                        trigger: header,
+                        start: 'top 90%',
+                        end: 'bottom 8%',
+                        toggleActions: 'play reverse play reverse',
+                    },
+                }
+            );
+        });
+
+        // 3. Product-Catalog Curtain Reveal: bolak-balik (timbul -> menghilang -> menampakkan lagi saat scroll)
+        const curtainItems = gsap.utils.toArray('[data-gsap-curtain]');
+        curtainItems.forEach((item, index) => {
+            const colDelay = (index % 3) * 0.08;
+            gsap.fromTo(
+                item,
+                {
+                    opacity: 0,
+                    y: 50,
+                    scale: 0.92,
+                    clipPath: 'inset(45% 0% 0% 0% round 10px)',
+                },
+                {
+                    opacity: 1,
+                    y: 0,
+                    scale: 1,
+                    clipPath: 'inset(0% 0% 0% 0% round 8px)',
+                    duration: 0.8,
+                    delay: colDelay,
+                    ease: 'power3.out',
+                    scrollTrigger: {
+                        trigger: item,
+                        start: 'top 92%',
+                        end: 'bottom 6%',
+                        toggleActions: 'play reverse play reverse',
+                    },
+                }
+            );
+        });
+
+        // 4. Differential Column Drift (khusus desktop >= 768px) pada etalase 3 video portrait
+        const videoShowcase = document.querySelector('[data-gsap-video-showcase]');
+        if (videoShowcase && window.matchMedia('(min-width: 768px)').matches) {
+            const columns = gsap.utils.toArray('[data-gsap-video-col]');
+            const driftConfigs = [
+                { fromY: -28, toY: 28 },
+                { fromY: 64, toY: -64 },
+                { fromY: -18, toY: 40 },
+            ];
+
+            columns.forEach((col, index) => {
+                const cfg = driftConfigs[index] || { fromY: 24, toY: -24 };
+                gsap.fromTo(
+                    col,
+                    { y: cfg.fromY },
+                    {
+                        y: cfg.toY,
+                        ease: 'none',
+                        scrollTrigger: {
+                            trigger: videoShowcase,
+                            start: 'top bottom',
+                            end: 'bottom top',
+                            scrub: 0.5,
+                        },
+                    }
+                );
+            });
+        }
+
+        // 5. About Photo Deep Parallax (inside overflow-hidden frame)
+        const parallaxFrames = gsap.utils.toArray('[data-gsap-parallax]');
+        parallaxFrames.forEach((frame) => {
+            const img = frame.querySelector('img');
+            if (!img) {
+                return;
+            }
+            gsap.fromTo(
+                img,
+                { yPercent: -16, scale: 1.24 },
+                {
+                    yPercent: 16,
+                    scale: 1.14,
+                    ease: 'none',
+                    scrollTrigger: {
+                        trigger: frame,
+                        start: 'top bottom',
+                        end: 'bottom top',
+                        scrub: 0.45,
+                    },
+                }
+            );
+        });
+
+        // 6. One-time Specular Sheen Sweep pada Panel Catatan Resmi Liquid Glass
+        const sheenLayers = gsap.utils.toArray('[data-gsap-sheen]');
+        sheenLayers.forEach((sheen) => {
+            const tl = gsap.timeline({
+                scrollTrigger: {
+                    trigger: sheen.parentElement || sheen,
+                    start: 'top 84%',
+                    once: true,
+                },
+            });
+
+            tl.fromTo(
+                sheen,
+                { xPercent: -125, opacity: 0 },
+                { xPercent: 135, opacity: 0.85, duration: 1.1, ease: 'power2.inOut' }
+            ).to(sheen, { opacity: 0, duration: 0.25, ease: 'power1.out' }, '-=0.25');
+        });
+    });
+
+    // Pastikan posisi ScrollTrigger akurat setelah font & gambar selesai dimuat
+    window.addEventListener('load', () => {
+        ScrollTrigger.refresh();
+    }, { once: true });
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initCatalogScrollMotion, { once: true });
+} else {
+    initCatalogScrollMotion();
 }

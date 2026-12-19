@@ -46,17 +46,6 @@
                 </svg>
             </span>
         @endif
-
-        <span
-            aria-hidden="true"
-            class="pointer-events-none absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-md bg-navy-950/80 px-2.5 py-1.5 text-[12px] font-medium text-white border border-white/15 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-150"
-        >
-            <svg class="h-3.5 w-3.5 text-gold-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>
-                <circle cx="12" cy="12" r="3"/>
-            </svg>
-            <span>Pratinjau</span>
-        </span>
     </button>
 
     <div class="p-5 flex-1 flex flex-col">

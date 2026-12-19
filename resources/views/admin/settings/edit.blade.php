@@ -28,7 +28,7 @@
                 'id' => 'hero',
                 'label' => 'Identitas & Hero',
                 'fields' => [
-                    'site_name', 'site_tagline', 'hero_title', 'hero_subtitle',
+                    'site_name', 'site_tagline', 'site_logo', 'hero_title', 'hero_subtitle',
                     'hero_cta_primary_label', 'hero_cta_secondary_label',
                     'hero_image', 'hero_collage_image_2', 'hero_collage_image_3',
                     'gallery_section_title', 'gallery_section_subtitle',
@@ -234,6 +234,19 @@
                             placeholder="Etalase Visual Kegiatan Pembinaan & Karya Dokumentasi"
                             hint="Ditampilkan pada bilah identitas header desktop dan footer."
                         />
+
+                        @include('admin.settings._image-field', [
+                            'name' => 'site_logo',
+                            'removeField' => 'remove_site_logo',
+                            'label' => 'Logo Situs',
+                            'hint' => 'Ditampilkan pada header, footer, panel admin, dan halaman login. Jika kosong atau dihapus, logo bawaan akan digunakan.',
+                            'currentUrl' => $imageUrls['site_logo'] ?? asset('images/logo-lapas-perempuan.png'),
+                            'allowRemove' => filled($imageUrls['site_logo'] ?? null),
+                            'aspectClass' => 'aspect-[16/10]',
+                            'fitClass' => 'object-contain p-2',
+                            'previewContainerClass' => 'bg-white',
+                            'maxUploadKb' => $maxUploadKb,
+                        ])
 
                         <x-form-input
                             name="hero_title"

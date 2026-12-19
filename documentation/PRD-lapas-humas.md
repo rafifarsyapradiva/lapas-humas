@@ -9,8 +9,8 @@ Dokumen **Product Requirements Document (PRD)** sebagai acuan desain, pengembang
 | **Akun Instagram Terkait** | `@lapasperempuansemarang` |
 | **Akses Publik** | Terbuka untuk umum (tanpa login), seluruh konten dirender dinamis dari database |
 | **Tech Stack** | Laravel 12, Blade, Tailwind CSS, Alpine.js, Chart.js, MySQL (phpMyAdmin) |
-| **Versi Dokumen** | v1.2 (Arsitektur Dinamis & Spesifikasi CRUD Lengkap) |
-| **Tanggal** | 17 Desember 2026 |
+| **Versi Dokumen** | v1.3 (Pembaruan Tipografi Plus Jakarta Sans) |
+| **Tanggal** | 19 Desember 2026 |
 
 ---
 
@@ -22,7 +22,7 @@ Website ini berfungsi sebagai **etalase dokumentasi publik satu pintu** untuk me
 2. **Sorotan Postingan Instagram (`@lapasperempuansemarang`)** yang terkurasi dan terhubung langsung ke postingan asli.
 3. **Galeri Video Karya Kreator** yang menampilkan video profil, liputan kegiatan, atau konten visual hasil produksi sendiri.
 
-Arah visual yang disarankan adalah **editorial modern, bersih, dan foto-sentris** dengan ruang kosong yang lega, tipografi yang mudah dibaca, serta palet warna tenang dan formal (misalnya biru tua navy, abu hangat/putih bersih, dan aksen emas atau teal lembut) agar foto dan video menjadi pusat perhatian tanpa terganggu ornamen dekoratif berlebihan.
+Arah visual yang disarankan adalah **editorial modern, bersih, dan foto-sentris** dengan ruang kosong yang lega, tipografi **Plus Jakarta Sans** di seluruh website (portal publik, panel admin, halaman login, halaman error, dan grafik Chart.js), serta palet warna tenang dan formal (misalnya biru tua navy, abu hangat/putih bersih, dan aksen emas atau teal lembut) agar foto dan video menjadi pusat perhatian tanpa terganggu ornamen dekoratif berlebihan.
 
 > **Prinsip Sistem Dinamis (Zero Hardcoded Content):** Seluruh konten yang tampil di halaman publik—mulai dari teks & gambar Hero, kategori kegiatan, album & foto, highlight Instagram, galeri video, statistik ringkas, hingga informasi Tentang & Footer—bersifat **100% dinamis** dari database MySQL dan dapat dikelola penuh melalui operasi **CRUD (Create, Read, Update, Delete)** di Panel Admin Laravel tanpa menyentuh kode sumber.
 
