@@ -67,11 +67,16 @@ class SecurityHeaders
 
         // Build standar Alpine.js v3 memerlukan 'unsafe-eval' untuk evaluasi ekspresi direktif,
         // sedangkan 'unsafe-inline' pada script-src ditiadakan penuh menggunakan nonce kriptografis.
-        $scriptSrc = [
+        $configuredScriptSrc = array_values(array_filter(
+            $this->normalizeSources(config('security.csp.script_src', ['https://www.instagram.com'])),
+            static fn (string $source): bool => strtolower($source) !== "'unsafe-inline'"
+        ));
+
+        $scriptSrc = array_merge([
             "'self'",
             "'nonce-{$nonce}'",
             "'unsafe-eval'",
-        ];
+        ], $configuredScriptSrc);
 
         $styleSrc = $this->normalizeSources(config('security.csp.style_src', [
             "'self'",

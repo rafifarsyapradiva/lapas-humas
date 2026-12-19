@@ -1,5 +1,7 @@
 const ALLOWED_IMAGE_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 const ALLOWED_IMAGE_EXTENSIONS = new Set(['jpg', 'jpeg', 'png', 'webp']);
+const ALLOWED_VIDEO_MIME_TYPES = new Set(['video/mp4', 'video/webm']);
+const ALLOWED_VIDEO_EXTENSIONS = new Set(['mp4', 'webm']);
 
 const YOUTUBE_HOSTS = new Set([
     'youtube.com',
@@ -297,6 +299,88 @@ function bindAdminInstagramMeasureListener() {
     });
 }
 
+let adminInstagramEmbedScriptPromise = null;
+
+function loadAdminInstagramEmbedScript() {
+    if (window.instgrm && window.instgrm.Embeds && typeof window.instgrm.Embeds.process === 'function') {
+        return Promise.resolve(window.instgrm);
+    }
+
+    if (adminInstagramEmbedScriptPromise) {
+        return adminInstagramEmbedScriptPromise;
+    }
+
+    adminInstagramEmbedScriptPromise = new Promise((resolve, reject) => {
+        const existing = document.querySelector('script[data-editorial-ig-embed-script="true"]');
+        if (existing) {
+            existing.addEventListener('load', () => resolve(window.instgrm), { once: true });
+            existing.addEventListener('error', () => reject(new Error('Gagal memuat Instagram embed.js')), { once: true });
+            return;
+        }
+
+        const script = document.createElement('script');
+        script.src = 'https://www.instagram.com/embed.js';
+        script.async = true;
+        script.defer = true;
+        script.setAttribute('data-editorial-ig-embed-script', 'true');
+        script.onload = () => resolve(window.instgrm);
+        script.onerror = () => {
+            adminInstagramEmbedScriptPromise = null;
+            reject(new Error('Gagal memuat Instagram embed.js'));
+        };
+        document.body.appendChild(script);
+    });
+
+    return adminInstagramEmbedScriptPromise;
+}
+
+function mountAdminInstagramEmbed(host, permalinkUrl, fallbackEmbedUrl, title) {
+    if (!(host instanceof HTMLElement)) {
+        return;
+    }
+
+    host.replaceChildren();
+
+    const blockquote = document.createElement('blockquote');
+    blockquote.className = 'instagram-media';
+    blockquote.setAttribute('data-instgrm-permalink', permalinkUrl);
+    blockquote.setAttribute('data-instgrm-version', '14');
+    blockquote.style.margin = '0 auto';
+    blockquote.style.width = '100%';
+    blockquote.style.maxWidth = '350px';
+    blockquote.style.minWidth = '320px';
+
+    const link = document.createElement('a');
+    link.href = permalinkUrl;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = 'Memuat embed resmi Instagram...';
+    blockquote.appendChild(link);
+    host.appendChild(blockquote);
+
+    loadAdminInstagramEmbedScript()
+        .then((instgrm) => {
+            if (instgrm && instgrm.Embeds && typeof instgrm.Embeds.process === 'function') {
+                instgrm.Embeds.process(host);
+            }
+        })
+        .catch(() => {
+            if (typeof fallbackEmbedUrl === 'string' && fallbackEmbedUrl.startsWith('https://www.instagram.com/')) {
+                const iframe = document.createElement('iframe');
+                iframe.src = fallbackEmbedUrl;
+                iframe.title = title || 'Pratinjau pemutar video Instagram';
+                iframe.className = 'block w-full h-[760px] border-0 bg-white';
+                iframe.allow = 'autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share';
+                iframe.allowFullscreen = true;
+                iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+                iframe.setAttribute('allowtransparency', 'true');
+                iframe.setAttribute('scrolling', 'no');
+                iframe.setAttribute('data-instagram-embed-iframe', 'true');
+                host.replaceChildren(iframe);
+            }
+        });
+}
+
 function registerAdminMediaForms() {
     if (!window.Alpine) {
         return;
@@ -415,6 +499,83 @@ function registerAdminMediaForms() {
     }));
 
     /**
+     * Reusable local video file (MP4/WebM) input preview with objectURL cleanup & removal toggle.
+     */
+    window.Alpine.data('editorialVideoFileField', (config = {}) => ({
+        initialUrl: typeof config.initialUrl === 'string' ? config.initialUrl : '',
+        maxUploadKb: Number(config.maxUploadKb) > 0 ? Number(config.maxUploadKb) : 30720,
+        previewUrl: '',
+        fileName: '',
+        fileSizeText: '',
+        clientError: '',
+        markedForRemoval: Boolean(config.removeChecked),
+
+        get activeVideoUrl() {
+            if (this.previewUrl !== '') {
+                return this.previewUrl;
+            }
+            if (this.markedForRemoval) {
+                return '';
+            }
+            return this.initialUrl;
+        },
+
+        onFileChange(event) {
+            this.revokePreview();
+            this.clientError = '';
+            this.fileName = '';
+            this.fileSizeText = '';
+
+            const input = event.target;
+            const file = input?.files?.[0];
+            if (!file) {
+                return;
+            }
+
+            const ext = (file.name.split('.').pop() || '').toLowerCase();
+            const mime = (file.type || '').toLowerCase();
+            const maxBytes = this.maxUploadKb * 1024;
+
+            if (!ALLOWED_VIDEO_EXTENSIONS.has(ext) && !ALLOWED_VIDEO_MIME_TYPES.has(mime)) {
+                this.clientError = 'Format file video tidak didukung. Gunakan MP4 atau WebM.';
+                return;
+            }
+
+            if (file.size > maxBytes) {
+                const maxMb = Math.round(this.maxUploadKb / 1024);
+                this.clientError = `Ukuran file video (${formatBytes(file.size)}) melebihi batas maksimal ${maxMb} MB.`;
+                return;
+            }
+
+            this.markedForRemoval = false;
+            this.fileName = file.name;
+            this.fileSizeText = formatBytes(file.size);
+            this.previewUrl = URL.createObjectURL(file);
+        },
+
+        clearSelection() {
+            this.revokePreview();
+            this.fileName = '';
+            this.fileSizeText = '';
+            this.clientError = '';
+            if (this.$refs.videoFileInput) {
+                this.$refs.videoFileInput.value = '';
+            }
+        },
+
+        revokePreview() {
+            if (this.previewUrl !== '') {
+                URL.revokeObjectURL(this.previewUrl);
+                this.previewUrl = '';
+            }
+        },
+
+        destroy() {
+            this.revokePreview();
+        },
+    }));
+
+    /**
      * Instagram Highlight Create/Edit form controller (live URL hint + FR-13 clearance check).
      */
     window.Alpine.data('editorialInstagramForm', (config = {}) => ({
@@ -477,11 +638,25 @@ function registerAdminMediaForms() {
         playPreview() {
             if (this.embedInfo.state === 'valid') {
                 this.previewPlaying = true;
+
+                if (this.embedInfo.provider === 'instagram') {
+                    this.$nextTick(() => {
+                        mountAdminInstagramEmbed(
+                            this.$refs.instagramPreviewHost,
+                            this.embedInfo.externalUrl,
+                            this.embedInfo.embedUrl,
+                            this.source || 'Pratinjau pemutar video Instagram'
+                        );
+                    });
+                }
             }
         },
 
         stopPreview() {
             this.previewPlaying = false;
+            if (this.$refs.instagramPreviewHost instanceof HTMLElement) {
+                this.$refs.instagramPreviewHost.replaceChildren();
+            }
         },
     }));
 

@@ -195,6 +195,10 @@
                                                         <span aria-hidden="true">&middot;</span>
                                                         <span class="font-medium text-navy-800">{{ $video->provider_label }}</span>
                                                     @endif
+                                                    @if ($video->has_local_video && $video->provider_label !== 'Video Lokal')
+                                                        <span aria-hidden="true">&middot;</span>
+                                                        <span class="font-medium text-teal-dark">MP4 Lokal</span>
+                                                    @endif
                                                     @if (! $video->thumbnail_path && $video->thumbnail_url)
                                                         <span aria-hidden="true">&middot;</span>
                                                         <span>Thumb otomatis</span>

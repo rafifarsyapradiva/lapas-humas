@@ -21,6 +21,9 @@ return [
 
     'csp' => [
         'enabled' => (bool) env('SECURITY_CSP_ENABLED', true),
+        'script_src' => [
+            'https://www.instagram.com',
+        ],
         'style_src' => [
             "'self'",
             "'unsafe-inline'",

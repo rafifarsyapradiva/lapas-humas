@@ -14,6 +14,152 @@ const ALLOWED_VIDEO_EMBED_ORIGINS = [
     'https://www.instagram.com/',
 ];
 
+let publicInstagramEmbedScriptPromise = null;
+
+function loadOfficialInstagramEmbedScript() {
+    if (window.instgrm && window.instgrm.Embeds && typeof window.instgrm.Embeds.process === 'function') {
+        return Promise.resolve(window.instgrm);
+    }
+
+    if (publicInstagramEmbedScriptPromise) {
+        return publicInstagramEmbedScriptPromise;
+    }
+
+    publicInstagramEmbedScriptPromise = new Promise((resolve, reject) => {
+        const existing = document.querySelector('script[data-editorial-ig-embed-script="true"]');
+        if (existing) {
+            existing.addEventListener('load', () => resolve(window.instgrm), { once: true });
+            existing.addEventListener('error', () => reject(new Error('Gagal memuat Instagram embed.js')), { once: true });
+            return;
+        }
+
+        const script = document.createElement('script');
+        script.src = 'https://www.instagram.com/embed.js';
+        script.async = true;
+        script.defer = true;
+        script.setAttribute('data-editorial-ig-embed-script', 'true');
+        script.onload = () => resolve(window.instgrm);
+        script.onerror = () => {
+            publicInstagramEmbedScriptPromise = null;
+            reject(new Error('Gagal memuat Instagram embed.js'));
+        };
+        document.body.appendChild(script);
+    });
+
+    return publicInstagramEmbedScriptPromise;
+}
+
+function isSafeLocalVideoUrl(rawUrl) {
+    if (typeof rawUrl !== 'string' || rawUrl.trim() === '') {
+        return false;
+    }
+
+    try {
+        const parsed = new URL(rawUrl, window.location.origin);
+        return (
+            (parsed.protocol === 'http:' || parsed.protocol === 'https:')
+            && parsed.origin === window.location.origin
+            && parsed.pathname.startsWith('/storage/')
+        );
+    } catch {
+        return false;
+    }
+}
+
+function createSafeLocalVideoElement(videoFileUrl, posterUrl, title, extraClass = '') {
+    if (!isSafeLocalVideoUrl(videoFileUrl)) {
+        return null;
+    }
+
+    const video = document.createElement('video');
+    video.src = videoFileUrl;
+    video.controls = true;
+    video.autoplay = true;
+    video.playsInline = true;
+    video.preload = 'metadata';
+    video.setAttribute('controlsList', 'nodownload');
+    video.setAttribute('aria-label', title || 'Pemutar Video');
+    if (typeof posterUrl === 'string' && posterUrl.trim() !== '') {
+        video.poster = posterUrl;
+    }
+    video.className = extraClass || 'block w-full h-full max-h-[560px] object-contain bg-black';
+    return video;
+}
+
+function teardownPlayerHost(host) {
+    if (!(host instanceof HTMLElement)) {
+        return;
+    }
+
+    host.querySelectorAll('video').forEach((videoEl) => {
+        try {
+            videoEl.pause();
+            videoEl.removeAttribute('src');
+            videoEl.load();
+        } catch {
+            // Abaikan error teardown browser
+        }
+    });
+
+    host.replaceChildren();
+}
+
+function mountOfficialInstagramEmbed(host, permalinkUrl, fallbackEmbedUrl, title) {
+    if (!(host instanceof HTMLElement)) {
+        return false;
+    }
+
+    const safePermalink = typeof permalinkUrl === 'string' && permalinkUrl.startsWith('https://www.instagram.com/')
+        ? permalinkUrl
+        : '';
+
+    if (safePermalink === '') {
+        const fallback = createSafeEmbedIframe(fallbackEmbedUrl, title, 'instagram');
+        if (!fallback) {
+            return false;
+        }
+        host.replaceChildren(fallback);
+        return true;
+    }
+
+    host.replaceChildren();
+
+    const blockquote = document.createElement('blockquote');
+    blockquote.className = 'instagram-media';
+    blockquote.setAttribute('data-instgrm-permalink', safePermalink);
+    blockquote.setAttribute('data-instgrm-version', '14');
+    blockquote.style.margin = '0 auto';
+    blockquote.style.width = '100%';
+    blockquote.style.maxWidth = '350px';
+    blockquote.style.minWidth = '320px';
+
+    const link = document.createElement('a');
+    link.href = safePermalink;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = 'Memuat pemutar resmi Instagram...';
+    blockquote.appendChild(link);
+    host.appendChild(blockquote);
+
+    loadOfficialInstagramEmbedScript()
+        .then((instgrm) => {
+            if (host.isConnected && instgrm && instgrm.Embeds && typeof instgrm.Embeds.process === 'function') {
+                instgrm.Embeds.process(host);
+            }
+        })
+        .catch(() => {
+            if (!host.isConnected) {
+                return;
+            }
+            const fallback = createSafeEmbedIframe(fallbackEmbedUrl, title, 'instagram');
+            if (fallback) {
+                host.replaceChildren(fallback);
+            }
+        });
+
+    return true;
+}
+
 function bindInstagramMeasureListener() {
     if (window.__editorialInstagramMeasureBound) {
         return;
@@ -552,16 +698,19 @@ function registerPublicLandingComponents() {
     Alpine.data('editorialFeaturedVideo', (config = {}) => ({
         playing: false,
         embedSrc: typeof config.autoplayEmbedSrc === 'string' ? config.autoplayEmbedSrc : '',
+        videoFileUrl: typeof config.videoFileUrl === 'string' ? config.videoFileUrl : '',
+        externalUrl: typeof config.externalUrl === 'string' ? config.externalUrl : '',
+        thumbnailUrl: typeof config.thumbnailUrl === 'string' ? config.thumbnailUrl : '',
         title: typeof config.title === 'string' ? config.title : 'Video Unggulan',
         provider: typeof config.provider === 'string' ? config.provider : '',
 
-        play() {
-            if (!this.embedSrc) {
-                return;
-            }
+        get isLocalPlayback() {
+            return this.videoFileUrl !== '';
+        },
 
-            const iframe = createSafeEmbedIframe(this.embedSrc, this.title, this.provider);
-            if (!iframe) {
+        play() {
+            const hasLocal = this.videoFileUrl !== '';
+            if (!hasLocal && !this.embedSrc) {
                 return;
             }
 
@@ -570,7 +719,31 @@ function registerPublicLandingComponents() {
 
             this.$nextTick(() => {
                 const host = this.$refs.playerHost;
-                if (host instanceof HTMLElement) {
+                if (!(host instanceof HTMLElement)) {
+                    return;
+                }
+
+                if (hasLocal) {
+                    const videoEl = createSafeLocalVideoElement(
+                        this.videoFileUrl,
+                        this.thumbnailUrl,
+                        this.title,
+                        'block w-full h-full max-h-[560px] object-contain bg-black'
+                    );
+                    if (videoEl) {
+                        host.replaceChildren(videoEl);
+                        videoEl.play().catch(() => {});
+                        return;
+                    }
+                }
+
+                if (this.provider === 'instagram') {
+                    mountOfficialInstagramEmbed(host, this.externalUrl, this.embedSrc, this.title);
+                    return;
+                }
+
+                const iframe = createSafeEmbedIframe(this.embedSrc, this.title, this.provider);
+                if (iframe) {
                     host.replaceChildren(iframe);
                 }
             });
@@ -578,11 +751,7 @@ function registerPublicLandingComponents() {
 
         stop() {
             this.playing = false;
-
-            const host = this.$refs.playerHost;
-            if (host instanceof HTMLElement) {
-                host.replaceChildren();
-            }
+            teardownPlayerHost(this.$refs.playerHost);
         },
     }));
 
@@ -665,7 +834,8 @@ function registerPublicLandingComponents() {
 
             openVideoById(videoId, triggerEl = null) {
                 const video = videoIndex.get(Number(videoId));
-                if (!video || !video.autoplay_embed_src) {
+                const hasLocal = Boolean(video && typeof video.video_file_url === 'string' && video.video_file_url !== '');
+                if (!video || (!hasLocal && !video.autoplay_embed_src)) {
                     return;
                 }
 
@@ -682,13 +852,33 @@ function registerPublicLandingComponents() {
                 this.$nextTick(() => {
                     const host = this.$refs.modalPlayerHost;
                     if (host instanceof HTMLElement) {
-                        const iframe = createSafeEmbedIframe(
-                            video.autoplay_embed_src,
-                            video.title,
-                            typeof video.provider === 'string' ? video.provider : ''
-                        );
-                        if (iframe) {
-                            host.replaceChildren(iframe);
+                        if (hasLocal) {
+                            const videoEl = createSafeLocalVideoElement(
+                                video.video_file_url,
+                                video.thumbnail_url || '',
+                                video.title,
+                                'block w-full h-full max-h-[72svh] object-contain bg-black'
+                            );
+                            if (videoEl) {
+                                host.replaceChildren(videoEl);
+                                videoEl.play().catch(() => {});
+                            }
+                        } else if (video.provider === 'instagram') {
+                            mountOfficialInstagramEmbed(
+                                host,
+                                video.external_url || '',
+                                video.autoplay_embed_src || '',
+                                video.title
+                            );
+                        } else {
+                            const iframe = createSafeEmbedIframe(
+                                video.autoplay_embed_src,
+                                video.title,
+                                typeof video.provider === 'string' ? video.provider : ''
+                            );
+                            if (iframe) {
+                                host.replaceChildren(iframe);
+                            }
                         }
                     }
 
@@ -703,10 +893,7 @@ function registerPublicLandingComponents() {
                     return;
                 }
 
-                const host = this.$refs.modalPlayerHost;
-                if (host instanceof HTMLElement) {
-                    host.replaceChildren();
-                }
+                teardownPlayerHost(this.$refs.modalPlayerHost);
 
                 this.modalOpen = false;
                 this.activeVideo = null;

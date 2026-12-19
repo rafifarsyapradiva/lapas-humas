@@ -23,6 +23,13 @@ return [
     'allowed_mimes' => ['jpg', 'jpeg', 'png', 'webp'],
     'allowed_mime_types' => ['image/jpeg', 'image/png', 'image/webp'],
 
+    // Konfigurasi unggahan file video lokal opsional (HTML5 <video> untuk Reels/karya mandiri)
+    'video' => [
+        'max_upload_kb' => (int) env('MEDIA_VIDEO_MAX_UPLOAD_KB', 30720), // 30 MB
+        'allowed_mimes' => ['mp4', 'webm'],
+        'allowed_mime_types' => ['video/mp4', 'video/webm'],
+    ],
+
     'sizes' => [
         // Thumbnail Grid (PRD Bagian 7: 600-800 px, target ~40-120 KB WebP)
         'thumb' => [

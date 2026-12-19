@@ -20,7 +20,7 @@
 >
     <div
         x-ref="videoDialog"
-        :class="activeVideo?.provider === 'instagram' ? 'max-w-lg' : 'max-w-4xl'"
+        :class="(!activeVideo?.video_file_url && activeVideo?.provider === 'instagram') ? 'max-w-lg' : 'max-w-4xl'"
         class="w-full max-h-[92svh] flex flex-col rounded-lg border border-white/15 bg-navy-950 text-white shadow-2xl overflow-hidden"
     >
         <div class="shrink-0 flex items-start justify-between gap-4 px-5 py-4 border-b border-white/10">
@@ -51,12 +51,20 @@
         </div>
 
         <div
-            :class="activeVideo?.provider === 'instagram' ? 'max-h-[74svh] bg-navy-950 overflow-y-auto p-4 flex justify-center' : 'aspect-video-stage bg-black'"
+            :class="activeVideo?.video_file_url
+                ? 'bg-black flex items-center justify-center max-h-[74svh]'
+                : (activeVideo?.provider === 'instagram'
+                    ? 'max-h-[74svh] bg-navy-950 overflow-y-auto p-4 flex justify-center'
+                    : 'aspect-video-stage bg-black')"
             class="relative"
         >
             <div
                 x-ref="modalPlayerHost"
-                :class="activeVideo?.provider === 'instagram' ? 'w-full max-w-[350px] mx-auto rounded-md overflow-hidden border border-white/10 bg-white shadow-lg self-start' : 'absolute inset-0 h-full w-full'"
+                :class="activeVideo?.video_file_url
+                    ? 'w-full max-h-[74svh] flex items-center justify-center bg-black'
+                    : (activeVideo?.provider === 'instagram'
+                        ? 'w-full max-w-[350px] mx-auto rounded-md overflow-hidden border border-white/10 bg-white shadow-lg self-start'
+                        : 'absolute inset-0 h-full w-full')"
             ></div>
         </div>
 
@@ -65,9 +73,7 @@
             x-cloak
             class="shrink-0 px-5 py-3.5 border-t border-white/10 bg-navy-900/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
         >
-            <p class="text-[13px] text-white/75 leading-snug">
-                Embed Instagram dapat diblokir fitur privasi browser. Gunakan tautan langsung bila pemutar tidak tampil.
-            </p>
+            <p class="text-[13px] text-white/75 leading-snug" x-text="activeVideo?.video_file_url ? 'Kunjungi unggahan asli untuk melihat komentar & interaksi di Instagram.' : 'Embed Instagram dapat dibatasi kebijakan Meta/privasi browser. Gunakan tautan langsung bila pemutar tidak tampil.'"></p>
             <a
                 :href="activeVideo?.external_url || '#'"
                 target="_blank"

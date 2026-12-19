@@ -10,6 +10,8 @@
 @php
     $headingTag = in_array($headingLevel, ['h2', 'h3', 'h4'], true) ? $headingLevel : 'h3';
     $featuredAutoplayUrl = $video->autoplay_embed_src;
+    $featuredVideoFileUrl = $video->video_file_url;
+    $featuredPlayable = $featuredVideoFileUrl !== null || $featuredAutoplayUrl !== null;
     $featuredProvider = $video->provider ?? '';
     $featuredExternalUrl = $video->external_url;
     $featuredReleaseDate = $video->created_at?->translatedFormat('d F Y');
@@ -18,6 +20,9 @@
 <article
     x-data="editorialFeaturedVideo(@js([
         'autoplayEmbedSrc' => $featuredAutoplayUrl,
+        'videoFileUrl' => $featuredVideoFileUrl,
+        'externalUrl' => $featuredExternalUrl,
+        'thumbnailUrl' => $video->thumbnail_url,
         'title' => $video->title,
         'provider' => $featuredProvider,
     ]))"
@@ -25,28 +30,35 @@
     {{ $attributes->merge(['class' => 'rounded-lg border border-hairline bg-surface overflow-hidden']) }}
 >
     <div class="grid grid-cols-1 lg:grid-cols-12">
-        {{-- Stage Media (0 <iframe> di HTML awal; thumbnail utuh semua rasio aspek tanpa crop) --}}
+        {{-- Stage Media (0 <iframe> & 0 <video> di HTML awal; thumbnail utuh semua rasio aspek tanpa crop) --}}
         <div
-            :class="{ 'aspect-auto! lg:h-auto! min-h-[560px]! p-4 sm:p-6 flex flex-col items-center justify-center gap-3': playing && provider === 'instagram' }"
+            :class="{
+                'aspect-auto! lg:h-auto! min-h-[560px]! p-4 sm:p-6 flex flex-col items-center justify-center gap-3': playing && !isLocalPlayback && provider === 'instagram',
+                'bg-black! aspect-auto! min-h-[380px] lg:min-h-[520px] flex items-center justify-center': playing && isLocalPlayback
+            }"
             class="lg:col-span-7 xl:col-span-8 bg-navy-950 relative aspect-video-stage lg:aspect-auto lg:min-h-[460px] lg:h-full overflow-hidden"
         >
             <div
                 x-ref="playerHost"
                 x-show="playing"
                 x-cloak
-                :class="provider === 'instagram' ? 'w-full max-w-[350px] mx-auto rounded-md overflow-hidden border border-white/10 bg-white shadow-lg' : 'absolute inset-0 h-full w-full'"
+                :class="isLocalPlayback
+                    ? 'w-full h-full max-h-[560px] flex items-center justify-center bg-black'
+                    : (provider === 'instagram'
+                        ? 'w-full max-w-[350px] mx-auto rounded-md overflow-hidden border border-white/10 bg-white shadow-lg'
+                        : 'absolute inset-0 h-full w-full')"
             ></div>
 
             <p
-                x-show="playing && provider === 'instagram'"
+                x-show="playing && !isLocalPlayback && provider === 'instagram'"
                 x-cloak
                 class="text-[12px] text-white/75 text-center max-w-[350px] leading-snug"
             >
-                Jika pemutar Instagram dibatasi oleh privasi browser, gunakan tombol <strong>Buka Langsung di Instagram</strong>.
+                Jika pemutar Instagram dibatasi oleh kebijakan Meta/privasi browser, gunakan tombol <strong>Buka Langsung di Instagram</strong>.
             </p>
 
             <div x-show="!playing" class="absolute inset-0 h-full w-full">
-                @if ($featuredAutoplayUrl !== null)
+                @if ($featuredPlayable)
                     <button
                         type="button"
                         @click="play()"
@@ -152,7 +164,7 @@
                     @endif
                 </dl>
 
-                @if ($featuredAutoplayUrl !== null)
+                @if ($featuredPlayable)
                     <div class="flex flex-col gap-2.5">
                         <button
                             type="button"

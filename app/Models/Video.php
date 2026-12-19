@@ -29,6 +29,7 @@ class Video extends Model
         'slug',
         'category_label',
         'embed_url',
+        'video_path',
         'thumbnail_path',
         'duration',
         'creator_role',
@@ -166,7 +167,42 @@ class Video extends Model
     }
 
     /**
-     * Label platform video terdeteksi ('YouTube' / 'Vimeo' / 'Instagram') dari URL embed.
+     * URL file video lokal MP4/WebM (origin sendiri, kompatibel media-src 'self').
+     *
+     * @return Attribute<?string, never>
+     */
+    protected function videoFileUrl(): Attribute
+    {
+        return Attribute::make(
+            get: function (): ?string {
+                if (! is_string($this->video_path) || trim($this->video_path) === '') {
+                    return null;
+                }
+
+                $trimmed = trim($this->video_path);
+                if (Str::startsWith($trimmed, ['http://', 'https://'])) {
+                    return null;
+                }
+
+                return Storage::disk((string) config('media.disk', 'public'))->url(ltrim($trimmed, '/'));
+            },
+        );
+    }
+
+    /**
+     * Penanda apakah video memiliki berkas MP4/WebM lokal yang dapat diputar langsung via HTML5 <video>.
+     *
+     * @return Attribute<bool, never>
+     */
+    protected function hasLocalVideo(): Attribute
+    {
+        return Attribute::make(
+            get: fn (): bool => $this->video_file_url !== null,
+        );
+    }
+
+    /**
+     * Label platform video terdeteksi ('YouTube' / 'Vimeo' / 'Instagram' / 'Video Lokal').
      *
      * @return Attribute<?string, never>
      */
@@ -174,11 +210,13 @@ class Video extends Model
     {
         return Attribute::make(
             get: function (): ?string {
-                return match (app(VideoEmbedService::class)->detectProvider($this->embed_url)) {
+                $provider = app(VideoEmbedService::class)->detectProvider($this->embed_url);
+
+                return match ($provider) {
                     'youtube' => 'YouTube',
                     'vimeo' => 'Vimeo',
                     'instagram' => 'Instagram',
-                    default => null,
+                    default => $this->has_local_video ? 'Video Lokal' : null,
                 };
             },
         );

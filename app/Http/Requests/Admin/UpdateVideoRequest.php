@@ -8,6 +8,7 @@ use App\Enums\PublishStatus;
 use App\Http\Requests\Admin\Concerns\NormalizesSlug;
 use App\Models\Video;
 use App\Rules\ValidRasterImage;
+use App\Rules\ValidVideoFile;
 use App\Rules\WhitelistedVideoUrl;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -33,16 +34,19 @@ class UpdateVideoRequest extends FormRequest
         $synopsis = is_string($this->input('synopsis')) ? trim($this->input('synopsis')) : null;
         $rawSortOrder = $this->input('sort_order');
 
+        $rawEmbedUrl = is_string($this->input('embed_url')) ? trim($this->input('embed_url')) : '';
+
         $this->merge([
             'title' => $title,
             'slug' => $this->resolveSlugInput('videos', $this->input('slug'), $title, 'video', $video?->id),
             'category_label' => $categoryLabel === '' ? null : $categoryLabel,
-            'embed_url' => is_string($this->input('embed_url')) ? trim($this->input('embed_url')) : '',
+            'embed_url' => $rawEmbedUrl === '' ? null : $rawEmbedUrl,
             'duration' => $duration === '' ? null : $duration,
             'creator_role' => $creatorRole === '' ? null : $creatorRole,
             'synopsis' => $synopsis === '' ? null : $synopsis,
             'sort_order' => ($rawSortOrder === null || $rawSortOrder === '') ? 0 : $rawSortOrder,
             'remove_thumbnail' => $this->boolean('remove_thumbnail'),
+            'remove_video_file' => $this->boolean('remove_video_file'),
             'is_featured' => $this->boolean('is_featured'),
             'status' => is_string($this->input('status'))
                 ? strtolower(trim($this->input('status')))
@@ -60,6 +64,8 @@ class UpdateVideoRequest extends FormRequest
         $video = $this->route('video');
         $allowedMimes = implode(',', (array) config('media.allowed_mimes', ['jpg', 'jpeg', 'png', 'webp']));
         $maxUploadKb = max(1, (int) config('media.max_upload_kb', 10240));
+        $allowedVideoMimes = implode(',', (array) config('media.video.allowed_mimes', ['mp4', 'webm']));
+        $maxVideoUploadKb = max(1, (int) config('media.video.max_upload_kb', 30720));
 
         return [
             'title' => ['required', 'string', 'max:200'],
@@ -72,7 +78,9 @@ class UpdateVideoRequest extends FormRequest
                 Rule::unique('videos', 'slug')->ignore($video?->id),
             ],
             'category_label' => ['nullable', 'string', 'max:80'],
-            'embed_url' => ['required', 'string', 'max:500', new WhitelistedVideoUrl],
+            'embed_url' => ['nullable', 'string', 'max:500', new WhitelistedVideoUrl],
+            'video_file' => ['nullable', 'file', "mimes:{$allowedVideoMimes}", "max:{$maxVideoUploadKb}", new ValidVideoFile],
+            'remove_video_file' => ['sometimes', 'boolean'],
             'duration' => ['nullable', 'string', 'max:20'],
             'creator_role' => ['nullable', 'string', 'max:150'],
             'synopsis' => ['nullable', 'string', 'max:5000'],
@@ -95,6 +103,24 @@ class UpdateVideoRequest extends FormRequest
     {
         return [
             function (Validator $validator): void {
+                /** @var Video|null $video */
+                $video = $this->route('video');
+                $keepsExistingVideo = $video !== null
+                    && is_string($video->video_path)
+                    && trim($video->video_path) !== ''
+                    && ! $this->boolean('remove_video_file');
+
+                if (
+                    $this->input('embed_url') === null
+                    && ! $this->hasFile('video_file')
+                    && ! $keepsExistingVideo
+                ) {
+                    $validator->errors()->add(
+                        'embed_url',
+                        'Video wajib memiliki minimal satu sumber: URL YouTube/Vimeo/Instagram atau file video lokal MP4/WebM.'
+                    );
+                }
+
                 if (
                     $this->input('status') === PublishStatus::Published->value
                     && ! $this->boolean('is_cleared_for_public')
@@ -114,6 +140,7 @@ class UpdateVideoRequest extends FormRequest
     public function messages(): array
     {
         $maxMb = (int) round(((int) config('media.max_upload_kb', 10240)) / 1024);
+        $maxVideoMb = (int) round(((int) config('media.video.max_upload_kb', 30720)) / 1024);
 
         return [
             'title.required' => 'Judul video wajib diisi.',
@@ -122,8 +149,10 @@ class UpdateVideoRequest extends FormRequest
             'slug.max' => 'Slug video maksimal 191 karakter.',
             'slug.unique' => 'Slug video ini sudah digunakan oleh video lain.',
             'category_label.max' => 'Kategori video maksimal 80 karakter.',
-            'embed_url.required' => 'URL sumber / embed video wajib diisi.',
             'embed_url.max' => 'URL embed video maksimal 500 karakter.',
+            'video_file.file' => 'Berkas video lokal harus berupa file yang valid.',
+            'video_file.mimes' => 'Format file video lokal hanya mendukung MP4 atau WebM.',
+            'video_file.max' => "Ukuran file video lokal maksimal {$maxVideoMb} MB.",
             'duration.max' => 'Durasi video maksimal 20 karakter.',
             'creator_role.max' => 'Peran kreator maksimal 150 karakter.',
             'synopsis.max' => 'Sinopsis video maksimal 5000 karakter.',

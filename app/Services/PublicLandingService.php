@@ -402,6 +402,7 @@ class PublicLandingService
             'provider_label' => $video->provider_label ?? '',
             'release_date' => $video->created_at?->translatedFormat('d F Y') ?? '',
             'thumbnail_url' => $video->thumbnail_url,
+            'video_file_url' => $video->video_file_url,
             'autoplay_embed_src' => $video->autoplay_embed_src,
             'external_url' => $video->external_url,
         ];

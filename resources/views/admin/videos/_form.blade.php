@@ -7,7 +7,7 @@
     $initialTitle = (string) old('title', $isEdit ? $video->title : '');
     $initialSlug = (string) old('slug', $isEdit ? $video->slug : '');
     $initialCategoryLabel = (string) old('category_label', $isEdit ? ($video->category_label ?? '') : '');
-    $initialEmbedUrl = (string) old('embed_url', $isEdit ? $video->embed_url : '');
+    $initialEmbedUrl = (string) old('embed_url', $isEdit ? ($video->embed_url ?? '') : '');
     $initialDuration = (string) old('duration', $isEdit ? ($video->duration ?? '') : '');
     $initialCreatorRole = (string) old('creator_role', $isEdit ? ($video->creator_role ?? '') : '');
     $initialSynopsis = (string) old('synopsis', $isEdit ? ($video->synopsis ?? '') : '');
@@ -25,6 +25,7 @@
         FILTER_VALIDATE_BOOLEAN
     );
     $initialRemoveThumbnail = filter_var(old('remove_thumbnail', false), FILTER_VALIDATE_BOOLEAN);
+    $initialRemoveVideoFile = filter_var(old('remove_video_file', false), FILTER_VALIDATE_BOOLEAN);
 
     $existingCustomThumbUrl = '';
     if ($isEdit && is_string($video->thumbnail_path) && trim($video->thumbnail_path) !== '') {
@@ -34,7 +35,10 @@
             : Storage::disk((string) config('media.disk', 'public'))->url(ltrim($trimmed, '/'));
     }
 
+    $existingVideoFileUrl = $isEdit ? ($video->video_file_url ?? '') : '';
+
     $maxMb = (int) round(($maxUploadKb ?? 10240) / 1024);
+    $maxVideoMb = (int) round(($maxVideoUploadKb ?? 30720) / 1024);
 @endphp
 
 @if ($errors->any())
@@ -192,105 +196,181 @@
     <section aria-labelledby="heading-video-embed" class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 pt-6 border-t border-hairline">
         <div class="lg:col-span-4 space-y-1.5">
             <h2 id="heading-video-embed" class="font-editorial text-xl font-medium text-navy-900">
-                Tautan Embed Aman
+                Sumber Video &amp; File Lokal
             </h2>
             <p class="text-[14px] text-ink-muted leading-relaxed">
-                Tempel tautan tonton biasa dari <strong>YouTube</strong> (<code class="font-mono text-[12px]">youtube.com</code>, <code class="font-mono text-[12px]">youtu.be</code>, <code class="font-mono text-[12px]">youtube-nocookie.com</code>), <strong>Vimeo</strong> (<code class="font-mono text-[12px]">vimeo.com</code>), atau <strong>Instagram</strong> (<code class="font-mono text-[12px]">instagram.com/reel/...</code>, <code class="font-mono text-[12px]">/p/...</code>, <code class="font-mono text-[12px]">/tv/...</code>). Sistem otomatis menormalkannya ke URL embed bersih dan menolak domain asing/skrip berbahaya.
+                Tempel tautan dari <strong>YouTube</strong>, <strong>Vimeo</strong>, atau <strong>Instagram</strong> (<code class="font-mono text-[12px]">/reel/...</code>, <code class="font-mono text-[12px]">/p/...</code>, <code class="font-mono text-[12px]">/tv/...</code>), <strong>dan/atau</strong> unggah file video <strong>MP4/WebM</strong> lokal. Untuk Reels Instagram, unggah file MP4-nya agar video <strong>100% langsung bisa diputar</strong> di website tanpa terhalang kebijakan embed Meta.
             </p>
         </div>
 
-        <div class="lg:col-span-8 rounded-lg border border-hairline bg-surface p-5 sm:p-6 space-y-4">
-            <x-form-input
-                name="embed_url"
-                type="url"
-                label="URL Video YouTube / Vimeo / Instagram"
-                :value="$initialEmbedUrl"
-                x-model="embedUrl"
-                placeholder="https://www.youtube.com/watch?v=..., https://vimeo.com/..., atau https://www.instagram.com/reel/..."
-                maxlength="500"
-                :required="true"
-            />
+        <div class="lg:col-span-8 rounded-lg border border-hairline bg-surface p-5 sm:p-6 space-y-5">
+            <div class="space-y-4">
+                <x-form-input
+                    name="embed_url"
+                    type="url"
+                    label="URL Video YouTube / Vimeo / Instagram (Opsional jika unggah MP4/WebM)"
+                    :value="$initialEmbedUrl"
+                    x-model="embedUrl"
+                    placeholder="https://www.youtube.com/watch?v=..., https://vimeo.com/..., atau https://www.instagram.com/reel/..."
+                    maxlength="500"
+                    :required="false"
+                />
 
-            {{-- Status & Pratinjau URL Embed Ternormalisasi --}}
-            <div x-show="embedInfo.state === 'valid'" x-cloak class="rounded-md border border-teal-border bg-teal-soft/55 p-4 space-y-3" aria-live="polite">
-                <div class="flex flex-wrap items-center justify-between gap-2">
-                    <span class="inline-flex items-center gap-1.5 text-[13px] font-semibold text-teal-dark">
-                        <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-                        </svg>
-                        <span>Whitelist Terverifikasi (<span x-text="embedInfo.providerLabel"></span>)</span>
-                    </span>
+                {{-- Status & Pratinjau URL Embed Ternormalisasi --}}
+                <div x-show="embedInfo.state === 'valid'" x-cloak class="rounded-md border border-teal-border bg-teal-soft/55 p-4 space-y-3" aria-live="polite">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="inline-flex items-center gap-1.5 text-[13px] font-semibold text-teal-dark">
+                            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                            </svg>
+                            <span>Whitelist Terverifikasi (<span x-text="embedInfo.providerLabel"></span>)</span>
+                        </span>
 
-                    <div class="flex flex-wrap items-center gap-2">
-                        <template x-if="embedInfo.provider === 'instagram' && embedInfo.externalUrl">
-                            <a
-                                :href="embedInfo.externalUrl"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                class="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-md border border-hairline bg-surface text-[13px] font-medium text-navy-900 hover:bg-warm-stone transition-colors duration-150"
+                        <div class="flex flex-wrap items-center gap-2">
+                            <template x-if="embedInfo.provider === 'instagram' && embedInfo.externalUrl">
+                                <a
+                                    :href="embedInfo.externalUrl"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-md border border-hairline bg-surface text-[13px] font-medium text-navy-900 hover:bg-warm-stone transition-colors duration-150"
+                                >
+                                    <span>Buka di Instagram</span>
+                                    <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M9 7h8v8"/>
+                                    </svg>
+                                </a>
+                            </template>
+
+                            <button
+                                type="button"
+                                @click="previewPlaying ? stopPreview() : playPreview()"
+                                class="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-md border border-navy-100 bg-surface text-[13px] font-medium text-navy-900 hover:bg-navy-50 transition-colors duration-150 cursor-pointer"
                             >
-                                <span>Buka di Instagram</span>
-                                <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M9 7h8v8"/>
-                                </svg>
-                            </a>
-                        </template>
-
-                        <button
-                            type="button"
-                            @click="previewPlaying ? stopPreview() : playPreview()"
-                            class="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-md border border-navy-100 bg-surface text-[13px] font-medium text-navy-900 hover:bg-navy-50 transition-colors duration-150 cursor-pointer"
-                        >
-                            <span x-text="previewPlaying ? 'Tutup Pratinjau Pemutar' : 'Pratinjau Pemutar'"></span>
-                        </button>
+                                <span x-text="previewPlaying ? 'Tutup Pratinjau Embed' : 'Pratinjau Embed'"></span>
+                            </button>
+                        </div>
                     </div>
-                </div>
 
-                <div class="text-[12px] text-ink-700">
-                    <span class="block text-ink-muted mb-1">URL Embed Bersih yang Disimpan:</span>
-                    <code class="block font-mono text-[12px] text-navy-900 bg-surface border border-hairline rounded px-2.5 py-1.5 break-all" x-text="embedInfo.embedUrl"></code>
-                </div>
-
-                {{-- Facade Iframe Preview (hanya dimuat saat admin mengklik Pratinjau Pemutar) --}}
-                <template x-if="previewPlaying && embedInfo.embedUrl && embedInfo.provider !== 'instagram'">
-                    <div class="aspect-video-stage w-full rounded-md overflow-hidden border border-hairline bg-navy-950">
-                        <iframe
-                            :src="embedInfo.embedUrl"
-                            title="Pratinjau pemutar video"
-                            class="h-full w-full"
-                            loading="lazy"
-                            referrerpolicy="strict-origin-when-cross-origin"
-                            allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
-                            allowfullscreen
-                        ></iframe>
+                    <div class="text-[12px] text-ink-700">
+                        <span class="block text-ink-muted mb-1">URL Embed Bersih yang Disimpan:</span>
+                        <code class="block font-mono text-[12px] text-navy-900 bg-surface border border-hairline rounded px-2.5 py-1.5 break-all" x-text="embedInfo.embedUrl"></code>
                     </div>
-                </template>
 
-                <template x-if="previewPlaying && embedInfo.embedUrl && embedInfo.provider === 'instagram'">
-                    <div class="rounded-md bg-navy-950 p-4 space-y-3">
-                        <div class="mx-auto w-full max-w-[350px] rounded-md overflow-hidden border border-white/10 bg-white shadow-lg">
+                    {{-- Facade Iframe Preview (hanya dimuat saat admin mengklik Pratinjau Embed) --}}
+                    <template x-if="previewPlaying && embedInfo.embedUrl && embedInfo.provider !== 'instagram'">
+                        <div class="aspect-video-stage w-full rounded-md overflow-hidden border border-hairline bg-navy-950">
                             <iframe
                                 :src="embedInfo.embedUrl"
-                                title="Pratinjau pemutar video Instagram"
-                                data-instagram-embed-iframe="true"
-                                class="block w-full h-[760px] border-0 bg-white"
+                                title="Pratinjau pemutar video"
+                                class="h-full w-full"
                                 loading="lazy"
                                 referrerpolicy="strict-origin-when-cross-origin"
-                                allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+                                allow="accelerometer; encrypted-media; gyroscope; picture-in-picture"
                                 allowfullscreen
-                                allowtransparency="true"
-                                scrolling="no"
                             ></iframe>
                         </div>
+                    </template>
+
+                    <div x-show="previewPlaying && embedInfo.provider === 'instagram'" x-cloak class="rounded-md bg-navy-950 p-4 space-y-3">
+                        <div x-ref="instagramPreviewHost" class="mx-auto w-full max-w-[350px] rounded-md overflow-hidden bg-white shadow-lg"></div>
                         <p class="text-[12px] text-white/75 text-center">
-                            Jika embed tidak tampil karena pemblokir pelacak browser, verifikasi tautan melalui tombol <strong>Buka di Instagram</strong> di atas.
+                            Pratinjau menggunakan <code>embed.js</code> resmi Instagram. Jika Meta membatasi pemutaran inline, unggah file <strong>MP4/WebM</strong> di bawah agar video selalu bisa diputar langsung di website.
                         </p>
                     </div>
-                </template>
+                </div>
+
+                <div x-show="embedInfo.state === 'invalid'" x-cloak role="alert" class="rounded-md border border-danger-border bg-danger-soft/65 p-3.5 text-[13px] font-medium text-danger">
+                    URL ini belum memenuhi whitelist YouTube / Vimeo / Instagram. Pastikan tautan berasal dari domain resmi YouTube, Vimeo, atau unggahan/Reels Instagram tanpa skrip atau karakter ilegal.
+                </div>
             </div>
 
-            <div x-show="embedInfo.state === 'invalid'" x-cloak role="alert" class="rounded-md border border-danger-border bg-danger-soft/65 p-3.5 text-[13px] font-medium text-danger">
-                URL ini belum memenuhi whitelist YouTube / Vimeo / Instagram. Pastikan tautan berasal dari domain resmi YouTube, Vimeo, atau unggahan/Reels Instagram tanpa skrip atau karakter ilegal.
+            {{-- Sub-bagian: Unggah File Video Lokal MP4/WebM (Opsional, 100% pasti diputar di web) --}}
+            <div
+                class="pt-5 border-t border-hairline space-y-3.5"
+                x-data="editorialVideoFileField(@js([
+                    'initialUrl' => $existingVideoFileUrl,
+                    'maxUploadKb' => $maxVideoUploadKb ?? 30720,
+                    'removeChecked' => $initialRemoveVideoFile,
+                ]))"
+            >
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                    <label for="video_file" class="block text-[14px] font-medium text-ink-900">
+                        {{ $existingVideoFileUrl !== '' ? 'Ganti File Video Lokal MP4 / WebM (Opsional)' : 'Unggah File Video Lokal MP4 / WebM (Disarankan untuk Instagram Reels)' }}
+                    </label>
+                    <span class="inline-flex items-center rounded-full border border-teal-border bg-teal-soft px-2.5 py-0.5 text-[11px] font-medium text-teal-dark">
+                        Putar Langsung di Web
+                    </span>
+                </div>
+
+                <input
+                    x-ref="videoFileInput"
+                    id="video_file"
+                    name="video_file"
+                    type="file"
+                    accept=".mp4,.webm,video/mp4,video/webm"
+                    @change="onFileChange($event)"
+                    @if ($errors->has('video_file')) aria-invalid="true" aria-describedby="video-file-hint video-file-error" @else aria-describedby="video-file-hint" @endif
+                    class="block w-full text-[14px] text-ink-700 file:mr-3 file:min-h-[44px] file:rounded-md file:border file:border-hairline file:bg-warm-stone file:px-4 file:py-2 file:text-[14px] file:font-medium file:text-navy-900 hover:file:bg-[#EAE6DD] file:cursor-pointer cursor-pointer rounded-md border border-hairline bg-surface p-1.5"
+                >
+
+                <p id="video-file-hint" class="text-[13px] text-ink-muted leading-snug">
+                    Format MP4 atau WebM (maks. {{ $maxVideoMb }} MB). Jika diisi, pengunjung dapat langsung memutar video di landing page &amp; galeri dalam rasio aslinya (9:16, 4:5, 1:1, 16:9) tanpa terhalang overlay Instagram, sembari tetap menyediakan tombol "Buka Langsung di Instagram".
+                </p>
+
+                <div x-show="fileName !== ''" x-cloak class="flex flex-wrap items-center justify-between gap-2 rounded-md border border-teal-border bg-teal-soft/60 px-3 py-2 text-[13px] text-teal-dark">
+                    <span class="truncate">
+                        Berkas video dipilih: <strong x-text="fileName"></strong> (<span x-text="fileSizeText"></span>)
+                    </span>
+                    <button
+                        type="button"
+                        @click="clearSelection()"
+                        class="text-[13px] font-medium text-navy-900 underline underline-offset-2 hover:text-danger cursor-pointer"
+                    >
+                        Batalkan pilihan
+                    </button>
+                </div>
+
+                <template x-if="activeVideoUrl !== ''">
+                    <div class="rounded-md overflow-hidden border border-hairline bg-black p-2">
+                        <video
+                            :src="activeVideoUrl"
+                            controls
+                            playsinline
+                            preload="metadata"
+                            class="mx-auto max-h-[360px] w-full object-contain bg-black rounded"
+                        ></video>
+                    </div>
+                </template>
+
+                @if ($isEdit && $existingVideoFileUrl !== '')
+                    <div class="pt-1">
+                        <input type="hidden" name="remove_video_file" value="0">
+                        <label for="remove_video_file" class="inline-flex items-center gap-2.5 text-[13px] font-medium text-danger cursor-pointer">
+                            <input
+                                id="remove_video_file"
+                                name="remove_video_file"
+                                type="checkbox"
+                                value="1"
+                                x-model="markedForRemoval"
+                                @checked($initialRemoveVideoFile)
+                                class="h-4 w-4 rounded border-danger-border text-danger focus:ring-danger/30 cursor-pointer"
+                            >
+                            <span>Hapus file video lokal saat disimpan (kembali menggunakan embed URL)</span>
+                        </label>
+                    </div>
+                @endif
+
+                <p x-show="clientError !== ''" x-cloak role="alert" class="text-[13px] font-medium text-danger" x-text="clientError"></p>
+
+                @error('video_file')
+                    <p id="video-file-error" role="alert" class="flex items-start gap-1.5 text-[13px] font-medium text-danger leading-snug">
+                        <svg class="h-4 w-4 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <circle cx="12" cy="12" r="9"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v5m0 3h.01"/>
+                        </svg>
+                        <span>{{ $message }}</span>
+                    </p>
+                @enderror
             </div>
         </div>
     </section>

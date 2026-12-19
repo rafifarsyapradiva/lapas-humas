@@ -15,7 +15,7 @@
     $itemDuration = trim((string) ($video->duration ?? ''));
     $itemCreatorRole = trim((string) ($video->creator_role ?? ''));
     $itemSynopsis = trim((string) ($video->synopsis ?? ''));
-    $itemPlayable = $video->autoplay_embed_src !== null;
+    $itemPlayable = $video->video_file_url !== null || $video->autoplay_embed_src !== null;
 @endphp
 
 <article

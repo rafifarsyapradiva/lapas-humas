@@ -102,21 +102,24 @@ class VideoController extends Controller
             'categorySuggestions' => $this->categorySuggestions(),
             'currentFeatured' => $currentFeatured,
             'maxUploadKb' => (int) config('media.max_upload_kb', 10240),
+            'maxVideoUploadKb' => (int) config('media.video.max_upload_kb', 30720),
         ]);
     }
 
     public function store(StoreVideoRequest $request): RedirectResponse
     {
         $thumbnail = $request->file('thumbnail');
+        $videoFile = $request->file('video_file');
 
         $video = $this->videoService->create(
             $request->validated(),
-            $thumbnail instanceof UploadedFile ? $thumbnail : null
+            $thumbnail instanceof UploadedFile ? $thumbnail : null,
+            $videoFile instanceof UploadedFile ? $videoFile : null
         );
 
         return redirect()
             ->route('admin.videos.index')
-            ->with('success', sprintf('Video "%s" berhasil ditambahkan dengan URL embed terverifikasi.', $video->title));
+            ->with('success', sprintf('Video "%s" berhasil ditambahkan.', $video->title));
     }
 
     public function edit(Video $video): View
@@ -131,18 +134,22 @@ class VideoController extends Controller
             'categorySuggestions' => $this->categorySuggestions(),
             'currentFeatured' => $currentFeatured,
             'maxUploadKb' => (int) config('media.max_upload_kb', 10240),
+            'maxVideoUploadKb' => (int) config('media.video.max_upload_kb', 30720),
         ]);
     }
 
     public function update(UpdateVideoRequest $request, Video $video): RedirectResponse
     {
         $thumbnail = $request->file('thumbnail');
+        $videoFile = $request->file('video_file');
 
         $updated = $this->videoService->update(
             $video,
             $request->validated(),
             $thumbnail instanceof UploadedFile ? $thumbnail : null,
-            $request->boolean('remove_thumbnail')
+            $request->boolean('remove_thumbnail'),
+            $videoFile instanceof UploadedFile ? $videoFile : null,
+            $request->boolean('remove_video_file')
         );
 
         return redirect()

@@ -365,6 +365,7 @@ class Task09SeoSecurityPhase2Test extends TestCase
         $scriptSrc = $scriptSrcMatch[1];
         $this->assertStringNotContainsString("'unsafe-inline'", $scriptSrc);
         $this->assertStringContainsString("'unsafe-eval'", $scriptSrc);
+        $this->assertStringContainsString('https://www.instagram.com', $scriptSrc);
         $this->assertTrue(
             preg_match("/'nonce-([A-Za-z0-9_-]+)'/", $scriptSrc, $nonceMatch) === 1,
             'Direktif script-src wajib membawa nonce kriptografis.'

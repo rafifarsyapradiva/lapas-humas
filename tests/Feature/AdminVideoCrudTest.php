@@ -409,4 +409,111 @@ class AdminVideoCrudTest extends TestCase
         $publicResponse->assertSee('https://www.instagram.com/reel/DgcPzWSRdSU/', false);
         $publicResponse->assertSee('object-contain', false);
     }
+
+    public function test_video_crud_supports_local_mp4_upload_hybrid_with_instagram_and_rejects_fake_video_files(): void
+    {
+        Storage::fake('public');
+        $admin = User::factory()->create();
+
+        // Header ISO BMFF MP4 valid agar finfo mendeteksi video/mp4 secara nyata.
+        $validMp4Bytes = "\x00\x00\x00\x18ftypmp42\x00\x00\x00\x00mp42isom".str_repeat("\x00", 64);
+
+        // 1. Tolak jika baik embed_url maupun video_file kosong.
+        $this->actingAs($admin)
+            ->from(route('admin.videos.create'))
+            ->post(route('admin.videos.store'), [
+                'title' => 'Video Tanpa Sumber',
+                'embed_url' => '',
+                'sort_order' => 1,
+                'is_featured' => '0',
+                'status' => PublishStatus::Draft->value,
+                'is_cleared_for_public' => '0',
+            ])
+            ->assertRedirect(route('admin.videos.create'))
+            ->assertSessionHasErrors('embed_url');
+
+        // 2. Tolak file teks palsu yang di-rename menjadi .mp4.
+        $this->actingAs($admin)
+            ->from(route('admin.videos.create'))
+            ->post(route('admin.videos.store'), [
+                'title' => 'Video Palsu',
+                'embed_url' => 'https://www.instagram.com/reel/DgcPzWSRdSU/',
+                'video_file' => UploadedFile::fake()->createWithContent('fake.mp4', '<?php echo "not a video";'),
+                'sort_order' => 1,
+                'is_featured' => '0',
+                'status' => PublishStatus::Draft->value,
+                'is_cleared_for_public' => '0',
+            ])
+            ->assertRedirect(route('admin.videos.create'))
+            ->assertSessionHasErrors('video_file');
+
+        // 3. Create hybrid: URL Instagram + file MP4 lokal -> keduanya tersimpan & bisa diputar lokal di publik.
+        $this->actingAs($admin)
+            ->post(route('admin.videos.store'), [
+                'title' => 'Reels Barista Kalcer Hybrid',
+                'slug' => '',
+                'category_label' => 'Reels/Short',
+                'embed_url' => 'https://www.instagram.com/reel/DgcPzWSRdSU/',
+                'video_file' => UploadedFile::fake()->createWithContent('barista.mp4', $validMp4Bytes),
+                'duration' => '01:15',
+                'creator_role' => 'Tim Humas',
+                'sort_order' => 1,
+                'is_featured' => '1',
+                'status' => PublishStatus::Published->value,
+                'is_cleared_for_public' => '1',
+            ])
+            ->assertRedirect(route('admin.videos.index'))
+            ->assertSessionHas('success');
+
+        $video = Video::query()->where('slug', 'reels-barista-kalcer-hybrid')->firstOrFail();
+        $this->assertSame('https://www.instagram.com/reel/DgcPzWSRdSU/embed/', $video->embed_url);
+        $this->assertNotNull($video->video_path);
+        $this->assertStringStartsWith('videos/media/', (string) $video->video_path);
+        $this->assertTrue($video->has_local_video);
+        $this->assertSame('Instagram', $video->provider_label);
+        Storage::disk('public')->assertExists((string) $video->video_path);
+
+        $firstVideoPath = (string) $video->video_path;
+
+        // 4. Halaman publik /video tetap 0 <iframe> & 0 <video> pada HTML awal, tapi mengirim video_file_url ke Alpine.
+        $this->seed(\Database\Seeders\SiteSettingSeeder::class);
+        $publicResponse = $this->get(route('video.index'));
+        $publicResponse->assertOk();
+        $publicResponse->assertDontSee('<iframe', false);
+        $publicResponse->assertDontSee('<video', false);
+        $publicResponse->assertSee('Reels Barista Kalcer Hybrid');
+        $publicResponse->assertSee(basename($firstVideoPath), false);
+        $publicResponse->assertSee('videoFileUrl', false);
+
+        // 5. Update ganti file MP4 -> file lama otomatis terhapus.
+        $this->actingAs($admin)
+            ->put(route('admin.videos.update', $video), [
+                'title' => $video->title,
+                'slug' => $video->slug,
+                'category_label' => 'Reels/Short',
+                'embed_url' => '',
+                'video_file' => UploadedFile::fake()->createWithContent('barista-v2.mp4', $validMp4Bytes),
+                'sort_order' => 1,
+                'is_featured' => '1',
+                'status' => PublishStatus::Published->value,
+                'is_cleared_for_public' => '1',
+            ])
+            ->assertRedirect(route('admin.videos.index'));
+
+        $video->refresh();
+        $this->assertNull($video->embed_url);
+        $this->assertSame('Video Lokal', $video->provider_label);
+        $secondVideoPath = (string) $video->video_path;
+        $this->assertNotSame($firstVideoPath, $secondVideoPath);
+        Storage::disk('public')->assertMissing($firstVideoPath);
+        Storage::disk('public')->assertExists($secondVideoPath);
+
+        // 6. Hapus record video -> file MP4 fisik ikut terhapus bersih.
+        $this->actingAs($admin)
+            ->delete(route('admin.videos.destroy', $video))
+            ->assertRedirect(route('admin.videos.index'));
+
+        $this->assertDatabaseMissing('videos', ['id' => $video->id]);
+        Storage::disk('public')->assertMissing($secondVideoPath);
+    }
 }
