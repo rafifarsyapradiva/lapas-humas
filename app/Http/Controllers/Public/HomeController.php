@@ -33,23 +33,29 @@ class HomeController extends Controller
     {
         $validator = Validator::make($request->query(), [
             'kategori' => ['nullable', 'string', 'max:120', 'regex:/^[A-Za-z0-9-]+$/'],
+            'page' => ['nullable', 'integer', 'min:1', 'max:500'],
         ], [
             'kategori.regex' => 'Format kategori kegiatan tidak valid.',
+            'page.integer' => 'Nomor halaman harus berupa angka bulat.',
+            'page.min' => 'Nomor halaman minimal 1.',
+            'page.max' => 'Nomor halaman melebihi batas yang diizinkan.',
         ]);
 
         if ($validator->fails()) {
             return response()->json([
-                'message' => 'Parameter kategori tidak valid.',
+                'message' => 'Parameter permintaan tidak valid.',
                 'errors' => $validator->errors(),
             ], 422);
         }
 
         $validated = $validator->validated();
         $categorySlug = is_string($validated['kategori'] ?? null) ? $validated['kategori'] : null;
+        $page = isset($validated['page']) ? (int) $validated['page'] : 1;
 
         $payload = $this->landingService->getAlbumsForCategory(
             $categorySlug,
-            PublicLandingService::INITIAL_ALBUMS_LIMIT
+            PublicLandingService::INITIAL_ALBUMS_LIMIT,
+            $page
         );
 
         return response()

@@ -28,7 +28,8 @@
 
         $hasActiveFilters = $filters['search'] !== ''
             || $filters['post_type'] !== ''
-            || $filters['status'] !== '';
+            || $filters['status'] !== ''
+            || $filters['per_page'] !== $defaultPerPage;
     @endphp
 
     <div class="space-y-6">
@@ -54,7 +55,7 @@
         {{-- Panel Pencarian & Filter --}}
         <section aria-label="Pencarian dan filter highlight Instagram" class="rounded-lg border border-hairline bg-surface p-4 sm:p-5">
             <form method="GET" action="{{ route('admin.instagram.index') }}" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
-                <div class="md:col-span-5">
+                <div class="md:col-span-4">
                     <label for="instagram-search" class="block text-[13px] font-medium text-ink-muted mb-1.5">
                         Cari Postingan
                     </label>
@@ -89,7 +90,7 @@
                     </select>
                 </div>
 
-                <div class="md:col-span-3">
+                <div class="md:col-span-2">
                     <label for="instagram-status-filter" class="block text-[13px] font-medium text-ink-muted mb-1.5">
                         Status
                     </label>
@@ -102,6 +103,23 @@
                         <option value="published" @selected($filters['status'] === 'published')>Publik</option>
                         <option value="draft" @selected($filters['status'] === 'draft')>Draft</option>
                         <option value="pending_clearance" @selected($filters['status'] === 'pending_clearance')>Belum Izin Tayang</option>
+                    </select>
+                </div>
+
+                <div class="md:col-span-2">
+                    <label for="instagram-per-page" class="block text-[13px] font-medium text-ink-muted mb-1.5">
+                        Per Halaman
+                    </label>
+                    <select
+                        id="instagram-per-page"
+                        name="per_page"
+                        class="editorial-field px-3.5 py-2.5 pr-10 text-[15px] tabular-nums"
+                    >
+                        @foreach ($perPageOptions as $option)
+                            <option value="{{ $option }}" @selected($filters['per_page'] === $option)>
+                                {{ $option }} baris
+                            </option>
+                        @endforeach
                     </select>
                 </div>
 
@@ -127,13 +145,20 @@
                         Daftar Highlight Terkurasi
                     </h2>
                     <p class="mt-0.5 text-[13px] text-ink-muted">
-                        @if ($highlights->total() > 0)
+                        @if ($highlights->isNotEmpty())
                             Menampilkan {{ $highlights->firstItem() }}–{{ $highlights->lastItem() }} dari {{ $highlights->total() }} highlight (diurutkan berdasarkan urutan tampil, lalu tanggal posting terbaru).
+                        @elseif ($highlights->total() > 0 && $highlights->currentPage() > $highlights->lastPage())
+                            Halaman {{ $highlights->currentPage() }} melebihi batas halaman yang tersedia (total {{ $highlights->lastPage() }} halaman, {{ $highlights->total() }} highlight).
                         @else
                             Belum ada highlight Instagram yang sesuai dengan filter saat ini.
                         @endif
                     </p>
                 </div>
+                @if ($highlights->hasPages() && $highlights->isNotEmpty())
+                    <span class="inline-flex items-center self-start sm:self-center rounded-full border border-hairline bg-warm-paper px-3 py-1 text-[12px] font-medium text-navy-900 tabular-nums whitespace-nowrap">
+                        Halaman {{ $highlights->currentPage() }} dari {{ $highlights->lastPage() }}
+                    </span>
+                @endif
             </div>
 
             @if ($highlights->isNotEmpty())
@@ -258,12 +283,26 @@
 
                 @if ($highlights->hasPages())
                     <div class="px-5 py-4 sm:px-6 border-t border-hairline bg-warm-paper/40">
-                        {{ $highlights->links() }}
+                        {{ $highlights->links('components.editorial-pagination', [
+                            'itemLabel' => 'highlight',
+                            'ariaLabel' => 'Navigasi halaman daftar highlight Instagram admin',
+                            'compact' => true,
+                        ]) }}
                     </div>
                 @endif
             @else
                 <div class="p-6">
-                    @if ($hasActiveFilters)
+                    @if ($highlights->total() > 0 && $highlights->currentPage() > $highlights->lastPage())
+                        <x-empty-state
+                            icon="search"
+                            title="Halaman tidak ditemukan"
+                            :description="'Halaman ' . $highlights->currentPage() . ' melebihi total halaman yang tersedia (' . $highlights->lastPage() . ' halaman untuk ' . $highlights->total() . ' highlight).'"
+                        >
+                            <x-button variant="primary" size="sm" :href="$highlights->url($highlights->lastPage())">
+                                Kembali ke Halaman Terakhir
+                            </x-button>
+                        </x-empty-state>
+                    @elseif ($hasActiveFilters)
                         <x-empty-state
                             icon="search"
                             title="Highlight Instagram tidak ditemukan"

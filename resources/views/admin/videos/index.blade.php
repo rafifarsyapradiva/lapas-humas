@@ -26,7 +26,8 @@
     @php
         $hasActiveFilters = $filters['search'] !== ''
             || $filters['category_label'] !== ''
-            || $filters['status'] !== '';
+            || $filters['status'] !== ''
+            || $filters['per_page'] !== $defaultPerPage;
     @endphp
 
     <div class="space-y-6">
@@ -52,7 +53,7 @@
         {{-- Panel Pencarian & Filter --}}
         <section aria-label="Pencarian dan filter video" class="rounded-lg border border-hairline bg-surface p-4 sm:p-5">
             <form method="GET" action="{{ route('admin.videos.index') }}" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
-                <div class="md:col-span-5">
+                <div class="md:col-span-4">
                     <label for="video-search" class="block text-[13px] font-medium text-ink-muted mb-1.5">
                         Cari Video
                     </label>
@@ -66,7 +67,7 @@
                     >
                 </div>
 
-                <div class="md:col-span-3">
+                <div class="md:col-span-2">
                     <label for="video-category-filter" class="block text-[13px] font-medium text-ink-muted mb-1.5">
                         Kategori Video
                     </label>
@@ -103,6 +104,23 @@
                     </select>
                 </div>
 
+                <div class="md:col-span-2">
+                    <label for="video-per-page" class="block text-[13px] font-medium text-ink-muted mb-1.5">
+                        Per Halaman
+                    </label>
+                    <select
+                        id="video-per-page"
+                        name="per_page"
+                        class="editorial-field px-3.5 py-2.5 pr-10 text-[15px] tabular-nums"
+                    >
+                        @foreach ($perPageOptions as $option)
+                            <option value="{{ $option }}" @selected($filters['per_page'] === $option)>
+                                {{ $option }} baris
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
                 <div class="md:col-span-2 flex items-center gap-2">
                     <x-button type="submit" variant="primary" size="md" class="flex-1">
                         Terapkan
@@ -125,13 +143,20 @@
                         Daftar Galeri Video Karya
                     </h2>
                     <p class="mt-0.5 text-[13px] text-ink-muted">
-                        @if ($videos->total() > 0)
+                        @if ($videos->isNotEmpty())
                             Menampilkan {{ $videos->firstItem() }}–{{ $videos->lastItem() }} dari {{ $videos->total() }} video (Video Unggulan ditampilkan paling atas).
+                        @elseif ($videos->total() > 0 && $videos->currentPage() > $videos->lastPage())
+                            Halaman {{ $videos->currentPage() }} melebihi batas halaman yang tersedia (total {{ $videos->lastPage() }} halaman, {{ $videos->total() }} video).
                         @else
                             Belum ada video yang sesuai dengan filter saat ini.
                         @endif
                     </p>
                 </div>
+                @if ($videos->hasPages() && $videos->isNotEmpty())
+                    <span class="inline-flex items-center self-start sm:self-center rounded-full border border-hairline bg-warm-paper px-3 py-1 text-[12px] font-medium text-navy-900 tabular-nums whitespace-nowrap">
+                        Halaman {{ $videos->currentPage() }} dari {{ $videos->lastPage() }}
+                    </span>
+                @endif
             </div>
 
             @if ($videos->isNotEmpty())
@@ -280,12 +305,26 @@
 
                 @if ($videos->hasPages())
                     <div class="px-5 py-4 sm:px-6 border-t border-hairline bg-warm-paper/40">
-                        {{ $videos->links() }}
+                        {{ $videos->links('components.editorial-pagination', [
+                            'itemLabel' => 'video',
+                            'ariaLabel' => 'Navigasi halaman daftar video admin',
+                            'compact' => true,
+                        ]) }}
                     </div>
                 @endif
             @else
                 <div class="p-6">
-                    @if ($hasActiveFilters)
+                    @if ($videos->total() > 0 && $videos->currentPage() > $videos->lastPage())
+                        <x-empty-state
+                            icon="search"
+                            title="Halaman tidak ditemukan"
+                            :description="'Halaman ' . $videos->currentPage() . ' melebihi total halaman yang tersedia (' . $videos->lastPage() . ' halaman untuk ' . $videos->total() . ' video).'"
+                        >
+                            <x-button variant="primary" size="sm" :href="$videos->url($videos->lastPage())">
+                                Kembali ke Halaman Terakhir
+                            </x-button>
+                        </x-empty-state>
+                    @elseif ($hasActiveFilters)
                         <x-empty-state
                             icon="search"
                             title="Video tidak ditemukan"

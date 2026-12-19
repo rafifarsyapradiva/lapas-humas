@@ -68,12 +68,29 @@
                     >
                 </div>
 
+                <div class="sm:w-36 shrink-0">
+                    <label for="category-per-page" class="block text-[13px] font-medium text-ink-muted mb-1.5">
+                        Per Halaman
+                    </label>
+                    <select
+                        id="category-per-page"
+                        name="per_page"
+                        class="editorial-field px-3.5 py-2.5 pr-10 text-[15px] tabular-nums"
+                    >
+                        @foreach ($perPageOptions as $option)
+                            <option value="{{ $option }}" @selected($perPage === $option)>
+                                {{ $option }} baris
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
                 <div class="flex items-center gap-2 shrink-0">
                     <x-button type="submit" variant="primary" size="md">
-                        Cari
+                        Terapkan
                     </x-button>
 
-                    @if ($search !== '')
+                    @if ($search !== '' || $perPage !== $defaultPerPage)
                         <x-button variant="secondary" size="md" :href="route('admin.categories.index')">
                             Reset
                         </x-button>
@@ -90,13 +107,20 @@
                         Daftar Kategori Kegiatan
                     </h2>
                     <p class="mt-0.5 text-[13px] text-ink-muted">
-                        @if ($categories->total() > 0)
+                        @if ($categories->isNotEmpty())
                             Menampilkan {{ $categories->firstItem() }}–{{ $categories->lastItem() }} dari {{ $categories->total() }} kategori (diurutkan berdasarkan urutan tampil).
+                        @elseif ($categories->total() > 0 && $categories->currentPage() > $categories->lastPage())
+                            Halaman {{ $categories->currentPage() }} melebihi batas halaman yang tersedia (total {{ $categories->lastPage() }} halaman, {{ $categories->total() }} kategori).
                         @else
                             Belum ada kategori yang cocok dengan kriteria tampilan saat ini.
                         @endif
                     </p>
                 </div>
+                @if ($categories->hasPages() && $categories->isNotEmpty())
+                    <span class="inline-flex items-center self-start sm:self-center rounded-full border border-hairline bg-warm-paper px-3 py-1 text-[12px] font-medium text-navy-900 tabular-nums whitespace-nowrap">
+                        Halaman {{ $categories->currentPage() }} dari {{ $categories->lastPage() }}
+                    </span>
+                @endif
             </div>
 
             @if ($categories->isNotEmpty())
@@ -204,12 +228,26 @@
 
                 @if ($categories->hasPages())
                     <div class="px-5 py-4 sm:px-6 border-t border-hairline bg-warm-paper/40">
-                        {{ $categories->links() }}
+                        {{ $categories->links('components.editorial-pagination', [
+                            'itemLabel' => 'kategori',
+                            'ariaLabel' => 'Navigasi halaman daftar kategori admin',
+                            'compact' => true,
+                        ]) }}
                     </div>
                 @endif
             @else
                 <div class="p-6">
-                    @if ($search !== '')
+                    @if ($categories->total() > 0 && $categories->currentPage() > $categories->lastPage())
+                        <x-empty-state
+                            icon="search"
+                            title="Halaman tidak ditemukan"
+                            :description="'Halaman ' . $categories->currentPage() . ' melebihi total halaman yang tersedia (' . $categories->lastPage() . ' halaman untuk ' . $categories->total() . ' kategori).'"
+                        >
+                            <x-button variant="primary" size="sm" :href="$categories->url($categories->lastPage())">
+                                Kembali ke Halaman Terakhir
+                            </x-button>
+                        </x-empty-state>
+                    @elseif ($search !== '')
                         <x-empty-state
                             icon="search"
                             title="Kategori tidak ditemukan"

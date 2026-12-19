@@ -271,6 +271,7 @@
                         'tabs' => $albumTabs,
                         'categories' => $albumCategoryMap,
                         'initialItems' => $gallery['initial_items_json'],
+                        'initialPagination' => $gallery['pagination'],
                         'totalPublished' => $gallery['total_published'],
                         'endpoint' => $gallery['filter_endpoint'],
                         'archiveBaseUrl' => $gallery['archive_href'],
@@ -350,10 +351,10 @@
 
                     <p class="sr-only" aria-live="polite" x-text="statusMessage"></p>
 
-                    <div id="album-grid-panel" role="tabpanel" class="mt-6 sm:mt-8">
-                        {{-- Grid SSR Default (Tab "Semua") memakai komponen reusable album-card --}}
+                    <div id="album-grid-panel" x-ref="albumGridPanel" role="tabpanel" class="mt-6 sm:mt-8 scroll-mt-24">
+                        {{-- Grid SSR Default (Tab "Semua" Halaman 1) memakai komponen reusable album-card --}}
                         <div
-                            x-show="activeCategory === 'all'"
+                            x-show="isShowingInitialGrid"
                             x-transition:enter="transition ease-out duration-250"
                             x-transition:enter-start="opacity-0 translate-y-2"
                             x-transition:enter-end="opacity-100 translate-y-0"
@@ -370,8 +371,8 @@
                             @endforeach
                         </div>
 
-                        {{-- Grid Dinamis Hasil Filter Kategori (Alpine.js, bebas x-html) --}}
-                        <div x-show="activeCategory !== 'all'" x-cloak>
+                        {{-- Grid Dinamis Hasil Filter Kategori & Pagination (Alpine.js, bebas x-html) --}}
+                        <div x-show="!isShowingInitialGrid" x-cloak>
                             {{-- Skeleton Loading --}}
                             <div
                                 x-show="loading"
@@ -516,9 +517,130 @@
                         </div>
                     </div>
 
-                    {{-- Ringkasan jumlah arsip kontekstual (CTA utama cukup di header section) --}}
+                    {{-- Ringkasan Jumlah & Navigasi Pagination Editorial Landing Page --}}
                     <div class="mt-8 pt-6 border-t border-hairline">
-                        <p class="text-[14px] text-ink-muted">
+                        {{-- Navigasi Pagination Penuh (saat total album > 1 halaman) --}}
+                        <nav
+                            x-show="pagination.has_pages"
+                            x-cloak
+                            role="navigation"
+                            aria-label="Navigasi halaman album dokumentasi beranda"
+                            class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4"
+                        >
+                            <p class="text-[14px] text-ink-muted tabular-nums text-center sm:text-left">
+                                Menampilkan
+                                <span class="font-medium text-navy-900" x-text="pagination.from"></span>–<span class="font-medium text-navy-900" x-text="pagination.to"></span>
+                                dari
+                                <span class="font-medium text-navy-900" x-text="pagination.total"></span>
+                                album<span x-show="activeCategory !== 'all'"> pada kategori <strong class="font-medium text-navy-900" x-text="activeCategoryName"></strong></span>
+                            </p>
+
+                            {{-- Navigasi Ringkas Mobile (< 640px) --}}
+                            <div class="flex sm:hidden items-center justify-between gap-2">
+                                <button
+                                    type="button"
+                                    @click="goToPage(pagination.current_page - 1)"
+                                    :disabled="!pagination.has_prev || loading"
+                                    class="btn-editorial inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 rounded-md border text-[14px] font-medium transition-colors"
+                                    :class="!pagination.has_prev || loading
+                                        ? 'border-hairline bg-warm-stone text-ink-muted/65 cursor-not-allowed'
+                                        : 'border-hairline bg-surface text-navy-900 hover:bg-navy-50 hover:border-navy cursor-pointer'"
+                                >
+                                    <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m6 6l-6-6 6-6"/>
+                                    </svg>
+                                    <span>Sebelumnya</span>
+                                </button>
+
+                                <span
+                                    class="text-[13px] font-medium text-ink-muted tabular-nums whitespace-nowrap"
+                                    x-text="`Hal. ${pagination.current_page} / ${pagination.last_page}`"
+                                ></span>
+
+                                <button
+                                    type="button"
+                                    @click="goToPage(pagination.current_page + 1)"
+                                    :disabled="!pagination.has_more || loading"
+                                    class="btn-editorial inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 rounded-md border text-[14px] font-medium transition-colors"
+                                    :class="!pagination.has_more || loading
+                                        ? 'border-hairline bg-warm-stone text-ink-muted/65 cursor-not-allowed'
+                                        : 'border-hairline bg-surface text-navy-900 hover:bg-navy-50 hover:border-navy cursor-pointer'"
+                                >
+                                    <span>Berikutnya</span>
+                                    <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6"/>
+                                    </svg>
+                                </button>
+                            </div>
+
+                            {{-- Navigasi Nomor Halaman Lengkap (>= 640px) --}}
+                            <div class="hidden sm:flex items-center gap-1.5 flex-wrap justify-end">
+                                <button
+                                    type="button"
+                                    @click="goToPage(pagination.current_page - 1)"
+                                    :disabled="!pagination.has_prev || loading"
+                                    aria-label="Halaman sebelumnya"
+                                    class="btn-editorial inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 rounded-md border text-[14px] font-medium transition-colors"
+                                    :class="!pagination.has_prev || loading
+                                        ? 'border-hairline bg-warm-stone text-ink-muted/65 cursor-not-allowed'
+                                        : 'border-hairline bg-surface text-navy-900 hover:bg-navy-50 hover:border-navy cursor-pointer'"
+                                >
+                                    <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m6 6l-6-6 6-6"/>
+                                    </svg>
+                                    <span>Sebelumnya</span>
+                                </button>
+
+                                <template x-for="(entry, entryIndex) in visiblePages" :key="`page-entry-${entryIndex}-${entry}`">
+                                    <span class="inline-flex">
+                                        <template x-if="entry === '...'">
+                                            <span
+                                                aria-hidden="true"
+                                                class="inline-flex items-center justify-center min-h-[44px] min-w-[36px] px-2 text-[14px] text-ink-muted select-none"
+                                            >
+                                                &hellip;
+                                            </span>
+                                        </template>
+                                        <template x-if="entry !== '...' && entry === pagination.current_page">
+                                            <span
+                                                aria-current="page"
+                                                class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-3 rounded-md border border-navy bg-navy text-white text-[14px] font-medium tabular-nums select-none"
+                                                x-text="entry"
+                                            ></span>
+                                        </template>
+                                        <template x-if="entry !== '...' && entry !== pagination.current_page">
+                                            <button
+                                                type="button"
+                                                @click="goToPage(entry)"
+                                                :disabled="loading"
+                                                :aria-label="`Halaman ${entry}`"
+                                                class="btn-editorial inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-3 rounded-md border border-hairline bg-surface text-ink-700 text-[14px] font-medium tabular-nums hover:bg-navy-50 hover:border-navy hover:text-navy-900 cursor-pointer transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                                                x-text="entry"
+                                            ></button>
+                                        </template>
+                                    </span>
+                                </template>
+
+                                <button
+                                    type="button"
+                                    @click="goToPage(pagination.current_page + 1)"
+                                    :disabled="!pagination.has_more || loading"
+                                    aria-label="Halaman berikutnya"
+                                    class="btn-editorial inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 rounded-md border text-[14px] font-medium transition-colors"
+                                    :class="!pagination.has_more || loading
+                                        ? 'border-hairline bg-warm-stone text-ink-muted/65 cursor-not-allowed'
+                                        : 'border-hairline bg-surface text-navy-900 hover:bg-navy-50 hover:border-navy cursor-pointer'"
+                                >
+                                    <span>Berikutnya</span>
+                                    <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </nav>
+
+                        {{-- Ringkasan Tunggal (saat hasil <= 1 halaman) --}}
+                        <p x-show="!pagination.has_pages" class="text-[14px] text-ink-muted tabular-nums">
                             <span x-show="activeCategory === 'all'">
                                 Menampilkan {{ $gallery['albums']->count() }} dari {{ $gallery['total_published'] }} album kegiatan terpublikasi.
                             </span>

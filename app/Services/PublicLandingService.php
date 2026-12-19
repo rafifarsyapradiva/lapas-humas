@@ -163,6 +163,7 @@ class PublicLandingService
                 'categories' => $categories,
                 'albums' => $albums,
                 'total_published' => $totalPublishedAlbums,
+                'pagination' => $this->buildPaginationMeta(1, self::INITIAL_ALBUMS_LIMIT, $totalPublishedAlbums),
                 'archive_href' => $galleryArchiveHref,
                 'filter_endpoint' => route('home.albums'),
                 'initial_items_json' => $albums
@@ -209,20 +210,35 @@ class PublicLandingService
     }
 
     /**
-     * Ambil daftar album publik berdasarkan kategori untuk endpoint filter kategori landing page.
+     * Ambil daftar album publik berdasarkan kategori dan halaman untuk endpoint landing page.
      *
      * @return array{
      *     active_category: string,
      *     category_name: ?string,
      *     total_in_category: int,
      *     archive_url: string,
+     *     pagination: array{
+     *         current_page: int,
+     *         last_page: int,
+     *         per_page: int,
+     *         total: int,
+     *         from: int,
+     *         to: int,
+     *         has_pages: bool,
+     *         has_prev: bool,
+     *         has_more: bool
+     *     },
      *     albums: list<array<string, mixed>>
      * }
      */
-    public function getAlbumsForCategory(?string $categorySlug, int $limit = self::INITIAL_ALBUMS_LIMIT): array
-    {
+    public function getAlbumsForCategory(
+        ?string $categorySlug,
+        int $limit = self::INITIAL_ALBUMS_LIMIT,
+        int $page = 1
+    ): array {
         $normalizedSlug = is_string($categorySlug) ? strtolower(trim($categorySlug)) : '';
         $boundedLimit = max(1, min(12, $limit));
+        $requestedPage = max(1, $page);
         $baseQuery = Album::query()->published();
 
         $activeCategory = 'all';
@@ -240,6 +256,7 @@ class PublicLandingService
                     'category_name' => null,
                     'total_in_category' => 0,
                     'archive_url' => $archiveUrl,
+                    'pagination' => $this->buildPaginationMeta(1, $boundedLimit, 0),
                     'albums' => [],
                 ];
             }
@@ -251,23 +268,79 @@ class PublicLandingService
         }
 
         $totalInCategory = (clone $baseQuery)->count();
+        $pagination = $this->buildPaginationMeta($requestedPage, $boundedLimit, $totalInCategory);
 
-        $albums = $baseQuery
-            ->with('category:id,name,slug')
-            ->withCount('photos')
-            ->ordered()
-            ->limit($boundedLimit)
-            ->get();
+        $albums = $totalInCategory > 0
+            ? $baseQuery
+                ->with('category:id,name,slug')
+                ->withCount('photos')
+                ->ordered()
+                ->forPage($pagination['current_page'], $boundedLimit)
+                ->get()
+            : collect();
 
         return [
             'active_category' => $activeCategory,
             'category_name' => $categoryName,
             'total_in_category' => $totalInCategory,
             'archive_url' => $archiveUrl,
+            'pagination' => $pagination,
             'albums' => $albums
                 ->map(fn (Album $album): array => $this->serializeAlbumCard($album))
                 ->values()
                 ->all(),
+        ];
+    }
+
+    /**
+     * Susun metadata pagination terstandar tanpa menambah query database.
+     *
+     * @return array{
+     *     current_page: int,
+     *     last_page: int,
+     *     per_page: int,
+     *     total: int,
+     *     from: int,
+     *     to: int,
+     *     has_pages: bool,
+     *     has_prev: bool,
+     *     has_more: bool
+     * }
+     */
+    private function buildPaginationMeta(int $page, int $perPage, int $total): array
+    {
+        $safePerPage = max(1, $perPage);
+        $safeTotal = max(0, $total);
+        $lastPage = max(1, (int) ceil($safeTotal / $safePerPage));
+        $currentPage = min(max(1, $page), $lastPage);
+
+        if ($safeTotal === 0) {
+            return [
+                'current_page' => 1,
+                'last_page' => 1,
+                'per_page' => $safePerPage,
+                'total' => 0,
+                'from' => 0,
+                'to' => 0,
+                'has_pages' => false,
+                'has_prev' => false,
+                'has_more' => false,
+            ];
+        }
+
+        $from = (($currentPage - 1) * $safePerPage) + 1;
+        $to = min($safeTotal, $currentPage * $safePerPage);
+
+        return [
+            'current_page' => $currentPage,
+            'last_page' => $lastPage,
+            'per_page' => $safePerPage,
+            'total' => $safeTotal,
+            'from' => $from,
+            'to' => $to,
+            'has_pages' => $lastPage > 1,
+            'has_prev' => $currentPage > 1,
+            'has_more' => $currentPage < $lastPage,
         ];
     }
 

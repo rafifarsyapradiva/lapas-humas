@@ -332,6 +332,16 @@
                         'ariaLabel' => 'Navigasi halaman galeri video',
                     ]) }}
                 </div>
+            @elseif ($videos->total() > 0 && $videos->currentPage() > $videos->lastPage())
+                <x-empty-state
+                    icon="search"
+                    title="Halaman tidak ditemukan"
+                    :description="'Halaman ' . $videos->currentPage() . ' melebihi total halaman yang tersedia (' . $videos->lastPage() . ' halaman untuk ' . $videos->total() . ' video).'"
+                >
+                    <x-button variant="primary" :href="$videos->url($videos->lastPage())">
+                        Kembali ke Halaman Terakhir
+                    </x-button>
+                </x-empty-state>
             @elseif ($filters['has_active'])
                 @php
                     $emptyParts = [];

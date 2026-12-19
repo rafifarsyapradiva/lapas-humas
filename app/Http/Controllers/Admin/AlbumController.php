@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\PublishStatus;
+use App\Http\Controllers\Admin\Concerns\ResolvesPerPage;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreAlbumRequest;
 use App\Http\Requests\Admin\UpdateAlbumRequest;
@@ -19,6 +20,15 @@ use Illuminate\View\View;
 
 class AlbumController extends Controller
 {
+    use ResolvesPerPage;
+
+    /**
+     * @var list<int>
+     */
+    private const PER_PAGE_OPTIONS = [12, 24, 48];
+
+    private const DEFAULT_PER_PAGE = 12;
+
     public function __construct(
         private readonly AlbumPhotoService $albumPhotoService
     ) {}
@@ -29,6 +39,7 @@ class AlbumController extends Controller
         $rawCategoryId = $request->query('category_id');
         $categoryId = is_numeric($rawCategoryId) && (int) $rawCategoryId > 0 ? (int) $rawCategoryId : null;
         $status = strtolower(trim((string) $request->query('status', '')));
+        $perPage = $this->resolvePerPage($request, self::PER_PAGE_OPTIONS, self::DEFAULT_PER_PAGE);
 
         if (! in_array($status, ['published', 'draft', 'pending_clearance'], true)) {
             $status = '';
@@ -61,7 +72,7 @@ class AlbumController extends Controller
                     ->where('is_cleared_for_public', false);
             })
             ->ordered()
-            ->paginate(12)
+            ->paginate($perPage)
             ->withQueryString();
 
         $categories = Category::query()->ordered()->get(['id', 'name']);
@@ -69,10 +80,13 @@ class AlbumController extends Controller
         return view('admin.albums.index', [
             'albums' => $albums,
             'categories' => $categories,
+            'perPageOptions' => self::PER_PAGE_OPTIONS,
+            'defaultPerPage' => self::DEFAULT_PER_PAGE,
             'filters' => [
                 'search' => $search,
                 'category_id' => $categoryId,
                 'status' => $status,
+                'per_page' => $perPage,
             ],
         ]);
     }

@@ -373,22 +373,47 @@ function registerPublicLandingComponents() {
     });
 
     /**
-     * Filter kategori dokumentasi foto acara (FR-02).
-     * Mempertahankan grid Blade SSR untuk tab "Semua", memfilter instan di klien bila
-     * seluruh album sudah ter-load (<= 6), atau mengambil JSON ringan + cache per kategori.
+     * Filter kategori & pagination dokumentasi foto acara (FR-02).
+     * Mempertahankan grid Blade SSR untuk tab "Semua" halaman 1, memfilter instan di klien bila
+     * seluruh album sudah ter-load (<= 6), atau mengambil JSON ringan + cache per (kategori, halaman).
      */
     Alpine.data('editorialAlbumShowcase', (config = {}) => {
         const tabs = Array.isArray(config.tabs) && config.tabs.length > 0 ? config.tabs : ['all'];
         const categories = config.categories && typeof config.categories === 'object' ? config.categories : {};
         const initialItems = Array.isArray(config.initialItems) ? config.initialItems : [];
         const totalPublished = Number.isFinite(Number(config.totalPublished)) ? Number(config.totalPublished) : initialItems.length;
+        const perPageDefault = 6;
         const endpoint = typeof config.endpoint === 'string' ? config.endpoint : '/beranda/albums';
         const archiveBaseUrl = typeof config.archiveBaseUrl === 'string' ? config.archiveBaseUrl : '/galeri';
+
+        const normalizePagination = (raw, fallbackTotal = 0, fallbackPage = 1, fallbackPerPage = perPageDefault) => {
+            const perPage = Math.max(1, Number(raw?.per_page) || fallbackPerPage);
+            const total = Math.max(0, Number.isFinite(Number(raw?.total)) ? Number(raw.total) : fallbackTotal);
+            const lastPage = Math.max(1, Number(raw?.last_page) || Math.ceil(total / perPage));
+            const currentPage = Math.min(Math.max(1, Number(raw?.current_page) || fallbackPage), lastPage);
+            const from = total === 0 ? 0 : (Number(raw?.from) || ((currentPage - 1) * perPage) + 1);
+            const to = total === 0 ? 0 : (Number(raw?.to) || Math.min(total, currentPage * perPage));
+
+            return {
+                current_page: currentPage,
+                last_page: lastPage,
+                per_page: perPage,
+                total,
+                from,
+                to,
+                has_pages: lastPage > 1,
+                has_prev: currentPage > 1,
+                has_more: currentPage < lastPage,
+            };
+        };
+
+        const initialPagination = normalizePagination(config.initialPagination, totalPublished, 1, perPageDefault);
 
         return {
             tabs,
             categories,
             initialItems,
+            initialPagination,
             totalPublished,
             isCompleteSet: totalPublished <= initialItems.length,
             endpoint,
@@ -396,10 +421,20 @@ function registerPublicLandingComponents() {
 
             activeCategory: 'all',
             activeCategoryName: 'Semua',
+            currentPage: initialPagination.current_page,
+            pagination: { ...initialPagination },
             totalInCategory: totalPublished,
             archiveUrl: archiveBaseUrl,
             items: [],
-            cache: {},
+            cache: {
+                'all:1': {
+                    albums: initialItems,
+                    total_in_category: totalPublished,
+                    archive_url: archiveBaseUrl,
+                    category_name: 'Semua',
+                    pagination: { ...initialPagination },
+                },
+            },
             loading: false,
             error: '',
             statusMessage: '',
@@ -411,6 +446,43 @@ function registerPublicLandingComponents() {
             _pillObserver: null,
             _onPillResize: null,
             _pillSlideTimer: null,
+
+            get isShowingInitialGrid() {
+                return this.activeCategory === 'all' && this.currentPage === 1;
+            },
+
+            get visiblePages() {
+                const current = this.pagination.current_page;
+                const last = this.pagination.last_page;
+
+                if (last <= 1) {
+                    return [];
+                }
+
+                if (last <= 7) {
+                    return Array.from({ length: last }, (_, i) => i + 1);
+                }
+
+                const pages = [1];
+                const start = Math.max(2, current - 1);
+                const end = Math.min(last - 1, current + 1);
+
+                if (start > 2) {
+                    pages.push('...');
+                }
+
+                for (let p = start; p <= end; p += 1) {
+                    pages.push(p);
+                }
+
+                if (end < last - 1) {
+                    pages.push('...');
+                }
+
+                pages.push(last);
+
+                return pages;
+            },
 
             init() {
                 this.$watch('activeCategory', () => {
@@ -491,6 +563,25 @@ function registerPublicLandingComponents() {
                 return `${this.archiveBaseUrl}${separator}kategori=${encodeURIComponent(slug)}`;
             },
 
+            cacheKey(slug, page) {
+                return `${slug}:${page}`;
+            },
+
+            scrollToGridIfNeeded() {
+                const panel = this.$refs.albumGridPanel;
+                if (!(panel instanceof HTMLElement)) {
+                    return;
+                }
+
+                const rect = panel.getBoundingClientRect();
+                if (rect.top < 80) {
+                    panel.scrollIntoView({
+                        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+                        block: 'start',
+                    });
+                }
+            },
+
             async selectCategory(slug, shouldFocus = false) {
                 const targetSlug = typeof slug === 'string' && slug.trim() !== '' ? slug.trim() : 'all';
 
@@ -501,6 +592,24 @@ function registerPublicLandingComponents() {
                     }
                 }
 
+                await this.loadAlbums(targetSlug, 1, false);
+            },
+
+            async goToPage(page) {
+                const parsedPage = Number(page);
+                if (!Number.isFinite(parsedPage)) {
+                    return;
+                }
+
+                const boundedPage = Math.min(Math.max(1, Math.trunc(parsedPage)), this.pagination.last_page);
+                if (boundedPage === this.currentPage && this.error === '') {
+                    return;
+                }
+
+                await this.loadAlbums(this.activeCategory, boundedPage, true);
+            },
+
+            async loadAlbums(targetSlug, targetPage = 1, shouldScroll = false) {
                 if (this.abortController) {
                     this.abortController.abort();
                     this.abortController = null;
@@ -508,61 +617,92 @@ function registerPublicLandingComponents() {
 
                 this.error = '';
 
-                if (targetSlug === 'all') {
-                    this.activeCategory = 'all';
-                    this.activeCategoryName = 'Semua';
-                    this.totalInCategory = this.totalPublished;
-                    this.archiveUrl = this.archiveBaseUrl;
-                    this.loading = false;
-                    this.statusMessage = `Menampilkan dokumentasi terbaru dari semua kategori (${this.totalPublished} album).`;
-                    return;
-                }
-
+                const normalizedPage = Math.max(1, Math.trunc(Number(targetPage) || 1));
                 const categoryMeta = this.categories[targetSlug] || null;
-                const categoryName = categoryMeta?.name || targetSlug;
+                const categoryName = targetSlug === 'all' ? 'Semua' : (categoryMeta?.name || targetSlug);
+                const key = this.cacheKey(targetSlug, normalizedPage);
 
                 this.activeCategory = targetSlug;
                 this.activeCategoryName = categoryName;
+                this.currentPage = normalizedPage;
                 this.archiveUrl = this.buildArchiveUrl(targetSlug);
 
-                if (Object.prototype.hasOwnProperty.call(this.cache, targetSlug)) {
-                    const cached = this.cache[targetSlug];
-                    this.items = cached.albums;
-                    this.totalInCategory = cached.total_in_category;
-                    this.archiveUrl = cached.archive_url || this.buildArchiveUrl(targetSlug);
+                if (targetSlug === 'all' && normalizedPage === 1) {
+                    this.totalInCategory = this.totalPublished;
+                    this.pagination = { ...this.initialPagination };
                     this.loading = false;
-                    this.statusMessage = this.formatCategoryStatus(categoryName, cached.albums.length, cached.total_in_category);
+                    this.statusMessage = this.formatCategoryStatus(categoryName, this.initialItems.length, this.totalPublished, this.pagination);
+                    if (shouldScroll) {
+                        this.$nextTick(() => this.scrollToGridIfNeeded());
+                    }
                     return;
                 }
 
-                if (this.isCompleteSet) {
-                    const filtered = this.initialItems.filter((album) => album.category_slug === targetSlug);
+                if (Object.prototype.hasOwnProperty.call(this.cache, key)) {
+                    const cached = this.cache[key];
+                    this.items = cached.albums;
+                    this.totalInCategory = cached.total_in_category;
+                    this.pagination = { ...cached.pagination };
+                    this.currentPage = cached.pagination.current_page;
+                    this.archiveUrl = cached.archive_url || this.buildArchiveUrl(targetSlug);
+                    this.loading = false;
+                    this.statusMessage = this.formatCategoryStatus(cached.category_name || categoryName, cached.albums.length, cached.total_in_category, cached.pagination);
+                    if (shouldScroll) {
+                        this.$nextTick(() => this.scrollToGridIfNeeded());
+                    }
+                    return;
+                }
+
+                if (this.isCompleteSet && normalizedPage === 1) {
+                    const filtered = targetSlug === 'all'
+                        ? this.initialItems
+                        : this.initialItems.filter((album) => album.category_slug === targetSlug);
+                    const meta = normalizePagination(null, filtered.length, 1, this.initialPagination.per_page);
                     const entry = {
                         albums: filtered,
                         total_in_category: filtered.length,
                         archive_url: this.buildArchiveUrl(targetSlug),
                         category_name: categoryName,
+                        pagination: meta,
                     };
 
-                    this.cache[targetSlug] = entry;
+                    this.cache[key] = entry;
                     this.items = entry.albums;
                     this.totalInCategory = entry.total_in_category;
+                    this.pagination = { ...entry.pagination };
+                    this.currentPage = entry.pagination.current_page;
                     this.archiveUrl = entry.archive_url;
                     this.loading = false;
-                    this.statusMessage = this.formatCategoryStatus(categoryName, entry.albums.length, entry.total_in_category);
+                    this.statusMessage = this.formatCategoryStatus(categoryName, entry.albums.length, entry.total_in_category, entry.pagination);
                     return;
                 }
 
                 this.loading = true;
                 this.items = [];
-                this.statusMessage = `Memuat dokumentasi kategori ${categoryName}...`;
+                this.statusMessage = targetSlug === 'all'
+                    ? `Memuat dokumentasi halaman ${normalizedPage}...`
+                    : `Memuat dokumentasi kategori ${categoryName} halaman ${normalizedPage}...`;
+
+                if (shouldScroll) {
+                    this.$nextTick(() => this.scrollToGridIfNeeded());
+                }
 
                 const controller = new AbortController();
                 this.abortController = controller;
 
                 try {
+                    const params = new URLSearchParams();
+                    if (targetSlug !== 'all') {
+                        params.set('kategori', targetSlug);
+                    }
+                    if (normalizedPage > 1) {
+                        params.set('page', String(normalizedPage));
+                    }
+
                     const separator = this.endpoint.includes('?') ? '&' : '?';
-                    const requestUrl = `${this.endpoint}${separator}kategori=${encodeURIComponent(targetSlug)}`;
+                    const query = params.toString();
+                    const requestUrl = query !== '' ? `${this.endpoint}${separator}${query}` : this.endpoint;
+
                     const response = await window.fetch(requestUrl, {
                         headers: {
                             Accept: 'application/json',
@@ -586,30 +726,35 @@ function registerPublicLandingComponents() {
                     const resolvedArchiveUrl = typeof payload.archive_url === 'string' && payload.archive_url !== ''
                         ? payload.archive_url
                         : this.buildArchiveUrl(targetSlug);
+                    const meta = normalizePagination(payload.pagination, total, normalizedPage, this.initialPagination.per_page);
 
                     const entry = {
                         albums,
                         total_in_category: total,
                         archive_url: resolvedArchiveUrl,
                         category_name: resolvedName,
+                        pagination: meta,
                     };
 
-                    this.cache[targetSlug] = entry;
+                    this.cache[key] = entry;
+                    this.cache[this.cacheKey(targetSlug, meta.current_page)] = entry;
 
-                    if (this.activeCategory === targetSlug) {
+                    if (this.activeCategory === targetSlug && this.currentPage === normalizedPage) {
                         this.items = entry.albums;
                         this.totalInCategory = entry.total_in_category;
+                        this.pagination = { ...entry.pagination };
+                        this.currentPage = entry.pagination.current_page;
                         this.activeCategoryName = entry.category_name;
                         this.archiveUrl = entry.archive_url;
-                        this.statusMessage = this.formatCategoryStatus(entry.category_name, entry.albums.length, entry.total_in_category);
+                        this.statusMessage = this.formatCategoryStatus(entry.category_name, entry.albums.length, entry.total_in_category, entry.pagination);
                     }
                 } catch (err) {
                     if (err && err.name === 'AbortError') {
                         return;
                     }
 
-                    if (this.activeCategory === targetSlug) {
-                        this.error = 'Gagal memuat daftar album untuk kategori ini. Silakan coba lagi atau buka arsip lengkap.';
+                    if (this.activeCategory === targetSlug && this.currentPage === normalizedPage) {
+                        this.error = 'Gagal memuat daftar album untuk halaman ini. Silakan coba lagi atau buka arsip lengkap.';
                         this.statusMessage = this.error;
                     }
                 } finally {
@@ -621,22 +766,26 @@ function registerPublicLandingComponents() {
             },
 
             retryCategory() {
-                if (this.activeCategory !== 'all') {
-                    delete this.cache[this.activeCategory];
-                    this.selectCategory(this.activeCategory, false);
-                }
+                const key = this.cacheKey(this.activeCategory, this.currentPage);
+                delete this.cache[key];
+                this.loadAlbums(this.activeCategory, this.currentPage, false);
             },
 
-            formatCategoryStatus(categoryName, shownCount, totalCount) {
+            formatCategoryStatus(categoryName, shownCount, totalCount, paginationMeta = null) {
+                const scopeLabel = categoryName === 'Semua' ? 'semua kategori' : `kategori ${categoryName}`;
                 if (shownCount === 0) {
-                    return `Belum ada album dokumentasi pada kategori ${categoryName}.`;
+                    return `Belum ada album dokumentasi pada ${scopeLabel}.`;
+                }
+
+                if (paginationMeta && paginationMeta.has_pages) {
+                    return `Menampilkan ${paginationMeta.from} sampai ${paginationMeta.to} dari ${paginationMeta.total} album pada ${scopeLabel} (halaman ${paginationMeta.current_page} dari ${paginationMeta.last_page}).`;
                 }
 
                 if (totalCount > shownCount) {
-                    return `Menampilkan ${shownCount} dari ${totalCount} album pada kategori ${categoryName}.`;
+                    return `Menampilkan ${shownCount} dari ${totalCount} album pada ${scopeLabel}.`;
                 }
 
-                return `Menampilkan ${shownCount} album pada kategori ${categoryName}.`;
+                return `Menampilkan ${shownCount} album pada ${scopeLabel}.`;
             },
 
             handleTabKeydown(event, currentIndex) {

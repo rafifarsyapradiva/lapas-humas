@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\InstagramPostType;
 use App\Enums\PublishStatus;
+use App\Http\Controllers\Admin\Concerns\ResolvesPerPage;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreInstagramHighlightRequest;
 use App\Http\Requests\Admin\UpdateInstagramHighlightRequest;
@@ -19,6 +20,15 @@ use Illuminate\View\View;
 
 class InstagramHighlightController extends Controller
 {
+    use ResolvesPerPage;
+
+    /**
+     * @var list<int>
+     */
+    private const PER_PAGE_OPTIONS = [12, 24, 48];
+
+    private const DEFAULT_PER_PAGE = 12;
+
     public function __construct(
         private readonly InstagramHighlightService $instagramHighlightService
     ) {}
@@ -28,6 +38,7 @@ class InstagramHighlightController extends Controller
         $search = trim((string) $request->query('search', ''));
         $postType = strtolower(trim((string) $request->query('post_type', '')));
         $status = strtolower(trim((string) $request->query('status', '')));
+        $perPage = $this->resolvePerPage($request, self::PER_PAGE_OPTIONS, self::DEFAULT_PER_PAGE);
 
         if (! in_array($postType, InstagramPostType::values(), true)) {
             $postType = '';
@@ -60,16 +71,19 @@ class InstagramHighlightController extends Controller
                     ->where('is_cleared_for_public', false);
             })
             ->ordered()
-            ->paginate(12)
+            ->paginate($perPage)
             ->withQueryString();
 
         return view('admin.instagram.index', [
             'highlights' => $highlights,
             'postTypes' => InstagramPostType::cases(),
+            'perPageOptions' => self::PER_PAGE_OPTIONS,
+            'defaultPerPage' => self::DEFAULT_PER_PAGE,
             'filters' => [
                 'search' => $search,
                 'post_type' => $postType,
                 'status' => $status,
+                'per_page' => $perPage,
             ],
         ]);
     }

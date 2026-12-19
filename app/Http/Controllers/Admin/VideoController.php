@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\PublishStatus;
+use App\Http\Controllers\Admin\Concerns\ResolvesPerPage;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreVideoRequest;
 use App\Http\Requests\Admin\UpdateVideoRequest;
@@ -18,6 +19,15 @@ use Illuminate\View\View;
 
 class VideoController extends Controller
 {
+    use ResolvesPerPage;
+
+    /**
+     * @var list<int>
+     */
+    private const PER_PAGE_OPTIONS = [12, 24, 48];
+
+    private const DEFAULT_PER_PAGE = 12;
+
     /**
      * Saran kategori label video default sesuai PRD Bagian 4.
      *
@@ -40,6 +50,7 @@ class VideoController extends Controller
         $search = trim((string) $request->query('search', ''));
         $categoryLabel = trim((string) $request->query('category_label', ''));
         $status = strtolower(trim((string) $request->query('status', '')));
+        $perPage = $this->resolvePerPage($request, self::PER_PAGE_OPTIONS, self::DEFAULT_PER_PAGE);
 
         if (! in_array($status, ['published', 'draft', 'pending_clearance'], true)) {
             $status = '';
@@ -71,7 +82,7 @@ class VideoController extends Controller
                     ->where('is_cleared_for_public', false);
             })
             ->ordered()
-            ->paginate(12)
+            ->paginate($perPage)
             ->withQueryString();
 
         $categoryLabels = Video::query()
@@ -84,10 +95,13 @@ class VideoController extends Controller
         return view('admin.videos.index', [
             'videos' => $videos,
             'categoryLabels' => $categoryLabels,
+            'perPageOptions' => self::PER_PAGE_OPTIONS,
+            'defaultPerPage' => self::DEFAULT_PER_PAGE,
             'filters' => [
                 'search' => $search,
                 'category_label' => $categoryLabel,
                 'status' => $status,
+                'per_page' => $perPage,
             ],
         ]);
     }

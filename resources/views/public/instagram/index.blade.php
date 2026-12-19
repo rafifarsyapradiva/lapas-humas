@@ -320,7 +320,17 @@
                     ]) }}
                 </div>
             @else
-                @if ($filters['has_active'])
+                @if ($highlights->total() > 0 && $highlights->currentPage() > $highlights->lastPage())
+                    <x-empty-state
+                        icon="search"
+                        title="Halaman tidak ditemukan"
+                        :description="'Halaman ' . $highlights->currentPage() . ' melebihi total halaman yang tersedia (' . $highlights->lastPage() . ' halaman untuk ' . $highlights->total() . ' unggahan).'"
+                    >
+                        <x-button variant="primary" :href="$highlights->url($highlights->lastPage())">
+                            Kembali ke Halaman Terakhir
+                        </x-button>
+                    </x-empty-state>
+                @elseif ($filters['has_active'])
                     @php
                         $emptyParts = [];
                         if ($filters['is_unknown_type']) {

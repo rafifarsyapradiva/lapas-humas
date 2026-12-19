@@ -5,21 +5,33 @@
     $resolvedAriaLabel = is_string($ariaLabel ?? null) && trim($ariaLabel) !== ''
         ? trim($ariaLabel)
         : 'Navigasi halaman arsip galeri';
+    $isCompact = (bool) ($compact ?? false);
+    $wrapperClasses = $isCompact
+        ? 'flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4'
+        : 'flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-8 border-t border-hairline';
 @endphp
 
 @if ($paginator->hasPages())
     <nav
         role="navigation"
         aria-label="{{ $resolvedAriaLabel }}"
-        class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-8 border-t border-hairline"
+        class="{{ $wrapperClasses }}"
     >
         {{-- Ringkasan Jumlah Item --}}
         <p class="text-[14px] text-ink-muted tabular-nums text-center sm:text-left">
-            Menampilkan
-            <span class="font-medium text-navy-900">{{ $paginator->firstItem() }}</span>–<span class="font-medium text-navy-900">{{ $paginator->lastItem() }}</span>
-            dari
-            <span class="font-medium text-navy-900">{{ $paginator->total() }}</span>
-            {{ $resolvedItemLabel }}
+            @if ($paginator->firstItem() !== null && $paginator->lastItem() !== null)
+                Menampilkan
+                <span class="font-medium text-navy-900">{{ $paginator->firstItem() }}</span>–<span class="font-medium text-navy-900">{{ $paginator->lastItem() }}</span>
+                dari
+                <span class="font-medium text-navy-900">{{ $paginator->total() }}</span>
+                {{ $resolvedItemLabel }}
+            @else
+                Halaman
+                <span class="font-medium text-navy-900">{{ $paginator->currentPage() }}</span>
+                (tersedia <span class="font-medium text-navy-900">{{ $paginator->lastPage() }}</span> halaman,
+                <span class="font-medium text-navy-900">{{ $paginator->total() }}</span>
+                {{ $resolvedItemLabel }})
+            @endif
         </p>
 
         {{-- Navigasi Ringkas Mobile (< 640px) --}}

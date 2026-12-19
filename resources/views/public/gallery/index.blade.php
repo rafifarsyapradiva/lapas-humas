@@ -277,7 +277,17 @@
                 {{-- Pagination Editorial (mempertahankan query string kategori, q, urut) --}}
                 {{ $albums->links('components.editorial-pagination') }}
             @else
-                @if ($filters['has_active'])
+                @if ($albums->total() > 0 && $albums->currentPage() > $albums->lastPage())
+                    <x-empty-state
+                        icon="search"
+                        title="Halaman tidak ditemukan"
+                        :description="'Halaman ' . $albums->currentPage() . ' melebihi total halaman yang tersedia (' . $albums->lastPage() . ' halaman untuk ' . $albums->total() . ' album).'"
+                    >
+                        <x-button variant="primary" :href="$albums->url($albums->lastPage())">
+                            Kembali ke Halaman Terakhir
+                        </x-button>
+                    </x-empty-state>
+                @elseif ($filters['has_active'])
                     @php
                         $emptyParts = [];
                         if ($filters['is_unknown_category']) {

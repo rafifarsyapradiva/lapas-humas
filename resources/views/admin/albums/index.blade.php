@@ -26,7 +26,8 @@
     @php
         $hasActiveFilters = $filters['search'] !== ''
             || $filters['category_id'] !== null
-            || $filters['status'] !== '';
+            || $filters['status'] !== ''
+            || $filters['per_page'] !== $defaultPerPage;
     @endphp
 
     <div class="space-y-6">
@@ -52,7 +53,7 @@
         {{-- Panel Pencarian & Filter --}}
         <section aria-label="Pencarian dan filter album" class="rounded-lg border border-hairline bg-surface p-4 sm:p-5">
             <form method="GET" action="{{ route('admin.albums.index') }}" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
-                <div class="md:col-span-5">
+                <div class="md:col-span-4">
                     <label for="album-search" class="block text-[13px] font-medium text-ink-muted mb-1.5">
                         Cari Album
                     </label>
@@ -66,7 +67,7 @@
                     >
                 </div>
 
-                <div class="md:col-span-3">
+                <div class="md:col-span-2">
                     <label for="album-category-filter" class="block text-[13px] font-medium text-ink-muted mb-1.5">
                         Kategori
                     </label>
@@ -103,6 +104,23 @@
                     </select>
                 </div>
 
+                <div class="md:col-span-2">
+                    <label for="album-per-page" class="block text-[13px] font-medium text-ink-muted mb-1.5">
+                        Per Halaman
+                    </label>
+                    <select
+                        id="album-per-page"
+                        name="per_page"
+                        class="editorial-field px-3.5 py-2.5 pr-10 text-[15px] tabular-nums"
+                    >
+                        @foreach ($perPageOptions as $option)
+                            <option value="{{ $option }}" @selected($filters['per_page'] === $option)>
+                                {{ $option }} baris
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
                 <div class="md:col-span-2 flex items-center gap-2">
                     <x-button type="submit" variant="primary" size="md" class="flex-1">
                         Terapkan
@@ -125,13 +143,20 @@
                         Daftar Album Dokumentasi
                     </h2>
                     <p class="mt-0.5 text-[13px] text-ink-muted">
-                        @if ($albums->total() > 0)
+                        @if ($albums->isNotEmpty())
                             Menampilkan {{ $albums->firstItem() }}–{{ $albums->lastItem() }} dari {{ $albums->total() }} album (terbaru berdasarkan tanggal kegiatan).
+                        @elseif ($albums->total() > 0 && $albums->currentPage() > $albums->lastPage())
+                            Halaman {{ $albums->currentPage() }} melebihi batas halaman yang tersedia (total {{ $albums->lastPage() }} halaman, {{ $albums->total() }} album).
                         @else
                             Belum ada album yang sesuai dengan filter saat ini.
                         @endif
                     </p>
                 </div>
+                @if ($albums->hasPages() && $albums->isNotEmpty())
+                    <span class="inline-flex items-center self-start sm:self-center rounded-full border border-hairline bg-warm-paper px-3 py-1 text-[12px] font-medium text-navy-900 tabular-nums whitespace-nowrap">
+                        Halaman {{ $albums->currentPage() }} dari {{ $albums->lastPage() }}
+                    </span>
+                @endif
             </div>
 
             @if ($albums->isNotEmpty())
@@ -256,12 +281,26 @@
 
                 @if ($albums->hasPages())
                     <div class="px-5 py-4 sm:px-6 border-t border-hairline bg-warm-paper/40">
-                        {{ $albums->links() }}
+                        {{ $albums->links('components.editorial-pagination', [
+                            'itemLabel' => 'album',
+                            'ariaLabel' => 'Navigasi halaman daftar album admin',
+                            'compact' => true,
+                        ]) }}
                     </div>
                 @endif
             @else
                 <div class="p-6">
-                    @if ($hasActiveFilters)
+                    @if ($albums->total() > 0 && $albums->currentPage() > $albums->lastPage())
+                        <x-empty-state
+                            icon="search"
+                            title="Halaman tidak ditemukan"
+                            :description="'Halaman ' . $albums->currentPage() . ' melebihi total halaman yang tersedia (' . $albums->lastPage() . ' halaman untuk ' . $albums->total() . ' album).'"
+                        >
+                            <x-button variant="primary" size="sm" :href="$albums->url($albums->lastPage())">
+                                Kembali ke Halaman Terakhir
+                            </x-button>
+                        </x-empty-state>
+                    @elseif ($hasActiveFilters)
                         <x-empty-state
                             icon="search"
                             title="Album tidak ditemukan"
