@@ -440,7 +440,7 @@
     }
 
     .liquid-glass-control:active {
-        transform: translateY(-50%) scale(0.90);
+        transform: scale(0.90);
         box-shadow:
             0 0 0 3px rgba(255, 255, 255, 0.24),
             inset 0 2px 3px rgba(255, 255, 255, 0.95),
@@ -827,7 +827,11 @@
     }
 
     .liquid-glass-control:hover {
-        transform: translateY(-50%) scale(1.08);
+        transform: scale(1.08);
+    }
+
+    .liquid-glass-control:active {
+        transform: scale(0.90);
     }
 
     .editorial-card:hover .editorial-zoom img,
