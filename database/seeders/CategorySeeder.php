@@ -16,40 +16,34 @@ class CategorySeeder extends Seeder
     {
         return [
             [
-                'name' => 'Pembinaan',
-                'slug' => 'pembinaan',
-                'description' => 'Dokumentasi kegiatan pembinaan kepribadian, kemandirian, pelatihan kerja, dan edukasi Warga Binaan Pemasyarakatan.',
+                'name' => 'Kerohanian',
+                'slug' => 'kerohanian',
+                'description' => 'Dokumentasi kegiatan pembinaan keagamaan, ibadah, pengajian, dan kerohanian Warga Binaan Pemasyarakatan maupun pegawai.',
                 'sort_order' => 1,
             ],
             [
-                'name' => 'Kunjungan',
-                'slug' => 'kunjungan',
-                'description' => 'Dokumentasi kunjungan kerja instansi, mitra kolaborasi, studi tiru, serta layanan kunjungan publik.',
+                'name' => 'Kegiatan Kerja',
+                'slug' => 'kegiatan-kerja',
+                'description' => 'Dokumentasi pelatihan kemandirian, bimbingan kerja, produksi karya, dan keterampilan Warga Binaan Pemasyarakatan.',
                 'sort_order' => 2,
             ],
             [
-                'name' => 'Hari Besar',
-                'slug' => 'hari-besar',
-                'description' => 'Peringatan hari besar nasional, keagamaan, dan Hari Bakti Pemasyarakatan di lingkungan lapas.',
+                'name' => 'Kesehatan',
+                'slug' => 'kesehatan',
+                'description' => 'Dokumentasi layanan kesehatan, pemeriksaan medis, donor darah, dan penyuluhan hidup sehat di lingkungan lapas.',
                 'sort_order' => 3,
             ],
             [
-                'name' => 'Kesenian & Karya',
-                'slug' => 'kesenian-karya',
-                'description' => 'Pameran hasil karya kerajinan, busana, kuliner, serta pentas seni dan kreativitas warga binaan.',
+                'name' => 'Pelantikan',
+                'slug' => 'pelantikan',
+                'description' => 'Dokumentasi upacara pelantikan, serah terima jabatan, pengambilan sumpah, dan kegiatan kepegawaian resmi.',
                 'sort_order' => 4,
-            ],
-            [
-                'name' => 'Lainnya',
-                'slug' => 'lainnya',
-                'description' => 'Dokumentasi kegiatan umum, bakti sosial, dan liputan kegiatan pendukung lainnya.',
-                'sort_order' => 5,
             ],
         ];
     }
 
     /**
-     * Isi 5 kategori kegiatan awal secara idempoten.
+     * Isi 4 kategori kegiatan awal secara idempoten.
      */
     public function run(): void
     {

@@ -290,7 +290,7 @@ class DatabaseSchemaAndModelsTest extends TestCase
         $this->seed(DatabaseSeeder::class);
 
         $this->assertSame(1, User::query()->count());
-        $this->assertSame(5, Category::query()->count());
+        $this->assertSame(4, Category::query()->count());
         $this->assertSame(count(SiteSettingSeeder::defaults()), SiteSetting::query()->count());
         $this->assertTrue(Hash::check('PasswordBaru#999', (string) $admin->fresh()->password));
         $this->assertSame('Judul Kustom Admin', site_setting('hero_title'));
@@ -304,7 +304,7 @@ class DatabaseSchemaAndModelsTest extends TestCase
         // Jalankan dua kali untuk membuktikan idempotensi.
         $this->seed(DemoContentSeeder::class);
 
-        $this->assertSame(5, Category::query()->count());
+        $this->assertSame(4, Category::query()->count());
         $this->assertSame(5, Album::published()->count());
         $this->assertSame(6, Album::query()->count());
         $this->assertGreaterThanOrEqual(15, Photo::fromPublishedAlbum()->count());

@@ -43,7 +43,7 @@ class DemoContentSeeder extends Seeder
         $albums = [
             [
                 'slug' => 'pelatihan-batik-tulis-kemandirian-2026',
-                'category_slug' => 'pembinaan',
+                'category_slug' => 'kegiatan-kerja',
                 'title' => 'Pelatihan Batik Tulis & Kemandirian Warga Binaan',
                 'event_date' => '2026-11-18',
                 'description' => 'Rangkaian pelatihan membatik tulis dan pewarnaan kain alami bagi Warga Binaan Pemasyarakatan sebagai bekal keterampilan wirausaha mandiri.',
@@ -61,7 +61,7 @@ class DemoContentSeeder extends Seeder
             ],
             [
                 'slug' => 'kunjungan-kerja-kanwil-kemenkumham-jateng',
-                'category_slug' => 'kunjungan',
+                'category_slug' => 'pelantikan',
                 'title' => 'Kunjungan Kerja & Monitoring Layanan Publik Kanwil Jateng',
                 'event_date' => '2026-10-29',
                 'description' => 'Monitoring kualitas pelayanan publik, ruang kunjungan keluarga, serta peninjauan galeri hasil karya pembinaan oleh jajaran Kantor Wilayah Jawa Tengah.',
@@ -78,7 +78,7 @@ class DemoContentSeeder extends Seeder
             ],
             [
                 'slug' => 'peringatan-hari-bakti-pemasyarakatan-2026',
-                'category_slug' => 'hari-besar',
+                'category_slug' => 'kerohanian',
                 'title' => 'Upacara & Tasyakuran Hari Bakti Pemasyarakatan ke-62',
                 'event_date' => '2026-04-27',
                 'description' => 'Upacara peringatan Hari Bakti Pemasyarakatan ke-62 yang dirangkaikan dengan bakti sosial dan tasyakuran bersama pegawai serta mitra.',
@@ -96,7 +96,7 @@ class DemoContentSeeder extends Seeder
             ],
             [
                 'slug' => 'pameran-produk-unggulan-karya-wbp-semarang',
-                'category_slug' => 'kesenian-karya',
+                'category_slug' => 'kegiatan-kerja',
                 'title' => 'Pameran Produk Unggulan & Pentas Seni Karya Warga Binaan',
                 'event_date' => '2026-08-21',
                 'description' => 'Etalase produk kerajinan tangan, rajutan, busana, dan olahan boga unggulan karya Warga Binaan dalam festival pameran UMKM Kota Semarang.',
@@ -113,7 +113,7 @@ class DemoContentSeeder extends Seeder
             ],
             [
                 'slug' => 'donor-darah-bakti-sosial-pegawai-2026',
-                'category_slug' => 'lainnya',
+                'category_slug' => 'kesehatan',
                 'title' => 'Aksi Donor Darah & Bakti Sosial Bersama PMI Kota Semarang',
                 'event_date' => '2026-09-14',
                 'description' => 'Kegiatan kemanusiaan donor darah rutin pegawai bersama PMI Kota Semarang sebagai wujud kepedulian sosial terhadap ketersediaan stok darah.',
@@ -130,7 +130,7 @@ class DemoContentSeeder extends Seeder
             ],
             [
                 'slug' => 'draft-rapat-koordinasi-internal-akhir-tahun',
-                'category_slug' => 'lainnya',
+                'category_slug' => 'pelantikan',
                 'title' => '[Draft] Rapat Koordinasi Evaluasi Program Akhir Tahun',
                 'event_date' => '2026-12-10',
                 'description' => 'Album contoh berstatus draft dan belum memperoleh checklist izin publik untuk memverifikasi isolasi konten privat.',
