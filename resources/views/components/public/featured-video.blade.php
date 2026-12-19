@@ -1,6 +1,6 @@
 {{--
     Panggung Video Unggulan (Featured Video) dengan Facade Video Player inline (FR-05).
-    0 <iframe> pada HTML awal; iframe YouTube/Vimeo hanya disuntikkan via Alpine saat tombol Play diklik.
+    0 <iframe> pada HTML awal; iframe YouTube/Vimeo/Instagram hanya disuntikkan via Alpine saat tombol Play diklik.
 --}}
 @props([
     'video',
@@ -10,6 +10,8 @@
 @php
     $headingTag = in_array($headingLevel, ['h2', 'h3', 'h4'], true) ? $headingLevel : 'h3';
     $featuredAutoplayUrl = $video->autoplay_embed_src;
+    $featuredProvider = $video->provider ?? '';
+    $featuredExternalUrl = $video->external_url;
     $featuredReleaseDate = $video->created_at?->translatedFormat('d F Y');
 @endphp
 
@@ -17,18 +19,22 @@
     x-data="editorialFeaturedVideo(@js([
         'autoplayEmbedSrc' => $featuredAutoplayUrl,
         'title' => $video->title,
+        'provider' => $featuredProvider,
     ]))"
     @editorial-stop-featured-video.window="stop()"
     {{ $attributes->merge(['class' => 'rounded-lg border border-hairline bg-surface overflow-hidden']) }}
 >
     <div class="grid grid-cols-1 lg:grid-cols-12">
-        {{-- Stage 16:9 (0 <iframe> di HTML awal; disuntikkan ke playerHost saat klik Play) --}}
-        <div class="lg:col-span-7 xl:col-span-8 bg-navy-950 relative aspect-video-stage lg:aspect-auto lg:min-h-[420px] lg:h-full overflow-hidden">
+        {{-- Stage Media (0 <iframe> di HTML awal; thumbnail utuh semua rasio aspek tanpa crop) --}}
+        <div
+            :class="{ 'aspect-auto! min-h-[540px]! bg-white! overflow-y-auto!': playing && provider === 'instagram' }"
+            class="lg:col-span-7 xl:col-span-8 bg-navy-950 relative aspect-video-stage lg:aspect-auto lg:min-h-[420px] lg:h-full overflow-hidden"
+        >
             <div
                 x-ref="playerHost"
                 x-show="playing"
                 x-cloak
-                class="absolute inset-0 h-full w-full"
+                :class="provider === 'instagram' ? 'h-full w-full min-h-[540px] bg-white' : 'absolute inset-0 h-full w-full'"
             ></div>
 
             <div x-show="!playing" class="absolute inset-0 h-full w-full">
@@ -43,14 +49,16 @@
                             <img
                                 src="{{ $video->thumbnail_url }}"
                                 alt="{{ $video->title }}"
-                                width="1280"
-                                height="720"
                                 loading="lazy"
                                 decoding="async"
-                                class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover/play:scale-[1.025]"
+                                class="h-full w-full object-contain transition-transform duration-500 ease-out group-hover/play:scale-[1.025]"
                             >
                         @else
-                            <div class="h-full w-full bg-navy-900" aria-hidden="true"></div>
+                            <div class="h-full w-full bg-navy-900 flex flex-col items-center justify-end pb-10 px-6 text-center" aria-hidden="true">
+                                <span class="inline-flex items-center rounded-full border border-white/15 bg-navy-950/70 px-3 py-1 text-[12px] font-medium text-white/80">
+                                    {{ $video->provider_label ?? 'Karya Video' }}
+                                </span>
+                            </div>
                         @endif
 
                         <span class="absolute inset-0 bg-navy-950/35 group-hover/play:bg-navy-950/25 transition-colors duration-150" aria-hidden="true"></span>
@@ -137,7 +145,7 @@
                 </dl>
 
                 @if ($featuredAutoplayUrl !== null)
-                    <div class="flex items-center gap-3">
+                    <div class="flex flex-col gap-2.5">
                         <button
                             type="button"
                             x-show="!playing"
@@ -162,6 +170,20 @@
                             </svg>
                             <span>Hentikan Pemutaran</span>
                         </button>
+
+                        @if ($featuredProvider === 'instagram' && $featuredExternalUrl !== null)
+                            <a
+                                href="{{ $featuredExternalUrl }}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="btn-editorial inline-flex w-full items-center justify-center gap-2 min-h-[44px] px-5 py-2 rounded-md border border-hairline bg-warm-paper text-navy-900 text-[14px] font-medium hover:bg-warm-stone hover:border-border-strong"
+                            >
+                                <span>Buka Langsung di Instagram</span>
+                                <svg class="editorial-arrow h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M9 7h8v8"/>
+                                </svg>
+                            </a>
+                        @endif
                     </div>
                 @endif
             </div>

@@ -34,14 +34,16 @@
                     <img
                         src="{{ $video->thumbnail_url }}"
                         alt="{{ $video->title }}"
-                        width="1280"
-                        height="720"
                         loading="lazy"
                         decoding="async"
-                        class="h-full w-full object-cover"
+                        class="h-full w-full object-contain"
                     >
                 @else
-                    <div class="h-full w-full bg-navy-900" aria-hidden="true"></div>
+                    <div class="h-full w-full bg-navy-900 flex flex-col items-center justify-end pb-5 px-4 text-center" aria-hidden="true">
+                        <span class="inline-flex items-center rounded-full border border-white/15 bg-navy-950/70 px-2.5 py-0.5 text-[11px] font-medium text-white/80">
+                            {{ $video->provider_label ?? 'Karya Video' }}
+                        </span>
+                    </div>
                 @endif
 
                 <span class="absolute inset-0 bg-navy-950/35 group-hover/vbtn:bg-navy-950/20 transition-colors duration-150" aria-hidden="true"></span>

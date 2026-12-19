@@ -8,7 +8,33 @@ const FOCUSABLE_SELECTOR = [
     '[tabindex]:not([tabindex="-1"])',
 ].join(', ');
 
-function createSafeEmbedIframe(embedSrc, title) {
+const ALLOWED_VIDEO_EMBED_ORIGINS = [
+    'https://www.youtube-nocookie.com/',
+    'https://player.vimeo.com/',
+    'https://www.instagram.com/',
+];
+
+function createSafeEmbedIframe(embedSrc, title, provider = '') {
+    if (
+        typeof embedSrc !== 'string'
+        || !ALLOWED_VIDEO_EMBED_ORIGINS.some((prefix) => embedSrc.startsWith(prefix))
+    ) {
+        return null;
+    }
+
+    const isInstagram = provider === 'instagram' || embedSrc.startsWith('https://www.instagram.com/');
+    if (isInstagram) {
+        const iframe = document.createElement('iframe');
+        iframe.src = embedSrc;
+        iframe.title = title || 'Pemutar Video Instagram';
+        iframe.className = 'w-full h-full min-h-[520px] border-0 bg-white';
+        iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+        iframe.loading = 'eager';
+        iframe.setAttribute('allowtransparency', 'true');
+        iframe.setAttribute('scrolling', 'yes');
+        return iframe;
+    }
+
     const iframe = document.createElement('iframe');
     iframe.src = embedSrc;
     iframe.title = title || 'Pemutar Video';
@@ -477,9 +503,15 @@ function registerPublicLandingComponents() {
         playing: false,
         embedSrc: typeof config.autoplayEmbedSrc === 'string' ? config.autoplayEmbedSrc : '',
         title: typeof config.title === 'string' ? config.title : 'Video Unggulan',
+        provider: typeof config.provider === 'string' ? config.provider : '',
 
         play() {
             if (!this.embedSrc) {
+                return;
+            }
+
+            const iframe = createSafeEmbedIframe(this.embedSrc, this.title, this.provider);
+            if (!iframe) {
                 return;
             }
 
@@ -489,7 +521,7 @@ function registerPublicLandingComponents() {
             this.$nextTick(() => {
                 const host = this.$refs.playerHost;
                 if (host instanceof HTMLElement) {
-                    host.replaceChildren(createSafeEmbedIframe(this.embedSrc, this.title));
+                    host.replaceChildren(iframe);
                 }
             });
         },
@@ -600,7 +632,14 @@ function registerPublicLandingComponents() {
                 this.$nextTick(() => {
                     const host = this.$refs.modalPlayerHost;
                     if (host instanceof HTMLElement) {
-                        host.replaceChildren(createSafeEmbedIframe(video.autoplay_embed_src, video.title));
+                        const iframe = createSafeEmbedIframe(
+                            video.autoplay_embed_src,
+                            video.title,
+                            typeof video.provider === 'string' ? video.provider : ''
+                        );
+                        if (iframe) {
+                            host.replaceChildren(iframe);
+                        }
                     }
 
                     if (this.$refs.closeVideoModal instanceof HTMLElement) {

@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
 @section('page_title', 'Tambah Video Karya')
-@section('page_subtitle', 'Tambahkan karya video dari YouTube atau Vimeo dengan sanitasi whitelist embed otomatis.')
+@section('page_subtitle', 'Tambahkan karya video dari YouTube, Vimeo, atau Instagram dengan sanitasi whitelist embed otomatis.')
 
 @section('header_actions')
     <x-button variant="outline" size="sm" :href="route('admin.videos.index')">

@@ -208,6 +208,17 @@ class DatabaseSchemaAndModelsTest extends TestCase
         $vimeo = Video::factory()->make(['embed_url' => 'https://vimeo.com/76979871']);
         $this->assertSame('https://player.vimeo.com/video/76979871', $vimeo->embed_src);
 
+        $instagram = Video::factory()->make([
+            'embed_url' => 'https://www.instagram.com/reel/DgcPzWSRdSU/',
+            'thumbnail_path' => null,
+        ]);
+        $this->assertSame('https://www.instagram.com/reel/DgcPzWSRdSU/embed/', $instagram->embed_src);
+        $this->assertSame('https://www.instagram.com/reel/DgcPzWSRdSU/embed/', $instagram->autoplay_embed_src);
+        $this->assertSame('instagram', $instagram->provider);
+        $this->assertSame('Instagram', $instagram->provider_label);
+        $this->assertSame('https://www.instagram.com/reel/DgcPzWSRdSU/', $instagram->external_url);
+        $this->assertNull($instagram->thumbnail_url);
+
         // Domain asing & payload XSS wajib ditolak (fail-closed -> null).
         $xssVideo = Video::factory()->make(['embed_url' => 'javascript:alert(1)']);
         $untrustedVideo = Video::factory()->make(['embed_url' => 'https://evil.example.com/embed/12345']);

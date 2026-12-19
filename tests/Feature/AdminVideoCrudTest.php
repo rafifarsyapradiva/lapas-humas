@@ -307,4 +307,106 @@ class AdminVideoCrudTest extends TestCase
         $this->assertTrue($video3->fresh()->is_featured);
         $this->assertSame(1, Video::query()->featured()->count());
     }
+
+    public function test_video_crud_supports_instagram_embed_and_all_thumbnail_aspect_ratios_and_renders_safely_on_public_page(): void
+    {
+        Storage::fake('public');
+        $admin = User::factory()->create();
+
+        // 1. URL Instagram tidak valid (profil / stories / domain palsu) wajib ditolak.
+        foreach ([
+            'https://www.instagram.com/lapasperempuansemarang/',
+            'https://www.instagram.com/stories/lapasperempuansemarang/12345/',
+            'https://instagram.com.evil.test/reel/DgcPzWSRdSU/',
+        ] as $invalidInstagramUrl) {
+            $this->actingAs($admin)
+                ->from(route('admin.videos.create'))
+                ->post(route('admin.videos.store'), [
+                    'title' => 'Instagram Tidak Valid',
+                    'embed_url' => $invalidInstagramUrl,
+                    'sort_order' => 1,
+                    'is_featured' => '0',
+                    'status' => PublishStatus::Draft->value,
+                    'is_cleared_for_public' => '0',
+                ])
+                ->assertRedirect(route('admin.videos.create'))
+                ->assertSessionHasErrors('embed_url');
+        }
+
+        // 2. Create video Instagram Reel dengan thumbnail vertikal 9:16 (1080x1920 -> tersimpan utuh 900x1600 WebP).
+        $this->actingAs($admin)
+            ->post(route('admin.videos.store'), [
+                'title' => 'Reels Karya Pembinaan Warga Binaan',
+                'slug' => '',
+                'category_label' => 'Reels/Short',
+                'embed_url' => 'https://www.instagram.com/reel/DgcPzWSRdSU/',
+                'duration' => '00:58',
+                'creator_role' => 'Tim Humas Media',
+                'synopsis' => 'Cuplikan Reels kegiatan pembinaan kemandirian.',
+                'sort_order' => 1,
+                'thumbnail' => UploadedFile::fake()->image('reels-poster.jpg', 1080, 1920),
+                'is_featured' => '0',
+                'status' => PublishStatus::Published->value,
+                'is_cleared_for_public' => '1',
+            ])
+            ->assertRedirect(route('admin.videos.index'))
+            ->assertSessionHas('success');
+
+        $video = Video::query()->where('slug', 'reels-karya-pembinaan-warga-binaan')->firstOrFail();
+        $this->assertSame('https://www.instagram.com/reel/DgcPzWSRdSU/embed/', $video->embed_url);
+        $this->assertSame('instagram', $video->provider);
+        $this->assertSame('Instagram', $video->provider_label);
+        $this->assertSame('https://www.instagram.com/reel/DgcPzWSRdSU/', $video->external_url);
+
+        $imageService = app(\App\Services\ImageService::class);
+        $storedVertical = $imageService->manager()->read((string) Storage::disk('public')->get((string) $video->thumbnail_path));
+        $this->assertSame(900, $storedVertical->width());
+        $this->assertSame(1600, $storedVertical->height());
+
+        // 3. Update idempoten memakai URL embed tersimpan + ganti thumbnail 1:1 (1200x1200 -> 1200x1200 tanpa crop).
+        $this->actingAs($admin)
+            ->put(route('admin.videos.update', $video), [
+                'title' => $video->title,
+                'slug' => $video->slug,
+                'category_label' => 'Reels/Short',
+                'embed_url' => $video->embed_url,
+                'duration' => '01:00',
+                'creator_role' => 'Tim Humas Media',
+                'synopsis' => 'Cuplikan Reels diperbarui.',
+                'sort_order' => 1,
+                'thumbnail' => UploadedFile::fake()->image('square-poster.png', 1200, 1200),
+                'is_featured' => '0',
+                'status' => PublishStatus::Published->value,
+                'is_cleared_for_public' => '1',
+            ])
+            ->assertRedirect(route('admin.videos.index'));
+
+        $video->refresh();
+        $this->assertSame('https://www.instagram.com/reel/DgcPzWSRdSU/embed/', $video->embed_url);
+        $storedSquare = $imageService->manager()->read((string) Storage::disk('public')->get((string) $video->thumbnail_path));
+        $this->assertSame(1200, $storedSquare->width());
+        $this->assertSame(1200, $storedSquare->height());
+
+        // 4. Daftar admin menampilkan label platform Instagram & form edit tetap valid.
+        $this->actingAs($admin)
+            ->get(route('admin.videos.index'))
+            ->assertOk()
+            ->assertSee('Instagram')
+            ->assertSee('object-contain', false);
+
+        $this->actingAs($admin)
+            ->get(route('admin.videos.edit', $video))
+            ->assertOk()
+            ->assertSee('URL Video YouTube / Vimeo / Instagram');
+
+        // 5. Halaman publik /video menampilkan video Instagram dengan 0 <iframe> awal, object-contain, & fallback URL.
+        $this->seed(\Database\Seeders\SiteSettingSeeder::class);
+        $publicResponse = $this->get(route('video.index'));
+        $publicResponse->assertOk();
+        $publicResponse->assertDontSee('<iframe', false);
+        $publicResponse->assertSee('Reels Karya Pembinaan Warga Binaan');
+        $publicResponse->assertSee('Instagram');
+        $publicResponse->assertSee('https://www.instagram.com/reel/DgcPzWSRdSU/', false);
+        $publicResponse->assertSee('object-contain', false);
+    }
 }

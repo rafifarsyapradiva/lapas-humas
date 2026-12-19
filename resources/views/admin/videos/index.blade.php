@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
 @section('page_title', 'Galeri Video')
-@section('page_subtitle', 'Kelola karya video YouTube & Vimeo terverifikasi whitelist, thumbnail kustom WebP, dan Video Unggulan.')
+@section('page_subtitle', 'Kelola karya video YouTube, Vimeo, & Instagram terverifikasi whitelist, thumbnail kustom WebP multi-rasio, dan Video Unggulan.')
 
 @section('header_actions')
     <x-button
@@ -154,7 +154,7 @@
                                         <div class="flex items-start gap-3.5">
                                             <a
                                                 href="{{ route('admin.videos.edit', $video) }}"
-                                                class="relative shrink-0 block w-24 aspect-video-stage rounded-md overflow-hidden border border-hairline bg-warm-stone"
+                                                class="relative shrink-0 block w-24 aspect-video-stage rounded-md overflow-hidden border border-hairline {{ $video->thumbnail_url ? 'bg-navy-950' : 'bg-warm-stone' }}"
                                                 tabindex="-1"
                                                 aria-hidden="true"
                                             >
@@ -163,7 +163,7 @@
                                                         src="{{ $video->thumbnail_url }}"
                                                         alt=""
                                                         loading="lazy"
-                                                        class="h-full w-full object-cover"
+                                                        class="h-full w-full object-contain"
                                                     >
                                                 @else
                                                     <span class="h-full w-full flex items-center justify-center text-ink-muted/60">
@@ -295,7 +295,7 @@
                         <x-empty-state
                             icon="video"
                             title="Belum ada video karya"
-                            description="Tambahkan karya video pertama dari YouTube atau Vimeo lengkap dengan kategori, peran kreator, dan penanda Video Unggulan."
+                            description="Tambahkan karya video pertama dari YouTube, Vimeo, atau Instagram lengkap dengan kategori, peran kreator, dan penanda Video Unggulan."
                         >
                             <x-button variant="primary" size="sm" :href="route('admin.videos.create')">
                                 + Tambah Video Pertama

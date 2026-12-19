@@ -230,13 +230,15 @@ class ImageService
     }
 
     /**
-     * Proses satu gambar (thumbnail Instagram/video, cover, Hero/About) ke WebP bebas EXIF.
+     * Proses satu gambar (thumbnail Instagram/video, cover, Hero/About) ke WebP bebas EXIF
+     * dengan tetap mempertahankan rasio aspek asli tanpa crop (scaleDown proporsional).
      */
     public function processCoverOrThumbnail(
         UploadedFile $file,
         string $directory = 'thumbnails',
         ?int $maxWidth = null,
-        ?int $quality = null
+        ?int $quality = null,
+        ?int $maxHeight = null
     ): string {
         $sourcePath = $this->validateUploadedImage($file);
 
@@ -250,7 +252,7 @@ class ImageService
             $encoded = $this->manager
                 ->read($sourcePath)
                 ->orient()
-                ->scaleDown(width: $targetWidth)
+                ->scaleDown(width: $targetWidth, height: $maxHeight)
                 ->encode(new WebpEncoder(quality: $targetQuality, strip: true));
 
             $this->putFile($path, (string) $encoded);

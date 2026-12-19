@@ -195,7 +195,7 @@
                 Tautan Embed Aman
             </h2>
             <p class="text-[14px] text-ink-muted leading-relaxed">
-                Tempel tautan tonton biasa dari <strong>YouTube</strong> (<code class="font-mono text-[12px]">youtube.com</code>, <code class="font-mono text-[12px]">youtu.be</code>, <code class="font-mono text-[12px]">youtube-nocookie.com</code>) atau <strong>Vimeo</strong> (<code class="font-mono text-[12px]">vimeo.com</code>). Sistem otomatis menormalkannya ke URL embed bersih dan menolak domain asing/skrip berbahaya.
+                Tempel tautan tonton biasa dari <strong>YouTube</strong> (<code class="font-mono text-[12px]">youtube.com</code>, <code class="font-mono text-[12px]">youtu.be</code>, <code class="font-mono text-[12px]">youtube-nocookie.com</code>), <strong>Vimeo</strong> (<code class="font-mono text-[12px]">vimeo.com</code>), atau <strong>Instagram</strong> (<code class="font-mono text-[12px]">instagram.com/reel/...</code>, <code class="font-mono text-[12px]">/p/...</code>, <code class="font-mono text-[12px]">/tv/...</code>). Sistem otomatis menormalkannya ke URL embed bersih dan menolak domain asing/skrip berbahaya.
             </p>
         </div>
 
@@ -203,10 +203,10 @@
             <x-form-input
                 name="embed_url"
                 type="url"
-                label="URL Video YouTube / Vimeo"
+                label="URL Video YouTube / Vimeo / Instagram"
                 :value="$initialEmbedUrl"
                 x-model="embedUrl"
-                placeholder="https://www.youtube.com/watch?v=aqz-KE-bpKQ atau https://vimeo.com/76979871"
+                placeholder="https://www.youtube.com/watch?v=..., https://vimeo.com/..., atau https://www.instagram.com/reel/..."
                 maxlength="500"
                 :required="true"
             />
@@ -221,13 +221,29 @@
                         <span>Whitelist Terverifikasi (<span x-text="embedInfo.providerLabel"></span>)</span>
                     </span>
 
-                    <button
-                        type="button"
-                        @click="previewPlaying ? stopPreview() : playPreview()"
-                        class="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-md border border-navy-100 bg-surface text-[13px] font-medium text-navy-900 hover:bg-navy-50 transition-colors duration-150 cursor-pointer"
-                    >
-                        <span x-text="previewPlaying ? 'Tutup Pratinjau Pemutar' : 'Pratinjau Pemutar'"></span>
-                    </button>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <template x-if="embedInfo.provider === 'instagram' && embedInfo.externalUrl">
+                            <a
+                                :href="embedInfo.externalUrl"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                class="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-md border border-hairline bg-surface text-[13px] font-medium text-navy-900 hover:bg-warm-stone transition-colors duration-150"
+                            >
+                                <span>Buka di Instagram</span>
+                                <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M9 7h8v8"/>
+                                </svg>
+                            </a>
+                        </template>
+
+                        <button
+                            type="button"
+                            @click="previewPlaying ? stopPreview() : playPreview()"
+                            class="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-md border border-navy-100 bg-surface text-[13px] font-medium text-navy-900 hover:bg-navy-50 transition-colors duration-150 cursor-pointer"
+                        >
+                            <span x-text="previewPlaying ? 'Tutup Pratinjau Pemutar' : 'Pratinjau Pemutar'"></span>
+                        </button>
+                    </div>
                 </div>
 
                 <div class="text-[12px] text-ink-700">
@@ -236,7 +252,7 @@
                 </div>
 
                 {{-- Facade Iframe Preview (hanya dimuat saat admin mengklik Pratinjau Pemutar) --}}
-                <template x-if="previewPlaying && embedInfo.embedUrl">
+                <template x-if="previewPlaying && embedInfo.embedUrl && embedInfo.provider !== 'instagram'">
                     <div class="aspect-video-stage w-full rounded-md overflow-hidden border border-hairline bg-navy-950">
                         <iframe
                             :src="embedInfo.embedUrl"
@@ -249,10 +265,29 @@
                         ></iframe>
                     </div>
                 </template>
+
+                <template x-if="previewPlaying && embedInfo.embedUrl && embedInfo.provider === 'instagram'">
+                    <div class="space-y-2.5">
+                        <div class="mx-auto w-full max-w-[420px] min-h-[540px] rounded-md overflow-hidden border border-hairline bg-white">
+                            <iframe
+                                :src="embedInfo.embedUrl"
+                                title="Pratinjau pemutar video Instagram"
+                                class="w-full min-h-[540px] border-0 bg-white"
+                                loading="lazy"
+                                referrerpolicy="strict-origin-when-cross-origin"
+                                allowtransparency="true"
+                                scrolling="yes"
+                            ></iframe>
+                        </div>
+                        <p class="text-[12px] text-ink-muted text-center">
+                            Jika embed tidak tampil karena pemblokir pelacak browser, verifikasi tautan melalui tombol <strong>Buka di Instagram</strong> di atas.
+                        </p>
+                    </div>
+                </template>
             </div>
 
             <div x-show="embedInfo.state === 'invalid'" x-cloak role="alert" class="rounded-md border border-danger-border bg-danger-soft/65 p-3.5 text-[13px] font-medium text-danger">
-                URL ini belum memenuhi whitelist YouTube / Vimeo. Pastikan tautan berasal dari domain resmi YouTube atau Vimeo tanpa skrip atau karakter ilegal.
+                URL ini belum memenuhi whitelist YouTube / Vimeo / Instagram. Pastikan tautan berasal dari domain resmi YouTube, Vimeo, atau unggahan/Reels Instagram tanpa skrip atau karakter ilegal.
             </div>
         </div>
     </section>
@@ -264,7 +299,7 @@
                 Thumbnail Kustom (Opsional)
             </h2>
             <p class="text-[14px] text-ink-muted leading-relaxed">
-                Unggah poster/thumbnail 16:9 lokal (WebP bebas EXIF) agar tampilan galeri konsisten dan cepat. Untuk YouTube, jika dikosongkan sistem otomatis menampilkan thumbnail fallback YouTube.
+                Unggah poster/thumbnail lokal (WebP bebas EXIF) dalam <strong>semua rasio aspek</strong> (16:9, 4:3, 1:1, 4:5, 9:16/Reels, atau bebas) tanpa terpotong. Untuk YouTube, jika dikosongkan sistem otomatis menampilkan thumbnail fallback YouTube.
             </p>
         </div>
 
@@ -277,10 +312,16 @@
             ]))"
         >
             <div class="flex flex-col sm:flex-row items-start gap-5">
-                {{-- Pratinjau Rasio 16:9 --}}
-                <div class="w-full sm:w-52 shrink-0">
-                    <div class="flex items-center justify-between gap-2 mb-2">
-                        <p class="text-[13px] font-medium text-ink-muted">Pratinjau (16:9)</p>
+                {{-- Pratinjau Utuh Semua Rasio Aspek (Tanpa Crop) --}}
+                <div class="w-full sm:w-56 shrink-0">
+                    <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2">
+                        <p class="text-[13px] font-medium text-ink-muted">Pratinjau Thumbnail</p>
+                        <span
+                            x-show="activePreviewUrl !== '' && aspectLabel !== ''"
+                            x-cloak
+                            class="text-[11px] font-medium font-mono text-navy-800 bg-navy-50 border border-navy-100 rounded px-1.5 py-0.5 tabular-nums"
+                            x-text="aspectLabel"
+                        ></span>
                         <span
                             x-show="activePreviewUrl === '' && embedInfo.fallbackThumbnailUrl !== ''"
                             x-cloak
@@ -290,23 +331,27 @@
                         </span>
                     </div>
 
-                    <div class="aspect-video-stage w-full rounded-md overflow-hidden border border-hairline bg-warm-stone flex items-center justify-center">
+                    <div
+                        :class="(activePreviewUrl !== '' || embedInfo.fallbackThumbnailUrl !== '') ? 'bg-navy-950' : 'bg-warm-stone'"
+                        class="min-h-[140px] max-h-[280px] w-full rounded-md overflow-hidden border border-hairline flex items-center justify-center"
+                    >
                         <template x-if="activePreviewUrl !== ''">
                             <img
                                 :src="activePreviewUrl"
+                                @load="onPreviewLoad($event)"
                                 alt="Pratinjau thumbnail kustom video"
-                                class="h-full w-full object-cover"
+                                class="max-h-[280px] w-full object-contain"
                             >
                         </template>
                         <template x-if="activePreviewUrl === '' && embedInfo.fallbackThumbnailUrl !== ''">
                             <img
                                 :src="embedInfo.fallbackThumbnailUrl"
                                 alt="Pratinjau thumbnail otomatis YouTube"
-                                class="h-full w-full object-cover"
+                                class="max-h-[280px] w-full object-contain"
                             >
                         </template>
                         <template x-if="activePreviewUrl === '' && embedInfo.fallbackThumbnailUrl === ''">
-                            <div class="p-3 text-center text-ink-muted/75">
+                            <div class="p-4 text-center text-ink-muted/75">
                                 <svg class="mx-auto h-7 w-7 mb-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
                                     <rect x="3" y="5" width="18" height="14" rx="2"/>
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M10 9.5l5 2.5-5 2.5v-5z"/>
@@ -336,8 +381,16 @@
                         >
 
                         <p id="video-thumb-hint" class="mt-2 text-[13px] text-ink-muted leading-snug">
-                            Format JPG, PNG, atau WebP (maks. {{ $maxMb }} MB). Otomatis dioptimasi ke WebP maks. lebar 1280 px tanpa EXIF.
+                            Format JPG, PNG, atau WebP (maks. {{ $maxMb }} MB). Mendukung semua rasio aspek (16:9, 4:3, 1:1, 4:5, 9:16/Reels) — otomatis dikonversi ke WebP bebas EXIF maks. 1280×1600 px tanpa crop.
                         </p>
+                    </div>
+
+                    <div
+                        x-show="embedInfo.provider === 'instagram' && activePreviewUrl === ''"
+                        x-cloak
+                        class="rounded-md border border-gold/45 bg-gold-soft/55 px-3.5 py-2.5 text-[13px] text-navy-900 leading-relaxed"
+                    >
+                        <strong>Saran untuk Instagram:</strong> Instagram tidak menyediakan thumbnail otomatis permanen. Unggah poster/tangkapan layar video (rasio 9:16, 4:5, 1:1, atau 16:9) agar kartu video tampil jelas di galeri publik.
                     </div>
 
                     <div x-show="fileName !== ''" x-cloak class="flex flex-wrap items-center justify-between gap-2 rounded-md border border-teal-border bg-teal-soft/60 px-3 py-2 text-[13px] text-teal-dark">

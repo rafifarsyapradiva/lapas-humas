@@ -154,7 +154,19 @@ class Video extends Model
     }
 
     /**
-     * Label platform video terdeteksi ('YouTube' / 'Vimeo') dari URL embed.
+     * Kunci platform video terdeteksi ('youtube', 'vimeo', atau 'instagram') dari URL embed.
+     *
+     * @return Attribute<?string, never>
+     */
+    protected function provider(): Attribute
+    {
+        return Attribute::make(
+            get: fn (): ?string => app(VideoEmbedService::class)->detectProvider($this->embed_url),
+        );
+    }
+
+    /**
+     * Label platform video terdeteksi ('YouTube' / 'Vimeo' / 'Instagram') dari URL embed.
      *
      * @return Attribute<?string, never>
      */
@@ -165,6 +177,7 @@ class Video extends Model
                 return match (app(VideoEmbedService::class)->detectProvider($this->embed_url)) {
                     'youtube' => 'YouTube',
                     'vimeo' => 'Vimeo',
+                    'instagram' => 'Instagram',
                     default => null,
                 };
             },
@@ -172,7 +185,19 @@ class Video extends Model
     }
 
     /**
-     * Normalisasi URL tonton/embed YouTube & Vimeo menjadi URL iframe aman.
+     * URL tonton eksternal kanonik yang aman untuk fallback pemutar (mis. "Buka di Instagram").
+     *
+     * @return Attribute<?string, never>
+     */
+    protected function externalUrl(): Attribute
+    {
+        return Attribute::make(
+            get: fn (): ?string => app(VideoEmbedService::class)->externalUrl($this->embed_url),
+        );
+    }
+
+    /**
+     * Normalisasi URL tonton/embed YouTube, Vimeo, & Instagram menjadi URL iframe aman.
      * Mengembalikan null untuk skema berbahaya atau domain di luar whitelist (PRD Bagian 9).
      */
     public static function normalizeEmbedUrl(?string $rawUrl): ?string
@@ -188,5 +213,13 @@ class Video extends Model
     public static function extractVimeoId(?string $rawUrl): ?string
     {
         return app(VideoEmbedService::class)->extractVimeoId($rawUrl);
+    }
+
+    /**
+     * @return array{type: 'p'|'reel'|'tv', shortcode: string}|null
+     */
+    public static function extractInstagramPost(?string $rawUrl): ?array
+    {
+        return app(VideoEmbedService::class)->extractInstagramPost($rawUrl);
     }
 }

@@ -32,7 +32,49 @@ class VideoEmbedService
     ];
 
     /**
-     * Periksa apakah URL video berasal dari domain whitelist YouTube/Vimeo yang valid.
+     * Domain whitelist resmi untuk embed video Instagram (Reels / Post / TV).
+     *
+     * @var list<string>
+     */
+    private const INSTAGRAM_HOSTS = [
+        'instagram.com',
+        'www.instagram.com',
+        'm.instagram.com',
+    ];
+
+    /**
+     * Segmen path terlarang agar tidak salah terbaca sebagai shortcode Instagram.
+     *
+     * @var list<string>
+     */
+    private const INSTAGRAM_RESERVED_SHORTCODES = [
+        'embed',
+        'captioned',
+    ];
+
+    /**
+     * Prefix route sistem Instagram yang bukan username akun.
+     *
+     * @var list<string>
+     */
+    private const INSTAGRAM_RESERVED_PREFIXES = [
+        'share',
+        'stories',
+        'explore',
+        'accounts',
+        'direct',
+        'legal',
+        'about',
+        'developer',
+        'api',
+        'p',
+        'reel',
+        'reels',
+        'tv',
+    ];
+
+    /**
+     * Periksa apakah URL video berasal dari domain whitelist YouTube/Vimeo/Instagram yang valid.
      */
     public function isValid(?string $rawUrl): bool
     {
@@ -40,7 +82,7 @@ class VideoEmbedService
     }
 
     /**
-     * Normalisasi URL tonton/bagikan/embed YouTube atau Vimeo menjadi URL iframe bersih dan aman.
+     * Normalisasi URL tonton/bagikan/embed YouTube, Vimeo, atau Instagram menjadi URL iframe bersih dan aman.
      * Mengembalikan null untuk skema berbahaya (javascript:, data:), HTML/script, atau domain asing.
      */
     public function normalize(?string $rawUrl): ?string
@@ -55,12 +97,17 @@ class VideoEmbedService
             return "https://player.vimeo.com/video/{$vimeoId}";
         }
 
+        $instagram = $this->extractInstagramPost($rawUrl);
+        if ($instagram !== null) {
+            return "https://www.instagram.com/{$instagram['type']}/{$instagram['shortcode']}/embed/";
+        }
+
         return null;
     }
 
     /**
-     * Normalisasi URL embed YouTube/Vimeo dengan parameter autoplay=1
-     * khusus untuk Facade Video Player setelah tombol Play diklik pengunjung (FR-05).
+     * Normalisasi URL embed YouTube/Vimeo/Instagram untuk Facade Video Player
+     * setelah tombol Play diklik pengunjung (FR-05).
      */
     public function autoplayEmbedUrl(?string $rawUrl): ?string
     {
@@ -74,17 +121,47 @@ class VideoEmbedService
             return "https://player.vimeo.com/video/{$vimeoId}?autoplay=1";
         }
 
+        $instagram = $this->extractInstagramPost($rawUrl);
+        if ($instagram !== null) {
+            // Embed Instagram tidak mendukung parameter ?autoplay=1 secara resmi.
+            return "https://www.instagram.com/{$instagram['type']}/{$instagram['shortcode']}/embed/";
+        }
+
         return null;
     }
 
     /**
-     * Inspeksi lengkap URL video tervalidasi beserta provider dan fallback thumbnail.
+     * Kembalikan URL tonton eksternal kanonik yang aman (bebas open-redirect) untuk tautan fallback.
+     */
+    public function externalUrl(?string $rawUrl): ?string
+    {
+        $youtubeId = $this->extractYoutubeId($rawUrl);
+        if ($youtubeId !== null) {
+            return "https://www.youtube.com/watch?v={$youtubeId}";
+        }
+
+        $vimeoId = $this->extractVimeoId($rawUrl);
+        if ($vimeoId !== null) {
+            return "https://vimeo.com/{$vimeoId}";
+        }
+
+        $instagram = $this->extractInstagramPost($rawUrl);
+        if ($instagram !== null) {
+            return "https://www.instagram.com/{$instagram['type']}/{$instagram['shortcode']}/";
+        }
+
+        return null;
+    }
+
+    /**
+     * Inspeksi lengkap URL video tervalidasi beserta provider, tautan eksternal, dan fallback thumbnail.
      *
      * @return array{
-     *     provider: 'youtube'|'vimeo',
-     *     provider_label: 'YouTube'|'Vimeo',
+     *     provider: 'youtube'|'vimeo'|'instagram',
+     *     provider_label: 'YouTube'|'Vimeo'|'Instagram',
      *     video_id: string,
      *     embed_url: string,
+     *     external_url: string,
      *     fallback_thumbnail_url: ?string
      * }|null
      */
@@ -97,6 +174,7 @@ class VideoEmbedService
                 'provider_label' => 'YouTube',
                 'video_id' => $youtubeId,
                 'embed_url' => "https://www.youtube-nocookie.com/embed/{$youtubeId}?rel=0",
+                'external_url' => "https://www.youtube.com/watch?v={$youtubeId}",
                 'fallback_thumbnail_url' => "https://i.ytimg.com/vi/{$youtubeId}/hqdefault.jpg",
             ];
         }
@@ -108,6 +186,19 @@ class VideoEmbedService
                 'provider_label' => 'Vimeo',
                 'video_id' => $vimeoId,
                 'embed_url' => "https://player.vimeo.com/video/{$vimeoId}",
+                'external_url' => "https://vimeo.com/{$vimeoId}",
+                'fallback_thumbnail_url' => null,
+            ];
+        }
+
+        $instagram = $this->extractInstagramPost($rawUrl);
+        if ($instagram !== null) {
+            return [
+                'provider' => 'instagram',
+                'provider_label' => 'Instagram',
+                'video_id' => $instagram['shortcode'],
+                'embed_url' => "https://www.instagram.com/{$instagram['type']}/{$instagram['shortcode']}/embed/",
+                'external_url' => "https://www.instagram.com/{$instagram['type']}/{$instagram['shortcode']}/",
                 'fallback_thumbnail_url' => null,
             ];
         }
@@ -116,7 +207,7 @@ class VideoEmbedService
     }
 
     /**
-     * Deteksi nama platform video yang tervalidasi ('youtube' atau 'vimeo').
+     * Deteksi nama platform video yang tervalidasi ('youtube', 'vimeo', atau 'instagram').
      */
     public function detectProvider(?string $rawUrl): ?string
     {
@@ -128,11 +219,15 @@ class VideoEmbedService
             return 'vimeo';
         }
 
+        if ($this->extractInstagramPost($rawUrl) !== null) {
+            return 'instagram';
+        }
+
         return null;
     }
 
     /**
-     * Kembalikan URL thumbnail fallback aman untuk YouTube (null untuk Vimeo/URL tidak valid).
+     * Kembalikan URL thumbnail fallback aman untuk YouTube (null untuk Vimeo/Instagram/URL tidak valid).
      */
     public function fallbackThumbnailUrl(?string $rawUrl): ?string
     {
@@ -191,6 +286,50 @@ class VideoEmbedService
         }
 
         return $matches[1];
+    }
+
+    /**
+     * Ekstrak tipe unggahan ('p'|'reel'|'tv') dan shortcode Instagram secara fail-closed & idempoten.
+     *
+     * @return array{type: 'p'|'reel'|'tv', shortcode: string}|null
+     */
+    public function extractInstagramPost(?string $rawUrl): ?array
+    {
+        $parsed = $this->parseWhitelistedUrl($rawUrl, self::INSTAGRAM_HOSTS);
+        if ($parsed === null) {
+            return null;
+        }
+
+        $path = trim($parsed['path'], '/');
+
+        if (
+            preg_match(
+                '#^(?:([A-Za-z0-9._]+)/)?(p|reel|reels|tv)/([A-Za-z0-9_-]{5,64})(?:/embed(?:/captioned)?)?$#i',
+                $path,
+                $matches
+            ) !== 1
+        ) {
+            return null;
+        }
+
+        $prefix = strtolower($matches[1]);
+        if ($prefix !== '' && in_array($prefix, self::INSTAGRAM_RESERVED_PREFIXES, true)) {
+            return null;
+        }
+
+        $rawType = strtolower($matches[2]);
+        /** @var 'p'|'reel'|'tv' $type */
+        $type = $rawType === 'reels' ? 'reel' : $rawType;
+        $shortcode = $matches[3];
+
+        if (in_array(strtolower($shortcode), self::INSTAGRAM_RESERVED_SHORTCODES, true)) {
+            return null;
+        }
+
+        return [
+            'type' => $type,
+            'shortcode' => $shortcode,
+        ];
     }
 
     /**

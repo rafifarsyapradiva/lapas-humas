@@ -52,6 +52,35 @@ class ImageServiceTest extends TestCase
         $this->assertSame(300, $smallLargeImg->height());
     }
 
+    public function test_process_cover_or_thumbnail_preserves_all_aspect_ratios_within_bounds_without_cropping(): void
+    {
+        Storage::fake('public');
+
+        $service = app(ImageService::class);
+
+        $cases = [
+            // 16:9 landscape -> dibatasi lebar 1280
+            ['name' => 'landscape-16-9.jpg', 'inW' => 1920, 'inH' => 1080, 'outW' => 1280, 'outH' => 720],
+            // 1:1 square -> dibatasi lebar 1280
+            ['name' => 'square-1-1.png', 'inW' => 1500, 'inH' => 1500, 'outW' => 1280, 'outH' => 1280],
+            // 4:5 Instagram feed -> tidak di-upscale (sudah di bawah 1280x1600)
+            ['name' => 'portrait-4-5.jpg', 'inW' => 1080, 'inH' => 1350, 'outW' => 1080, 'outH' => 1350],
+            // 9:16 Instagram Reels -> dibatasi tinggi 1600 dengan rasio 9:16 utuh (900x1600)
+            ['name' => 'reels-9-16.jpg', 'inW' => 1080, 'inH' => 1920, 'outW' => 900, 'outH' => 1600],
+        ];
+
+        foreach ($cases as $case) {
+            $file = UploadedFile::fake()->image($case['name'], $case['inW'], $case['inH']);
+            $path = $service->processCoverOrThumbnail($file, 'videos', maxWidth: 1280, quality: 82, maxHeight: 1600);
+
+            Storage::disk('public')->assertExists($path);
+            $img = $service->manager()->read((string) Storage::disk('public')->get($path));
+
+            $this->assertSame($case['outW'], $img->width(), "Lebar output salah untuk {$case['name']}");
+            $this->assertSame($case['outH'], $img->height(), "Tinggi output salah untuk {$case['name']}");
+        }
+    }
+
     public function test_image_service_strips_all_exif_metadata_from_album_photos_and_thumbnails(): void
     {
         Storage::fake('public');

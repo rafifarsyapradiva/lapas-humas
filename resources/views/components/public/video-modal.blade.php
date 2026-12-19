@@ -20,9 +20,10 @@
 >
     <div
         x-ref="videoDialog"
-        class="w-full max-w-4xl rounded-lg border border-white/15 bg-navy-950 text-white shadow-2xl overflow-hidden"
+        :class="activeVideo?.provider === 'instagram' ? 'max-w-xl' : 'max-w-4xl'"
+        class="w-full max-h-[92svh] flex flex-col rounded-lg border border-white/15 bg-navy-950 text-white shadow-2xl overflow-hidden"
     >
-        <div class="flex items-start justify-between gap-4 px-5 py-4 border-b border-white/10">
+        <div class="shrink-0 flex items-start justify-between gap-4 px-5 py-4 border-b border-white/10">
             <div class="min-w-0">
                 <h3
                     id="video-modal-title"
@@ -49,13 +50,40 @@
             </button>
         </div>
 
-        <div class="relative aspect-video-stage bg-black">
-            <div x-ref="modalPlayerHost" class="absolute inset-0 h-full w-full"></div>
+        <div
+            :class="activeVideo?.provider === 'instagram' ? 'h-[min(600px,70svh)] bg-white overflow-y-auto' : 'aspect-video-stage bg-black'"
+            class="relative"
+        >
+            <div
+                x-ref="modalPlayerHost"
+                :class="activeVideo?.provider === 'instagram' ? 'w-full min-h-full bg-white' : 'absolute inset-0 h-full w-full'"
+            ></div>
+        </div>
+
+        <div
+            x-show="activeVideo?.provider === 'instagram' && activeVideo?.external_url"
+            x-cloak
+            class="shrink-0 px-5 py-3.5 border-t border-white/10 bg-navy-900/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+        >
+            <p class="text-[13px] text-white/75 leading-snug">
+                Embed Instagram dapat diblokir fitur privasi browser. Gunakan tautan langsung bila pemutar tidak tampil.
+            </p>
+            <a
+                :href="activeVideo?.external_url || '#'"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="btn-editorial shrink-0 inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-md border border-white/25 bg-navy text-white text-[14px] font-medium hover:bg-navy-800"
+            >
+                <span>Buka Langsung di Instagram</span>
+                <svg class="editorial-arrow h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M9 7h8v8"/>
+                </svg>
+            </a>
         </div>
 
         <div
             x-show="activeVideo?.synopsis"
-            class="px-5 py-4 border-t border-white/10 bg-navy-900/60"
+            class="shrink-0 px-5 py-4 border-t border-white/10 bg-navy-900/60"
         >
             <p class="text-[14px] text-white/85 leading-relaxed editorial-measure" x-text="activeVideo?.synopsis || ''"></p>
         </div>

@@ -61,8 +61,8 @@ class PublicVideoService
         $categoryRows = Video::query()
             ->published()
             ->toBase()
-            ->selectRaw("COALESCE(NULLIF(TRIM(category_label), ''), '') as normalized_category, COUNT(*) as aggregate")
-            ->groupByRaw("COALESCE(NULLIF(TRIM(category_label), ''), '')")
+            ->selectRaw('category_label as normalized_category, COUNT(*) as aggregate')
+            ->groupBy('category_label')
             ->get();
 
         $totalPublished = 0;

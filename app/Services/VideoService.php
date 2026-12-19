@@ -16,6 +16,8 @@ class VideoService
 
     private const THUMBNAIL_MAX_WIDTH = 1280;
 
+    private const THUMBNAIL_MAX_HEIGHT = 1600;
+
     private const THUMBNAIL_QUALITY = 82;
 
     public function __construct(
@@ -43,6 +45,7 @@ class VideoService
                 directory: self::MEDIA_DIRECTORY,
                 maxWidth: self::THUMBNAIL_MAX_WIDTH,
                 quality: self::THUMBNAIL_QUALITY,
+                maxHeight: self::THUMBNAIL_MAX_HEIGHT,
             );
         }
 
@@ -104,6 +107,7 @@ class VideoService
                 directory: self::MEDIA_DIRECTORY,
                 maxWidth: self::THUMBNAIL_MAX_WIDTH,
                 quality: self::THUMBNAIL_QUALITY,
+                maxHeight: self::THUMBNAIL_MAX_HEIGHT,
             );
         }
 

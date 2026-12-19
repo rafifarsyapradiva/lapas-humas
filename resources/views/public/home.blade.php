@@ -521,7 +521,7 @@
             >
                 <x-slot:actions>
                     <x-button variant="outline" :href="$instagram['page_href']">
-                        <span>Lihat Semua Highlight Instagram</span>
+                        <span>Lihat Semua Konten Kita</span>
                         <svg class="editorial-arrow h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6"/>
                         </svg>
@@ -569,7 +569,7 @@
                         </p>
 
                         <x-button variant="outline" :href="$instagram['page_href']" class="w-full sm:w-auto">
-                            <span>Lihat Semua Highlight Instagram</span>
+                            <span>Lihat Semua Konten Kita</span>
                             <svg class="editorial-arrow h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6"/>
                             </svg>

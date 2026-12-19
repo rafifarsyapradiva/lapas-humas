@@ -16,6 +16,69 @@ const VIMEO_HOSTS = new Set([
     'player.vimeo.com',
 ]);
 
+const INSTAGRAM_HOSTS = new Set([
+    'instagram.com',
+    'www.instagram.com',
+    'm.instagram.com',
+]);
+
+const INSTAGRAM_RESERVED_SHORTCODES = new Set([
+    'embed',
+    'captioned',
+]);
+
+const INSTAGRAM_RESERVED_PREFIXES = new Set([
+    'share',
+    'stories',
+    'explore',
+    'accounts',
+    'direct',
+    'legal',
+    'about',
+    'developer',
+    'api',
+    'p',
+    'reel',
+    'reels',
+    'tv',
+]);
+
+const COMMON_ASPECT_RATIOS = [
+    { label: '21:9', value: 21 / 9 },
+    { label: '16:9', value: 16 / 9 },
+    { label: '3:2', value: 3 / 2 },
+    { label: '4:3', value: 4 / 3 },
+    { label: '1:1', value: 1 },
+    { label: '4:5', value: 4 / 5 },
+    { label: '3:4', value: 3 / 4 },
+    { label: '2:3', value: 2 / 3 },
+    { label: '9:16', value: 9 / 16 },
+];
+
+function formatAspectRatio(width, height) {
+    if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) {
+        return '';
+    }
+
+    const ratio = width / height;
+    for (const preset of COMMON_ASPECT_RATIOS) {
+        if (Math.abs(ratio - preset.value) <= 0.03) {
+            return preset.label;
+        }
+    }
+
+    const gcd = (a, b) => (b === 0 ? a : gcd(b, a % b));
+    const divisor = gcd(Math.round(width), Math.round(height));
+    const rw = Math.round(width / divisor);
+    const rh = Math.round(height / divisor);
+
+    if (rw <= 25 && rh <= 25) {
+        return `${rw}:${rh}`;
+    }
+
+    return `${ratio.toFixed(2)}:1`;
+}
+
 function slugifyText(value) {
     return String(value || '')
         .toLowerCase()
@@ -38,20 +101,39 @@ function formatBytes(bytes) {
 }
 
 function inspectVideoUrl(rawUrl) {
+    const emptyResult = {
+        state: 'empty',
+        provider: null,
+        providerLabel: '',
+        videoId: '',
+        embedUrl: '',
+        externalUrl: '',
+        fallbackThumbnailUrl: '',
+    };
+    const invalidResult = {
+        state: 'invalid',
+        provider: null,
+        providerLabel: '',
+        videoId: '',
+        embedUrl: '',
+        externalUrl: '',
+        fallbackThumbnailUrl: '',
+    };
+
     const trimmed = String(rawUrl || '').trim();
     if (trimmed === '') {
-        return { state: 'empty', provider: null, providerLabel: '', videoId: '', embedUrl: '', fallbackThumbnailUrl: '' };
+        return emptyResult;
     }
 
     if (/[\x00-\x1F\x7F\s<>"'`]/.test(trimmed)) {
-        return { state: 'invalid', provider: null, providerLabel: '', videoId: '', embedUrl: '', fallbackThumbnailUrl: '' };
+        return invalidResult;
     }
 
     let parsed;
     try {
         parsed = new URL(trimmed);
     } catch {
-        return { state: 'invalid', provider: null, providerLabel: '', videoId: '', embedUrl: '', fallbackThumbnailUrl: '' };
+        return invalidResult;
     }
 
     if (
@@ -60,7 +142,7 @@ function inspectVideoUrl(rawUrl) {
         || parsed.password !== ''
         || parsed.port !== ''
     ) {
-        return { state: 'invalid', provider: null, providerLabel: '', videoId: '', embedUrl: '', fallbackThumbnailUrl: '' };
+        return invalidResult;
     }
 
     const host = parsed.hostname.toLowerCase();
@@ -86,11 +168,12 @@ function inspectVideoUrl(rawUrl) {
                 providerLabel: 'YouTube',
                 videoId,
                 embedUrl: `https://www.youtube-nocookie.com/embed/${videoId}?rel=0`,
+                externalUrl: `https://www.youtube.com/watch?v=${videoId}`,
                 fallbackThumbnailUrl: `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`,
             };
         }
 
-        return { state: 'invalid', provider: null, providerLabel: '', videoId: '', embedUrl: '', fallbackThumbnailUrl: '' };
+        return invalidResult;
     }
 
     if (VIMEO_HOSTS.has(host)) {
@@ -105,12 +188,40 @@ function inspectVideoUrl(rawUrl) {
                 providerLabel: 'Vimeo',
                 videoId,
                 embedUrl: `https://player.vimeo.com/video/${videoId}`,
+                externalUrl: `https://vimeo.com/${videoId}`,
                 fallbackThumbnailUrl: '',
             };
         }
     }
 
-    return { state: 'invalid', provider: null, providerLabel: '', videoId: '', embedUrl: '', fallbackThumbnailUrl: '' };
+    if (INSTAGRAM_HOSTS.has(host)) {
+        const match = path.match(
+            /^(?:([A-Za-z0-9._]+)\/)?(p|reel|reels|tv)\/([A-Za-z0-9_-]{5,64})(?:\/embed(?:\/captioned)?)?$/i,
+        );
+        if (match) {
+            const prefix = (match[1] || '').toLowerCase();
+            const rawType = match[2].toLowerCase();
+            const type = rawType === 'reels' ? 'reel' : rawType;
+            const shortcode = match[3];
+
+            if (
+                (prefix === '' || !INSTAGRAM_RESERVED_PREFIXES.has(prefix))
+                && !INSTAGRAM_RESERVED_SHORTCODES.has(shortcode.toLowerCase())
+            ) {
+                return {
+                    state: 'valid',
+                    provider: 'instagram',
+                    providerLabel: 'Instagram',
+                    videoId: shortcode,
+                    embedUrl: `https://www.instagram.com/${type}/${shortcode}/embed/`,
+                    externalUrl: `https://www.instagram.com/${type}/${shortcode}/`,
+                    fallbackThumbnailUrl: '',
+                };
+            }
+        }
+    }
+
+    return invalidResult;
 }
 
 function inspectInstagramPostUrl(rawUrl) {
@@ -161,6 +272,17 @@ function registerAdminMediaForms() {
         fileSizeText: '',
         clientError: '',
         markedForRemoval: Boolean(config.removeChecked),
+        imageWidth: 0,
+        imageHeight: 0,
+        aspectLabel: '',
+
+        init() {
+            this.$watch('markedForRemoval', (removed) => {
+                if (removed && this.previewUrl === '') {
+                    this.resetDimensions();
+                }
+            });
+        },
 
         get activePreviewUrl() {
             if (this.previewUrl !== '') {
@@ -172,8 +294,29 @@ function registerAdminMediaForms() {
             return this.initialUrl;
         },
 
+        onPreviewLoad(event) {
+            const img = event?.target;
+            const width = Number(img?.naturalWidth || 0);
+            const height = Number(img?.naturalHeight || 0);
+            if (width > 0 && height > 0) {
+                this.imageWidth = width;
+                this.imageHeight = height;
+                const ratio = formatAspectRatio(width, height);
+                this.aspectLabel = ratio !== '' ? `${ratio} · ${width}×${height}` : `${width}×${height}`;
+            } else {
+                this.resetDimensions();
+            }
+        },
+
+        resetDimensions() {
+            this.imageWidth = 0;
+            this.imageHeight = 0;
+            this.aspectLabel = '';
+        },
+
         onFileChange(event) {
             this.revokePreview();
+            this.resetDimensions();
             this.clientError = '';
             this.fileName = '';
             this.fileSizeText = '';
@@ -207,6 +350,7 @@ function registerAdminMediaForms() {
 
         clearSelection() {
             this.revokePreview();
+            this.resetDimensions();
             this.fileName = '';
             this.fileSizeText = '';
             this.clientError = '';
