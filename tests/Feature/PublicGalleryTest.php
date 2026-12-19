@@ -90,7 +90,7 @@ class PublicGalleryTest extends TestCase
             'sort_order' => 2,
         ]);
 
-        // 14 album kategori pembinaan untuk menguji pagination (12 per halaman) + pencarian + urutan
+        // 14 album kategori pembinaan untuk menguji pagination (9 per halaman, muncul mulai 10 data) + pencarian + urutan
         for ($i = 1; $i <= 14; $i++) {
             $day = str_pad((string) $i, 2, '0', STR_PAD_LEFT);
             Album::factory()->published()->create([
@@ -114,18 +114,18 @@ class PublicGalleryTest extends TestCase
         $page1 = $this->get('/galeri?kategori=pembinaan&q=Kriya&urut=terbaru');
         $page1->assertOk();
         $page1->assertSee('Workshop Kriya Mandiri Sesi 14');
-        $page1->assertSee('Workshop Kriya Mandiri Sesi 3');
-        $page1->assertDontSee('Workshop Kriya Mandiri Sesi 2');
+        $page1->assertSee('Workshop Kriya Mandiri Sesi 6');
+        $page1->assertDontSee('Workshop Kriya Mandiri Sesi 5');
         $page1->assertDontSee('Upacara Hari Kemerdekaan');
         $page1->assertSee('kategori=pembinaan', false);
         $page1->assertSee('q=Kriya', false);
         $page1->assertSee('urut=terbaru', false);
         $page1->assertSee('page=2', false);
 
-        // 2. Halaman 2 memuat sisa 2 album paling lama
+        // 2. Halaman 2 memuat sisa 5 album paling lama
         $page2 = $this->get('/galeri?kategori=pembinaan&q=Kriya&urut=terbaru&page=2');
         $page2->assertOk();
-        $page2->assertSee('Workshop Kriya Mandiri Sesi 2');
+        $page2->assertSee('Workshop Kriya Mandiri Sesi 5');
         $page2->assertSee('Workshop Kriya Mandiri Sesi 1');
         $page2->assertDontSee('Workshop Kriya Mandiri Sesi 14');
 

@@ -24,7 +24,7 @@ class PublicLandingService
 
     private const STATS_CACHE_TTL_SECONDS = 300;
 
-    public const INITIAL_ALBUMS_LIMIT = 6;
+    public const INITIAL_ALBUMS_LIMIT = 9;
 
     public const INSTAGRAM_LIMIT = 6;
 

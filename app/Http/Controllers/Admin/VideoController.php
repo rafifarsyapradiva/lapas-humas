@@ -24,9 +24,9 @@ class VideoController extends Controller
     /**
      * @var list<int>
      */
-    private const PER_PAGE_OPTIONS = [12, 24, 48];
+    private const PER_PAGE_OPTIONS = [9, 18, 36];
 
-    private const DEFAULT_PER_PAGE = 12;
+    private const DEFAULT_PER_PAGE = 9;
 
     /**
      * Saran kategori label video default sesuai PRD Bagian 4.

@@ -375,14 +375,14 @@ function registerPublicLandingComponents() {
     /**
      * Filter kategori & pagination dokumentasi foto acara (FR-02).
      * Mempertahankan grid Blade SSR untuk tab "Semua" halaman 1, memfilter instan di klien bila
-     * seluruh album sudah ter-load (<= 6), atau mengambil JSON ringan + cache per (kategori, halaman).
+     * seluruh album sudah ter-load (<= 9), atau mengambil JSON ringan + cache per (kategori, halaman).
      */
     Alpine.data('editorialAlbumShowcase', (config = {}) => {
         const tabs = Array.isArray(config.tabs) && config.tabs.length > 0 ? config.tabs : ['all'];
         const categories = config.categories && typeof config.categories === 'object' ? config.categories : {};
         const initialItems = Array.isArray(config.initialItems) ? config.initialItems : [];
         const totalPublished = Number.isFinite(Number(config.totalPublished)) ? Number(config.totalPublished) : initialItems.length;
-        const perPageDefault = 6;
+        const perPageDefault = 9;
         const endpoint = typeof config.endpoint === 'string' ? config.endpoint : '/beranda/albums';
         const archiveBaseUrl = typeof config.archiveBaseUrl === 'string' ? config.archiveBaseUrl : '/galeri';
 

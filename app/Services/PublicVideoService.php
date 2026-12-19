@@ -13,7 +13,7 @@ class PublicVideoService
 {
     use ResolvesPublicSettings;
 
-    public const PER_PAGE = 9;
+    public const PER_PAGE = 8;
 
     private const MAX_SEARCH_LENGTH = 100;
 

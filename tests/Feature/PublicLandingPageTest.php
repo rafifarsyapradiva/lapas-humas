@@ -415,7 +415,7 @@ class PublicLandingPageTest extends TestCase
         $catA = Category::factory()->create(['name' => 'Pembinaan', 'slug' => 'pembinaan', 'sort_order' => 1]);
         $catB = Category::factory()->create(['name' => 'Hari Besar', 'slug' => 'hari-besar', 'sort_order' => 2]);
 
-        Album::factory()->published()->count(7)->create([
+        Album::factory()->published()->count(10)->create([
             'category_id' => $catA->id,
             'event_date' => '2026-12-10',
         ]);
@@ -427,7 +427,7 @@ class PublicLandingPageTest extends TestCase
             'event_date' => '2026-08-17',
         ]);
 
-        // Meski album catB lebih lama dari top-6 global, endpoint filter kategori wajib menemukannya.
+        // Meski album catB lebih lama dari top-9 global, endpoint filter kategori wajib menemukannya.
         $this->getJson('/beranda/albums?kategori=hari-besar')
             ->assertOk()
             ->assertJsonPath('active_category', 'hari-besar')
@@ -436,11 +436,11 @@ class PublicLandingPageTest extends TestCase
             ->assertJsonCount(1, 'albums')
             ->assertJsonPath('albums.0.slug', $olderCatB->slug);
 
-        // Kategori dengan > 6 album dibatasi 6 item terbaru dengan total_in_category akurat
+        // Kategori dengan > 9 album dibatasi 9 item terbaru dengan total_in_category akurat
         $this->getJson('/beranda/albums?kategori=pembinaan')
             ->assertOk()
-            ->assertJsonPath('total_in_category', 7)
-            ->assertJsonCount(6, 'albums');
+            ->assertJsonPath('total_in_category', 10)
+            ->assertJsonCount(9, 'albums');
 
         // Kategori tak dikenal mengembalikan array kosong secara aman (tidak error)
         $this->getJson('/beranda/albums?kategori=tidak-ditemukan')

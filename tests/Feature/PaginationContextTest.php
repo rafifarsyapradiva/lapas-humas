@@ -27,7 +27,7 @@ class PaginationContextTest extends TestCase
         InstagramHighlight::factory()->count(14)->published()->create();
         Video::factory()->count(14)->published()->create();
 
-        // 1. Admin Albums: default 12 per page + badge halaman + pagination Indonesia (mempertahankan filter & per_page)
+        // 1. Admin Albums: default 9 per page (pagination muncul mulai 10 data)
         $albumsPage1 = $this->actingAs($admin)->get(route('admin.albums.index', [
             'status' => 'published',
         ]));
@@ -38,24 +38,24 @@ class PaginationContextTest extends TestCase
         $albumsPage1->assertSee('Berikutnya');
         $albumsPage1->assertDontSee('Showing');
         $albumsPage1->assertSee('status=published', false);
-        $this->assertSame(12, $albumsPage1->viewData('albums')->perPage());
+        $this->assertSame(9, $albumsPage1->viewData('albums')->perPage());
 
-        // per_page=24 (di dalam allow-list) memuat seluruh 15 album dalam 1 halaman
+        // per_page=18 (di dalam allow-list) memuat seluruh 15 album dalam 1 halaman
         $albumsExpanded = $this->actingAs($admin)->get(route('admin.albums.index', [
-            'per_page' => 24,
+            'per_page' => 18,
         ]));
         $albumsExpanded->assertOk();
-        $this->assertSame(24, $albumsExpanded->viewData('albums')->perPage());
+        $this->assertSame(18, $albumsExpanded->viewData('albums')->perPage());
         $this->assertCount(15, $albumsExpanded->viewData('albums')->items());
 
-        // per_page ilegal (999) jatuh kembali ke default 12
+        // per_page ilegal (999) jatuh kembali ke default 9
         $albumsInvalidPerPage = $this->actingAs($admin)->get(route('admin.albums.index', [
             'per_page' => 999,
         ]));
         $albumsInvalidPerPage->assertOk();
-        $this->assertSame(12, $albumsInvalidPerPage->viewData('albums')->perPage());
+        $this->assertSame(9, $albumsInvalidPerPage->viewData('albums')->perPage());
 
-        // 2. Admin Categories: default 15 per page + allow-list [15, 30, 50]
+        // 2. Admin Categories: default 9 per page + allow-list [9, 18, 36]
         $categoriesPage1 = $this->actingAs($admin)->get(route('admin.categories.index'));
         $categoriesPage1->assertOk();
         $categoriesPage1->assertSee('Halaman 1 dari 2');
@@ -63,27 +63,27 @@ class PaginationContextTest extends TestCase
         $categoriesPage1->assertDontSee('Showing');
 
         $categoriesExpanded = $this->actingAs($admin)->get(route('admin.categories.index', [
-            'per_page' => 30,
+            'per_page' => 18,
         ]));
         $categoriesExpanded->assertOk();
-        $this->assertSame(30, $categoriesExpanded->viewData('categories')->perPage());
+        $this->assertSame(18, $categoriesExpanded->viewData('categories')->perPage());
         $this->assertCount(17, $categoriesExpanded->viewData('categories')->items());
 
-        // 3. Admin Instagram: default 12 per page + pagination editorial Indonesia
+        // 3. Admin Instagram: default 9 per page + pagination editorial Indonesia
         $igPage1 = $this->actingAs($admin)->get(route('admin.instagram.index', [
             'per_page' => 'invalid',
         ]));
         $igPage1->assertOk();
         $igPage1->assertSee('Halaman 1 dari 2');
         $igPage1->assertSee('Navigasi halaman daftar highlight Instagram admin', false);
-        $this->assertSame(12, $igPage1->viewData('highlights')->perPage());
+        $this->assertSame(9, $igPage1->viewData('highlights')->perPage());
 
-        // 4. Admin Videos: default 12 per page + query string per_page terjaga
+        // 4. Admin Videos: default 9 per page + query string per_page terjaga
         $videoPage1 = $this->actingAs($admin)->get(route('admin.videos.index'));
         $videoPage1->assertOk();
         $videoPage1->assertSee('Halaman 1 dari 2');
         $videoPage1->assertSee('Navigasi halaman daftar video admin', false);
-        $this->assertSame(12, $videoPage1->viewData('videos')->perPage());
+        $this->assertSame(9, $videoPage1->viewData('videos')->perPage());
     }
 
     public function test_landing_page_and_albums_endpoint_support_pagination_metadata_and_validation(): void
@@ -93,7 +93,7 @@ class PaginationContextTest extends TestCase
         $catA = Category::factory()->create(['name' => 'Kerohanian', 'slug' => 'kerohanian', 'sort_order' => 1]);
         $catB = Category::factory()->create(['name' => 'Kesehatan', 'slug' => 'kesehatan', 'sort_order' => 2]);
 
-        for ($i = 1; $i <= 8; $i++) {
+        for ($i = 1; $i <= 11; $i++) {
             $day = str_pad((string) $i, 2, '0', STR_PAD_LEFT);
             Album::factory()->published()->create([
                 'category_id' => $catA->id,
@@ -110,12 +110,12 @@ class PaginationContextTest extends TestCase
             'event_date' => '2026-10-01',
         ]);
 
-        // 1. GET / merender konteks pagination editorial untuk album (9 album => 2 halaman)
+        // 1. GET / merender konteks pagination editorial untuk album (12 album => 2 halaman, 9/halaman)
         $home = $this->get('/');
         $home->assertOk();
         $home->assertSee('Navigasi halaman album dokumentasi beranda', false);
         $home->assertSee('initialPagination', false);
-        $home->assertSee('Album Kerohanian Ke-8');
+        $home->assertSee('Album Kerohanian Ke-11');
         $home->assertSee('Album Kerohanian Ke-3');
         $home->assertDontSee('Album Kerohanian Ke-2');
 
@@ -123,13 +123,13 @@ class PaginationContextTest extends TestCase
         $page2 = $this->getJson('/beranda/albums?page=2');
         $page2->assertOk()
             ->assertJsonPath('active_category', 'all')
-            ->assertJsonPath('total_in_category', 9)
+            ->assertJsonPath('total_in_category', 12)
             ->assertJsonPath('pagination.current_page', 2)
             ->assertJsonPath('pagination.last_page', 2)
-            ->assertJsonPath('pagination.per_page', 6)
-            ->assertJsonPath('pagination.total', 9)
-            ->assertJsonPath('pagination.from', 7)
-            ->assertJsonPath('pagination.to', 9)
+            ->assertJsonPath('pagination.per_page', 9)
+            ->assertJsonPath('pagination.total', 12)
+            ->assertJsonPath('pagination.from', 10)
+            ->assertJsonPath('pagination.to', 12)
             ->assertJsonPath('pagination.has_pages', true)
             ->assertJsonPath('pagination.has_prev', true)
             ->assertJsonPath('pagination.has_more', false)
@@ -139,11 +139,11 @@ class PaginationContextTest extends TestCase
         $catPage2 = $this->getJson('/beranda/albums?kategori=kerohanian&page=2');
         $catPage2->assertOk()
             ->assertJsonPath('active_category', 'kerohanian')
-            ->assertJsonPath('total_in_category', 8)
+            ->assertJsonPath('total_in_category', 11)
             ->assertJsonPath('pagination.current_page', 2)
             ->assertJsonPath('pagination.last_page', 2)
-            ->assertJsonPath('pagination.from', 7)
-            ->assertJsonPath('pagination.to', 8)
+            ->assertJsonPath('pagination.from', 10)
+            ->assertJsonPath('pagination.to', 11)
             ->assertJsonCount(2, 'albums')
             ->assertJsonPath('albums.0.slug', 'album-kerohanian-2')
             ->assertJsonPath('albums.1.slug', 'album-kerohanian-1');

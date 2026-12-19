@@ -14,7 +14,7 @@ class PublicInstagramService
 {
     use ResolvesPublicSettings;
 
-    public const PER_PAGE = 12;
+    public const PER_PAGE = 9;
 
     private const MAX_SEARCH_LENGTH = 100;
 

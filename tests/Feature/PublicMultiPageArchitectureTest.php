@@ -228,14 +228,15 @@ class PublicMultiPageArchitectureTest extends TestCase
             'category_label' => 'Tertahan',
         ]);
 
-        // 1. Halaman 1 default: Video Unggulan tampil di panggung + 9 video lainnya di grid, 0 <iframe> awal.
+        // 1. Halaman 1 default: Video Unggulan tampil di panggung + 8 video lainnya di grid, 0 <iframe> awal.
         $page1 = $this->get(route('video.index'));
         $page1->assertOk();
         $page1->assertSee('Galeri Video Karya Resmi');
         $page1->assertSee($featured->title);
         $page1->assertSee('Video Unggulan');
         $page1->assertSee($docVideo->title);
-        $page1->assertSee('Liputan Kegiatan Pembinaan Episode 8');
+        $page1->assertSee('Liputan Kegiatan Pembinaan Episode 7');
+        $page1->assertDontSee('Liputan Kegiatan Pembinaan Episode 8');
         $page1->assertDontSee('Liputan Kegiatan Pembinaan Episode 9');
         $page1->assertDontSee('Video Draft Internal Terlarang');
         $page1->assertDontSee('Video Publik Belum Izin Tayang');
@@ -245,9 +246,10 @@ class PublicMultiPageArchitectureTest extends TestCase
         $page1->assertSee('editorialVideoGallery', false);
         $page1->assertSee('<title>Galeri Video Karya Resmi — Portal LPP Semarang</title>', false);
 
-        // 2. Halaman 2 pagination menampilkan video ke-10 lainnya.
+        // 2. Halaman 2 pagination menampilkan video ke-9 & ke-10 lainnya.
         $page2 = $this->get(route('video.index', ['page' => 2]));
         $page2->assertOk();
+        $page2->assertSee('Liputan Kegiatan Pembinaan Episode 8');
         $page2->assertSee('Liputan Kegiatan Pembinaan Episode 9');
 
         // 3. Filter kategori ?kategori=Profil menemukan Video Unggulan juga!

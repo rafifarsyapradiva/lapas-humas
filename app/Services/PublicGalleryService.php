@@ -14,7 +14,7 @@ use Illuminate\Support\Str;
 class PublicGalleryService
 {
     use ResolvesPublicSettings;
-    public const PER_PAGE = 12;
+    public const PER_PAGE = 9;
 
     public const RELATED_ALBUMS_LIMIT = 3;
 

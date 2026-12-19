@@ -22,9 +22,9 @@ class CategoryController extends Controller
     /**
      * @var list<int>
      */
-    private const PER_PAGE_OPTIONS = [15, 30, 50];
+    private const PER_PAGE_OPTIONS = [9, 18, 36];
 
-    private const DEFAULT_PER_PAGE = 15;
+    private const DEFAULT_PER_PAGE = 9;
 
     public function index(Request $request): View
     {
