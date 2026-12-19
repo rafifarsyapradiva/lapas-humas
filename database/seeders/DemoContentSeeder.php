@@ -27,12 +27,41 @@ class DemoContentSeeder extends Seeder
             $this->call(CategorySeeder::class);
         }
 
+        $this->seedSimulationCategories();
+
         $categories = Category::query()->pluck('id', 'slug');
         $disk = (string) config('media.disk', 'public');
 
         $this->seedAlbumsAndPhotos($categories->all(), $disk);
         $this->seedInstagramHighlights($disk);
         $this->seedVideos($disk);
+    }
+
+    /**
+     * Tambahkan kategori dummy hingga total 15 data untuk simulasi pagination admin.
+     */
+    private function seedSimulationCategories(): void
+    {
+        $existingCount = Category::query()->count();
+        $target = 15;
+
+        if ($existingCount >= $target) {
+            return;
+        }
+
+        $nextOrder = ((int) Category::query()->max('sort_order')) + 1;
+
+        for ($i = $existingCount + 1; $i <= $target; $i++) {
+            $num = str_pad((string) $i, 2, '0', STR_PAD_LEFT);
+            Category::query()->updateOrCreate(
+                ['slug' => "simulasi-kategori-{$num}"],
+                [
+                    'name' => "Kategori Simulasi {$num}",
+                    'description' => "Data dummy kategori ke-{$num} untuk simulasi tampilan pagination.",
+                    'sort_order' => $nextOrder++,
+                ]
+            );
+        }
     }
 
     /**
@@ -144,6 +173,39 @@ class DemoContentSeeder extends Seeder
                 ],
             ],
         ];
+
+        $categoryKeys = array_values(array_keys($categories));
+        $dummyPalettes = [
+            [[22, 48, 78], [190, 152, 74], [244, 241, 234]],
+            [[26, 62, 72], [58, 128, 118], [241, 245, 244]],
+            [[36, 48, 74], [156, 108, 78], [245, 242, 238]],
+            [[30, 52, 82], [142, 132, 172], [243, 242, 248]],
+        ];
+
+        for ($i = count($albums) + 1; $i <= 15; $i++) {
+            $num = str_pad((string) $i, 2, '0', STR_PAD_LEFT);
+            $day = str_pad((string) max(1, 28 - $i), 2, '0', STR_PAD_LEFT);
+            $catSlug = $categoryKeys[($i - 1) % max(1, count($categoryKeys))] ?? 'kegiatan-kerja';
+
+            $albums[] = [
+                'slug' => "simulasi-album-dummy-{$num}",
+                'category_slug' => $catSlug,
+                'title' => "Simulasi Album Dokumentasi Dummy #{$num}",
+                'event_date' => "2026-07-{$day}",
+                'description' => "Caption dan deskripsi dummy ke-{$num} untuk simulasi pagination album admin & publik.",
+                'photographer' => 'Tim Humas (Dummy)',
+                'status' => PublishStatus::Published,
+                'is_cleared_for_public' => true,
+                'views_count' => $i * 5,
+                'palette' => $dummyPalettes[($i - 1) % count($dummyPalettes)],
+                'photos' => [
+                    [
+                        'caption' => "Caption foto dummy album simulasi #{$num}.",
+                        'alt' => "Foto dummy simulasi album #{$num}",
+                    ],
+                ],
+            ];
+        }
 
         foreach ($albums as $albumIndex => $item) {
             $categoryId = $categories[$item['category_slug']] ?? reset($categories);
@@ -271,6 +333,27 @@ class DemoContentSeeder extends Seeder
             ],
         ];
 
+        $igTypes = [
+            InstagramPostType::Post,
+            InstagramPostType::Carousel,
+            InstagramPostType::Reels,
+        ];
+
+        for ($i = count($highlights) + 1; $i <= 15; $i++) {
+            $num = str_pad((string) $i, 2, '0', STR_PAD_LEFT);
+            $day = str_pad((string) max(1, 28 - $i), 2, '0', STR_PAD_LEFT);
+
+            $highlights[] = [
+                'post_url' => "https://www.instagram.com/p/DEMO_SIM_{$num}/",
+                'post_type' => $igTypes[($i - 1) % count($igTypes)],
+                'caption' => "Caption dummy highlight Instagram simulasi #{$num} untuk uji tampilan pagination. #SimulasiPagination",
+                'posted_at' => "2026-03-{$day}",
+                'sort_order' => $i,
+                'clicks_count' => $i * 3,
+                'palette' => [[20 + ($i % 5) * 4, 46, 76], [176, 138, 68], [245, 243, 238]],
+            ];
+        }
+
         foreach ($highlights as $index => $item) {
             $thumbPath = sprintf('demo/instagram/highlight-%02d.webp', $index + 1);
             $this->writeEditorialWebp(
@@ -338,6 +421,25 @@ class DemoContentSeeder extends Seeder
                 'palette' => [[28, 48, 78], [176, 136, 62], [246, 244, 238]],
             ],
         ];
+
+        $videoCategories = ['Dokumenter', 'Liputan Kegiatan', 'Aftermovie', 'Reels/Short', 'Profil'];
+
+        for ($i = count($videos) + 1; $i <= 15; $i++) {
+            $num = str_pad((string) $i, 2, '0', STR_PAD_LEFT);
+
+            $videos[] = [
+                'slug' => "simulasi-video-dummy-{$num}",
+                'title' => "Simulasi Video Karya Dummy #{$num}",
+                'category_label' => $videoCategories[($i - 1) % count($videoCategories)],
+                'embed_url' => 'https://www.youtube.com/watch?v=aqz-KE-bpKQ',
+                'duration' => sprintf('0%d:%02d', ($i % 5) + 1, ($i * 7) % 60),
+                'creator_role' => 'Tim Humas (Dummy)',
+                'synopsis' => "Caption dan sinopsis dummy video simulasi #{$num} untuk pengujian pagination galeri video.",
+                'is_featured' => false,
+                'sort_order' => $i,
+                'palette' => [[22 + ($i % 5) * 4, 48, 74], [182, 140, 72], [244, 242, 238]],
+            ];
+        }
 
         foreach ($videos as $index => $item) {
             $thumbPath = sprintf('demo/videos/video-%02d.webp', $index + 1);
