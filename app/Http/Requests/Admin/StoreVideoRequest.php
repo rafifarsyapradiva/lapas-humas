@@ -55,7 +55,7 @@ class StoreVideoRequest extends FormRequest
      */
     public function rules(): array
     {
-        $allowedMimes = implode(',', (array) config('media.allowed_mimes', ['jpg', 'jpeg', 'png', 'webp']));
+        $allowedMimes = implode(',', (array) config('media.allowed_mimes', ['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif']));
         $maxUploadKb = max(1, (int) config('media.max_upload_kb', 10240));
         $allowedVideoMimes = implode(',', (array) config('media.video.allowed_mimes', ['mp4', 'webm']));
         $maxVideoUploadKb = max(1, (int) config('media.video.max_upload_kb', 30720));
@@ -77,7 +77,7 @@ class StoreVideoRequest extends FormRequest
             'creator_role' => ['nullable', 'string', 'max:150'],
             'synopsis' => ['nullable', 'string', 'max:5000'],
             'sort_order' => ['required', 'integer', 'min:0', 'max:99999'],
-            'thumbnail' => ['nullable', 'file', 'image', "mimes:{$allowedMimes}", "max:{$maxUploadKb}", new ValidRasterImage],
+            'thumbnail' => ['nullable', 'file', "mimes:{$allowedMimes}", "max:{$maxUploadKb}", new ValidRasterImage],
             'is_featured' => ['required', 'boolean'],
             'status' => ['required', Rule::enum(PublishStatus::class)],
             'is_cleared_for_public' => ['required', 'boolean'],
@@ -144,7 +144,7 @@ class StoreVideoRequest extends FormRequest
             'sort_order.min' => 'Urutan tampil minimal bernilai 0.',
             'sort_order.max' => 'Urutan tampil maksimal 99999.',
             'thumbnail.image' => 'Thumbnail kustom harus berupa gambar yang valid.',
-            'thumbnail.mimes' => 'Format thumbnail hanya mendukung JPG, JPEG, PNG, atau WebP.',
+            'thumbnail.mimes' => 'Format thumbnail hanya mendukung JPG, JPEG, PNG, WebP, atau HEIC.',
             'thumbnail.max' => "Ukuran file thumbnail maksimal {$maxMb} MB.",
             'status.required' => 'Status publikasi wajib dipilih.',
             'status.Illuminate\Validation\Rules\Enum' => 'Status publikasi harus berupa Draft atau Publik.',

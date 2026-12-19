@@ -54,5 +54,9 @@ return [
         'media_src' => [
             "'self'",
         ],
+        'worker_src' => [
+            "'self'",
+            'blob:',
+        ],
     ],
 ];

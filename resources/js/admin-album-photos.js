@@ -1,3 +1,9 @@
+import {
+    convertHeicFileIfNeeded,
+    isAllowedImageFile,
+    isHeicByMetadata,
+} from './heic-converter';
+
 const FOCUSABLE_SELECTOR = [
     'a[href]',
     'button:not([disabled])',
@@ -6,9 +12,6 @@ const FOCUSABLE_SELECTOR = [
     'textarea:not([disabled])',
     '[tabindex]:not([tabindex="-1"])',
 ].join(', ');
-
-const ALLOWED_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
-const ALLOWED_EXTENSIONS = new Set(['jpg', 'jpeg', 'png', 'webp']);
 
 function readManagerConfig() {
     const scriptEl = document.getElementById('album-photo-manager-data');
@@ -67,6 +70,7 @@ function createAlbumPhotoManager() {
         // Multi-upload queue state
         queue: [],
         nextQueueUid: 1,
+        heicConvertingActive: false,
         isDraggingFiles: false,
         dragFileDepth: 0,
         uploading: false,
@@ -121,6 +125,10 @@ function createAlbumPhotoManager() {
 
         get readyQueueCount() {
             return this.queue.filter((item) => item.status === 'ready').length;
+        },
+
+        get convertingQueueCount() {
+            return this.queue.filter((item) => item.status === 'converting').length;
         },
 
         get failedQueueCount() {
@@ -208,13 +216,8 @@ function createAlbumPhotoManager() {
         },
 
         validateClientFile(file) {
-            const ext = (file.name.split('.').pop() || '').toLowerCase();
-            const mime = (file.type || '').toLowerCase();
-            const mimeValid = mime !== '' ? ALLOWED_MIME_TYPES.has(mime) : ALLOWED_EXTENSIONS.has(ext);
-            const extValid = ext === '' || ALLOWED_EXTENSIONS.has(ext);
-
-            if (!mimeValid || !extValid) {
-                return 'Format tidak didukung (gunakan JPG, PNG, atau WebP).';
+            if (!isAllowedImageFile(file)) {
+                return 'Format tidak didukung (gunakan JPG, PNG, WebP, atau HEIC).';
             }
 
             if (file.size <= 0) {
@@ -231,20 +234,24 @@ function createAlbumPhotoManager() {
         enqueueFiles(fileList) {
             const files = Array.from(fileList);
             let addedValid = 0;
+            let addedHeic = 0;
             let addedInvalid = 0;
 
             files.forEach((file) => {
                 const error = this.validateClientFile(file);
                 const isInvalid = error !== '';
-                const previewUrl = !isInvalid ? URL.createObjectURL(file) : null;
+                const isHeic = !isInvalid && isHeicByMetadata(file);
+                const previewUrl = !isInvalid && !isHeic ? URL.createObjectURL(file) : null;
 
                 this.queue.push({
                     uid: this.nextQueueUid++,
                     file,
                     name: file.name,
-                    sizeLabel: formatFileSize(file.size),
+                    sizeLabel: isHeic
+                        ? `${formatFileSize(file.size)} · menyiapkan HEIC`
+                        : formatFileSize(file.size),
                     previewUrl,
-                    status: isInvalid ? 'invalid' : 'ready',
+                    status: isInvalid ? 'invalid' : isHeic ? 'converting' : 'ready',
                     error,
                 });
 
@@ -252,15 +259,78 @@ function createAlbumPhotoManager() {
                     addedInvalid += 1;
                 } else {
                     addedValid += 1;
+                    if (isHeic) {
+                        addedHeic += 1;
+                    }
                 }
             });
 
+            if (addedHeic > 0) {
+                void this.processHeicQueue();
+            }
+
             if (addedValid > 0 && addedInvalid > 0) {
-                this.announce(`${addedValid} foto siap diunggah, ${addedInvalid} file ditolak karena format atau ukuran.`);
+                this.announce(`${addedValid} foto ditambahkan ke antrean, ${addedInvalid} file ditolak karena format atau ukuran.`);
+            } else if (addedHeic > 0) {
+                this.announce(`${addedValid} foto ditambahkan (${addedHeic} file HEIC sedang dikonversi di browser).`);
             } else if (addedValid > 0) {
                 this.announce(`${addedValid} foto ditambahkan ke antrean unggah.`);
             } else if (addedInvalid > 0) {
-                this.announce(`${addedInvalid} file ditolak. Gunakan JPG, PNG, atau WebP maksimal ${this.maxUploadMb} MB.`);
+                this.announce(`${addedInvalid} file ditolak. Gunakan JPG, PNG, WebP, atau HEIC maksimal ${this.maxUploadMb} MB.`);
+            }
+        },
+
+        async processHeicQueue() {
+            if (this.heicConvertingActive) {
+                return;
+            }
+
+            this.heicConvertingActive = true;
+
+            try {
+                while (true) {
+                    const target = this.queue.find((item) => item.status === 'converting');
+                    if (!target) {
+                        break;
+                    }
+
+                    const targetUid = target.uid;
+                    const sourceFile = target.file;
+
+                    try {
+                        const { file: convertedFile } = await convertHeicFileIfNeeded(sourceFile, {
+                            maxBytes: maxUploadBytes,
+                        });
+
+                        const current = this.queue.find((item) => item.uid === targetUid);
+                        if (!current) {
+                            continue;
+                        }
+
+                        if (current.previewUrl) {
+                            URL.revokeObjectURL(current.previewUrl);
+                        }
+
+                        current.file = convertedFile;
+                        current.name = convertedFile.name;
+                        current.sizeLabel = `${formatFileSize(convertedFile.size)} · dari HEIC`;
+                        current.previewUrl = URL.createObjectURL(convertedFile);
+                        current.status = 'ready';
+                        current.error = '';
+                    } catch (err) {
+                        const current = this.queue.find((item) => item.uid === targetUid);
+                        if (!current) {
+                            continue;
+                        }
+
+                        current.status = 'invalid';
+                        current.error = err instanceof Error
+                            ? err.message
+                            : 'Gagal mengonversi foto HEIC di browser.';
+                    }
+                }
+            } finally {
+                this.heicConvertingActive = false;
             }
         },
 
@@ -299,7 +369,7 @@ function createAlbumPhotoManager() {
         },
 
         async startUpload(retryFailed = false) {
-            if (this.uploading || !this.uploadUrl) {
+            if (this.uploading || this.convertingQueueCount > 0 || !this.uploadUrl) {
                 return;
             }
 

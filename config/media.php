@@ -20,8 +20,16 @@ return [
     'disk' => env('MEDIA_DISK', 'public'),
     'max_upload_kb' => (int) env('MEDIA_MAX_UPLOAD_KB', 10240),
 
-    'allowed_mimes' => ['jpg', 'jpeg', 'png', 'webp'],
-    'allowed_mime_types' => ['image/jpeg', 'image/png', 'image/webp'],
+    'allowed_mimes' => ['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif'],
+    'allowed_mime_types' => [
+        'image/jpeg',
+        'image/png',
+        'image/webp',
+        'image/heic',
+        'image/heif',
+        'image/heic-sequence',
+        'image/heif-sequence',
+    ],
 
     // Konfigurasi unggahan file video lokal opsional (HTML5 <video> untuk Reels/karya mandiri)
     'video' => [

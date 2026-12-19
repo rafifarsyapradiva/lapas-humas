@@ -20,15 +20,22 @@ class UploadPhotosRequest extends FormRequest
     public function rules(): array
     {
         $maxKb = max(1, (int) config('media.max_upload_kb', 10240));
-        $allowedMimes = implode(',', (array) config('media.allowed_mimes', ['jpg', 'jpeg', 'png', 'webp']));
-        $allowedMimeTypes = implode(',', (array) config('media.allowed_mime_types', ['image/jpeg', 'image/png', 'image/webp']));
+        $allowedMimes = implode(',', (array) config('media.allowed_mimes', ['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif']));
+        $allowedMimeTypes = implode(',', (array) config('media.allowed_mime_types', [
+            'image/jpeg',
+            'image/png',
+            'image/webp',
+            'image/heic',
+            'image/heif',
+            'image/heic-sequence',
+            'image/heif-sequence',
+        ]));
 
         return [
             'photos' => ['required', 'array', 'min:1', 'max:30'],
             'photos.*' => [
                 'required',
                 'file',
-                'image',
                 "mimes:{$allowedMimes}",
                 "mimetypes:{$allowedMimeTypes}",
                 "max:{$maxKb}",
@@ -52,8 +59,8 @@ class UploadPhotosRequest extends FormRequest
             'photos.*.required' => 'Salah satu file foto yang dikirim kosong.',
             'photos.*.file' => 'Berkas yang diunggah tidak valid.',
             'photos.*.image' => 'Setiap berkas yang diunggah harus berupa gambar yang valid.',
-            'photos.*.mimes' => 'Format foto tidak didukung. Gunakan JPG, JPEG, PNG, atau WebP.',
-            'photos.*.mimetypes' => 'Tipe file asli bukan gambar JPG, PNG, atau WebP yang valid.',
+            'photos.*.mimes' => 'Format foto tidak didukung. Gunakan JPG, JPEG, PNG, WebP, atau HEIC.',
+            'photos.*.mimetypes' => 'Tipe file asli bukan gambar JPG, PNG, WebP, atau HEIC yang valid.',
             'photos.*.max' => "Ukuran setiap foto maksimal {$maxMb} MB.",
         ];
     }

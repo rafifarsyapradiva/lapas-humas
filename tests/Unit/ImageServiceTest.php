@@ -239,6 +239,45 @@ class ImageServiceTest extends TestCase
         }
     }
 
+    public function test_heic_configuration_and_validation_handles_valid_headers_and_rejects_spoofed_heic(): void
+    {
+        $this->assertContains('heic', config('media.allowed_mimes'));
+        $this->assertContains('heif', config('media.allowed_mimes'));
+        $this->assertContains('image/heic', config('media.allowed_mime_types'));
+        $this->assertContains('image/heif', config('media.allowed_mime_types'));
+
+        $service = app(ImageService::class);
+
+        // 1. File teks palsu dengan ekstensi .heic wajib ditolak sebagai format tidak didukung.
+        $spoofedHeic = UploadedFile::fake()->createWithContent('palsu.heic', '<?php echo "evil";');
+
+        try {
+            $service->validateUploadedImage($spoofedHeic);
+            $this->fail('File non-gambar dengan ekstensi .heic palsu seharusnya ditolak.');
+        } catch (InvalidArgumentException $e) {
+            $this->assertStringContainsString('HEIC', $e->getMessage());
+        }
+
+        // 2. Berkas biner dengan header ISOBMFF ftypheic valid dikenali sebagai HEIC;
+        //    jika server hanya memiliki driver GD (tanpa Imagick+libheif), beri pesan panduan yang jelas.
+        $heicHeaderBinary = pack('N', 24).'ftypheic'.pack('N', 0).'mif1heic';
+        $rawHeic = UploadedFile::fake()->createWithContent('iphone-photo.heic', $heicHeaderBinary);
+
+        if (! $service->supportsHeic()) {
+            try {
+                $service->validateUploadedImage($rawHeic);
+                $this->fail('Server GD tanpa Imagick+libheif seharusnya memberi panduan konversi untuk HEIC mentah.');
+            } catch (InvalidArgumentException $e) {
+                $this->assertStringContainsString('driver GD', $e->getMessage());
+                $this->assertStringContainsString('HEIC', $e->getMessage());
+            }
+        } else {
+            // Pada server dengan Imagick+libheif, berkas header stub tanpa payload piksel akan ditolak sebagai HEIC rusak.
+            $this->expectException(InvalidArgumentException::class);
+            $service->validateUploadedImage($rawHeic);
+        }
+    }
+
     /**
      * Hasilkan file JPEG sementara dengan segmen APP1 EXIF biner valid (Make & Model).
      */

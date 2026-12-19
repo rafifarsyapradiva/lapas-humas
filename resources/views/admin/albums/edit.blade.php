@@ -177,7 +177,7 @@
                         type="file"
                         name="photos[]"
                         multiple
-                        accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+                        accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.jpg,.jpeg,.png,.webp,.heic,.heif"
                         @change="onFileInputChange($event)"
                         :disabled="uploading"
                         class="sr-only"
@@ -196,7 +196,7 @@
                     </p>
 
                     <p class="mt-1 text-[14px] text-ink-muted">
-                        Format didukung: <strong>JPG, JPEG, PNG, WebP</strong> &middot; Maksimal <strong x-text="maxUploadMb + ' MB'">10 MB</strong> per foto &middot; Otomatis hapus GPS/EXIF.
+                        Format didukung: <strong>JPG, JPEG, PNG, WebP, HEIC</strong> &middot; Maksimal <strong x-text="maxUploadMb + ' MB'">10 MB</strong> per foto &middot; Otomatis hapus GPS/EXIF.
                     </p>
 
                     <div class="mt-5 flex flex-wrap items-center justify-center gap-3">
@@ -229,7 +229,7 @@
                             name="photos[]"
                             multiple
                             required
-                            accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
+                            accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.jpg,.jpeg,.png,.webp,.heic,.heif"
                             class="block w-full text-[14px]"
                         >
                         <x-button type="submit" variant="primary" size="sm">
@@ -276,14 +276,15 @@
 
                         <div class="flex flex-wrap items-center gap-2">
                             <button
-                                x-show="readyQueueCount > 0"
+                                x-show="readyQueueCount > 0 || convertingQueueCount > 0"
                                 type="button"
                                 @click="startUpload(false)"
-                                :disabled="uploading"
-                                :aria-busy="uploading.toString()"
+                                :disabled="uploading || convertingQueueCount > 0"
+                                :aria-busy="(uploading || convertingQueueCount > 0).toString()"
                                 class="btn-editorial inline-flex items-center justify-center min-h-[40px] px-4 py-1.5 rounded-md border border-navy bg-navy text-white text-[14px] font-medium hover:bg-navy-800 disabled:opacity-55 disabled:cursor-not-allowed cursor-pointer"
                             >
-                                <span x-show="!uploading" x-text="'Unggah ' + readyQueueCount + ' Foto'"></span>
+                                <span x-show="!uploading && convertingQueueCount === 0" x-text="'Unggah ' + readyQueueCount + ' Foto'"></span>
+                                <span x-show="!uploading && convertingQueueCount > 0" x-cloak x-text="'Menyiapkan HEIC (' + convertingQueueCount + ')...'"></span>
                                 <span x-show="uploading" x-cloak>Mengunggah...</span>
                             </button>
 
@@ -315,7 +316,13 @@
                                         <template x-if="item.previewUrl">
                                             <img :src="item.previewUrl" alt="" class="h-full w-full object-cover">
                                         </template>
-                                        <template x-if="!item.previewUrl">
+                                        <template x-if="!item.previewUrl && item.status === 'converting'">
+                                            <svg class="h-4 w-4 text-navy-900 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                                <circle cx="12" cy="12" r="9" class="opacity-25"/>
+                                                <path stroke-linecap="round" d="M21 12a9 9 0 00-9-9"/>
+                                            </svg>
+                                        </template>
+                                        <template x-if="!item.previewUrl && item.status !== 'converting'">
                                             <svg class="h-4 w-4 text-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                                                 <circle cx="12" cy="12" r="9"/>
                                                 <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v5m0 3h.01"/>
@@ -336,6 +343,12 @@
                                 </div>
 
                                 <div class="flex items-center gap-2 shrink-0">
+                                    <span
+                                        x-show="item.status === 'converting'"
+                                        class="inline-flex items-center rounded-full border border-navy-100 bg-navy-50 px-2.5 py-0.5 text-[12px] font-medium text-navy-900"
+                                    >
+                                        Konversi HEIC...
+                                    </span>
                                     <span
                                         x-show="item.status === 'ready'"
                                         class="inline-flex items-center rounded-full border border-hairline bg-surface px-2.5 py-0.5 text-[12px] font-medium text-ink-700"

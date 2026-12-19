@@ -281,7 +281,7 @@ class PublicMultiPageArchitectureTest extends TestCase
         $this->assertLessThanOrEqual(5, count($queries), 'Query /video melebihi batas bebas N+1.');
     }
 
-    public function test_about_page_renders_all_dynamic_settings_auto_and_manual_stats_and_zero_warm_queries(): void
+    public function test_about_page_renders_all_dynamic_settings_auto_stats_and_zero_warm_queries(): void
     {
         $this->seed(SiteSettingSeeder::class);
 
@@ -334,7 +334,8 @@ class PublicMultiPageArchitectureTest extends TestCase
         DB::disableQueryLog();
         $this->assertCount(0, $warmQueries, 'Warm request GET /tentang seharusnya mengeksekusi 0 query SQL.');
 
-        // 3. Mode manual statistik & kontak opsional kosong tidak merender baris kosong.
+        // 3. Meskipun stats_mode=manual tersimpan, /tentang tetap memakai statistik otomatis CMS (1 album, 5 foto, 2 video)
+        //    serta tidak merender baris kontak opsional yang dikosongkan.
         app(SiteSettingService::class)->setMany([
             'stats_mode' => 'manual',
             'stats_albums_manual' => '75',
@@ -346,9 +347,10 @@ class PublicMultiPageArchitectureTest extends TestCase
 
         $manualResponse = $this->get(route('about.index'));
         $manualResponse->assertOk();
-        $manualResponse->assertSee('75');
-        $manualResponse->assertSee('2.400');
-        $manualResponse->assertSee('33');
+        $manualResponse->assertSee('Dokumentasi');
+        $manualResponse->assertSee('Berita');
+        $manualResponse->assertSee('Video');
+        $manualResponse->assertDontSee('2.400');
         $manualResponse->assertDontSee('https://wa.me/', false);
         $manualResponse->assertDontSee('mailto:', false);
     }

@@ -51,18 +51,27 @@
                     id="{{ $inputId }}"
                     name="{{ $name }}"
                     type="file"
-                    accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                    accept=".jpg,.jpeg,.png,.webp,.heic,.heif,image/jpeg,image/png,image/webp,image/heic,image/heif"
                     @change="onFileChange($event)"
+                    :disabled="converting"
                     @if ($errors->has($name)) aria-invalid="true" aria-describedby="{{ $inputId }}-hint {{ $inputId }}-error" @else aria-describedby="{{ $inputId }}-hint" @endif
                     class="block w-full text-[13px] text-ink-700 file:mr-3 file:min-h-[40px] file:rounded-md file:border file:border-hairline file:bg-surface file:px-3.5 file:py-1.5 file:text-[13px] file:font-medium file:text-navy-900 hover:file:bg-warm-stone file:cursor-pointer cursor-pointer rounded-md border border-hairline bg-surface p-1.5"
                 >
 
                 <p id="{{ $inputId }}-hint" class="mt-1.5 text-[12px] text-ink-muted leading-snug">
-                    {{ $hint }} (JPG/PNG/WebP · Maks. {{ $maxMb }} MB · Auto WebP &amp; bebas EXIF).
+                    {{ $hint }} (JPG/PNG/WebP/HEIC · Maks. {{ $maxMb }} MB · Auto WebP &amp; bebas EXIF).
                 </p>
             </div>
 
-            <div x-show="fileName !== ''" x-cloak class="flex flex-wrap items-center justify-between gap-2 rounded-md border border-teal-border bg-teal-soft/60 px-3 py-1.5 text-[12px] text-teal-dark">
+            <div x-show="converting" x-cloak role="status" class="flex items-center gap-2 rounded-md border border-navy-100 bg-navy-50 px-3 py-1.5 text-[12px] font-medium text-navy-900">
+                <svg class="h-3.5 w-3.5 shrink-0 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" class="opacity-25"/>
+                    <path stroke-linecap="round" d="M21 12a9 9 0 00-9-9"/>
+                </svg>
+                <span>Mengonversi foto HEIC (<strong x-text="fileName"></strong>)...</span>
+            </div>
+
+            <div x-show="!converting && fileName !== ''" x-cloak class="flex flex-wrap items-center justify-between gap-2 rounded-md border border-teal-border bg-teal-soft/60 px-3 py-1.5 text-[12px] text-teal-dark">
                 <span class="truncate">
                     Dipilih: <strong x-text="fileName"></strong> (<span x-text="fileSizeText"></span>)
                 </span>

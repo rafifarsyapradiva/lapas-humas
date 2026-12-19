@@ -105,23 +105,10 @@
 
                     {{-- Jika gambar Tentang tersedia, tampilkan Catatan Resmi & Etika Publikasi menonjol di bawah kredit --}}
                     @if ($about['image_url'] !== null && $about['publication_notice'] !== '')
-                        <aside
-                            aria-labelledby="about-publication-notice-heading"
-                            class="rounded-lg border border-navy-100 border-l-4 border-l-navy bg-navy-50/75 p-6 sm:p-7 space-y-3"
-                        >
-                            <div class="flex items-center gap-2.5 text-navy-900">
-                                <svg class="h-5 w-5 shrink-0 text-teal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 4v5c0 4.5-3 8.2-7 9-4-.8-7-4.5-7-9V7l7-4z"/>
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/>
-                                </svg>
-                                <h3 id="about-publication-notice-heading" class="text-[16px] font-semibold text-navy-900">
-                                    Catatan Resmi &amp; Etika Publikasi
-                                </h3>
-                            </div>
-                            <p class="text-[15px] leading-relaxed text-ink-700">
-                                {{ $about['publication_notice'] }}
-                            </p>
-                        </aside>
+                        <x-public.publication-notice
+                            :notice="$about['publication_notice']"
+                            heading-id="about-publication-notice-heading"
+                        />
                     @endif
                 </div>
 
@@ -140,23 +127,10 @@
                             >
                         </div>
                     @elseif ($about['publication_notice'] !== '')
-                        <aside
-                            aria-labelledby="about-publication-notice-heading"
-                            class="rounded-lg border border-navy-100 border-l-4 border-l-navy bg-navy-50/75 p-6 sm:p-7 space-y-3"
-                        >
-                            <div class="flex items-center gap-2.5 text-navy-900">
-                                <svg class="h-5 w-5 shrink-0 text-teal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 4v5c0 4.5-3 8.2-7 9-4-.8-7-4.5-7-9V7l7-4z"/>
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/>
-                                </svg>
-                                <h3 id="about-publication-notice-heading" class="text-[16px] font-semibold text-navy-900">
-                                    Catatan Resmi &amp; Etika Publikasi
-                                </h3>
-                            </div>
-                            <p class="text-[15px] leading-relaxed text-ink-700">
-                                {{ $about['publication_notice'] }}
-                            </p>
-                        </aside>
+                        <x-public.publication-notice
+                            :notice="$about['publication_notice']"
+                            heading-id="about-publication-notice-heading"
+                        />
                     @endif
                 </div>
             </div>

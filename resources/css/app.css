@@ -624,6 +624,20 @@
         opacity: 0;
     }
 
+    /* Inner glass icon squircle for official publication notice card */
+    .liquid-glass-squircle {
+        background: linear-gradient(
+            160deg,
+            rgba(255, 255, 255, 0.88) 0%,
+            rgba(232, 238, 245, 0.58) 100%
+        );
+        box-shadow:
+            0 0 0 0.5px rgba(15, 36, 62, 0.11),
+            inset 0 1.25px 0 rgba(255, 255, 255, 0.96),
+            inset 0 -1px 1px rgba(15, 36, 62, 0.08),
+            0 6px 14px -8px rgba(15, 36, 62, 0.24);
+    }
+
     /* Tactile iOS Convex Droplet Play Orb for video cards (single razor-sharp rim) */
     .liquid-glass-play {
         position: relative;

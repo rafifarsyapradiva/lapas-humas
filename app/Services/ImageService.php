@@ -25,6 +25,40 @@ class ImageService
 
     private const MAX_WATERMARK_TEXT_LENGTH = 120;
 
+    /**
+     * @var list<string>
+     */
+    private const HEIC_MIME_TYPES = [
+        'image/heic',
+        'image/heif',
+        'image/heic-sequence',
+        'image/heif-sequence',
+    ];
+
+    /**
+     * Brand utama ISOBMFF (ftyp) milik berkas gambar HEIC/HEIF.
+     *
+     * @var list<string>
+     */
+    private const HEIC_MAJOR_BRANDS = [
+        'heic',
+        'heix',
+        'hevc',
+        'hevx',
+        'heim',
+        'heis',
+    ];
+
+    /**
+     * Brand kontainer HEIF generik yang sah jika bukan AVIF.
+     *
+     * @var list<string>
+     */
+    private const HEIF_CONTAINER_BRANDS = [
+        'mif1',
+        'msf1',
+    ];
+
     private readonly ImageManager $manager;
 
     private readonly string $driverName;
@@ -89,6 +123,25 @@ class ImageService
     }
 
     /**
+     * Verifikasi dukungan decode format HEIC/HEIF langsung di sisi server (Imagick + libheif).
+     */
+    public function supportsHeic(): bool
+    {
+        if (! extension_loaded('imagick') || ! class_exists(\Imagick::class)) {
+            return false;
+        }
+
+        try {
+            $heicFormats = \Imagick::queryFormats('HEIC');
+            $heifFormats = \Imagick::queryFormats('HEIF');
+
+            return in_array('HEIC', $heicFormats, true) || in_array('HEIF', $heifFormats, true);
+        } catch (Throwable) {
+            return false;
+        }
+    }
+
+    /**
      * Validasi fail-fast file gambar unggahan (validitas upload, ukuran maks 10 MB,
      * MIME aktual via finfo, tipe raster, dan batas dimensi anti-decompression bomb).
      *
@@ -127,11 +180,25 @@ class ImageService
         $detectedMime = $this->detectBinaryMimeType($sourcePath, $file);
         $allowedMimeTypes = array_map(
             static fn (mixed $mime): string => strtolower((string) $mime),
-            (array) config('media.allowed_mime_types', ['image/jpeg', 'image/png', 'image/webp'])
+            (array) config('media.allowed_mime_types', [
+                'image/jpeg',
+                'image/png',
+                'image/webp',
+                'image/heic',
+                'image/heif',
+                'image/heic-sequence',
+                'image/heif-sequence',
+            ])
         );
 
         if ($detectedMime === '' || ! in_array($detectedMime, $allowedMimeTypes, true)) {
-            throw new InvalidArgumentException('Format gambar tidak didukung. Gunakan file JPG, JPEG, PNG, atau WebP yang valid.');
+            throw new InvalidArgumentException('Format gambar tidak didukung. Gunakan file JPG, JPEG, PNG, WebP, atau HEIC yang valid.');
+        }
+
+        if (in_array($detectedMime, self::HEIC_MIME_TYPES, true)) {
+            $this->validateHeicImage($sourcePath);
+
+            return $sourcePath;
         }
 
         $imageInfo = @getimagesize($sourcePath);
@@ -145,18 +212,10 @@ class ImageService
 
         $allowedImageTypes = [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP];
         if (! in_array($imageType, $allowedImageTypes, true)) {
-            throw new InvalidArgumentException('Tipe berkas gambar tidak diizinkan. Hanya JPG, PNG, dan WebP yang diperbolehkan.');
+            throw new InvalidArgumentException('Tipe berkas gambar tidak diizinkan. Hanya JPG, PNG, WebP, dan HEIC yang diperbolehkan.');
         }
 
-        if (
-            $width <= 0
-            || $height <= 0
-            || $width > self::MAX_IMAGE_DIMENSION
-            || $height > self::MAX_IMAGE_DIMENSION
-            || ($width * $height) > self::MAX_IMAGE_PIXELS
-        ) {
-            throw new InvalidArgumentException('Dimensi gambar terlalu besar untuk diproses secara aman.');
-        }
+        $this->assertSafeDimensions($width, $height);
 
         return $sourcePath;
     }
@@ -191,14 +250,14 @@ class ImageService
         $resolvedWatermarkText = $this->resolveWatermarkText($applyWatermark, $watermarkText);
 
         try {
-            $image = $this->manager->read($sourcePath)->orient();
+            $image = $this->readImageForProcessing($sourcePath, $file);
             $image->scaleDown(width: $largeMaxWidth);
 
             // Jika watermark aktif, kloning kanvas bersih terlebih dahulu untuk versi thumb
             // agar grid thumbnail tetap bersih dan watermark hanya menempel pada versi large (lightbox).
             $thumbImage = $thumbMaxWidth <= $largeMaxWidth
                 ? ($resolvedWatermarkText !== null ? clone $image : $image)
-                : $this->manager->read($sourcePath)->orient();
+                : $this->readImageForProcessing($sourcePath, $file);
 
             if ($resolvedWatermarkText !== null) {
                 $this->applySubtleTextWatermark($image, $resolvedWatermarkText);
@@ -249,9 +308,7 @@ class ImageService
         $path = "{$baseDir}/{$uuid}.webp";
 
         try {
-            $encoded = $this->manager
-                ->read($sourcePath)
-                ->orient()
+            $encoded = $this->readImageForProcessing($sourcePath, $file)
                 ->scaleDown(width: $targetWidth, height: $maxHeight)
                 ->encode(new WebpEncoder(quality: $targetQuality, strip: true));
 
@@ -442,15 +499,132 @@ class ImageService
 
     private function detectBinaryMimeType(string $sourcePath, UploadedFile $file): string
     {
+        $detected = '';
+
         if (class_exists(\finfo::class)) {
             $finfo = new \finfo(FILEINFO_MIME_TYPE);
             $sniffed = $finfo->file($sourcePath);
             if (is_string($sniffed) && trim($sniffed) !== '') {
-                return strtolower(trim($sniffed));
+                $detected = strtolower(trim($sniffed));
             }
         }
 
+        if ($detected === '' || $detected === 'application/octet-stream') {
+            if ($this->isHeicBinary($sourcePath)) {
+                return 'image/heic';
+            }
+        }
+
+        if ($detected !== '') {
+            return $detected;
+        }
+
         return strtolower((string) ($file->getMimeType() ?? ''));
+    }
+
+    /**
+     * Validasi berkas HEIC/HEIF di sisi server (header ISOBMFF ftyp, ketersediaan Imagick+libheif,
+     * serta batas dimensi aman anti-decompression bomb).
+     */
+    private function validateHeicImage(string $sourcePath): void
+    {
+        if (! $this->isHeicBinary($sourcePath)) {
+            throw new InvalidArgumentException('File HEIC rusak atau bukan berkas gambar HEIC/HEIF yang valid.');
+        }
+
+        if (! $this->supportsHeic()) {
+            throw new InvalidArgumentException('Server saat ini menggunakan driver GD yang belum mendukung decode HEIC langsung. Pastikan JavaScript aktif pada browser agar foto HEIC otomatis dikonversi sebelum diunggah, atau aktifkan ekstensi Imagick dengan dukungan libheif.');
+        }
+
+        $imagick = null;
+        try {
+            $imagick = new \Imagick;
+            $imagick->pingImage($sourcePath);
+            $width = $imagick->getImageWidth();
+            $height = $imagick->getImageHeight();
+        } catch (Throwable) {
+            throw new InvalidArgumentException('File HEIC rusak atau tidak dapat dibaca oleh server.');
+        } finally {
+            if ($imagick instanceof \Imagick) {
+                $imagick->clear();
+                $imagick->destroy();
+            }
+        }
+
+        $this->assertSafeDimensions($width, $height);
+    }
+
+    private function assertSafeDimensions(int $width, int $height): void
+    {
+        if (
+            $width <= 0
+            || $height <= 0
+            || $width > self::MAX_IMAGE_DIMENSION
+            || $height > self::MAX_IMAGE_DIMENSION
+            || ($width * $height) > self::MAX_IMAGE_PIXELS
+        ) {
+            throw new InvalidArgumentException('Dimensi gambar terlalu besar untuk diproses secara aman.');
+        }
+    }
+
+    /**
+     * Periksa header biner ISOBMFF `ftyp` untuk memastikan file benar-benar HEIC/HEIF (bukan MP4/AVIF/teks).
+     */
+    private function isHeicBinary(string $sourcePath): bool
+    {
+        $handle = @fopen($sourcePath, 'rb');
+        if ($handle === false) {
+            return false;
+        }
+
+        $header = @fread($handle, 64);
+        @fclose($handle);
+
+        if (! is_string($header) || strlen($header) < 12) {
+            return false;
+        }
+
+        if (substr($header, 4, 4) !== 'ftyp') {
+            return false;
+        }
+
+        $majorBrand = strtolower(substr($header, 8, 4));
+        if (in_array($majorBrand, self::HEIC_MAJOR_BRANDS, true)) {
+            return true;
+        }
+
+        if (! in_array($majorBrand, self::HEIF_CONTAINER_BRANDS, true)) {
+            return false;
+        }
+
+        // Untuk kontainer mif1/msf1, pastikan bukan berkas AVIF dan memiliki brand kompatibel HEIC/HEIF.
+        $boxSizeData = unpack('Nsize', substr($header, 0, 4));
+        $boxSize = min(strlen($header), max(16, (int) ($boxSizeData['size'] ?? 0)));
+        $compatibleBrands = [];
+        for ($offset = 16; $offset + 4 <= $boxSize; $offset += 4) {
+            $compatibleBrands[] = strtolower(substr($header, $offset, 4));
+        }
+
+        if (in_array('avif', $compatibleBrands, true) || in_array('avis', $compatibleBrands, true)) {
+            return false;
+        }
+
+        return $compatibleBrands === []
+            || array_intersect($compatibleBrands, array_merge(self::HEIC_MAJOR_BRANDS, self::HEIF_CONTAINER_BRANDS)) !== [];
+    }
+
+    private function readImageForProcessing(string $sourcePath, UploadedFile $file): ImageInterface
+    {
+        $detectedMime = $this->detectBinaryMimeType($sourcePath, $file);
+        if (
+            in_array($detectedMime, self::HEIC_MIME_TYPES, true)
+            && $this->driverName !== 'imagick'
+            && $this->supportsHeic()
+        ) {
+            return $this->createImagickManager()->read($sourcePath)->orient();
+        }
+
+        return $this->manager->read($sourcePath)->orient();
     }
 
     private function putFile(string $path, string $contents): void

@@ -114,6 +114,11 @@ class SecurityHeaders
             "'self'",
         ]));
 
+        $workerSrc = $this->normalizeSources(config('security.csp.worker_src', [
+            "'self'",
+            'blob:',
+        ]));
+
         if ($hotOrigins !== null) {
             $scriptSrc[] = $hotOrigins['http'];
             $styleSrc[] = $hotOrigins['http'];
@@ -134,6 +139,7 @@ class SecurityHeaders
             'frame-src '.implode(' ', array_unique($frameSrc)),
             'connect-src '.implode(' ', array_unique($connectSrc)),
             'media-src '.implode(' ', array_unique($mediaSrc)),
+            'worker-src '.implode(' ', array_unique($workerSrc)),
         ];
 
         return implode('; ', $directives);

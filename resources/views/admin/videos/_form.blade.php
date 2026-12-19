@@ -457,14 +457,15 @@
                             id="thumbnail"
                             name="thumbnail"
                             type="file"
-                            accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                            accept=".jpg,.jpeg,.png,.webp,.heic,.heif,image/jpeg,image/png,image/webp,image/heic,image/heif"
                             @change="onFileChange($event)"
+                            :disabled="converting"
                             @if ($errors->has('thumbnail')) aria-invalid="true" aria-describedby="video-thumb-hint video-thumb-error" @else aria-describedby="video-thumb-hint" @endif
                             class="block w-full text-[14px] text-ink-700 file:mr-3 file:min-h-[44px] file:rounded-md file:border file:border-hairline file:bg-warm-stone file:px-4 file:py-2 file:text-[14px] file:font-medium file:text-navy-900 hover:file:bg-[#EAE6DD] file:cursor-pointer cursor-pointer rounded-md border border-hairline bg-surface p-1.5"
                         >
 
                         <p id="video-thumb-hint" class="mt-2 text-[13px] text-ink-muted leading-snug">
-                            Format JPG, PNG, atau WebP (maks. {{ $maxMb }} MB). Mendukung semua rasio aspek (16:9, 4:3, 1:1, 4:5, 9:16/Reels) — otomatis dikonversi ke WebP bebas EXIF maks. 1280×1600 px tanpa crop.
+                            Format JPG, PNG, WebP, atau HEIC (maks. {{ $maxMb }} MB). Mendukung semua rasio aspek (16:9, 4:3, 1:1, 4:5, 9:16/Reels) — otomatis dikonversi ke WebP bebas EXIF maks. 1280×1600 px tanpa crop.
                         </p>
                     </div>
 
@@ -476,7 +477,15 @@
                         <strong>Saran untuk Instagram:</strong> Instagram tidak menyediakan thumbnail otomatis permanen. Unggah poster/tangkapan layar video (rasio 9:16, 4:5, 1:1, atau 16:9) agar kartu video tampil jelas di galeri publik.
                     </div>
 
-                    <div x-show="fileName !== ''" x-cloak class="flex flex-wrap items-center justify-between gap-2 rounded-md border border-teal-border bg-teal-soft/60 px-3 py-2 text-[13px] text-teal-dark">
+                    <div x-show="converting" x-cloak role="status" class="flex items-center gap-2 rounded-md border border-navy-100 bg-navy-50 px-3 py-2 text-[13px] font-medium text-navy-900">
+                        <svg class="h-4 w-4 shrink-0 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <circle cx="12" cy="12" r="9" class="opacity-25"/>
+                            <path stroke-linecap="round" d="M21 12a9 9 0 00-9-9"/>
+                        </svg>
+                        <span>Mengonversi foto HEIC (<strong x-text="fileName"></strong>)...</span>
+                    </div>
+
+                    <div x-show="!converting && fileName !== ''" x-cloak class="flex flex-wrap items-center justify-between gap-2 rounded-md border border-teal-border bg-teal-soft/60 px-3 py-2 text-[13px] text-teal-dark">
                         <span class="truncate">
                             Berkas dipilih: <strong x-text="fileName"></strong> (<span x-text="fileSizeText"></span>)
                         </span>

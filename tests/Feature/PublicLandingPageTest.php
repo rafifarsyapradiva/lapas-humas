@@ -156,10 +156,10 @@ class PublicLandingPageTest extends TestCase
         $heroUrl = Storage::disk((string) config('media.disk', 'public'))->url('settings/hero/utama.webp');
         $response->assertSee($heroUrl, false);
 
-        // Section 3 (Pita Statistik otomatis: 2 album, 6 foto, 3 video)
-        $response->assertSee('Album Kegiatan');
-        $response->assertSee('Foto Terpublikasi');
-        $response->assertSee('Karya Video');
+        // Section 3 (Pita Statistik otomatis: 2 album, 6 foto, 3 video dengan label default Dokumentasi, Berita, Video)
+        $response->assertSee('Dokumentasi');
+        $response->assertSee('Berita');
+        $response->assertSee('Video');
 
         // Section 4 (Album & kategori + format tanggal Indonesia + CTA /galeri)
         $response->assertSee('Galeri Kegiatan Terkurasi');
@@ -168,7 +168,7 @@ class PublicLandingPageTest extends TestCase
         $response->assertSee('4 foto');
         $response->assertSee('Monitoring Layanan Publik Kanwil Jateng');
         $response->assertSee('/galeri/pelatihan-batik-pesisir', false);
-        $response->assertSee('Lihat Semua Foto Acara');
+        $response->assertSee('Lihat Semua Dokumentasi');
 
         // Section 5 (Ringkasan Highlight IG maks. 6 item + CTA /instagram)
         $response->assertSee('Sorotan Kanal Instagram');
@@ -177,18 +177,17 @@ class PublicLandingPageTest extends TestCase
         $response->assertDontSee('Caption sorotan publik ke-7 kegiatan pembinaan.');
         $response->assertDontSee('Caption sorotan publik ke-9 kegiatan pembinaan.');
         $response->assertSee('Lihat di Instagram');
-        $response->assertSee('Lihat Semua Highlight Instagram');
+        $response->assertSee('Lihat Semua Berita');
         $response->assertSee('href="'.route('instagram.index').'"', false);
 
-        // Section 6 (Featured Video + Video Lainnya + Filter + ZERO <iframe> di HTML awal + CTA /video)
+        // Section 6 (Etalase 3 Video Portrait 9:16 + ZERO <iframe> di HTML awal + CTA /video)
         $response->assertSee('Etalase Karya Audio Visual');
+        $response->assertSee('Video Unggulan');
         $response->assertSee($featuredVideo->title);
-        $response->assertSee('Videografer · Editor · Colorist');
-        $response->assertSee('04:32');
+        $response->assertSee('Sinopsis lengkap video profil resmi pembinaan.');
         $response->assertSee($otherVideo1->title);
         $response->assertSee($otherVideo2->title);
-        $response->assertSee('Dokumenter');
-        $response->assertSee('Aftermovie');
+        $response->assertSee('Putar Video');
         $response->assertSee('Lihat Semua Video');
         $response->assertDontSee('<iframe', false);
 
@@ -302,7 +301,7 @@ class PublicLandingPageTest extends TestCase
             ->assertJsonPath('albums.0.title', 'Album Publik Lolos Verifikasi');
     }
 
-    public function test_stats_ribbon_supports_manual_override_and_auto_cache_invalidates_on_mutations(): void
+    public function test_stats_ribbon_uses_auto_cms_counts_and_invalidates_cache_on_mutations(): void
     {
         $this->seed(SiteSettingSeeder::class);
 
@@ -336,7 +335,7 @@ class PublicLandingPageTest extends TestCase
         $afterVideoDeleteStats = $service->getPublishedStats();
         $this->assertSame(1, $afterVideoDeleteStats['items'][2]['value']);
 
-        // Alihkan ke mode manual override di site_settings
+        // Meskipun stats_mode=manual tersimpan di site_settings, pita statistik publik tetap memakai hitung otomatis CMS
         app(SiteSettingService::class)->setMany([
             'stats_mode' => 'manual',
             'stats_albums_manual' => '48',
@@ -344,11 +343,18 @@ class PublicLandingPageTest extends TestCase
             'stats_videos_manual' => '19',
         ]);
 
+        $autoEnforcedStats = $service->getPublishedStats();
+        $this->assertSame('auto', $autoEnforcedStats['mode']);
+        $this->assertSame(2, $autoEnforcedStats['items'][0]['value']);
+        $this->assertSame(1, $autoEnforcedStats['items'][1]['value']);
+        $this->assertSame(1, $autoEnforcedStats['items'][2]['value']);
+
         $response = $this->get('/');
         $response->assertOk();
-        $response->assertSee('48');
-        $response->assertSee('1.250');
-        $response->assertSee('19');
+        $response->assertSee('Dokumentasi');
+        $response->assertSee('Berita');
+        $response->assertSee('Video');
+        $response->assertDontSee('1.250');
     }
 
     public function test_featured_video_falls_back_to_latest_published_video_when_none_marked_featured(): void

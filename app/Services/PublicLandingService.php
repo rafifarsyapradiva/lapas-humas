@@ -272,11 +272,11 @@ class PublicLandingService
     }
 
     /**
-     * Hitung pita statistik (otomatis ter-cache dari DB atau override manual dari site_settings).
+     * Hitung pita statistik secara otomatis ter-cache dari data CMS terpublikasi.
      *
      * @param  array<string, string>|null  $settings
      * @return array{
-     *     mode: 'auto'|'manual',
+     *     mode: 'auto',
      *     items: list<array{key: string, label: string, value: int, formatted: string}>
      * }
      */

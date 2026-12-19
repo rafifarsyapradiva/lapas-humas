@@ -118,9 +118,9 @@ class UpdateSiteSettingsRequest extends FormRequest
      */
     public function rules(): array
     {
-        $allowedMimes = implode(',', (array) config('media.allowed_mimes', ['jpg', 'jpeg', 'png', 'webp']));
+        $allowedMimes = implode(',', (array) config('media.allowed_mimes', ['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif']));
         $maxUploadKb = max(1, (int) config('media.max_upload_kb', 10240));
-        $imageRules = ['nullable', 'file', 'image', "mimes:{$allowedMimes}", "max:{$maxUploadKb}", new ValidRasterImage];
+        $imageRules = ['nullable', 'file', "mimes:{$allowedMimes}", "max:{$maxUploadKb}", new ValidRasterImage];
 
         return [
             'active_tab' => ['required', Rule::in(self::VALID_TABS)],
@@ -253,22 +253,22 @@ class UpdateSiteSettingsRequest extends FormRequest
             'watermark_text.max' => 'Teks watermark maksimal 120 karakter.',
 
             'site_logo.image' => 'Logo situs harus berupa file gambar yang valid.',
-            'site_logo.mimes' => 'Logo situs hanya mendukung JPG, JPEG, PNG, atau WebP.',
+            'site_logo.mimes' => 'Logo situs hanya mendukung JPG, JPEG, PNG, WebP, atau HEIC.',
             'site_logo.max' => "Ukuran logo situs maksimal {$maxMb} MB.",
             'hero_image.image' => 'Gambar Hero utama harus berupa file gambar yang valid.',
-            'hero_image.mimes' => 'Gambar Hero utama hanya mendukung JPG, JPEG, PNG, atau WebP.',
+            'hero_image.mimes' => 'Gambar Hero utama hanya mendukung JPG, JPEG, PNG, WebP, atau HEIC.',
             'hero_image.max' => "Ukuran gambar Hero utama maksimal {$maxMb} MB.",
             'hero_collage_image_2.image' => 'Foto kolase Hero 2 harus berupa file gambar yang valid.',
-            'hero_collage_image_2.mimes' => 'Foto kolase Hero 2 hanya mendukung JPG, JPEG, PNG, atau WebP.',
+            'hero_collage_image_2.mimes' => 'Foto kolase Hero 2 hanya mendukung JPG, JPEG, PNG, WebP, atau HEIC.',
             'hero_collage_image_2.max' => "Ukuran foto kolase Hero 2 maksimal {$maxMb} MB.",
             'hero_collage_image_3.image' => 'Foto kolase Hero 3 harus berupa file gambar yang valid.',
-            'hero_collage_image_3.mimes' => 'Foto kolase Hero 3 hanya mendukung JPG, JPEG, PNG, atau WebP.',
+            'hero_collage_image_3.mimes' => 'Foto kolase Hero 3 hanya mendukung JPG, JPEG, PNG, WebP, atau HEIC.',
             'hero_collage_image_3.max' => "Ukuran foto kolase Hero 3 maksimal {$maxMb} MB.",
             'about_image.image' => 'Foto bagian Tentang harus berupa file gambar yang valid.',
-            'about_image.mimes' => 'Foto bagian Tentang hanya mendukung JPG, JPEG, PNG, atau WebP.',
+            'about_image.mimes' => 'Foto bagian Tentang hanya mendukung JPG, JPEG, PNG, WebP, atau HEIC.',
             'about_image.max' => "Ukuran foto bagian Tentang maksimal {$maxMb} MB.",
             'seo_og_image.image' => 'Gambar default Open Graph (og:image) harus berupa file gambar yang valid.',
-            'seo_og_image.mimes' => 'Gambar default Open Graph hanya mendukung JPG, JPEG, PNG, atau WebP.',
+            'seo_og_image.mimes' => 'Gambar default Open Graph hanya mendukung JPG, JPEG, PNG, WebP, atau HEIC.',
             'seo_og_image.max' => "Ukuran gambar default Open Graph maksimal {$maxMb} MB.",
         ];
     }

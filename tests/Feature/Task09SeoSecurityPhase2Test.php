@@ -352,6 +352,7 @@ class Task09SeoSecurityPhase2Test extends TestCase
         $this->assertStringContainsString("default-src 'self'", $csp);
         $this->assertStringContainsString("object-src 'none'", $csp);
         $this->assertStringContainsString("frame-ancestors 'self'", $csp);
+        $this->assertStringContainsString("worker-src 'self' blob:", $csp);
         $this->assertStringContainsString('https://www.youtube-nocookie.com', $csp);
         $this->assertStringContainsString('https://player.vimeo.com', $csp);
         $this->assertStringContainsString('https://www.instagram.com', $csp);

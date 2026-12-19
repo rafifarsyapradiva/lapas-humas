@@ -45,7 +45,7 @@ class StoreInstagramHighlightRequest extends FormRequest
      */
     public function rules(): array
     {
-        $allowedMimes = implode(',', (array) config('media.allowed_mimes', ['jpg', 'jpeg', 'png', 'webp']));
+        $allowedMimes = implode(',', (array) config('media.allowed_mimes', ['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif']));
         $maxUploadKb = max(1, (int) config('media.max_upload_kb', 10240));
 
         return [
@@ -54,7 +54,7 @@ class StoreInstagramHighlightRequest extends FormRequest
             'caption' => ['nullable', 'string', 'max:2200'],
             'posted_at' => ['nullable', 'date'],
             'sort_order' => ['required', 'integer', 'min:0', 'max:99999'],
-            'thumbnail' => ['required', 'file', 'image', "mimes:{$allowedMimes}", "max:{$maxUploadKb}", new ValidRasterImage],
+            'thumbnail' => ['required', 'file', "mimes:{$allowedMimes}", "max:{$maxUploadKb}", new ValidRasterImage],
             'status' => ['required', Rule::enum(PublishStatus::class)],
             'is_cleared_for_public' => ['required', 'boolean'],
         ];
@@ -103,7 +103,7 @@ class StoreInstagramHighlightRequest extends FormRequest
             'sort_order.max' => 'Urutan tampil maksimal 99999.',
             'thumbnail.required' => 'Thumbnail lokal wajib diunggah agar grid Instagram tidak pernah rusak.',
             'thumbnail.image' => 'Berkas thumbnail harus berupa gambar yang valid.',
-            'thumbnail.mimes' => 'Format thumbnail hanya mendukung JPG, JPEG, PNG, atau WebP.',
+            'thumbnail.mimes' => 'Format thumbnail hanya mendukung JPG, JPEG, PNG, WebP, atau HEIC.',
             'thumbnail.max' => "Ukuran file thumbnail maksimal {$maxMb} MB.",
             'status.required' => 'Status publikasi wajib dipilih.',
             'status.Illuminate\Validation\Rules\Enum' => 'Status publikasi harus berupa Draft atau Publik.',

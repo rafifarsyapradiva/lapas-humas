@@ -1,5 +1,9 @@
-const ALLOWED_IMAGE_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
-const ALLOWED_IMAGE_EXTENSIONS = new Set(['jpg', 'jpeg', 'png', 'webp']);
+import {
+    convertHeicFileIfNeeded,
+    isAllowedImageFile,
+    isHeicByMetadata,
+} from './heic-converter';
+
 const ALLOWED_VIDEO_MIME_TYPES = new Set(['video/mp4', 'video/webm']);
 const ALLOWED_VIDEO_EXTENSIONS = new Set(['mp4', 'webm']);
 
@@ -398,6 +402,11 @@ function registerAdminMediaForms() {
         fileName: '',
         fileSizeText: '',
         clientError: '',
+        converting: false,
+        convertedFromHeic: false,
+        selectionToken: 0,
+        boundForm: null,
+        formSubmitHandler: null,
         markedForRemoval: Boolean(config.removeChecked),
         imageWidth: 0,
         imageHeight: 0,
@@ -409,6 +418,18 @@ function registerAdminMediaForms() {
                     this.resetDimensions();
                 }
             });
+
+            const form = this.$el?.closest('form');
+            if (form) {
+                this.boundForm = form;
+                this.formSubmitHandler = (event) => {
+                    if (this.converting) {
+                        event.preventDefault();
+                        this.clientError = 'Tunggu sebentar, foto HEIC sedang dikonversi sebelum dapat disimpan.';
+                    }
+                };
+                form.addEventListener('submit', this.formSubmitHandler);
+            }
         },
 
         get activePreviewUrl() {
@@ -441,12 +462,15 @@ function registerAdminMediaForms() {
             this.aspectLabel = '';
         },
 
-        onFileChange(event) {
+        async onFileChange(event) {
+            const token = ++this.selectionToken;
             this.revokePreview();
             this.resetDimensions();
             this.clientError = '';
             this.fileName = '';
             this.fileSizeText = '';
+            this.converting = false;
+            this.convertedFromHeic = false;
 
             const input = event.target;
             const file = input?.files?.[0];
@@ -454,18 +478,69 @@ function registerAdminMediaForms() {
                 return;
             }
 
-            const ext = (file.name.split('.').pop() || '').toLowerCase();
-            const mime = (file.type || '').toLowerCase();
             const maxBytes = this.maxUploadKb * 1024;
 
-            if (!ALLOWED_IMAGE_EXTENSIONS.has(ext) && !ALLOWED_IMAGE_MIME_TYPES.has(mime)) {
-                this.clientError = 'Format file tidak didukung. Gunakan JPG, JPEG, PNG, atau WebP.';
+            if (!isAllowedImageFile(file)) {
+                this.clientError = 'Format file tidak didukung. Gunakan JPG, JPEG, PNG, WebP, atau HEIC.';
+                return;
+            }
+
+            if (file.size <= 0) {
+                this.clientError = 'File gambar kosong dan tidak dapat diunggah.';
                 return;
             }
 
             if (file.size > maxBytes) {
                 const maxMb = Math.round(this.maxUploadKb / 1024);
                 this.clientError = `Ukuran file (${formatBytes(file.size)}) melebihi batas maksimal ${maxMb} MB.`;
+                return;
+            }
+
+            if (isHeicByMetadata(file)) {
+                this.converting = true;
+                this.markedForRemoval = false;
+                this.fileName = file.name;
+                this.fileSizeText = formatBytes(file.size);
+
+                try {
+                    const { file: convertedFile, converted } = await convertHeicFileIfNeeded(file, {
+                        maxBytes,
+                    });
+
+                    if (token !== this.selectionToken) {
+                        return;
+                    }
+
+                    if (converted && typeof DataTransfer !== 'undefined' && input) {
+                        const dt = new DataTransfer();
+                        dt.items.add(convertedFile);
+                        input.files = dt.files;
+                    }
+
+                    this.converting = false;
+                    this.convertedFromHeic = converted;
+                    this.fileName = convertedFile.name;
+                    this.fileSizeText = converted
+                        ? `${formatBytes(convertedFile.size)} · dari HEIC`
+                        : formatBytes(convertedFile.size);
+                    this.previewUrl = URL.createObjectURL(convertedFile);
+                } catch (err) {
+                    if (token !== this.selectionToken) {
+                        return;
+                    }
+
+                    this.converting = false;
+                    this.convertedFromHeic = false;
+                    this.fileName = '';
+                    this.fileSizeText = '';
+                    if (input) {
+                        input.value = '';
+                    }
+                    this.clientError = err instanceof Error
+                        ? err.message
+                        : 'Gagal mengonversi foto HEIC di browser.';
+                }
+
                 return;
             }
 
@@ -476,6 +551,9 @@ function registerAdminMediaForms() {
         },
 
         clearSelection() {
+            this.selectionToken += 1;
+            this.converting = false;
+            this.convertedFromHeic = false;
             this.revokePreview();
             this.resetDimensions();
             this.fileName = '';
@@ -494,6 +572,11 @@ function registerAdminMediaForms() {
         },
 
         destroy() {
+            if (this.boundForm && this.formSubmitHandler) {
+                this.boundForm.removeEventListener('submit', this.formSubmitHandler);
+                this.boundForm = null;
+                this.formSubmitHandler = null;
+            }
             this.revokePreview();
         },
     }));

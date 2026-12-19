@@ -867,30 +867,12 @@
                     @endif
 
                     @if ($about['image_url'] !== null && $about['publication_notice'] !== '')
-                        <aside
-                            aria-labelledby="heading-catatan-publikasi"
-                            class="liquid-glass-panel ios-liquid-refract ios-bevel-ring mt-6 rounded-2xl border-l-4 border-l-navy p-5 sm:p-6"
-                        >
-                            <span class="liquid-glass-orb liquid-glass-orb--navy" aria-hidden="true"></span>
-                            <span class="liquid-glass-orb liquid-glass-orb--gold" aria-hidden="true"></span>
-                            <span class="liquid-glass-orb liquid-glass-orb--teal" aria-hidden="true"></span>
-                            <span data-gsap-sheen class="liquid-glass-sheen" aria-hidden="true"></span>
-
-                            <div class="relative z-10 space-y-2.5">
-                                <div class="flex items-center gap-2.5 text-navy-900">
-                                    <svg class="h-5 w-5 shrink-0 text-teal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 4v5c0 4.5-3 8.2-7 9-4-.8-7-4.5-7-9V7l7-4z"/>
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/>
-                                    </svg>
-                                    <h3 id="heading-catatan-publikasi" class="text-[15px] font-semibold text-navy-900">
-                                        Catatan Resmi &amp; Etika Publikasi
-                                    </h3>
-                                </div>
-                                <p class="text-[14px] sm:text-[15px] leading-relaxed text-ink-700">
-                                    {{ $about['publication_notice'] }}
-                                </p>
-                            </div>
-                        </aside>
+                        <x-public.publication-notice
+                            :notice="$about['publication_notice']"
+                            heading-id="heading-catatan-publikasi"
+                            :compact="true"
+                            class="mt-6"
+                        />
                     @endif
 
                     <div class="pt-2">
@@ -918,30 +900,10 @@
                             >
                         </div>
                     @elseif ($about['publication_notice'] !== '')
-                        <aside
-                            aria-labelledby="heading-catatan-publikasi"
-                            class="liquid-glass-panel ios-liquid-refract ios-bevel-ring rounded-2xl border-l-4 border-l-navy p-6 sm:p-7"
-                        >
-                            <span class="liquid-glass-orb liquid-glass-orb--navy" aria-hidden="true"></span>
-                            <span class="liquid-glass-orb liquid-glass-orb--gold" aria-hidden="true"></span>
-                            <span class="liquid-glass-orb liquid-glass-orb--teal" aria-hidden="true"></span>
-                            <span data-gsap-sheen class="liquid-glass-sheen" aria-hidden="true"></span>
-
-                            <div class="relative z-10 space-y-3">
-                                <div class="flex items-center gap-2.5 text-navy-900">
-                                    <svg class="h-5 w-5 shrink-0 text-teal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 4v5c0 4.5-3 8.2-7 9-4-.8-7-4.5-7-9V7l7-4z"/>
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/>
-                                    </svg>
-                                    <h3 id="heading-catatan-publikasi" class="text-[16px] font-semibold text-navy-900">
-                                        Catatan Resmi &amp; Etika Publikasi
-                                    </h3>
-                                </div>
-                                <p class="text-[15px] leading-relaxed text-ink-700">
-                                    {{ $about['publication_notice'] }}
-                                </p>
-                            </div>
-                        </aside>
+                        <x-public.publication-notice
+                            :notice="$about['publication_notice']"
+                            heading-id="heading-catatan-publikasi"
+                        />
                     @endif
                 </div>
             </div>
