@@ -46,7 +46,7 @@
                     </div>
                 @endif
 
-                <span class="absolute inset-0 bg-navy-950/35 group-hover/vbtn:bg-navy-950/20 transition-colors duration-150" aria-hidden="true"></span>
+                <span class="absolute inset-0 bg-navy-950/20 group-hover/vbtn:bg-navy-950/10 transition-colors duration-150" aria-hidden="true"></span>
 
                 <span class="absolute inset-0 flex items-center justify-center" aria-hidden="true">
                     <span class="inline-flex h-13 w-13 items-center justify-center rounded-full bg-surface/95 text-navy-900 border border-white/70 shadow-md transition-transform duration-150 group-hover/vbtn:scale-105">

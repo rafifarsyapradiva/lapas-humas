@@ -27,15 +27,23 @@
     <div class="grid grid-cols-1 lg:grid-cols-12">
         {{-- Stage Media (0 <iframe> di HTML awal; thumbnail utuh semua rasio aspek tanpa crop) --}}
         <div
-            :class="{ 'aspect-auto! min-h-[540px]! bg-white! overflow-y-auto!': playing && provider === 'instagram' }"
-            class="lg:col-span-7 xl:col-span-8 bg-navy-950 relative aspect-video-stage lg:aspect-auto lg:min-h-[420px] lg:h-full overflow-hidden"
+            :class="{ 'aspect-auto! lg:h-auto! min-h-[560px]! p-4 sm:p-6 flex flex-col items-center justify-center gap-3': playing && provider === 'instagram' }"
+            class="lg:col-span-7 xl:col-span-8 bg-navy-950 relative aspect-video-stage lg:aspect-auto lg:min-h-[460px] lg:h-full overflow-hidden"
         >
             <div
                 x-ref="playerHost"
                 x-show="playing"
                 x-cloak
-                :class="provider === 'instagram' ? 'h-full w-full min-h-[540px] bg-white' : 'absolute inset-0 h-full w-full'"
+                :class="provider === 'instagram' ? 'w-full max-w-[350px] mx-auto rounded-md overflow-hidden border border-white/10 bg-white shadow-lg' : 'absolute inset-0 h-full w-full'"
             ></div>
+
+            <p
+                x-show="playing && provider === 'instagram'"
+                x-cloak
+                class="text-[12px] text-white/75 text-center max-w-[350px] leading-snug"
+            >
+                Jika pemutar Instagram dibatasi oleh privasi browser, gunakan tombol <strong>Buka Langsung di Instagram</strong>.
+            </p>
 
             <div x-show="!playing" class="absolute inset-0 h-full w-full">
                 @if ($featuredAutoplayUrl !== null)
@@ -43,7 +51,7 @@
                         type="button"
                         @click="play()"
                         aria-label="Putar video unggulan: {{ $video->title }}"
-                        class="group/play relative block h-full w-full text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-light focus-visible:ring-inset"
+                        class="group/play relative flex h-full w-full items-center justify-center {{ $featuredProvider === 'instagram' ? 'p-3 sm:p-4' : '' }} text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-light focus-visible:ring-inset"
                     >
                         @if ($video->thumbnail_url !== null)
                             <img
@@ -51,7 +59,7 @@
                                 alt="{{ $video->title }}"
                                 loading="lazy"
                                 decoding="async"
-                                class="h-full w-full object-contain transition-transform duration-500 ease-out group-hover/play:scale-[1.025]"
+                                class="h-full w-full object-contain transition-transform duration-500 ease-out group-hover/play:scale-[1.02]"
                             >
                         @else
                             <div class="h-full w-full bg-navy-900 flex flex-col items-center justify-end pb-10 px-6 text-center" aria-hidden="true">
@@ -61,7 +69,7 @@
                             </div>
                         @endif
 
-                        <span class="absolute inset-0 bg-navy-950/35 group-hover/play:bg-navy-950/25 transition-colors duration-150" aria-hidden="true"></span>
+                        <span class="absolute inset-0 bg-navy-950/20 group-hover/play:bg-navy-950/10 transition-colors duration-150" aria-hidden="true"></span>
 
                         <span class="absolute inset-0 flex items-center justify-center" aria-hidden="true">
                             <span class="inline-flex h-16 w-16 sm:h-20 sm:w-20 items-center justify-center rounded-full bg-surface/95 text-navy-900 border border-white/70 shadow-lg transition-transform duration-150 group-hover/play:scale-105">

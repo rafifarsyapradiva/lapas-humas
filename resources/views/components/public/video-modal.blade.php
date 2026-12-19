@@ -20,7 +20,7 @@
 >
     <div
         x-ref="videoDialog"
-        :class="activeVideo?.provider === 'instagram' ? 'max-w-xl' : 'max-w-4xl'"
+        :class="activeVideo?.provider === 'instagram' ? 'max-w-lg' : 'max-w-4xl'"
         class="w-full max-h-[92svh] flex flex-col rounded-lg border border-white/15 bg-navy-950 text-white shadow-2xl overflow-hidden"
     >
         <div class="shrink-0 flex items-start justify-between gap-4 px-5 py-4 border-b border-white/10">
@@ -51,12 +51,12 @@
         </div>
 
         <div
-            :class="activeVideo?.provider === 'instagram' ? 'h-[min(600px,70svh)] bg-white overflow-y-auto' : 'aspect-video-stage bg-black'"
+            :class="activeVideo?.provider === 'instagram' ? 'max-h-[74svh] bg-navy-950 overflow-y-auto p-4 flex justify-center' : 'aspect-video-stage bg-black'"
             class="relative"
         >
             <div
                 x-ref="modalPlayerHost"
-                :class="activeVideo?.provider === 'instagram' ? 'w-full min-h-full bg-white' : 'absolute inset-0 h-full w-full'"
+                :class="activeVideo?.provider === 'instagram' ? 'w-full max-w-[350px] mx-auto rounded-md overflow-hidden border border-white/10 bg-white shadow-lg self-start' : 'absolute inset-0 h-full w-full'"
             ></div>
         </div>
 

@@ -267,19 +267,22 @@
                 </template>
 
                 <template x-if="previewPlaying && embedInfo.embedUrl && embedInfo.provider === 'instagram'">
-                    <div class="space-y-2.5">
-                        <div class="mx-auto w-full max-w-[420px] min-h-[540px] rounded-md overflow-hidden border border-hairline bg-white">
+                    <div class="rounded-md bg-navy-950 p-4 space-y-3">
+                        <div class="mx-auto w-full max-w-[350px] rounded-md overflow-hidden border border-white/10 bg-white shadow-lg">
                             <iframe
                                 :src="embedInfo.embedUrl"
                                 title="Pratinjau pemutar video Instagram"
-                                class="w-full min-h-[540px] border-0 bg-white"
+                                data-instagram-embed-iframe="true"
+                                class="block w-full h-[760px] border-0 bg-white"
                                 loading="lazy"
                                 referrerpolicy="strict-origin-when-cross-origin"
+                                allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share"
+                                allowfullscreen
                                 allowtransparency="true"
-                                scrolling="yes"
+                                scrolling="no"
                             ></iframe>
                         </div>
-                        <p class="text-[12px] text-ink-muted text-center">
+                        <p class="text-[12px] text-white/75 text-center">
                             Jika embed tidak tampil karena pemblokir pelacak browser, verifikasi tautan melalui tombol <strong>Buka di Instagram</strong> di atas.
                         </p>
                     </div>

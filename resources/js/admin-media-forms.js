@@ -256,10 +256,53 @@ function inspectInstagramPostUrl(rawUrl) {
         : 'invalid';
 }
 
+function bindAdminInstagramMeasureListener() {
+    if (window.__editorialAdminInstagramMeasureBound) {
+        return;
+    }
+
+    window.__editorialAdminInstagramMeasureBound = true;
+
+    window.addEventListener('message', (event) => {
+        if (event.origin !== 'https://www.instagram.com') {
+            return;
+        }
+
+        let payload = event.data;
+        if (typeof payload === 'string') {
+            try {
+                payload = JSON.parse(payload);
+            } catch {
+                return;
+            }
+        }
+
+        if (!payload || typeof payload !== 'object' || payload.type !== 'MEASURE') {
+            return;
+        }
+
+        const measuredHeight = Number(payload.details?.height);
+        if (!Number.isFinite(measuredHeight) || measuredHeight < 300) {
+            return;
+        }
+
+        const clampedHeight = Math.min(820, Math.max(540, Math.ceil(measuredHeight)));
+        const iframes = document.querySelectorAll('iframe[data-instagram-embed-iframe="true"]');
+        for (const iframe of iframes) {
+            if (iframe instanceof HTMLIFrameElement && iframe.contentWindow === event.source) {
+                iframe.style.height = `${clampedHeight}px`;
+                break;
+            }
+        }
+    });
+}
+
 function registerAdminMediaForms() {
     if (!window.Alpine) {
         return;
     }
+
+    bindAdminInstagramMeasureListener();
 
     /**
      * Reusable local image file input preview with objectURL cleanup & removal toggle.

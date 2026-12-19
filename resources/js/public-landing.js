@@ -14,6 +14,47 @@ const ALLOWED_VIDEO_EMBED_ORIGINS = [
     'https://www.instagram.com/',
 ];
 
+function bindInstagramMeasureListener() {
+    if (window.__editorialInstagramMeasureBound) {
+        return;
+    }
+
+    window.__editorialInstagramMeasureBound = true;
+
+    window.addEventListener('message', (event) => {
+        if (event.origin !== 'https://www.instagram.com') {
+            return;
+        }
+
+        let payload = event.data;
+        if (typeof payload === 'string') {
+            try {
+                payload = JSON.parse(payload);
+            } catch {
+                return;
+            }
+        }
+
+        if (!payload || typeof payload !== 'object' || payload.type !== 'MEASURE') {
+            return;
+        }
+
+        const measuredHeight = Number(payload.details?.height);
+        if (!Number.isFinite(measuredHeight) || measuredHeight < 300) {
+            return;
+        }
+
+        const clampedHeight = Math.min(820, Math.max(540, Math.ceil(measuredHeight)));
+        const iframes = document.querySelectorAll('iframe[data-instagram-embed-iframe="true"]');
+        for (const iframe of iframes) {
+            if (iframe instanceof HTMLIFrameElement && iframe.contentWindow === event.source) {
+                iframe.style.height = `${clampedHeight}px`;
+                break;
+            }
+        }
+    });
+}
+
 function createSafeEmbedIframe(embedSrc, title, provider = '') {
     if (
         typeof embedSrc !== 'string'
@@ -24,14 +65,19 @@ function createSafeEmbedIframe(embedSrc, title, provider = '') {
 
     const isInstagram = provider === 'instagram' || embedSrc.startsWith('https://www.instagram.com/');
     if (isInstagram) {
+        bindInstagramMeasureListener();
+
         const iframe = document.createElement('iframe');
         iframe.src = embedSrc;
         iframe.title = title || 'Pemutar Video Instagram';
-        iframe.className = 'w-full h-full min-h-[520px] border-0 bg-white';
+        iframe.className = 'block w-full h-[760px] border-0 bg-white';
+        iframe.allow = 'autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share';
+        iframe.allowFullscreen = true;
         iframe.referrerPolicy = 'strict-origin-when-cross-origin';
         iframe.loading = 'eager';
         iframe.setAttribute('allowtransparency', 'true');
-        iframe.setAttribute('scrolling', 'yes');
+        iframe.setAttribute('scrolling', 'no');
+        iframe.setAttribute('data-instagram-embed-iframe', 'true');
         return iframe;
     }
 
@@ -51,10 +97,14 @@ function createSafeInstagramIframe(embedSrc, title) {
         return null;
     }
 
+    bindInstagramMeasureListener();
+
     const iframe = document.createElement('iframe');
     iframe.src = embedSrc;
     iframe.title = title || 'Pratinjau Embed Instagram';
     iframe.className = 'w-full h-full min-h-[440px] border-0 bg-white';
+    iframe.allow = 'autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share';
+    iframe.allowFullscreen = true;
     iframe.referrerPolicy = 'strict-origin-when-cross-origin';
     iframe.loading = 'lazy';
     iframe.setAttribute('allowtransparency', 'true');
