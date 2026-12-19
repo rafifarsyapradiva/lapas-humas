@@ -1,66 +1,164 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Portal Dokumentasi & Humas — Lapas Perempuan Semarang
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Aplikasi web dinamis berbasis **Laravel 12** untuk publikasi arsip foto kegiatan, sorotan Instagram terkurasi, karya video, dan profil kelembagaan **Lapas Perempuan Kelas IIA Semarang**. Seluruh konten publik dikelola melalui panel Admin CMS dengan lapisan verifikasi izin publikasi (*clearance guardrail*) agar konten berstatus *draft* atau belum berizin tidak pernah tampil ke publik.
 
-## About Laravel
+> Spesifikasi lengkap produk tersedia di [documentation/PRD-lapas-humas.md](documentation/PRD-lapas-humas.md).
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Fitur Utama
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### Portal Publik (Multi-Page)
+- **Beranda (`/`)**: 8 section editorial dinamis — Hero slideshow otomatis dengan efek *liquid glass*, pita statistik otomatis ter-cache (`Dokumentasi`, `Berita`, `Video`), etalase Album Foto dengan filter kategori & **pagination AJAX** (`GET /beranda/albums?kategori=&page=`), ringkasan Highlight Instagram, etalase Video Karya (*Facade Player* tanpa `<iframe>` di HTML awal), dan ringkasan Tentang Website.
+- **Arsip Galeri Foto (`/galeri` & `/galeri/{slug}`)**: pencarian aman (`ESCAPE '!'`), filter kategori, urutan (`terbaru`/`terlama`), pagination editorial, detail album lengkap, Lightbox interaktif aksesibel, dan pencatatan `views_count` unik per sesi.
+- **Highlight Instagram (`/instagram`)**: filter tipe unggahan (`Post`, `Carousel`, `Reels`), pencarian caption, urutan kurasi/terbaru/terlama, modal pratinjau lokal WebP dengan *lazy embed* Instagram resmi, serta pelacakan klik aman (`/go/instagram/{highlight}` & `/go/instagram-profile`).
+- **Galeri Video Karya (`/video`)**: panggung **Video Unggulan** (halaman 1 tanpa filter), filter kategori video, pencarian judul/sinopsis/peran kreator, dukungan embed ter-whitelist (**YouTube**, **Vimeo**, **Instagram**) serta pemutaran file **MP4/WebM** lokal.
+- **Tentang Portal (`/tentang`)**: narasi kelembagaan, catatan etika publikasi, kredit pengelola, statistik otomatis, dan kanal resmi.
+- **SEO & Keamanan**: meta tag & Open Graph dinamis, `sitemap.xml` otomatis ter-cache (ter-invalidate saat mutasi), `SecurityHeaders` dengan CSP berbasis nonce, serta halaman error editorial `404` dan `500`.
 
-## Learning Laravel
+### Panel Admin CMS (`/admin`)
+- **Autentikasi & Akun**: login aman dengan *rate limiting* (`throttle:25,1`), tanpa registrasi publik, manajemen profil & ganti password di `/admin/profile`, serta pemulihan darurat via CLI `php artisan admin:reset-password`.
+- **Dashboard (`/admin/dashboard`)**: ringkasan metrik konten & interaksi, grafik **Chart.js** (distribusi kategori, tren publikasi 12 bulan, perbandingan interaksi), daftar **Top 5** album terpopuler, **5** album terbaru, dan **6** item perlu perhatian (*Draft* / belum izin tayang).
+- **CRUD Kategori (`/admin/categories`)**: pengurutan `sort_order`, slug otomatis unik, proteksi penghapusan bila masih dipakai album, pencarian, dan pagination.
+- **CRUD Album & Manajemen Foto (`/admin/albums`)**: multi-upload foto, konversi **WebP** lokal (ukuran `thumb` & `large`) + pembersihan metadata EXIF, dukungan input **HEIC/HEIF** (`heic-to` di browser + validasi server), *drag-and-drop reorder*, hapus massal, pemilihan sampul, dan watermark teks opsional.
+- **CRUD Highlight Instagram (`/admin/instagram`)**: validasi URL domain resmi Instagram, thumbnail WebP lokal, checklist izin publikasi, dan urutan tampil.
+- **CRUD Galeri Video (`/admin/videos`)**: validasi *whitelist* YouTube/Vimeo/Instagram, unggahan file video lokal opsional (`mp4`/`webm`, maks. 30 MB), thumbnail kustom WebP multi-rasio, dan penanda tunggal **Video Unggulan**.
+- **Pengaturan Situs (`/admin/settings`)**: editor 5 tab terpadu untuk identitas situs, logo dinamis, Hero/kolase, teks section, Tentang/etika publikasi, SEO/OG, watermark, dan reset teks ke default.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+---
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+## Teknologi
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+| Lapisan | Stack |
+| --- | --- |
+| **Backend** | PHP `^8.2`, Laravel `^12.0`, Intervention Image `^3.11` |
+| **Frontend** | Blade, Tailwind CSS `^4.0`, Alpine.js `^3.17`, GSAP `^3.15`, Chart.js `^4.6`, `heic-to` |
+| **Build Tool** | Vite `^6.0`, `laravel-vite-plugin` |
+| **Testing** | PHPUnit `^11.5` |
 
-## Laravel Sponsors
+---
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+## Konteks & Ambang Batas Pagination
 
-### Premium Partners
+Komponen global [resources/views/components/editorial-pagination.blade.php](resources/views/components/editorial-pagination.blade.php) didaftarkan sebagai `Paginator::defaultView(...)` di `AppServiceProvider`, sehingga seluruh navigasi pagination menggunakan **Bahasa Indonesia**, responsif (ringkas di mobile `< 640px`, bernomor lengkap di desktop `>= 640px`), dan memiliki *recovery state* aman bila `?page` melebihi `lastPage`.
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+| Area | URL | Default / Hal. | Opsi `per_page` | Minimal Data Muncul |
+| --- | --- | :---: | :---: | :---: |
+| **Admin** | `/admin/categories` | `9` | `[9, 18, 36]` | **10** kategori |
+| **Admin** | `/admin/albums` | `9` | `[9, 18, 36]` | **10** album |
+| **Admin** | `/admin/instagram` | `9` | `[9, 18, 36]` | **10** highlight |
+| **Admin** | `/admin/videos` | `9` | `[9, 18, 36]` | **10** video |
+| **Publik** | `/` (`#foto-acara`) | `9` (AJAX) | — | **10** album publik |
+| **Publik** | `/galeri` | `9` | — | **10** album publik |
+| **Publik** | `/instagram` | `9` | — | **10** unggahan publik |
+| **Publik** | `/video` *(tanpa filter)* | `8` (+1 unggulan) | — | **10** video publik |
 
-## Contributing
+> Catatan: `#instagram` (maks. 6) dan `#video` (maks. 4) di Beranda `/` sengaja berupa ringkasan yang menautkan ke halaman arsip penuh (`/instagram` dan `/video`). Halaman `/admin/dashboard`, `/admin/settings`, `/admin/profile`, `/tentang`, dan daftar foto di `/admin/albums/{album}/edit` (*drag-and-drop reorder*) sengaja tidak dipaginasi.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+---
 
-## Code of Conduct
+## Prasyarat Server & Media
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+Sesuai [config/media.php](config/media.php):
+- **Ekstensi PHP:** `gd` (dukungan WebP & FreeType) atau `imagick`, serta `fileinfo`.
+- **Rekomendasi `php.ini`:**
+  - `upload_max_filesize >= 10M` (disarankan `20M`)
+  - `post_max_size >= 64M`
+  - `max_file_uploads >= 30`
+  - `memory_limit >= 256M`
+- **Format foto didukung:** `jpg`, `jpeg`, `png`, `webp`, `heic`, `heif` (maks. `10 MB` / `10240 KB` per file; otomatis dikonversi ke WebP dan EXIF dibersihkan).
+- **Format video lokal opsional:** `mp4`, `webm` (maks. `30 MB` / `30720 KB` per file).
 
-## Security Vulnerabilities
+---
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+## Instalasi & Menjalankan Lokal
 
-## License
+```bash
+# 1. Pasang dependensi PHP & Node.js
+composer install
+npm install
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+# 2. Konfigurasi environment
+cp .env.example .env
+php artisan key:generate
+
+# 3. Buat symlink storage publik
+php artisan storage:link
+
+# 4. Migrasi & seed data fondasi awal (admin, 4 kategori default, site settings)
+php artisan migrate --seed
+
+# 5. (Opsional — khusus lokal/pratinjau) Simulasi 15 data dummy per modul
+php artisan db:seed --class=DemoContentSeeder
+
+# 6. Build aset frontend
+npm run build
+```
+
+Untuk pengembangan lokal sekaligus (server Laravel, queue listener, logs, dan Vite dev server):
+
+```bash
+composer run dev
+```
+
+Atau jalankan terpisah:
+
+```bash
+php artisan serve
+npm run dev
+```
+
+### Akun Admin Awal & Reset Password
+`AdminUserSeeder` membuat 1 akun admin secara idempoten dengan membaca variabel `.env` berikut (fallback default berada di `database/seeders/AdminUserSeeder.php`):
+- `ADMIN_SEED_NAME`
+- `ADMIN_SEED_EMAIL` (default lokal: `admin@lapas-humas.local`)
+- `ADMIN_SEED_PASSWORD` (default lokal: lihat `AdminUserSeeder::DEFAULT_PASSWORD`, **wajib diganti di produksi**)
+
+Pemulihan kata sandi admin tanpa SMTP melalui CLI:
+
+```bash
+php artisan admin:reset-password admin@lapas-humas.local
+```
+
+### Kategori Default
+`CategorySeeder` mengisi 4 kategori awal secara idempoten: `Kerohanian`, `Kegiatan Kerja`, `Kesehatan`, dan `Pelantikan`.
+
+---
+
+## Pengujian
+
+```bash
+# Jalankan seluruh test suite
+php artisan test
+
+# Jalankan test pagination saja
+php artisan test --filter=PaginationContextTest
+```
+
+---
+
+## Struktur Direktori Penting
+
+```text
+app/
+├── Console/Commands/ResetAdminPassword.php   # Pemulihan password admin via CLI
+├── Http/Controllers/Admin/                   # CMS Admin + trait ResolvesPerPage
+├── Http/Controllers/Public/                  # Home, Gallery, Instagram, Video, About, Sitemap
+├── Http/Middleware/SecurityHeaders.php       # Security headers & CSP nonce
+├── Models/                                   # Album, Category, Photo, InstagramHighlight, Video, SiteSetting, User
+└── Services/                                 # Logika bisnis, image/video pipeline, caching & SEO
+config/media.php                              # Konfigurasi batas unggahan, ukuran WebP, watermark
+database/seeders/                             # AdminUser, Category, SiteSetting, DemoContentSeeder (15 data/modul)
+resources/js/                                 # Bundle terpisah: public-landing, public-gallery, admin-*
+resources/views/
+├── admin/                                    # Halaman CRUD CMS & dashboard
+├── components/editorial-pagination.blade.php # Komponen pagination editorial Bahasa Indonesia
+└── public/                                   # Beranda, galeri, detail album, instagram, video, tentang
+tests/Feature/                                # Pengujian menyeluruh publik, admin, SEO, keamanan, pagination
+```
+
+---
+
+## Lisensi
+
+Proyek ini dibangun di atas framework Laravel yang berlisensi [MIT](https://opensource.org/licenses/MIT).
