@@ -869,7 +869,7 @@
                     @if ($about['image_url'] !== null && $about['publication_notice'] !== '')
                         <aside
                             aria-labelledby="heading-catatan-publikasi"
-                            class="liquid-glass-panel ios-liquid-refract ios-bevel-ring mt-6 rounded-2xl border border-white/75 border-l-4 border-l-navy p-5 sm:p-6"
+                            class="liquid-glass-panel ios-liquid-refract ios-bevel-ring mt-6 rounded-2xl border-l-4 border-l-navy p-5 sm:p-6"
                         >
                             <span class="liquid-glass-orb liquid-glass-orb--navy" aria-hidden="true"></span>
                             <span class="liquid-glass-orb liquid-glass-orb--gold" aria-hidden="true"></span>
@@ -920,7 +920,7 @@
                     @elseif ($about['publication_notice'] !== '')
                         <aside
                             aria-labelledby="heading-catatan-publikasi"
-                            class="liquid-glass-panel ios-liquid-refract ios-bevel-ring rounded-2xl border border-white/75 border-l-4 border-l-navy p-6 sm:p-7"
+                            class="liquid-glass-panel ios-liquid-refract ios-bevel-ring rounded-2xl border-l-4 border-l-navy p-6 sm:p-7"
                         >
                             <span class="liquid-glass-orb liquid-glass-orb--navy" aria-hidden="true"></span>
                             <span class="liquid-glass-orb liquid-glass-orb--gold" aria-hidden="true"></span>

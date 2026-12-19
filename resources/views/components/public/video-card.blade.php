@@ -57,7 +57,7 @@
                 </span>
 
                 @if ($itemDuration !== '')
-                    <span class="ios-bevel-ring absolute bottom-2.5 right-2.5 rounded-full bg-white/20 backdrop-blur-md border border-white/35 px-2.5 py-0.5 text-[12px] font-medium text-white tabular-nums shadow-[0_6px_14px_-4px_rgba(10,25,43,0.45)]">
+                    <span class="ios-bevel-ring absolute bottom-2.5 right-2.5 rounded-full bg-navy-950/35 backdrop-blur-md px-2.5 py-0.5 text-[12px] font-medium text-white tabular-nums shadow-[0_0_0_0.5px_rgba(10,25,43,0.28),0_6px_14px_-4px_rgba(10,25,43,0.45)]">
                         {{ $itemDuration }}
                     </span>
                 @endif
