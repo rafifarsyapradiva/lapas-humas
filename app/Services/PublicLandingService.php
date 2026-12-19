@@ -283,20 +283,10 @@ class PublicLandingService
     public function getPublishedStats(?array $settings = null): array
     {
         $resolvedSettings = $settings ?? $this->resolvePublicSettings($this->siteSettingService, self::REQUIRED_TEXT_KEYS);
-        $mode = strtolower(trim($resolvedSettings['stats_mode'] ?? 'auto')) === 'manual' ? 'manual' : 'auto';
-
-        if ($mode === 'manual') {
-            $counts = [
-                'albums' => max(0, (int) ($resolvedSettings['stats_albums_manual'] ?? 0)),
-                'photos' => max(0, (int) ($resolvedSettings['stats_photos_manual'] ?? 0)),
-                'videos' => max(0, (int) ($resolvedSettings['stats_videos_manual'] ?? 0)),
-            ];
-        } else {
-            $counts = $this->getAutoStatsCounts();
-        }
+        $counts = $this->getAutoStatsCounts();
 
         return [
-            'mode' => $mode,
+            'mode' => 'auto',
             'items' => [
                 [
                     'key' => 'albums',

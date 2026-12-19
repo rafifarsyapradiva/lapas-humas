@@ -485,7 +485,7 @@
                                     label="Label Statistik 1 (Album)"
                                     :value="$settings['stats_albums_label'] ?? ''"
                                     maxlength="60"
-                                    placeholder="Album Kegiatan"
+                                    placeholder="Dokumentasi"
                                     :required="true"
                                 />
 
@@ -508,7 +508,7 @@
                                     label="Label Statistik 2 (Foto)"
                                     :value="$settings['stats_photos_label'] ?? ''"
                                     maxlength="60"
-                                    placeholder="Foto Terpublikasi"
+                                    placeholder="Berita"
                                     :required="true"
                                 />
 
@@ -531,7 +531,7 @@
                                     label="Label Statistik 3 (Video)"
                                     :value="$settings['stats_videos_label'] ?? ''"
                                     maxlength="60"
-                                    placeholder="Karya Video"
+                                    placeholder="Video"
                                     :required="true"
                                 />
 

@@ -79,7 +79,7 @@ class SiteSettingSeeder extends Seeder
                 'group' => 'stats',
             ],
             'stats_albums_label' => [
-                'value' => 'Album Kegiatan',
+                'value' => 'Dokumentasi',
                 'group' => 'stats',
             ],
             'stats_albums_manual' => [
@@ -87,7 +87,7 @@ class SiteSettingSeeder extends Seeder
                 'group' => 'stats',
             ],
             'stats_photos_label' => [
-                'value' => 'Foto Terpublikasi',
+                'value' => 'Berita',
                 'group' => 'stats',
             ],
             'stats_photos_manual' => [
@@ -95,7 +95,7 @@ class SiteSettingSeeder extends Seeder
                 'group' => 'stats',
             ],
             'stats_videos_label' => [
-                'value' => 'Karya Video',
+                'value' => 'Video',
                 'group' => 'stats',
             ],
             'stats_videos_manual' => [
