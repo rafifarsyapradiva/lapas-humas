@@ -124,7 +124,7 @@
                         name="email"
                         type="email"
                         label="Alamat Email"
-                        placeholder="admin@lapas-humas.local"
+                        placeholder="phermansah101@gmail.com"
                         autocomplete="username"
                         inputmode="email"
                         :required="true"
