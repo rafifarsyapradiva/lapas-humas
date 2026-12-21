@@ -58,7 +58,7 @@ class Task09SeoSecurityPhase2Test extends TestCase
 
         $home = $this->get('/');
         $home->assertOk();
-        $home->assertSee('<title>Beranda Resmi — Portal Humas LPP Semarang</title>', false);
+        $home->assertSee('<title>Beranda Resmi | Portal Humas LPP Semarang</title>', false);
         $home->assertSee('name="description" content="Dokumentasi kegiatan pembinaan dan karya kreatif warga binaan."', false);
         $home->assertSee('<link rel="canonical" href="'.route('home').'">', false);
         $home->assertSee('property="og:type" content="website"', false);
@@ -70,7 +70,7 @@ class Task09SeoSecurityPhase2Test extends TestCase
         // 2. Arsip Galeri (/galeri & filter kategori)
         $archiveFiltered = $this->get('/galeri?kategori=pembinaan');
         $archiveFiltered->assertOk();
-        $archiveFiltered->assertSee('<title>Arsip Foto Pembinaan — Portal Humas LPP Semarang</title>', false);
+        $archiveFiltered->assertSee('<title>Galeri Pembinaan | Portal Humas LPP Semarang</title>', false);
         $archiveFiltered->assertSee('property="og:title" content="Arsip Foto Pembinaan — Portal Humas LPP Semarang"', false);
         $archiveFiltered->assertSee('property="og:description" content="Dokumentasi pembinaan kemandirian dan kepribadian warga binaan."', false);
         $archiveFiltered->assertSee('name="twitter:card" content="summary_large_image"', false);

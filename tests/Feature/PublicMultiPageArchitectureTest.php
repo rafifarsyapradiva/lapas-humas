@@ -125,7 +125,7 @@ class PublicMultiPageArchitectureTest extends TestCase
         $page1->assertDontSee('Draft Rahasia Instagram Internal');
         $page1->assertDontSee('Unggahan Publik Belum Izin Tayang');
         $page1->assertDontSee('<iframe', false);
-        $page1->assertSee('<title>Sorotan Instagram Resmi — Portal LPP Semarang</title>', false);
+        $page1->assertSee('<title>Sorotan Instagram Resmi | Portal LPP Semarang</title>', false);
         $page1->assertSee('<link rel="canonical" href="'.route('instagram.index').'">', false);
         $expectedOg = Storage::disk((string) config('media.disk', 'public'))->url('settings/seo/ig-og.webp');
         $expectedOg = str_starts_with($expectedOg, 'http') ? $expectedOg : url($expectedOg);
@@ -244,7 +244,7 @@ class PublicMultiPageArchitectureTest extends TestCase
         $page1->assertDontSee('<iframe', false);
         $page1->assertSee('editorialFeaturedVideo', false);
         $page1->assertSee('editorialVideoGallery', false);
-        $page1->assertSee('<title>Galeri Video Karya Resmi — Portal LPP Semarang</title>', false);
+        $page1->assertSee('<title>Galeri Video Karya Resmi | Portal LPP Semarang</title>', false);
 
         // 2. Halaman 2 pagination menampilkan video ke-9 & ke-10 lainnya.
         $page2 = $this->get(route('video.index', ['page' => 2]));
@@ -311,7 +311,7 @@ class PublicMultiPageArchitectureTest extends TestCase
         // 1. Mode auto statistik + seluruh konten dinamis tampil.
         $response = $this->get(route('about.index'));
         $response->assertOk();
-        $response->assertSee('<title>Mengenal Portal Dokumentasi Kami — Portal Dokumentasi Resmi LPP</title>', false);
+        $response->assertSee('<title>Mengenal Portal Dokumentasi Kami | Portal Dokumentasi Resmi LPP</title>', false);
         $response->assertSee('<link rel="canonical" href="'.route('about.index').'">', false);
         $response->assertSee('Paragraf pertama tentang misi portal.');
         $response->assertSee('Paragraf kedua mengenai proses kurasi visual.');

@@ -30,13 +30,13 @@
         x-transition:leave="transition ease-in duration-150"
         x-transition:leave-start="opacity-100 scale-100 translate-y-0"
         x-transition:leave-end="opacity-0 scale-[0.98] translate-y-1"
-        class="liquid-glass-modal-light w-full max-w-4xl max-h-[90svh] flex flex-col rounded-lg border border-white/45 bg-surface text-ink-900 overflow-hidden"
+        class="liquid-glass-modal-light w-full max-w-4xl max-h-[90svh] flex flex-col rounded-3xl text-ink-900 overflow-hidden"
     >
-        {{-- Modal Header --}}
-        <div class="shrink-0 flex items-center justify-between gap-4 px-5 py-4 border-b border-hairline bg-warm-paper">
+        {{-- Modal Header (iOS 26/27 Liquid Glass) --}}
+        <div class="shrink-0 flex items-center justify-between gap-4 px-5 py-4 border-b border-navy-900/10 bg-white/45 backdrop-blur-md">
             <div class="min-w-0 flex items-center gap-3">
-                <span class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-navy text-white border border-navy-800" aria-hidden="true">
-                    <svg class="h-4 w-4 text-gold-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-navy text-white shadow-[0_6px_16px_-6px_rgba(15,36,62,0.5)] ring-1 ring-white/30" aria-hidden="true">
+                    <svg class="h-4.5 w-4.5 text-gold-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                         <rect x="3" y="3" width="18" height="18" rx="5"/>
                         <circle cx="12" cy="12" r="4"/>
                         <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
@@ -63,7 +63,7 @@
                 type="button"
                 @click="closeModal()"
                 aria-label="Tutup pratinjau unggahan Instagram"
-                class="btn-editorial shrink-0 inline-flex h-11 w-11 items-center justify-center rounded-md border border-hairline bg-surface text-navy-900 hover:bg-warm-stone hover:border-border-strong cursor-pointer"
+                class="liquid-glass-squircle shrink-0 inline-flex h-10 w-10 items-center justify-center rounded-full text-navy-900 hover:scale-105 active:scale-95 transition-transform duration-150 cursor-pointer"
             >
                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18"/>
@@ -74,10 +74,10 @@
         {{-- Modal Body (2 Kolom Desktop: Visual/Embed di Kiri + Caption Utuh & Fallback di Kanan) --}}
         <div class="flex-1 overflow-y-auto grid grid-cols-1 lg:grid-cols-12">
             {{-- Kolom Kiri: Pratinjau Foto Lokal vs Embed Instagram On-Demand --}}
-            <div class="lg:col-span-6 bg-warm-stone/60 border-b lg:border-b-0 lg:border-r border-hairline p-4 sm:p-5 flex flex-col gap-3">
+            <div class="lg:col-span-6 bg-navy-900/[0.025] border-b lg:border-b-0 lg:border-r border-navy-900/10 p-4 sm:p-5 flex flex-col gap-3.5">
                 <div
                     x-show="activeItem?.embed_iframe_url"
-                    class="inline-flex rounded-md border border-hairline bg-surface p-0.5 self-start"
+                    class="liquid-glass-pill-idle inline-flex rounded-full p-1 self-start gap-1"
                     role="group"
                     aria-label="Mode tampilan pratinjau Instagram"
                 >
@@ -85,8 +85,8 @@
                         type="button"
                         @click="switchMode('preview')"
                         :aria-pressed="(mode === 'preview').toString()"
-                        :class="mode === 'preview' ? 'bg-navy text-white' : 'text-ink-700 hover:text-navy-900'"
-                        class="min-h-[40px] px-3.5 rounded-[5px] text-[13px] font-medium transition-colors duration-150 cursor-pointer"
+                        :class="mode === 'preview' ? 'liquid-glass-pill-active text-white' : 'text-ink-700 hover:text-navy-900'"
+                        class="min-h-[38px] px-4 rounded-full text-[13px] font-medium transition-all duration-200 cursor-pointer"
                     >
                         Pratinjau Lokal
                     </button>
@@ -94,8 +94,8 @@
                         type="button"
                         @click="switchMode('embed')"
                         :aria-pressed="(mode === 'embed').toString()"
-                        :class="mode === 'embed' ? 'bg-navy text-white' : 'text-ink-700 hover:text-navy-900'"
-                        class="min-h-[40px] px-3.5 rounded-[5px] text-[13px] font-medium transition-colors duration-150 cursor-pointer"
+                        :class="mode === 'embed' ? 'liquid-glass-pill-active text-white' : 'text-ink-700 hover:text-navy-900'"
+                        class="min-h-[38px] px-4 rounded-full text-[13px] font-medium transition-all duration-200 cursor-pointer"
                     >
                         Muat Embed Instagram
                     </button>
@@ -104,7 +104,7 @@
                 {{-- Mode 1: Pratinjau Foto Lokal WebP (Instan & Tidak Pernah Blank) --}}
                 <div
                     x-show="mode === 'preview'"
-                    class="aspect-instagram w-full rounded-md overflow-hidden border border-hairline bg-warm-paper"
+                    class="aspect-instagram w-full rounded-2xl overflow-hidden border border-white/70 shadow-[0_12px_28px_-14px_rgba(15,36,62,0.28)] bg-warm-paper"
                 >
                     <template x-if="activeItem && activeItem.thumbnail_url">
                         <img

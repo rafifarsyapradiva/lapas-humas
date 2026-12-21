@@ -205,18 +205,18 @@ class PublicVideoService
         string $keyword
     ): string {
         if ($activeCategory !== null && $keyword !== '') {
-            return sprintf('Pencarian "%s" (%s) — %s %s', $keyword, $activeCategory, $sectionTitle, $siteName);
+            return sprintf('Pencarian "%s" (%s) | %s %s', $keyword, $activeCategory, $sectionTitle, $siteName);
         }
 
         if ($activeCategory !== null) {
-            return sprintf('Video %s — %s', $activeCategory, $siteName);
+            return sprintf('Video %s | %s', $activeCategory, $siteName);
         }
 
         if ($keyword !== '') {
-            return sprintf('Pencarian "%s" — %s %s', $keyword, $sectionTitle, $siteName);
+            return sprintf('Pencarian "%s" | %s %s', $keyword, $sectionTitle, $siteName);
         }
 
-        return sprintf('%s — %s', $sectionTitle, $siteName);
+        return sprintf('%s | %s', $sectionTitle, $siteName);
     }
 
     /**

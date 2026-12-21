@@ -166,7 +166,7 @@
                     <button
                         type="button"
                         @click="copyAlbumLink()"
-                        class="btn-editorial inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2 rounded-md border border-navy bg-navy text-white text-[15px] font-medium hover:bg-navy-800 hover:border-navy-800 cursor-pointer w-full sm:w-auto"
+                        class="liquid-glass-pill-active inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2 rounded-full text-white text-[15px] font-medium hover:brightness-110 transition-all duration-200 cursor-pointer w-full sm:w-auto"
                     >
                         <svg x-show="!albumCopied" class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M10 13a5 5 0 007.07 0l2.83-2.83a5 5 0 00-7.07-7.07L11 4.93"/>
@@ -182,7 +182,7 @@
                         href="{{ $whatsappShareUrl }}"
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="btn-editorial inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2 rounded-md border border-navy/35 bg-surface text-navy-900 text-[15px] font-medium hover:bg-navy-50 hover:border-navy w-full sm:w-auto"
+                        class="liquid-glass-pill-idle inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2 rounded-full text-navy-900 text-[15px] font-medium transition-all duration-200 w-full sm:w-auto"
                     >
                         <svg class="h-4 w-4 shrink-0 text-teal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/>
@@ -235,7 +235,7 @@
                                 data-photo-id="{{ $photo['id'] }}"
                                 @click="openAt({{ $photo['index'] }}, $el)"
                                 aria-label="Perbesar foto {{ $photo['number'] }} dari {{ $photosCount }}: {{ $photo['alt'] }}"
-                                class="group relative block w-full aspect-editorial-card editorial-zoom rounded-lg overflow-hidden border border-hairline bg-warm-stone text-left cursor-pointer hover:border-border-strong transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 focus-visible:ring-offset-warm-paper"
+                                class="group relative block w-full aspect-editorial-card editorial-zoom rounded-2xl sm:rounded-[20px] overflow-hidden border border-white/70 bg-warm-stone shadow-[0_12px_28px_-14px_rgba(15,36,62,0.22),0_0_0_1px_rgba(15,36,62,0.08)] hover:shadow-[0_18px_36px_-14px_rgba(15,36,62,0.30),0_0_0_1px_rgba(15,36,62,0.14)] text-left cursor-pointer transition-shadow duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 focus-visible:ring-offset-warm-paper"
                             >
                                 @if ($photo['thumb_url'] !== null)
                                     <img

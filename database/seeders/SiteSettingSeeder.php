@@ -175,7 +175,7 @@ class SiteSettingSeeder extends Seeder
 
             // Grup: seo (Meta Tag & Open Graph Default)
             'seo_meta_title' => [
-                'value' => 'Portal Dokumentasi Publik — Lapas Perempuan Semarang',
+                'value' => 'Dokumentasi Lapas Perempuan Semarang',
                 'group' => 'seo',
             ],
             'seo_meta_description' => [

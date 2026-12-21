@@ -103,7 +103,7 @@
     <meta name="theme-color" content="#0F243E">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>{{ $pageTitle }} — Panel Admin {{ $siteName }}</title>
+    <title>{{ $pageTitle }} | Admin LPP Semarang</title>
     <link rel="icon" type="image/png" href="{{ asset('images/logo-lapas-perempuan.png') }}">
 
     {{-- Typography: Plus Jakarta Sans --}}

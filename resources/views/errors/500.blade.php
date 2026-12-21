@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="robots" content="noindex, nofollow">
     <meta name="theme-color" content="#F8F7F4">
-    <title>Gangguan Sementara pada Server (500) — {{ config('app.name', 'Portal Dokumentasi Lapas Perempuan Semarang') }}</title>
+    <title>Gangguan Server | {{ config('app.name', 'LPP Semarang') }}</title>
     <link rel="icon" type="image/png" href="/images/logo-lapas-perempuan.png">
     <style>
         *, *::before, *::after { box-sizing: border-box; }

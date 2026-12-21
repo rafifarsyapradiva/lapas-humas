@@ -240,7 +240,7 @@ class PublicGalleryService
             'canonicalUrl' => $canonicalUrl,
             'whatsappShareUrl' => $whatsappShareUrl,
             'seo' => [
-                'title' => sprintf('%s — %s', $album->title, $siteName),
+                'title' => sprintf('%s | %s', $album->title, $siteName),
                 'description' => $seoDescription,
                 'canonical' => $canonicalUrl,
                 'og_type' => 'article',
@@ -272,18 +272,18 @@ class PublicGalleryService
     private function buildArchiveSeoTitle(string $siteName, ?Category $activeCategory, string $keyword): string
     {
         if ($activeCategory !== null && $keyword !== '') {
-            return sprintf('Pencarian "%s" (%s) — Arsip Galeri %s', $keyword, $activeCategory->name, $siteName);
+            return sprintf('Pencarian "%s" (%s) | Galeri %s', $keyword, $activeCategory->name, $siteName);
         }
 
         if ($activeCategory !== null) {
-            return sprintf('Arsip Foto %s — %s', $activeCategory->name, $siteName);
+            return sprintf('Galeri %s | %s', $activeCategory->name, $siteName);
         }
 
         if ($keyword !== '') {
-            return sprintf('Pencarian "%s" — Arsip Galeri %s', $keyword, $siteName);
+            return sprintf('Pencarian "%s" | Galeri %s', $keyword, $siteName);
         }
 
-        return sprintf('Arsip Galeri Foto — %s', $siteName);
+        return sprintf('Galeri Foto | %s', $siteName);
     }
 
     /**

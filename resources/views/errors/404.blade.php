@@ -1,6 +1,6 @@
 @extends('layouts.public')
 
-@section('title', 'Halaman Tidak Ditemukan (404) — ' . site_setting('site_name', 'Portal Dokumentasi Lapas Perempuan Semarang'))
+@section('title', 'Halaman Tidak Ditemukan | ' . site_setting('site_name', 'LPP Semarang'))
 @section('meta_description', 'Halaman atau arsip dokumentasi yang Anda cari tidak tersedia atau telah dipindahkan.')
 @section('robots', 'noindex, nofollow')
 

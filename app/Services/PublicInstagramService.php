@@ -175,18 +175,18 @@ class PublicInstagramService
         string $keyword
     ): string {
         if ($activeType !== null && $keyword !== '') {
-            return sprintf('Pencarian "%s" (%s) — %s %s', $keyword, $activeType->label(), $sectionTitle, $siteName);
+            return sprintf('Pencarian "%s" (%s) | %s %s', $keyword, $activeType->label(), $sectionTitle, $siteName);
         }
 
         if ($activeType !== null) {
-            return sprintf('%s %s — %s', $sectionTitle, $activeType->label(), $siteName);
+            return sprintf('%s %s | %s', $sectionTitle, $activeType->label(), $siteName);
         }
 
         if ($keyword !== '') {
-            return sprintf('Pencarian "%s" — %s %s', $keyword, $sectionTitle, $siteName);
+            return sprintf('Pencarian "%s" | %s %s', $keyword, $sectionTitle, $siteName);
         }
 
-        return sprintf('%s — %s', $sectionTitle, $siteName);
+        return sprintf('%s | %s', $sectionTitle, $siteName);
     }
 
     /**

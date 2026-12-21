@@ -58,7 +58,7 @@ class PublicAboutService
         $contactAddress = $settings['contact_address'];
         $footerDisclaimer = $settings['footer_disclaimer'];
 
-        $seoTitle = sprintf('%s — %s', $settings['about_title'], $settings['site_name']);
+        $seoTitle = sprintf('%s | %s', $settings['about_title'], $settings['site_name']);
         $seoDescSource = $paragraphs !== []
             ? implode(' ', $paragraphs)
             : ($settings['about_publication_notice'] !== '' ? $settings['about_publication_notice'] : $settings['seo_meta_description']);
