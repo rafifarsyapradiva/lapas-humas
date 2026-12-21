@@ -202,13 +202,34 @@ class AlbumPhotoService
                 }
             }
 
-            foreach ($finalOrder as $index => $photoId) {
-                Photo::query()
-                    ->where('album_id', $lockedAlbum->id)
-                    ->whereKey($photoId)
-                    ->update(['sort_order' => $index + 1]);
+            if ($finalOrder !== []) {
+                $casesSql = [];
+                $bindings = [];
+
+                foreach ($finalOrder as $index => $photoId) {
+                    $casesSql[] = 'WHEN ? THEN ?';
+                    $bindings[] = $photoId;
+                    $bindings[] = $index + 1;
+                }
+
+                $placeholders = implode(', ', array_fill(0, count($finalOrder), '?'));
+                $bindings[] = $lockedAlbum->id;
+                foreach ($finalOrder as $photoId) {
+                    $bindings[] = $photoId;
+                }
+
+                DB::update(
+                    sprintf(
+                        'UPDATE photos SET sort_order = CASE id %s END WHERE album_id = ? AND id IN (%s)',
+                        implode(' ', $casesSql),
+                        $placeholders
+                    ),
+                    $bindings
+                );
             }
         });
+
+        PublicCacheService::bump(PublicCacheService::DOMAIN_GALLERY);
 
         return $album->photos()->get();
     }
@@ -350,6 +371,8 @@ class AlbumPhotoService
         $this->imageService->deleteFiles($filesToDelete);
         if ($result['deleted_ids'] !== []) {
             PublicLandingService::clearStatsCache();
+            PublicCacheService::bump(PublicCacheService::DOMAIN_LANDING, PublicCacheService::DOMAIN_GALLERY);
+            AdminDashboardService::clearCache();
         }
         $album->refresh();
 

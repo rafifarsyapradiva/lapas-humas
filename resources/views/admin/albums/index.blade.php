@@ -188,7 +188,10 @@
                                                     <img
                                                         src="{{ $album->cover_url }}"
                                                         alt=""
+                                                        width="76"
+                                                        height="57"
                                                         loading="lazy"
+                                                        decoding="async"
                                                         class="h-full w-full object-cover"
                                                     >
                                                 @else

@@ -49,6 +49,17 @@ class InstagramHighlightController extends Controller
         }
 
         $highlights = InstagramHighlight::query()
+            ->select([
+                'id',
+                'post_url',
+                'post_type',
+                'caption',
+                'thumbnail_path',
+                'posted_at',
+                'sort_order',
+                'status',
+                'is_cleared_for_public',
+            ])
             ->when($search !== '', function (Builder $query) use ($search): void {
                 $pattern = '%'.addcslashes($search, '\\%_').'%';
 

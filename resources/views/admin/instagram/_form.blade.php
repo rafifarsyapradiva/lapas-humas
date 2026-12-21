@@ -45,9 +45,14 @@
     enctype="multipart/form-data"
     x-data="editorialInstagramForm(@js([
         'postUrl' => $initialPostUrl,
+        'postType' => $initialPostType,
+        'caption' => $initialCaption,
+        'postedAt' => $initialPostedAt,
+        'previewUrl' => $isEdit ? ($highlight->thumbnail_url ?? '') : '',
         'status' => $initialStatus,
         'cleared' => $initialCleared,
     ]))"
+    @ig-thumb="previewUrl = $event.detail"
     class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start"
 >
     @csrf
@@ -56,17 +61,7 @@
     @endif
 
     {{-- Kolom Kiri: Form --}}
-    <div
-        class="xl:col-span-8 admin-card p-5 sm:p-6 space-y-6"
-        x-data="{
-            caption: @js($initialCaption),
-            postType: @js($initialPostType),
-            postedAt: @js($initialPostedAt),
-            previewUrl: @js($isEdit ? ($highlight->thumbnail_url ?? '') : ''),
-        }"
-        x-effect="$dispatch('ig-sync', { caption, postType, postedAt, previewUrl })"
-        @ig-thumb.window="previewUrl = $event.detail"
-    >
+    <div class="xl:col-span-8 admin-card p-5 sm:p-6 space-y-6">
         {{-- Bagian 1: Postingan --}}
         <section aria-labelledby="heading-ig-metadata" class="space-y-4">
             <h2 id="heading-ig-metadata" class="text-[15px] font-semibold text-navy-950 tracking-tight">
@@ -297,27 +292,10 @@
         </div>
     </div>
 
-    {{-- Kolom Kanan: Pratinjau Kartu 4:5 --}}
+    {{-- Kolom Kanan: Pratinjau Kartu 4:5 (langsung terhubung ke state form tanpa event window per keystroke) --}}
     <aside
         aria-label="Pratinjau kartu"
         class="xl:col-span-4 xl:sticky xl:top-24"
-        x-data="{
-            caption: @js($initialCaption),
-            postType: @js($initialPostType),
-            postedAt: @js($initialPostedAt),
-            previewUrl: @js($isEdit ? ($highlight->thumbnail_url ?? '') : ''),
-            typeLabel() {
-                return { post: 'Post', carousel: 'Carousel', reels: 'Reels' }[this.postType] || 'Post';
-            },
-            formatDate() {
-                if (!this.postedAt) return '';
-                const parts = this.postedAt.split('-');
-                if (parts.length !== 3) return this.postedAt;
-                const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-                return `${parseInt(parts[2], 10)} ${months[parseInt(parts[1], 10) - 1] || parts[1]} ${parts[0]}`;
-            }
-        }"
-        @ig-sync.window="caption = $event.detail.caption; postType = $event.detail.postType; postedAt = $event.detail.postedAt; previewUrl = $event.detail.previewUrl"
     >
         <article class="admin-ig-preview">
             <div class="px-3.5 py-2.5 flex items-center justify-between gap-2 border-b border-navy-900/[0.06]">
@@ -326,7 +304,7 @@
                 </span>
                 <span
                     class="inline-flex items-center rounded-full bg-navy-50 px-2 py-0.5 text-[11px] font-medium text-navy-800"
-                    x-text="typeLabel()"
+                    x-text="postTypeLabel"
                 ></span>
             </div>
 
@@ -335,6 +313,9 @@
                     <img
                         :src="previewUrl"
                         alt="Pratinjau thumbnail"
+                        width="360"
+                        height="450"
+                        decoding="async"
                         class="h-full w-full object-cover"
                     >
                 </template>
@@ -353,7 +334,7 @@
                 <p class="text-[13px] text-slate-400" x-show="caption.trim() === ''">Tanpa caption</p>
 
                 <div class="flex items-center justify-between gap-2 text-[11.5px] text-slate-500 pt-1">
-                    <span x-text="formatDate()"></span>
+                    <span x-text="formattedPostedAt"></span>
                     <span x-text="status === 'published' ? (cleared ? 'Publik' : 'Belum izin') : 'Draft'"></span>
                 </div>
             </div>

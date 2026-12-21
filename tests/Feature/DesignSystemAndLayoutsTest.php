@@ -157,7 +157,7 @@ class DesignSystemAndLayoutsTest extends TestCase
 
         $buttons->assertSee('<button', false);
         $buttons->assertSee('bg-navy text-white', false);
-        $buttons->assertSee('bg-warm-stone text-ink-900', false);
+        $buttons->assertSee('bg-white/80 text-navy-900', false);
         $buttons->assertSee('href="/galeri"', false);
         $buttons->assertSee('bg-danger text-white', false);
         $buttons->assertSee('aria-busy="true"', false);

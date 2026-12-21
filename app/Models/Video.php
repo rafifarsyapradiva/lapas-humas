@@ -6,6 +6,8 @@ namespace App\Models;
 
 use App\Enums\PublishStatus;
 use App\Http\Controllers\Public\SitemapController;
+use App\Services\AdminDashboardService;
+use App\Services\PublicCacheService;
 use App\Services\PublicLandingService;
 use App\Services\VideoEmbedService;
 use Database\Factories\VideoFactory;
@@ -13,6 +15,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
@@ -20,6 +24,10 @@ class Video extends Model
 {
     /** @use HasFactory<VideoFactory> */
     use HasFactory;
+
+    public const CATEGORY_LABELS_CACHE_KEY = 'lapas_humas.admin.video_category_labels';
+
+    private const CATEGORY_LABELS_CACHE_TTL_SECONDS = 300;
 
     /**
      * @var list<string>
@@ -57,11 +65,41 @@ class Video extends Model
     {
         $invalidate = static function (): void {
             PublicLandingService::clearStatsCache();
+            PublicCacheService::bump(PublicCacheService::DOMAIN_LANDING, PublicCacheService::DOMAIN_VIDEO);
             SitemapController::clearCache();
+            AdminDashboardService::clearCache();
+            static::clearCategoryLabelsCache();
         };
 
         static::saved($invalidate);
         static::deleted($invalidate);
+    }
+
+    /**
+     * Daftar label kategori unik video ter-cache untuk filter & saran form admin.
+     *
+     * @return Collection<int, string>
+     */
+    public static function cachedCategoryLabels(): Collection
+    {
+        /** @var Collection<int, string> $labels */
+        $labels = Cache::remember(
+            self::CATEGORY_LABELS_CACHE_KEY,
+            self::CATEGORY_LABELS_CACHE_TTL_SECONDS,
+            static fn (): Collection => static::query()
+                ->whereNotNull('category_label')
+                ->where('category_label', '!=', '')
+                ->distinct()
+                ->orderBy('category_label')
+                ->pluck('category_label')
+        );
+
+        return $labels;
+    }
+
+    public static function clearCategoryLabelsCache(): void
+    {
+        Cache::forget(self::CATEGORY_LABELS_CACHE_KEY);
     }
 
     /**

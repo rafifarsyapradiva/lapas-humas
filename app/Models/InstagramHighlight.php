@@ -7,6 +7,8 @@ namespace App\Models;
 use App\Enums\InstagramPostType;
 use App\Enums\PublishStatus;
 use App\Http\Controllers\Public\SitemapController;
+use App\Services\AdminDashboardService;
+use App\Services\PublicCacheService;
 use Database\Factories\InstagramHighlightFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -53,7 +55,9 @@ class InstagramHighlight extends Model
     protected static function booted(): void
     {
         $invalidate = static function (): void {
+            PublicCacheService::bump(PublicCacheService::DOMAIN_LANDING, PublicCacheService::DOMAIN_INSTAGRAM);
             SitemapController::clearCache();
+            AdminDashboardService::clearCache();
         };
 
         static::saved($invalidate);

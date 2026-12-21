@@ -46,7 +46,18 @@ class AlbumController extends Controller
         }
 
         $albums = Album::query()
-            ->with('category')
+            ->select([
+                'id',
+                'category_id',
+                'title',
+                'slug',
+                'event_date',
+                'photographer',
+                'cover_photo_path',
+                'status',
+                'is_cleared_for_public',
+            ])
+            ->with('category:id,name')
             ->withCount('photos')
             ->when($search !== '', function (Builder $query) use ($search): void {
                 $pattern = '%'.addcslashes($search, '\\%_').'%';
@@ -75,7 +86,7 @@ class AlbumController extends Controller
             ->paginate($perPage)
             ->withQueryString();
 
-        $categories = Category::query()->ordered()->get(['id', 'name']);
+        $categories = Category::cachedOptions();
 
         return view('admin.albums.index', [
             'albums' => $albums,
@@ -93,7 +104,7 @@ class AlbumController extends Controller
 
     public function create(): View
     {
-        $categories = Category::query()->ordered()->get(['id', 'name']);
+        $categories = Category::cachedOptions();
 
         return view('admin.albums.create', [
             'categories' => $categories,
@@ -118,8 +129,11 @@ class AlbumController extends Controller
 
     public function edit(Album $album): View
     {
-        $album->load(['category', 'photos']);
-        $categories = Category::query()->ordered()->get(['id', 'name']);
+        $album->load([
+            'category:id,name',
+            'photos:id,album_id,thumb_path,large_path,caption,alt_text,sort_order',
+        ]);
+        $categories = Category::cachedOptions();
 
         $initialPhotos = $album->photos
             ->map(function (Photo $photo) use ($album): array {

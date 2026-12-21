@@ -1,10 +1,18 @@
 @php
     use Illuminate\Support\Facades\Route;
+    use Illuminate\Support\Facades\Vite;
 
     $siteName = trim((string) site_setting('site_name', 'Portal Dokumentasi Lapas Perempuan Semarang'));
     if ($siteName === '') {
         $siteName = 'Portal Dokumentasi Lapas Perempuan Semarang';
     }
+
+    $customLogoPath = trim((string) site_setting('site_logo_path', ''));
+    $adminLogoUrl = $customLogoPath !== ''
+        ? site_logo_url()
+        : asset('images/logo-lapas-perempuan-admin.webp');
+    $cspNonce = Vite::cspNonce();
+    $adminFontsHref = 'https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap';
 
     $pageTitle = html_entity_decode(
         trim((string) $__env->yieldContent('page_title', 'Dashboard')),
@@ -104,14 +112,16 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>{{ $pageTitle }} | Admin LPP Semarang</title>
-    <link rel="icon" type="image/png" href="{{ asset('images/logo-lapas-perempuan.png') }}">
+    <link rel="icon" type="image/png" href="{{ asset('images/favicon-admin.png') }}">
 
-    {{-- Typography: Plus Jakarta Sans --}}
+    {{-- Typography: Plus Jakarta Sans (non-render-blocking, CSP-nonce safe) --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+    <link id="admin-google-fonts" href="{{ $adminFontsHref }}" rel="stylesheet" media="print">
+    <script @if (is_string($cspNonce) && $cspNonce !== '') nonce="{{ $cspNonce }}" @endif>(function(){var l=document.getElementById('admin-google-fonts');if(!l)return;var a=function(){l.media='all';};if(l.sheet){a();}else{l.addEventListener('load',a,{once:true});}})();</script>
+    <noscript><link href="{{ $adminFontsHref }}" rel="stylesheet"></noscript>
 
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @vite(['resources/css/admin.css', 'resources/js/admin.js'])
 
     @stack('head')
 </head>
@@ -128,7 +138,7 @@
     <div
         x-data="editorialAdminShell"
         @keydown.escape.window="close(true)"
-        @resize.window="handleResize()"
+        @resize.window.passive="handleResize()"
         class="relative z-10 min-h-screen flex"
     >
         {{-- Mobile / Tablet Backdrop --}}
@@ -162,8 +172,11 @@
                 >
                     <span class="shrink-0 inline-flex h-9 w-9 items-center justify-center rounded-[12px] bg-white/95 p-1 shadow-[inset_0_1px_0_#fff,0_4px_12px_rgba(0,0,0,0.22)] ring-1 ring-white/40">
                         <img
-                            src="{{ site_logo_url() }}"
+                            src="{{ $adminLogoUrl }}"
                             alt="Logo {{ $siteName }}"
+                            width="28"
+                            height="28"
+                            decoding="async"
                             class="h-full w-full object-contain"
                         >
                     </span>

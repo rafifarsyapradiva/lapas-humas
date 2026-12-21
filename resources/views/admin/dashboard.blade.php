@@ -280,7 +280,7 @@
         </section>
 
         {{-- Interaksi Publik & Album Terpopuler --}}
-        <section aria-labelledby="heading-dashboard-engagement" class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+        <section aria-labelledby="heading-dashboard-engagement" class="admin-cv-auto grid grid-cols-1 xl:grid-cols-12 gap-4">
             <h2 id="heading-dashboard-engagement" class="sr-only">Analitik Kunjungan Album dan Klik Menuju Instagram</h2>
 
             <article class="xl:col-span-7 admin-card p-5 sm:p-6 flex flex-col">
@@ -458,7 +458,7 @@
         </section>
 
         {{-- 5 Album Terbaru & Antrean Tinjauan --}}
-        <section aria-labelledby="heading-dashboard-activity" class="grid grid-cols-1 xl:grid-cols-12 gap-4">
+        <section aria-labelledby="heading-dashboard-activity" class="admin-cv-auto grid grid-cols-1 xl:grid-cols-12 gap-4">
             <h2 id="heading-dashboard-activity" class="sr-only">Aktivitas Terbaru dan Pengingat Kelayakan Tayang</h2>
 
             <article class="xl:col-span-7 admin-card overflow-hidden flex flex-col">

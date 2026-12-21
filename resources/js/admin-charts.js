@@ -1,38 +1,3 @@
-import {
-    ArcElement,
-    BarController,
-    BarElement,
-    CategoryScale,
-    Chart,
-    DoughnutController,
-    Filler,
-    Legend,
-    LineController,
-    LineElement,
-    LinearScale,
-    PointElement,
-    Tooltip,
-} from 'chart.js';
-
-// Register only the chart controllers, elements, scales, and plugins needed by Admin Dashboard
-// to keep the admin-only bundle tree-shaken and isolated from public pages.
-Chart.register(
-    ArcElement,
-    BarController,
-    BarElement,
-    CategoryScale,
-    DoughnutController,
-    Filler,
-    Legend,
-    LineController,
-    LineElement,
-    LinearScale,
-    PointElement,
-    Tooltip,
-);
-
-window.Chart = Chart;
-
 // Palet formal institusional (navy / emas / teal / slate, tanpa warna ungu/lavender).
 const THEME = {
     navy: '#0F243E',
@@ -45,7 +10,7 @@ const THEME = {
     ink: '#1E293B',
     grid: 'rgba(15, 36, 62, 0.09)',
     surface: '#FFFFFF',
-    fontFamily: "'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif",
+    fontFamily: "'Plus Jakarta Sans', 'Plus Jakarta Sans Fallback', ui-sans-serif, system-ui, -apple-system, sans-serif",
 };
 
 const DOUGHNUT_PALETTE = [
@@ -56,6 +21,20 @@ const DOUGHNUT_PALETTE = [
     THEME.slate,
     THEME.goldLight,
 ];
+
+let chartLibPromise = null;
+
+/**
+ * Muat Chart.js secara dinamis (code-split) hanya ketika grafik benar-benar dibutuhkan di DOM.
+ * Mencegah ~200 KB bundle Chart.js memblokir TBT/FCP saat state kosong atau sebelum paint pertama.
+ */
+async function loadChartJs() {
+    if (!chartLibPromise) {
+        chartLibPromise = import('./admin-charts-runtime').then((mod) => mod.Chart);
+    }
+
+    return chartLibPromise;
+}
 
 function prefersReducedMotion() {
     return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -82,7 +61,15 @@ function applyToggleButtonState(buttons, activeAttr, activeValue) {
     });
 }
 
-function buildCategoryBarConfig(data, reducedMotion) {
+function resolveAnimationOption(animate, reducedMotion) {
+    if (!animate || reducedMotion) {
+        return false;
+    }
+
+    return { duration: 280 };
+}
+
+function buildCategoryBarConfig(data, animate, reducedMotion) {
     return {
         type: 'bar',
         data: {
@@ -113,7 +100,7 @@ function buildCategoryBarConfig(data, reducedMotion) {
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            animation: reducedMotion ? false : { duration: 420 },
+            animation: resolveAnimationOption(animate, reducedMotion),
             interaction: { mode: 'index', intersect: false },
             plugins: {
                 legend: {
@@ -186,7 +173,7 @@ function buildCategoryBarConfig(data, reducedMotion) {
     };
 }
 
-function buildCategoryDoughnutConfig(data, reducedMotion) {
+function buildCategoryDoughnutConfig(data, animate, reducedMotion) {
     const colors = data.labels.map((_, idx) => DOUGHNUT_PALETTE[idx % DOUGHNUT_PALETTE.length]);
 
     return {
@@ -208,7 +195,7 @@ function buildCategoryDoughnutConfig(data, reducedMotion) {
             responsive: true,
             maintainAspectRatio: false,
             cutout: '62%',
-            animation: reducedMotion ? false : { duration: 420 },
+            animation: resolveAnimationOption(animate, reducedMotion),
             plugins: {
                 legend: {
                     position: 'bottom',
@@ -241,7 +228,7 @@ function buildCategoryDoughnutConfig(data, reducedMotion) {
     };
 }
 
-function buildMonthlyTrendConfig(data, rangeMonths, reducedMotion) {
+function buildMonthlyTrendConfig(data, rangeMonths, animate, reducedMotion) {
     const totalPoints = Array.isArray(data.labels) ? data.labels.length : 0;
     const startIndex = Math.max(0, totalPoints - rangeMonths);
 
@@ -312,7 +299,7 @@ function buildMonthlyTrendConfig(data, rangeMonths, reducedMotion) {
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            animation: reducedMotion ? false : { duration: 420 },
+            animation: resolveAnimationOption(animate, reducedMotion),
             interaction: { mode: 'index', intersect: false },
             plugins: {
                 legend: {
@@ -379,7 +366,7 @@ function resolveEngagementColor(type, hover = false) {
     return hover ? THEME.navy700 : THEME.navy;
 }
 
-function buildEngagementBarConfig(data, mode, reducedMotion) {
+function buildEngagementBarConfig(data, mode, animate, reducedMotion) {
     const viewData = mode === 'instagram' && data.hasInstagramClicks
         ? data.instagram
         : data.comparison;
@@ -408,7 +395,7 @@ function buildEngagementBarConfig(data, mode, reducedMotion) {
             indexAxis: 'y',
             responsive: true,
             maintainAspectRatio: false,
-            animation: reducedMotion ? false : { duration: 420 },
+            animation: resolveAnimationOption(animate, reducedMotion),
             plugins: {
                 legend: { display: false },
                 tooltip: {
@@ -460,77 +447,153 @@ function buildEngagementBarConfig(data, mode, reducedMotion) {
     };
 }
 
+/**
+ * Jadwalkan tugas non-kritis agar tidak menumpuk menjadi long task saat initial paint (TBT/INP).
+ */
+function scheduleIdleTask(callback, delayMs = 0) {
+    if ('requestIdleCallback' in window) {
+        window.requestIdleCallback(
+            () => {
+                window.setTimeout(callback, delayMs);
+            },
+            { timeout: 600 + delayMs },
+        );
+        return;
+    }
+
+    window.setTimeout(callback, 120 + delayMs);
+}
+
+/**
+ * Jalankan inisialisasi chart secara malas saat kanvas mendekati viewport
+ * dan terpisah antar macrotask agar main-thread tetap responsif (TBT & INP rendah).
+ */
+function mountWhenVisible(canvas, mountCallback, staggerIndex = 0) {
+    const startMount = () => {
+        scheduleIdleTask(() => {
+            void mountCallback();
+        }, staggerIndex * 60);
+    };
+
+    if (!('IntersectionObserver' in window)) {
+        startMount();
+        return;
+    }
+
+    const rect = canvas.getBoundingClientRect();
+    if (rect.top < window.innerHeight + 160) {
+        startMount();
+        return;
+    }
+
+    const observer = new IntersectionObserver(
+        (entries) => {
+            for (const entry of entries) {
+                if (entry.isIntersecting) {
+                    observer.disconnect();
+                    startMount();
+                    break;
+                }
+            }
+        },
+        { rootMargin: '220px 0px' },
+    );
+
+    observer.observe(canvas);
+}
+
 function initAdminDashboardCharts() {
     const payload = readChartsPayload();
     if (!payload) {
         return;
     }
 
+    const categoryCanvas = document.getElementById('chart-category-distribution');
+    const trendCanvas = document.getElementById('chart-monthly-trend');
+    const engagementCanvas = document.getElementById('chart-engagement');
+
+    const hasCategory = Boolean(
+        categoryCanvas && payload.categoryDistribution?.hasData && Array.isArray(payload.categoryDistribution.labels),
+    );
+    const hasTrend = Boolean(
+        trendCanvas && payload.monthlyTrend?.hasData && Array.isArray(payload.monthlyTrend.labels),
+    );
+    const hasEngagement = Boolean(
+        engagementCanvas && payload.engagement?.hasData && Array.isArray(payload.engagement.comparison?.labels),
+    );
+
+    if (!hasCategory && !hasTrend && !hasEngagement) {
+        return;
+    }
+
     const reducedMotion = prefersReducedMotion();
 
     // Grafik 1: Distribusi Album & Foto per Kategori
-    const categoryCanvas = document.getElementById('chart-category-distribution');
-    const categoryData = payload.categoryDistribution;
+    if (hasCategory && categoryCanvas) {
+        const categoryData = payload.categoryDistribution;
+        mountWhenVisible(categoryCanvas, async () => {
+            const Chart = await loadChartJs();
+            let categoryChart = new Chart(categoryCanvas, buildCategoryBarConfig(categoryData, false, reducedMotion));
+            const modeButtons = Array.from(document.querySelectorAll('[data-category-chart-mode]'));
 
-    if (categoryCanvas && categoryData?.hasData && Array.isArray(categoryData.labels)) {
-        let categoryChart = new Chart(categoryCanvas, buildCategoryBarConfig(categoryData, reducedMotion));
-        const modeButtons = Array.from(document.querySelectorAll('[data-category-chart-mode]'));
-
-        modeButtons.forEach((button) => {
-            button.addEventListener('click', () => {
-                const mode = button.getAttribute('data-category-chart-mode') === 'doughnut' ? 'doughnut' : 'bar';
-                applyToggleButtonState(modeButtons, 'data-category-chart-mode', mode);
-                categoryChart.destroy();
-                categoryChart = new Chart(
-                    categoryCanvas,
-                    mode === 'doughnut'
-                        ? buildCategoryDoughnutConfig(categoryData, reducedMotion)
-                        : buildCategoryBarConfig(categoryData, reducedMotion),
-                );
+            modeButtons.forEach((button) => {
+                button.addEventListener('click', () => {
+                    const mode = button.getAttribute('data-category-chart-mode') === 'doughnut' ? 'doughnut' : 'bar';
+                    applyToggleButtonState(modeButtons, 'data-category-chart-mode', mode);
+                    categoryChart.destroy();
+                    categoryChart = new Chart(
+                        categoryCanvas,
+                        mode === 'doughnut'
+                            ? buildCategoryDoughnutConfig(categoryData, true, reducedMotion)
+                            : buildCategoryBarConfig(categoryData, true, reducedMotion),
+                    );
+                });
             });
-        });
+        }, 0);
     }
 
     // Grafik 2: Tren Publikasi Bulanan (6 / 12 bulan)
-    const trendCanvas = document.getElementById('chart-monthly-trend');
-    const trendData = payload.monthlyTrend;
+    if (hasTrend && trendCanvas) {
+        const trendData = payload.monthlyTrend;
+        mountWhenVisible(trendCanvas, async () => {
+            const Chart = await loadChartJs();
+            let trendChart = new Chart(trendCanvas, buildMonthlyTrendConfig(trendData, 12, false, reducedMotion));
+            const rangeButtons = Array.from(document.querySelectorAll('[data-trend-range]'));
 
-    if (trendCanvas && trendData?.hasData && Array.isArray(trendData.labels)) {
-        let trendChart = new Chart(trendCanvas, buildMonthlyTrendConfig(trendData, 12, reducedMotion));
-        const rangeButtons = Array.from(document.querySelectorAll('[data-trend-range]'));
-
-        rangeButtons.forEach((button) => {
-            button.addEventListener('click', () => {
-                const range = Number(button.getAttribute('data-trend-range')) === 6 ? 6 : 12;
-                applyToggleButtonState(rangeButtons, 'data-trend-range', range);
-                trendChart.destroy();
-                trendChart = new Chart(trendCanvas, buildMonthlyTrendConfig(trendData, range, reducedMotion));
+            rangeButtons.forEach((button) => {
+                button.addEventListener('click', () => {
+                    const range = Number(button.getAttribute('data-trend-range')) === 6 ? 6 : 12;
+                    applyToggleButtonState(rangeButtons, 'data-trend-range', range);
+                    trendChart.destroy();
+                    trendChart = new Chart(trendCanvas, buildMonthlyTrendConfig(trendData, range, true, reducedMotion));
+                });
             });
-        });
+        }, 1);
     }
 
     // Grafik 3 (Fase 2): Perbandingan Interaksi Publik (Album Terpopuler vs Klik Instagram)
-    const engagementCanvas = document.getElementById('chart-engagement');
-    const engagementData = payload.engagement;
+    if (hasEngagement && engagementCanvas) {
+        const engagementData = payload.engagement;
+        mountWhenVisible(engagementCanvas, async () => {
+            const Chart = await loadChartJs();
+            let engagementChart = new Chart(
+                engagementCanvas,
+                buildEngagementBarConfig(engagementData, 'comparison', false, reducedMotion),
+            );
+            const engagementButtons = Array.from(document.querySelectorAll('[data-engagement-mode]'));
 
-    if (engagementCanvas && engagementData?.hasData && Array.isArray(engagementData.comparison?.labels)) {
-        let engagementChart = new Chart(
-            engagementCanvas,
-            buildEngagementBarConfig(engagementData, 'comparison', reducedMotion),
-        );
-        const engagementButtons = Array.from(document.querySelectorAll('[data-engagement-mode]'));
-
-        engagementButtons.forEach((button) => {
-            button.addEventListener('click', () => {
-                const mode = button.getAttribute('data-engagement-mode') === 'instagram' ? 'instagram' : 'comparison';
-                applyToggleButtonState(engagementButtons, 'data-engagement-mode', mode);
-                engagementChart.destroy();
-                engagementChart = new Chart(
-                    engagementCanvas,
-                    buildEngagementBarConfig(engagementData, mode, reducedMotion),
-                );
+            engagementButtons.forEach((button) => {
+                button.addEventListener('click', () => {
+                    const mode = button.getAttribute('data-engagement-mode') === 'instagram' ? 'instagram' : 'comparison';
+                    applyToggleButtonState(engagementButtons, 'data-engagement-mode', mode);
+                    engagementChart.destroy();
+                    engagementChart = new Chart(
+                        engagementCanvas,
+                        buildEngagementBarConfig(engagementData, mode, true, reducedMotion),
+                    );
+                });
             });
-        });
+        }, 2);
     }
 }
 

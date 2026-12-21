@@ -446,7 +446,7 @@ class AdminAlbumAndPhotoCrudTest extends TestCase
         $response->assertSee('id="album-photo-manager-data"', false);
         $response->assertSee('admin-album-photos', false);
         $response->assertDontSee('admin-charts', false);
-        $response->assertSee('Saya memastikan dokumentasi ini telah memperoleh izin publikasi', false);
+        $response->assertSee('Izin publikasi sudah diverifikasi', false);
         $response->assertSee('Pilih Foto dari Perangkat', false);
     }
 }

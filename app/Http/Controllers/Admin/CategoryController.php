@@ -32,6 +32,7 @@ class CategoryController extends Controller
         $perPage = $this->resolvePerPage($request, self::PER_PAGE_OPTIONS, self::DEFAULT_PER_PAGE);
 
         $categories = Category::query()
+            ->select(['id', 'name', 'slug', 'description', 'sort_order'])
             ->withCount('albums')
             ->when($search !== '', function (Builder $query) use ($search): void {
                 $pattern = '%'.addcslashes($search, '\\%_').'%';

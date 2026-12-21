@@ -251,7 +251,10 @@
                                                     <img
                                                         src="{{ $video->thumbnail_url }}"
                                                         alt=""
+                                                        width="96"
+                                                        height="54"
                                                         loading="lazy"
+                                                        decoding="async"
                                                         class="h-full w-full object-contain"
                                                     >
                                                 @else
@@ -332,8 +335,9 @@
                     </table>
                 </div>
 
-                {{-- Grid View --}}
-                <div x-show="viewMode === 'grid'" x-cloak class="p-5 sm:p-6">
+                {{-- Grid View (lazy-mounted via x-if so inactive grid adds 0 DOM nodes & 0 extra img elements) --}}
+                <template x-if="viewMode === 'grid'">
+                <div class="p-5 sm:p-6">
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                         @foreach ($videos as $video)
                             @php
@@ -353,7 +357,10 @@
                                         <img
                                             src="{{ $video->thumbnail_url }}"
                                             alt="{{ $video->title }}"
+                                            width="320"
+                                            height="180"
                                             loading="lazy"
+                                            decoding="async"
                                             class="h-full w-full object-contain"
                                         >
                                     @else
@@ -366,7 +373,7 @@
                                     @endif
 
                                     @if ($video->duration)
-                                        <span class="absolute bottom-2 right-2 rounded-full bg-slate-950/68 backdrop-blur-md border border-white/20 px-2 py-0.5 text-[11px] font-medium text-white tabular-nums">
+                                        <span class="absolute bottom-2 right-2 rounded-full bg-slate-950/82 border border-white/20 px-2 py-0.5 text-[11px] font-medium text-white tabular-nums">
                                             {{ $video->duration }}
                                         </span>
                                     @endif
@@ -433,6 +440,7 @@
                         @endforeach
                     </div>
                 </div>
+                </template>
 
                 @if ($videos->hasPages())
                     <div class="px-5 py-3.5 sm:px-6 border-t border-navy-900/[0.06]">

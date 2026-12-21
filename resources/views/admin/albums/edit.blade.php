@@ -65,6 +65,9 @@
                             <img
                                 :src="coverUrl"
                                 alt="Sampul album {{ $album->title }}"
+                                width="112"
+                                height="84"
+                                decoding="async"
                                 class="h-full w-full object-cover"
                             >
                         </template>
@@ -258,8 +261,8 @@
                         class="h-2 w-full overflow-hidden rounded-full bg-navy-900/[0.08]"
                     >
                         <div
-                            class="h-full bg-navy transition-[width] duration-200 ease-out"
-                            :style="'width: ' + uploadPercent + '%'"
+                            class="h-full w-full origin-left bg-navy transition-transform duration-200 ease-out"
+                            :style="'transform: scaleX(' + (uploadPercent / 100) + ')'"
                         ></div>
                     </div>
                 </div>
@@ -311,7 +314,7 @@
                                 <div class="flex items-center gap-3 min-w-0 flex-1">
                                     <div class="admin-thumb h-11 w-14 shrink-0 flex items-center justify-center">
                                         <template x-if="item.previewUrl">
-                                            <img :src="item.previewUrl" alt="" class="h-full w-full object-cover">
+                                            <img :src="item.previewUrl" alt="" width="56" height="44" decoding="async" class="h-full w-full object-cover">
                                         </template>
                                         <template x-if="!item.previewUrl && item.status === 'converting'">
                                             <svg class="h-4 w-4 text-navy-900 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -452,13 +455,17 @@
                                     'opacity-60': dragPhotoId === photo.id,
                                 }"
                                 class="admin-subcard overflow-hidden flex flex-col cursor-grab active:cursor-grabbing"
+                                style="content-visibility: auto; contain-intrinsic-size: auto 290px;"
                             >
                                 {{-- Thumbnail 4:3 + Kontrol Overlay --}}
                                 <div class="relative aspect-editorial-card bg-slate-100 overflow-hidden group">
                                     <img
                                         :src="photo.thumb_url"
                                         :alt="photo.effective_alt_text"
+                                        width="360"
+                                        height="270"
                                         loading="lazy"
+                                        decoding="async"
                                         class="h-full w-full object-cover"
                                     >
 
@@ -480,12 +487,12 @@
                                     <div class="absolute top-2.5 right-2.5 flex items-center gap-1.5">
                                         <span
                                             x-show="photo.is_cover"
-                                            class="inline-flex items-center gap-1 rounded-full bg-navy-950/82 backdrop-blur-md text-gold-light border border-white/25 px-2.5 py-0.5 text-[11px] font-semibold shadow-sm"
+                                            class="inline-flex items-center gap-1 rounded-full bg-navy-950/88 text-gold-light border border-white/25 px-2.5 py-0.5 text-[11px] font-semibold shadow-sm"
                                         >
                                             Sampul
                                         </span>
                                         <span
-                                            class="inline-flex items-center rounded-full bg-navy-950/68 backdrop-blur-md border border-white/20 text-white px-2 py-0.5 text-[11px] font-medium tabular-nums"
+                                            class="inline-flex items-center rounded-full bg-navy-950/80 border border-white/20 text-white px-2 py-0.5 text-[11px] font-medium tabular-nums"
                                             x-text="'#' + (index + 1)"
                                         ></span>
                                     </div>
@@ -645,7 +652,7 @@
 
                     <div class="flex items-center gap-3.5 rounded-[12px] border border-navy-900/[0.08] bg-slate-50/80 p-3">
                         <div class="admin-thumb w-20 aspect-editorial-card shrink-0">
-                            <img :src="editModal.thumbUrl" alt="" class="h-full w-full object-cover">
+                            <img :src="editModal.thumbUrl" alt="" width="80" height="60" decoding="async" class="h-full w-full object-cover">
                         </div>
                         <p class="text-[13px] text-slate-600 leading-snug">
                             Disimpan langsung ke database tanpa mengunggah ulang file.

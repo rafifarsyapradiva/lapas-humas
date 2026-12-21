@@ -56,10 +56,19 @@
         'slug' => $initialSlug,
         'locked' => $isEdit || $initialSlug !== '',
         'embedUrl' => $initialEmbedUrl,
+        'categoryLabel' => $initialCategoryLabel,
+        'duration' => $initialDuration,
+        'creatorRole' => $initialCreatorRole,
+        'synopsis' => $initialSynopsis,
+        'sortOrder' => $initialSortOrder,
+        'thumbPreviewUrl' => $existingCustomThumbUrl,
+        'hasLocalFile' => $existingVideoFileUrl !== '',
         'isFeatured' => $initialFeatured,
         'status' => $initialStatus,
         'cleared' => $initialCleared,
     ]))"
+    @video-thumb="thumbPreviewUrl = $event.detail"
+    @video-local="hasLocalFile = Boolean($event.detail)"
     class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start"
 >
     @csrf
@@ -68,35 +77,7 @@
     @endif
 
     {{-- Kolom Kiri: Form --}}
-    <div
-        class="xl:col-span-8 admin-card p-5 sm:p-6 space-y-6"
-        x-data="{
-            categoryLabel: @js($initialCategoryLabel),
-            duration: @js($initialDuration),
-            creatorRole: @js($initialCreatorRole),
-            synopsis: @js($initialSynopsis),
-            sortOrder: @js($initialSortOrder),
-            thumbPreviewUrl: @js($existingCustomThumbUrl),
-            hasLocalFile: @js($existingVideoFileUrl !== ''),
-        }"
-        x-effect="$dispatch('video-sync', {
-            title: source,
-            categoryLabel,
-            duration,
-            creatorRole,
-            synopsis,
-            sortOrder,
-            thumbPreviewUrl,
-            fallbackThumbUrl: embedInfo.fallbackThumbnailUrl,
-            providerLabel: embedInfo.providerLabel || (hasLocalFile ? 'Video Lokal' : ''),
-            hasLocalFile,
-            isFeatured,
-            status,
-            cleared,
-        })"
-        @video-thumb.window="thumbPreviewUrl = $event.detail"
-        @video-local.window="hasLocalFile = Boolean($event.detail)"
-    >
+    <div class="xl:col-span-8 admin-card p-5 sm:p-6 space-y-6">
         {{-- Bagian 1: Informasi Video --}}
         <section aria-labelledby="heading-video-metadata" class="space-y-4">
             <h2 id="heading-video-metadata" class="text-[15px] font-semibold text-navy-950 tracking-tight">
@@ -415,13 +396,16 @@
                 </p>
             </div>
 
-            <img
-                x-show="false"
-                :src="activePreviewUrl || null"
-                @load="onPreviewLoad($event)"
-                alt=""
-                aria-hidden="true"
-            >
+            <template x-if="activePreviewUrl !== ''">
+                <img
+                    class="hidden"
+                    :src="activePreviewUrl"
+                    @load="onPreviewLoad($event)"
+                    decoding="async"
+                    alt=""
+                    aria-hidden="true"
+                >
+            </template>
 
             <div
                 x-show="embedInfo.provider === 'instagram' && activePreviewUrl === ''"
@@ -576,66 +560,29 @@
         </div>
     </div>
 
-    {{-- Kolom Kanan: Pratinjau Kartu 16:9 --}}
+    {{-- Kolom Kanan: Pratinjau Kartu 16:9 (langsung terhubung ke state form tanpa event window per keystroke) --}}
     <aside
         aria-label="Pratinjau kartu"
         class="xl:col-span-4 xl:sticky xl:top-24"
-        x-data="{
-            title: @js($initialTitle),
-            categoryLabel: @js($initialCategoryLabel),
-            duration: @js($initialDuration),
-            creatorRole: @js($initialCreatorRole),
-            synopsis: @js($initialSynopsis),
-            sortOrder: @js($initialSortOrder),
-            thumbPreviewUrl: @js($existingCustomThumbUrl),
-            fallbackThumbUrl: '',
-            providerLabel: '',
-            hasLocalFile: @js($existingVideoFileUrl !== ''),
-            isFeatured: @js($initialFeatured),
-            status: @js($initialStatus),
-            cleared: @js($initialCleared),
-            get activeThumb() {
-                return this.thumbPreviewUrl || this.fallbackThumbUrl || '';
-            },
-            get sourceText() {
-                if (!this.providerLabel) return 'Belum ada sumber';
-                if (this.hasLocalFile && this.providerLabel !== 'Video Lokal') {
-                    return `${this.providerLabel} · MP4 Lokal`;
-                }
-                return this.providerLabel;
-            },
-        }"
-        @video-sync.window="
-            title = $event.detail.title;
-            categoryLabel = $event.detail.categoryLabel;
-            duration = $event.detail.duration;
-            creatorRole = $event.detail.creatorRole;
-            synopsis = $event.detail.synopsis;
-            sortOrder = $event.detail.sortOrder;
-            thumbPreviewUrl = $event.detail.thumbPreviewUrl;
-            fallbackThumbUrl = $event.detail.fallbackThumbUrl;
-            providerLabel = $event.detail.providerLabel;
-            hasLocalFile = $event.detail.hasLocalFile;
-            isFeatured = $event.detail.isFeatured;
-            status = $event.detail.status;
-            cleared = $event.detail.cleared;
-        "
     >
         <article class="admin-ig-preview">
             <div class="px-3.5 py-2.5 flex items-center justify-between gap-2 border-b border-navy-900/[0.06] text-[12px]">
-                <span class="font-medium text-navy-950 truncate" x-text="sourceText"></span>
+                <span class="font-medium text-navy-950 truncate" x-text="previewSourceText"></span>
                 <span class="text-slate-500 tabular-nums shrink-0" x-show="sortOrder !== ''" x-text="'#' + sortOrder"></span>
             </div>
 
-            <div class="relative aspect-video-stage w-full flex items-center justify-center overflow-hidden" :class="activeThumb !== '' ? 'bg-slate-900' : 'bg-slate-100'">
-                <template x-if="activeThumb !== ''">
+            <div class="relative aspect-video-stage w-full flex items-center justify-center overflow-hidden" :class="activePreviewThumb !== '' ? 'bg-slate-900' : 'bg-slate-100'">
+                <template x-if="activePreviewThumb !== ''">
                     <img
-                        :src="activeThumb"
+                        :src="activePreviewThumb"
                         alt="Pratinjau thumbnail"
+                        width="360"
+                        height="202"
+                        decoding="async"
                         class="h-full w-full object-contain"
                     >
                 </template>
-                <template x-if="activeThumb === ''">
+                <template x-if="activePreviewThumb === ''">
                     <div class="p-6 text-center text-slate-400">
                         <svg class="mx-auto h-8 w-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
                             <rect x="3" y="5" width="18" height="14" rx="2"/>
@@ -647,16 +594,16 @@
                 <span
                     x-show="duration.trim() !== ''"
                     x-cloak
-                    class="absolute bottom-2 right-2 rounded-full bg-slate-950/68 backdrop-blur-md border border-white/20 px-2 py-0.5 text-[11px] font-medium text-white tabular-nums"
+                    class="absolute bottom-2 right-2 rounded-full bg-slate-950/82 border border-white/20 px-2 py-0.5 text-[11px] font-medium text-white tabular-nums"
                     x-text="duration"
                 ></span>
             </div>
 
             <div class="p-3.5 space-y-1.5">
-                <p class="text-[14px] font-semibold text-navy-950 leading-snug line-clamp-2" x-show="title.trim() !== ''" x-text="title"></p>
-                <p class="text-[14px] text-slate-400" x-show="title.trim() === ''">Tanpa judul</p>
+                <p class="text-[14px] font-semibold text-navy-950 leading-snug line-clamp-2" x-show="source.trim() !== ''" x-text="source"></p>
+                <p class="text-[14px] text-slate-400" x-show="source.trim() === ''">Tanpa judul</p>
 
-                <p class="text-[12px] text-slate-500 truncate" x-show="isFeatured || categoryLabel.trim() !== '' || creatorRole.trim() !== ''" x-text="[isFeatured ? 'Unggulan' : '', categoryLabel.trim(), creatorRole.trim()].filter(Boolean).join(' · ')"></p>
+                <p class="text-[12px] text-slate-500 truncate" x-show="previewMetaLine !== ''" x-text="previewMetaLine"></p>
 
                 <p class="text-[12.5px] text-slate-600 leading-relaxed line-clamp-2" x-show="synopsis.trim() !== ''" x-text="synopsis"></p>
 

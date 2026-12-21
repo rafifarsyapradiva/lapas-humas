@@ -175,7 +175,7 @@
                             :class="activeTab === '{{ $tab['id'] }}'
                                 ? 'admin-tab-pill-active'
                                 : 'text-slate-600 hover:bg-white/65 hover:text-navy-950'"
-                            class="inline-flex items-center gap-2 min-h-[40px] px-4.5 py-1.5 rounded-full text-[13.5px] font-medium whitespace-nowrap transition-all duration-150 cursor-pointer"
+                            class="inline-flex items-center gap-2 min-h-[40px] px-4.5 py-1.5 rounded-full text-[13.5px] font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer"
                         >
                             <span>{{ $tab['label'] }}</span>
 
@@ -237,7 +237,7 @@
                             'removeField' => 'remove_site_logo',
                             'label' => 'Logo Situs',
                             'hint' => 'Dipakai di header, footer, admin, dan login.',
-                            'currentUrl' => $imageUrls['site_logo'] ?? asset('images/logo-lapas-perempuan.png'),
+                            'currentUrl' => $imageUrls['site_logo'] ?? asset('images/logo-lapas-perempuan-admin.webp'),
                             'allowRemove' => filled($imageUrls['site_logo'] ?? null),
                             'aspectClass' => 'aspect-[16/10]',
                             'fitClass' => 'object-contain p-2',
@@ -437,7 +437,7 @@
                                     :class="statsMode === 'auto'
                                         ? 'border-navy-700/60 bg-white/90 shadow-[0_0_0_2px_rgba(30,67,110,0.12),inset_0_1px_0_#fff]'
                                         : 'border-navy-900/10 bg-white/55 hover:bg-white/80'"
-                                    class="flex items-start gap-3 rounded-[16px] border p-4 cursor-pointer transition-all"
+                                    class="flex items-start gap-3 rounded-[16px] border p-4 cursor-pointer transition-colors"
                                 >
                                     <input
                                         id="stats-mode-auto"
@@ -459,7 +459,7 @@
                                     :class="statsMode === 'manual'
                                         ? 'border-navy-700/60 bg-white/90 shadow-[0_0_0_2px_rgba(30,67,110,0.12),inset_0_1px_0_#fff]'
                                         : 'border-navy-900/10 bg-white/55 hover:bg-white/80'"
-                                    class="flex items-start gap-3 rounded-[16px] border p-4 cursor-pointer transition-all"
+                                    class="flex items-start gap-3 rounded-[16px] border p-4 cursor-pointer transition-colors"
                                 >
                                     <input
                                         id="stats-mode-manual"

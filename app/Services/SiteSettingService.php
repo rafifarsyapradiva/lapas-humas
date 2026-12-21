@@ -90,7 +90,16 @@ class SiteSettingService
         $now = now();
 
         DB::transaction(function () use ($data, $defaultGroup, $now): void {
+            $keys = array_map(static fn (int|string $k): string => (string) $k, array_keys($data));
+            $existingIdsByKey = DB::table('site_settings')
+                ->whereIn('key', $keys)
+                ->pluck('id', 'key')
+                ->all();
+
+            $rowsToInsert = [];
+
             foreach ($data as $key => $entry) {
+                $stringKey = (string) $key;
                 $explicitGroup = null;
 
                 if (is_array($entry) && array_key_exists('value', $entry)) {
@@ -105,9 +114,7 @@ class SiteSettingService
                 $stringValue = $value === null ? null : (string) $value;
                 $targetGroup = $explicitGroup ?? $defaultGroup;
 
-                $existing = SiteSetting::query()->where('key', $key)->first();
-
-                if ($existing !== null) {
+                if (isset($existingIdsByKey[$stringKey])) {
                     $payload = [
                         'value' => $stringValue,
                         'updated_at' => $now,
@@ -119,17 +126,21 @@ class SiteSettingService
                     }
 
                     DB::table('site_settings')
-                        ->where('id', $existing->id)
+                        ->where('id', $existingIdsByKey[$stringKey])
                         ->update($payload);
                 } else {
-                    DB::table('site_settings')->insert([
-                        'key' => $key,
+                    $rowsToInsert[] = [
+                        'key' => $stringKey,
                         'value' => $stringValue,
                         'group' => $targetGroup ?? 'general',
                         'created_at' => $now,
                         'updated_at' => $now,
-                    ]);
+                    ];
                 }
+            }
+
+            if ($rowsToInsert !== []) {
+                DB::table('site_settings')->insert($rowsToInsert);
             }
         });
 
@@ -187,6 +198,8 @@ class SiteSettingService
     {
         $this->resolvedRows = null;
         Cache::forget(self::CACHE_KEY);
+        PublicCacheService::bumpAll();
+        AdminDashboardService::clearCache();
     }
 
     /**

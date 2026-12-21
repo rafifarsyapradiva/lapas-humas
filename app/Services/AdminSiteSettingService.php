@@ -4,12 +4,15 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Enums\PublishStatus;
 use App\Http\Controllers\Public\SitemapController;
 use App\Models\Album;
 use App\Models\Photo;
 use App\Models\Video;
 use Database\Seeders\SiteSettingSeeder;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Throwable;
@@ -178,14 +181,29 @@ class AdminSiteSettingService
             $imageUrls[$inputName] = $this->resolveImageUrl($path);
         }
 
+        /** @var array{albums: int, photos: int, videos: int} $autoStats */
+        $autoStats = Cache::remember(
+            PublicLandingService::STATS_CACHE_KEY,
+            300,
+            static function (): array {
+                $published = PublishStatus::Published->value;
+
+                return [
+                    'albums' => Album::query()->published()->count(),
+                    'photos' => (int) DB::table('photos')
+                        ->join('albums', 'photos.album_id', '=', 'albums.id')
+                        ->where('albums.status', $published)
+                        ->where('albums.is_cleared_for_public', true)
+                        ->count(),
+                    'videos' => Video::query()->published()->count(),
+                ];
+            }
+        );
+
         return [
             'settings' => $settings,
             'imageUrls' => $imageUrls,
-            'autoStats' => [
-                'albums' => Album::published()->count(),
-                'photos' => Photo::fromPublishedAlbum()->count(),
-                'videos' => Video::published()->count(),
-            ],
+            'autoStats' => $autoStats,
             'maxUploadKb' => (int) config('media.max_upload_kb', 10240),
         ];
     }

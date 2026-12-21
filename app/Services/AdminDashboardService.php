@@ -12,15 +12,28 @@ use App\Models\Video;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 
 class AdminDashboardService
 {
+    public const CACHE_KEY = 'lapas_humas.admin.dashboard.data';
+
+    private const CACHE_TTL_SECONDS = 180;
+
     public function __construct(
         private readonly SiteSettingService $siteSettingService
     ) {}
+
+    /**
+     * Hapus cache agregasi & data ringkasan Dashboard Admin saat ada mutasi data.
+     */
+    public static function clearCache(): void
+    {
+        Cache::forget(self::CACHE_KEY);
+    }
 
     /**
      * Kumpulkan seluruh data metrik, grafik Chart.js, aktivitas terbaru,
@@ -37,10 +50,36 @@ class AdminDashboardService
      */
     public function getDashboardData(): array
     {
-        $metrics = $this->getSummaryMetrics();
-        $topViewedAlbums = $this->getTopViewedAlbums(5);
+        $currentMonthKey = CarbonImmutable::now()->format('Y-m');
+        $cached = Cache::get(self::CACHE_KEY);
 
-        return [
+        if (
+            is_array($cached)
+            && ($cached['month_key'] ?? null) === $currentMonthKey
+            && is_array($cached['payload'] ?? null)
+        ) {
+            /** @var array{
+             *     metrics: array<string, mixed>,
+             *     charts: array<string, mixed>,
+             *     recentAlbums: Collection<int, Album>,
+             *     topViewedAlbums: Collection<int, Album>,
+             *     attention: array<string, mixed>
+             * } $cachedPayload
+             */
+            $cachedPayload = $cached['payload'];
+
+            return [
+                ...$cachedPayload,
+                'quickActions' => $this->getQuickActions(),
+            ];
+        }
+
+        $metrics = $this->getSummaryMetrics();
+        $topViewedAlbums = ((int) ($metrics['engagement']['total_album_views'] ?? 0)) > 0
+            ? $this->getTopViewedAlbums(5)
+            : collect();
+
+        $payload = [
             'metrics' => $metrics,
             'charts' => [
                 'categoryDistribution' => $this->getCategoryDistributionChart(),
@@ -50,6 +89,19 @@ class AdminDashboardService
             'recentAlbums' => $this->getRecentAlbums(5),
             'topViewedAlbums' => $topViewedAlbums,
             'attention' => $this->getPendingAttentionData($metrics, 6),
+        ];
+
+        Cache::put(
+            self::CACHE_KEY,
+            [
+                'month_key' => $currentMonthKey,
+                'payload' => $payload,
+            ],
+            self::CACHE_TTL_SECONDS
+        );
+
+        return [
+            ...$payload,
             'quickActions' => $this->getQuickActions(),
         ];
     }
@@ -159,6 +211,7 @@ class AdminDashboardService
     public function getCategoryDistributionChart(): array
     {
         $categories = Category::query()
+            ->select(['id', 'name', 'sort_order'])
             ->ordered()
             ->withCount(['albums', 'publishedAlbums'])
             ->get();
@@ -315,14 +368,18 @@ class AdminDashboardService
      */
     public function getEngagementChart(Collection $topViewedAlbums, array $metrics): array
     {
-        $topHighlights = InstagramHighlight::query()
-            ->published()
-            ->where('clicks_count', '>', 0)
-            ->orderByDesc('clicks_count')
-            ->orderBy('sort_order')
-            ->orderByDesc('id')
-            ->limit(5)
-            ->get(['id', 'post_type', 'caption', 'post_url', 'clicks_count']);
+        $instagramHighlightClicks = (int) ($metrics['engagement']['instagram_highlight_clicks'] ?? 0);
+
+        $topHighlights = $instagramHighlightClicks > 0
+            ? InstagramHighlight::query()
+                ->published()
+                ->where('clicks_count', '>', 0)
+                ->orderByDesc('clicks_count')
+                ->orderBy('sort_order')
+                ->orderByDesc('id')
+                ->limit(5)
+                ->get(['id', 'post_type', 'caption', 'post_url', 'clicks_count'])
+            : collect();
 
         $instagramHandle = trim((string) $this->siteSettingService->get('instagram_handle', '@lapasperempuansemarang'));
         if ($instagramHandle === '') {
@@ -331,7 +388,6 @@ class AdminDashboardService
 
         $totalAlbumViews = (int) ($metrics['engagement']['total_album_views'] ?? 0);
         $instagramProfileClicks = (int) ($metrics['engagement']['instagram_profile_clicks'] ?? 0);
-        $instagramHighlightClicks = (int) ($metrics['engagement']['instagram_highlight_clicks'] ?? 0);
         $instagramTotalClicks = (int) ($metrics['engagement']['instagram_total_clicks'] ?? 0);
 
         $comparisonLabels = [];
@@ -414,7 +470,8 @@ class AdminDashboardService
     public function getRecentAlbums(int $limit = 5): Collection
     {
         return Album::query()
-            ->with('category')
+            ->select(['id', 'category_id', 'title', 'event_date', 'status', 'is_cleared_for_public'])
+            ->with('category:id,name')
             ->withCount('photos')
             ->ordered()
             ->limit($limit)
@@ -431,75 +488,88 @@ class AdminDashboardService
     {
         $draft = PublishStatus::Draft->value;
 
-        $pendingAlbums = Album::query()
-            ->with('category')
-            ->where(function (Builder $query) use ($draft): void {
-                $query->where('status', $draft)
-                    ->orWhere('is_cleared_for_public', false);
-            })
-            ->orderByDesc('updated_at')
-            ->limit($limit)
-            ->get()
-            ->map(fn (Album $album): array => [
-                'type' => 'album',
-                'type_label' => 'Album Foto',
-                'title' => $album->title,
-                'subtitle' => trim(implode(' · ', array_filter([
-                    $album->category?->name,
-                    $album->formatted_event_date,
-                ]))),
-                'status' => $album->status,
-                'is_cleared_for_public' => $album->is_cleared_for_public,
-                'needs_urgent_clearance' => $album->status === PublishStatus::Published && ! $album->is_cleared_for_public,
-                'updated_ts' => $album->updated_at?->getTimestamp() ?? 0,
-                'edit_url' => $this->resolveAdminUrl('admin.albums.edit', ['album' => $album->id], "/admin/albums/{$album->id}/edit"),
-            ]);
+        $hasPendingAlbums = ($metrics['albums']['draft'] + $metrics['albums']['pending_clearance']) > 0;
+        $hasPendingInstagram = ($metrics['instagram']['draft'] + $metrics['instagram']['pending_clearance']) > 0;
+        $hasPendingVideos = ($metrics['videos']['draft'] + $metrics['videos']['pending_clearance']) > 0;
 
-        $pendingInstagram = InstagramHighlight::query()
-            ->where(function (Builder $query) use ($draft): void {
-                $query->where('status', $draft)
-                    ->orWhere('is_cleared_for_public', false);
-            })
-            ->orderByDesc('updated_at')
-            ->limit($limit)
-            ->get()
-            ->map(fn (InstagramHighlight $item): array => [
-                'type' => 'instagram',
-                'type_label' => 'Instagram',
-                'title' => Str::limit(trim((string) ($item->caption ?: $item->post_url)), 68),
-                'subtitle' => trim(implode(' · ', array_filter([
-                    $item->post_type_label,
-                    $item->formatted_posted_at,
-                ]))),
-                'status' => $item->status,
-                'is_cleared_for_public' => $item->is_cleared_for_public,
-                'needs_urgent_clearance' => $item->status === PublishStatus::Published && ! $item->is_cleared_for_public,
-                'updated_ts' => $item->updated_at?->getTimestamp() ?? 0,
-                'edit_url' => $this->resolveAdminUrl('admin.instagram.edit', ['instagram' => $item->id], "/admin/instagram/{$item->id}/edit"),
-            ]);
+        $pendingAlbums = $hasPendingAlbums
+            ? Album::query()
+                ->select(['id', 'category_id', 'title', 'event_date', 'status', 'is_cleared_for_public', 'updated_at'])
+                ->with('category:id,name')
+                ->where(function (Builder $query) use ($draft): void {
+                    $query->where('status', $draft)
+                        ->orWhere('is_cleared_for_public', false);
+                })
+                ->orderByDesc('updated_at')
+                ->limit($limit)
+                ->get()
+                ->map(fn (Album $album): array => [
+                    'type' => 'album',
+                    'type_label' => 'Album Foto',
+                    'title' => $album->title,
+                    'subtitle' => trim(implode(' · ', array_filter([
+                        $album->category?->name,
+                        $album->formatted_event_date,
+                    ]))),
+                    'status' => $album->status,
+                    'is_cleared_for_public' => $album->is_cleared_for_public,
+                    'needs_urgent_clearance' => $album->status === PublishStatus::Published && ! $album->is_cleared_for_public,
+                    'updated_ts' => $album->updated_at?->getTimestamp() ?? 0,
+                    'edit_url' => $this->resolveAdminUrl('admin.albums.edit', ['album' => $album->id], "/admin/albums/{$album->id}/edit"),
+                ])
+            : collect();
 
-        $pendingVideos = Video::query()
-            ->where(function (Builder $query) use ($draft): void {
-                $query->where('status', $draft)
-                    ->orWhere('is_cleared_for_public', false);
-            })
-            ->orderByDesc('updated_at')
-            ->limit($limit)
-            ->get()
-            ->map(fn (Video $video): array => [
-                'type' => 'video',
-                'type_label' => 'Video Karya',
-                'title' => $video->title,
-                'subtitle' => trim(implode(' · ', array_filter([
-                    $video->category_label,
-                    $video->duration,
-                ]))),
-                'status' => $video->status,
-                'is_cleared_for_public' => $video->is_cleared_for_public,
-                'needs_urgent_clearance' => $video->status === PublishStatus::Published && ! $video->is_cleared_for_public,
-                'updated_ts' => $video->updated_at?->getTimestamp() ?? 0,
-                'edit_url' => $this->resolveAdminUrl('admin.videos.edit', ['video' => $video->id], "/admin/videos/{$video->id}/edit"),
-            ]);
+        $pendingInstagram = $hasPendingInstagram
+            ? InstagramHighlight::query()
+                ->select(['id', 'post_type', 'caption', 'post_url', 'posted_at', 'status', 'is_cleared_for_public', 'updated_at'])
+                ->where(function (Builder $query) use ($draft): void {
+                    $query->where('status', $draft)
+                        ->orWhere('is_cleared_for_public', false);
+                })
+                ->orderByDesc('updated_at')
+                ->limit($limit)
+                ->get()
+                ->map(fn (InstagramHighlight $item): array => [
+                    'type' => 'instagram',
+                    'type_label' => 'Instagram',
+                    'title' => Str::limit(trim((string) ($item->caption ?: $item->post_url)), 68),
+                    'subtitle' => trim(implode(' · ', array_filter([
+                        $item->post_type_label,
+                        $item->formatted_posted_at,
+                    ]))),
+                    'status' => $item->status,
+                    'is_cleared_for_public' => $item->is_cleared_for_public,
+                    'needs_urgent_clearance' => $item->status === PublishStatus::Published && ! $item->is_cleared_for_public,
+                    'updated_ts' => $item->updated_at?->getTimestamp() ?? 0,
+                    'edit_url' => $this->resolveAdminUrl('admin.instagram.edit', ['instagram' => $item->id], "/admin/instagram/{$item->id}/edit"),
+                ])
+            : collect();
+
+        $pendingVideos = $hasPendingVideos
+            ? Video::query()
+                ->select(['id', 'title', 'category_label', 'duration', 'status', 'is_cleared_for_public', 'updated_at'])
+                ->where(function (Builder $query) use ($draft): void {
+                    $query->where('status', $draft)
+                        ->orWhere('is_cleared_for_public', false);
+                })
+                ->orderByDesc('updated_at')
+                ->limit($limit)
+                ->get()
+                ->map(fn (Video $video): array => [
+                    'type' => 'video',
+                    'type_label' => 'Video Karya',
+                    'title' => $video->title,
+                    'subtitle' => trim(implode(' · ', array_filter([
+                        $video->category_label,
+                        $video->duration,
+                    ]))),
+                    'status' => $video->status,
+                    'is_cleared_for_public' => $video->is_cleared_for_public,
+                    'needs_urgent_clearance' => $video->status === PublishStatus::Published && ! $video->is_cleared_for_public,
+                    'updated_ts' => $video->updated_at?->getTimestamp() ?? 0,
+                    'edit_url' => $this->resolveAdminUrl('admin.videos.edit', ['video' => $video->id], "/admin/videos/{$video->id}/edit"),
+                ])
+            : collect();
 
         $items = $pendingAlbums
             ->concat($pendingInstagram)

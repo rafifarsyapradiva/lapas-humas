@@ -269,7 +269,10 @@
                                                     <img
                                                         src="{{ $item->thumbnail_url }}"
                                                         alt=""
+                                                        width="56"
+                                                        height="70"
                                                         loading="lazy"
+                                                        decoding="async"
                                                         class="h-full w-full object-cover"
                                                     >
                                                 @else
@@ -353,8 +356,9 @@
                     </table>
                 </div>
 
-                {{-- Grid View --}}
-                <div x-show="viewMode === 'grid'" x-cloak class="p-5 sm:p-6">
+                {{-- Grid View (lazy-mounted via x-if so inactive grid adds 0 DOM nodes & 0 extra img elements) --}}
+                <template x-if="viewMode === 'grid'">
+                <div class="p-5 sm:p-6">
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                         @foreach ($highlights as $item)
                             @php
@@ -370,7 +374,10 @@
                                         <img
                                             src="{{ $item->thumbnail_url }}"
                                             alt="{{ $item->caption ? Str::limit($item->caption, 80) : 'Highlight Instagram' }}"
+                                            width="320"
+                                            height="400"
                                             loading="lazy"
+                                            decoding="async"
                                             class="h-full w-full object-cover"
                                         >
                                     @else
@@ -435,6 +442,7 @@
                         @endforeach
                     </div>
                 </div>
+                </template>
 
                 @if ($highlights->hasPages())
                     <div class="px-5 py-3.5 sm:px-6 border-t border-navy-900/[0.06]">

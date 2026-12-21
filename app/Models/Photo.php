@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Services\AdminDashboardService;
+use App\Services\PublicCacheService;
 use App\Services\PublicLandingService;
 use Database\Factories\PhotoFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -45,6 +47,8 @@ class Photo extends Model
     {
         $invalidate = static function (): void {
             PublicLandingService::clearStatsCache();
+            PublicCacheService::bump(PublicCacheService::DOMAIN_LANDING, PublicCacheService::DOMAIN_GALLERY);
+            AdminDashboardService::clearCache();
         };
 
         static::saved($invalidate);

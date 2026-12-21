@@ -6,6 +6,8 @@ namespace App\Models;
 
 use App\Enums\PublishStatus;
 use App\Http\Controllers\Public\SitemapController;
+use App\Services\AdminDashboardService;
+use App\Services\PublicCacheService;
 use App\Services\PublicLandingService;
 use Database\Factories\AlbumFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -55,7 +57,9 @@ class Album extends Model
     {
         $invalidate = static function (): void {
             PublicLandingService::clearStatsCache();
+            PublicCacheService::bump(PublicCacheService::DOMAIN_LANDING, PublicCacheService::DOMAIN_GALLERY);
             SitemapController::clearCache();
+            AdminDashboardService::clearCache();
         };
 
         static::saved($invalidate);

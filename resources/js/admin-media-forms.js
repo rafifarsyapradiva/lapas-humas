@@ -659,10 +659,14 @@ function registerAdminMediaForms() {
     }));
 
     /**
-     * Instagram Highlight Create/Edit form controller (live URL hint + FR-13 clearance check).
+     * Instagram Highlight Create/Edit form controller (live URL hint, preview state, & FR-13 clearance check).
      */
     window.Alpine.data('editorialInstagramForm', (config = {}) => ({
         postUrl: typeof config.postUrl === 'string' ? config.postUrl : '',
+        postType: typeof config.postType === 'string' ? config.postType : 'post',
+        caption: typeof config.caption === 'string' ? config.caption : '',
+        postedAt: typeof config.postedAt === 'string' ? config.postedAt : '',
+        previewUrl: typeof config.previewUrl === 'string' ? config.previewUrl : '',
         status: typeof config.status === 'string' ? config.status : 'draft',
         cleared: Boolean(config.cleared),
 
@@ -673,17 +677,40 @@ function registerAdminMediaForms() {
         get needsClearanceWarning() {
             return this.status === 'published' && !this.cleared;
         },
+
+        get postTypeLabel() {
+            return { post: 'Post', carousel: 'Carousel', reels: 'Reels' }[this.postType] || 'Post';
+        },
+
+        get formattedPostedAt() {
+            if (!this.postedAt) {
+                return '';
+            }
+            const parts = this.postedAt.split('-');
+            if (parts.length !== 3) {
+                return this.postedAt;
+            }
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+            return `${parseInt(parts[2], 10)} ${months[parseInt(parts[1], 10) - 1] || parts[1]} ${parts[0]}`;
+        },
     }));
 
     /**
      * Video Create/Edit form controller: auto-slug, real-time YouTube/Vimeo whitelist inspector,
-     * facade click-to-preview player, featured warning, and FR-13 clearance check.
+     * facade click-to-preview player, shared live preview state, featured warning, and FR-13 clearance check.
      */
     window.Alpine.data('editorialVideoForm', (config = {}) => ({
         source: typeof config.source === 'string' ? config.source : '',
         slug: typeof config.slug === 'string' ? config.slug : '',
         manual: Boolean(config.locked || (typeof config.slug === 'string' && config.slug.trim() !== '')),
         embedUrl: typeof config.embedUrl === 'string' ? config.embedUrl : '',
+        categoryLabel: typeof config.categoryLabel === 'string' ? config.categoryLabel : '',
+        duration: typeof config.duration === 'string' ? config.duration : '',
+        creatorRole: typeof config.creatorRole === 'string' ? config.creatorRole : '',
+        synopsis: typeof config.synopsis === 'string' ? config.synopsis : '',
+        sortOrder: config.sortOrder !== undefined && config.sortOrder !== null ? String(config.sortOrder) : '',
+        thumbPreviewUrl: typeof config.thumbPreviewUrl === 'string' ? config.thumbPreviewUrl : '',
+        hasLocalFile: Boolean(config.hasLocalFile),
         isFeatured: Boolean(config.isFeatured),
         status: typeof config.status === 'string' ? config.status : 'draft',
         cleared: Boolean(config.cleared),
@@ -697,6 +724,31 @@ function registerAdminMediaForms() {
 
         get embedInfo() {
             return inspectVideoUrl(this.embedUrl);
+        },
+
+        get activePreviewThumb() {
+            return this.thumbPreviewUrl || this.embedInfo.fallbackThumbnailUrl || '';
+        },
+
+        get previewSourceText() {
+            const providerLabel = this.embedInfo.providerLabel || (this.hasLocalFile ? 'Video Lokal' : '');
+            if (!providerLabel) {
+                return 'Belum ada sumber';
+            }
+            if (this.hasLocalFile && providerLabel !== 'Video Lokal') {
+                return `${providerLabel} · MP4 Lokal`;
+            }
+            return providerLabel;
+        },
+
+        get previewMetaLine() {
+            return [
+                this.isFeatured ? 'Unggulan' : '',
+                this.categoryLabel.trim(),
+                this.creatorRole.trim(),
+            ]
+                .filter(Boolean)
+                .join(' · ');
         },
 
         get needsClearanceWarning() {

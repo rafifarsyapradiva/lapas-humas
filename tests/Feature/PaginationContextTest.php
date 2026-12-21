@@ -32,7 +32,7 @@ class PaginationContextTest extends TestCase
             'status' => 'published',
         ]));
         $albumsPage1->assertOk();
-        $albumsPage1->assertSee('Halaman 1 dari 2');
+        $albumsPage1->assertSee('Hal. 1 / 2');
         $albumsPage1->assertSee('Navigasi halaman daftar album admin', false);
         $albumsPage1->assertSee('Sebelumnya');
         $albumsPage1->assertSee('Berikutnya');
@@ -58,7 +58,7 @@ class PaginationContextTest extends TestCase
         // 2. Admin Categories: default 9 per page + allow-list [9, 18, 36]
         $categoriesPage1 = $this->actingAs($admin)->get(route('admin.categories.index'));
         $categoriesPage1->assertOk();
-        $categoriesPage1->assertSee('Halaman 1 dari 2');
+        $categoriesPage1->assertSee('Hal. 1 / 2');
         $categoriesPage1->assertSee('Navigasi halaman daftar kategori admin', false);
         $categoriesPage1->assertDontSee('Showing');
 
@@ -74,14 +74,14 @@ class PaginationContextTest extends TestCase
             'per_page' => 'invalid',
         ]));
         $igPage1->assertOk();
-        $igPage1->assertSee('Halaman 1 dari 2');
+        $igPage1->assertSee('Hal. 1 / 2');
         $igPage1->assertSee('Navigasi halaman daftar highlight Instagram admin', false);
         $this->assertSame(9, $igPage1->viewData('highlights')->perPage());
 
         // 4. Admin Videos: default 9 per page + query string per_page terjaga
         $videoPage1 = $this->actingAs($admin)->get(route('admin.videos.index'));
         $videoPage1->assertOk();
-        $videoPage1->assertSee('Halaman 1 dari 2');
+        $videoPage1->assertSee('Hal. 1 / 2');
         $videoPage1->assertSee('Navigasi halaman daftar video admin', false);
         $this->assertSame(9, $videoPage1->viewData('videos')->perPage());
     }
@@ -187,7 +187,7 @@ class PaginationContextTest extends TestCase
             $this->actingAs($admin)->get($url)
                 ->assertOk()
                 ->assertSee('Halaman tidak ditemukan')
-                ->assertSee('Kembali ke Halaman Terakhir')
+                ->assertSee('Ke Halaman Terakhir')
                 ->assertDontSee('Menampilkan – dari', false);
         }
 

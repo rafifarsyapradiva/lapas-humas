@@ -24,6 +24,10 @@
                     <img
                         :src="activePreviewUrl"
                         alt="Pratinjau {{ $label }}"
+                        width="160"
+                        height="120"
+                        loading="lazy"
+                        decoding="async"
                         @load="onPreviewLoad($event)"
                         class="h-full w-full {{ $fitClass }}"
                     >
@@ -42,7 +46,7 @@
                     x-show="activePreviewUrl !== '' && aspectLabel !== ''"
                     x-cloak
                     x-text="aspectLabel"
-                    class="absolute bottom-1.5 right-1.5 rounded-full bg-navy-950/72 backdrop-blur-md border border-white/20 px-2 py-0.5 text-[10px] font-medium text-white tabular-nums"
+                    class="absolute bottom-1.5 right-1.5 rounded-full bg-navy-950/82 border border-white/20 px-2 py-0.5 text-[10px] font-medium text-white tabular-nums"
                 ></span>
             </div>
         </div>

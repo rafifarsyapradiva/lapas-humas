@@ -50,6 +50,8 @@ class PublicAnalyticsService
             ->where('id', $album->id)
             ->increment('views_count');
 
+        AdminDashboardService::clearCache();
+
         return true;
     }
 
@@ -69,6 +71,8 @@ class PublicAnalyticsService
         DB::table('instagram_highlights')
             ->where('id', $highlight->id)
             ->increment('clicks_count');
+
+        AdminDashboardService::clearCache();
 
         return true;
     }

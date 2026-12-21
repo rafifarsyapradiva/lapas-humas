@@ -57,6 +57,21 @@ class VideoController extends Controller
         }
 
         $videos = Video::query()
+            ->select([
+                'id',
+                'title',
+                'slug',
+                'category_label',
+                'embed_url',
+                'video_path',
+                'thumbnail_path',
+                'duration',
+                'creator_role',
+                'is_featured',
+                'status',
+                'is_cleared_for_public',
+                'sort_order',
+            ])
             ->when($search !== '', function (Builder $query) use ($search): void {
                 $pattern = '%'.addcslashes($search, '\\%_').'%';
 
@@ -85,12 +100,7 @@ class VideoController extends Controller
             ->paginate($perPage)
             ->withQueryString();
 
-        $categoryLabels = Video::query()
-            ->whereNotNull('category_label')
-            ->where('category_label', '!=', '')
-            ->distinct()
-            ->orderBy('category_label')
-            ->pluck('category_label');
+        $categoryLabels = Video::cachedCategoryLabels();
 
         return view('admin.videos.index', [
             'videos' => $videos,
@@ -186,12 +196,7 @@ class VideoController extends Controller
      */
     private function categorySuggestions(): array
     {
-        $existing = Video::query()
-            ->whereNotNull('category_label')
-            ->where('category_label', '!=', '')
-            ->distinct()
-            ->orderBy('category_label')
-            ->pluck('category_label')
+        $existing = Video::cachedCategoryLabels()
             ->map(static fn (mixed $label): string => trim((string) $label))
             ->filter(static fn (string $label): bool => $label !== '')
             ->all();

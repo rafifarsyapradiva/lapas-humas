@@ -23,3 +23,55 @@
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
 </IfModule>
+
+# ==========================================================================
+# Text Compression (Brotli & Gzip) untuk HTML, CSS, JS, JSON, XML, SVG
+# ==========================================================================
+<IfModule mod_brotli.c>
+    AddOutputFilterByType BROTLI_COMPRESS text/html text/plain text/xml text/css text/javascript application/javascript application/x-javascript application/json application/xml image/svg+xml font/ttf font/otf
+</IfModule>
+
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css text/javascript application/javascript application/x-javascript application/json application/xml image/svg+xml font/ttf font/otf
+</IfModule>
+
+# ==========================================================================
+# Cache-Control & Expires Aset Statis Publik (Vite Hashed Assets + Media WebP)
+# ==========================================================================
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType text/css "access plus 1 year"
+    ExpiresByType application/javascript "access plus 1 year"
+    ExpiresByType text/javascript "access plus 1 year"
+    ExpiresByType image/webp "access plus 30 days"
+    ExpiresByType image/avif "access plus 30 days"
+    ExpiresByType image/png "access plus 30 days"
+    ExpiresByType image/jpeg "access plus 30 days"
+    ExpiresByType image/svg+xml "access plus 30 days"
+    ExpiresByType image/x-icon "access plus 30 days"
+    ExpiresByType font/woff2 "access plus 1 year"
+    ExpiresByType video/mp4 "access plus 7 days"
+    ExpiresByType video/webm "access plus 7 days"
+</IfModule>
+
+<IfModule mod_headers.c>
+    # Aset ter-hash hasil build Vite aman di-cache permanen (immutable)
+    <FilesMatch "\.(css|js|woff2)$">
+        Header set Cache-Control "public, max-age=31536000, immutable"
+    </FilesMatch>
+
+    # Gambar & ikon statis publik
+    <FilesMatch "\.(webp|avif|png|jpe?g|gif|svg|ico)$">
+        Header set Cache-Control "public, max-age=2592000"
+    </FilesMatch>
+
+    # Video lokal
+    <FilesMatch "\.(mp4|webm)$">
+        Header set Cache-Control "public, max-age=604800"
+    </FilesMatch>
+
+    # Pastikan proxy/CDN membedakan respons terkompresi
+    <FilesMatch "\.(html|css|js|json|xml|svg)$">
+        Header append Vary Accept-Encoding
+    </FilesMatch>
+</IfModule>
