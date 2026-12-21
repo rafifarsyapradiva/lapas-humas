@@ -13,7 +13,7 @@
 @endif
 
 @push('scripts')
-    @vite(['resources/js/public-landing.js'])
+    @vite(['resources/js/public-video.js'])
 @endpush
 
 @php
@@ -21,6 +21,8 @@
     $videos = $video['items'];
     $displayCount = $filters['has_active'] ? $videos->total() : $video['total_published'];
     $isAllActive = $activeCategory === null && ! $filters['is_unknown_category'];
+    $lcpVideoThumb = $featuredVideo?->thumbnail_url ?? $videos->getCollection()->first()?->thumbnail_url;
+    $lcpVideoSrcset = public_image_srcset($lcpVideoThumb, [420]);
 
     $buildCategoryUrl = static function (?string $categoryLabel) use ($filters): string {
         $params = [];
@@ -46,6 +48,21 @@
         'terlama' => 'urutan terlama',
     ];
 @endphp
+
+@if (is_string($lcpVideoThumb) && $lcpVideoThumb !== '')
+    @push('head')
+        <link
+            rel="preload"
+            as="image"
+            href="{{ $lcpVideoThumb }}"
+            @if ($lcpVideoSrcset !== null)
+                imagesrcset="{{ $lcpVideoSrcset }}"
+                imagesizes="(min-width: 1024px) 390px, (min-width: 768px) 46vw, 94vw"
+            @endif
+            fetchpriority="high"
+        >
+    @endpush
+@endif
 
 @section('content')
     {{-- =========================================================================
@@ -134,7 +151,7 @@
             class="public-band-warm py-10 sm:py-12 lg:py-14"
         >
             <div class="editorial-wrap">
-                <x-public.featured-video :video="$featuredVideo" heading-level="h2" />
+                <x-public.featured-video :video="$featuredVideo" heading-level="h2" :priority="true" />
             </div>
         </section>
     @endif
@@ -321,6 +338,7 @@
                                 :video="$item"
                                 heading-level="h3"
                                 :client-filter="false"
+                                :priority="$featuredVideo === null && $loop->first"
                             />
                         @endforeach
                     </div>

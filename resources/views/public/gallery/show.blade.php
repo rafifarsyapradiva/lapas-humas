@@ -27,7 +27,24 @@
     $photographer = trim((string) ($album->photographer ?? ''));
     $categoryName = $album->category?->name ?? 'Dokumentasi';
     $categorySlug = $album->category?->slug ?? '';
+    $firstPhotoThumb = $photos[0]['thumb_url'] ?? null;
+    $firstPhotoSrcset = public_image_srcset($firstPhotoThumb, [420]);
 @endphp
+
+@if (is_string($firstPhotoThumb) && $firstPhotoThumb !== '')
+    @push('head')
+        <link
+            rel="preload"
+            as="image"
+            href="{{ $firstPhotoThumb }}"
+            @if ($firstPhotoSrcset !== null)
+                imagesrcset="{{ $firstPhotoSrcset }}"
+                imagesizes="(min-width: 1024px) 390px, (min-width: 640px) 46vw, 94vw"
+            @endif
+            fetchpriority="high"
+        >
+    @endpush
+@endif
 
 @section('content')
     <div
@@ -229,10 +246,19 @@
                 @if ($photosCount > 0)
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5 lg:gap-6">
                         @foreach ($photos as $photo)
+                            @php
+                                $photoSrcset = $loop->first
+                                    ? $firstPhotoSrcset
+                                    : public_image_srcset($photo['thumb_url'] ?? null, [420]);
+                            @endphp
                             <button
                                 type="button"
                                 id="trigger-foto-{{ $photo['id'] }}"
                                 data-photo-id="{{ $photo['id'] }}"
+                                @if ($photo['index'] >= 24)
+                                    x-show="visibleCount > {{ $photo['index'] }}"
+                                    x-cloak
+                                @endif
                                 @click="openAt({{ $photo['index'] }}, $el)"
                                 aria-label="Perbesar foto {{ $photo['number'] }} dari {{ $photosCount }}: {{ $photo['alt'] }}"
                                 class="group relative block w-full aspect-editorial-card editorial-zoom rounded-2xl sm:rounded-[20px] overflow-hidden border border-white/70 bg-warm-stone shadow-[0_12px_28px_-14px_rgba(15,36,62,0.22),0_0_0_1px_rgba(15,36,62,0.08)] hover:shadow-[0_18px_36px_-14px_rgba(15,36,62,0.30),0_0_0_1px_rgba(15,36,62,0.14)] text-left cursor-pointer transition-shadow duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-offset-2 focus-visible:ring-offset-warm-paper"
@@ -240,11 +266,20 @@
                                 @if ($photo['thumb_url'] !== null)
                                     <img
                                         src="{{ $photo['thumb_url'] }}"
+                                        @if ($photoSrcset !== null)
+                                            srcset="{{ $photoSrcset }}"
+                                            sizes="(min-width: 1024px) 390px, (min-width: 640px) 46vw, 94vw"
+                                        @endif
                                         alt="{{ $photo['alt'] }}"
                                         width="720"
                                         height="540"
-                                        loading="lazy"
-                                        decoding="async"
+                                        @if ($loop->first && $photosCount > 1)
+                                            fetchpriority="high"
+                                            decoding="async"
+                                        @else
+                                            loading="lazy"
+                                            decoding="async"
+                                        @endif
                                         class="h-full w-full object-cover"
                                     >
                                 @else
@@ -269,6 +304,18 @@
                             </button>
                         @endforeach
                     </div>
+
+                    @if ($photosCount > 24)
+                        <div x-show="visibleCount < photos.length" class="mt-8 text-center">
+                            <button
+                                type="button"
+                                @click="showMorePhotos()"
+                                class="liquid-glass-pill-idle btn-editorial inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-2.5 rounded-full text-navy-900 text-[14.5px] font-medium cursor-pointer"
+                            >
+                                <span>Tampilkan Foto Lainnya (<span class="tabular-nums" x-text="Math.max(0, photos.length - visibleCount)"></span> tersisa)</span>
+                            </button>
+                        </div>
+                    @endif
                 @else
                     <div class="liquid-glass-empty ios-bevel-ring rounded-3xl">
                         <x-empty-state
@@ -291,7 +338,7 @@
         @if ($relatedAlbums->isNotEmpty())
             <section
                 aria-labelledby="heading-album-terkait"
-                class="public-band-clear py-14 sm:py-16 lg:py-20"
+                class="public-band-clear public-cv-auto py-14 sm:py-16 lg:py-20"
             >
                 <div class="editorial-wrap">
                     <x-section-header

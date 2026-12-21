@@ -118,6 +118,9 @@
             'active' => $isAbout,
         ],
     ];
+    $publicLogoUrl = public_logo_url();
+    $publicLogoSrcset = public_logo_srcset();
+    $publicFaviconUrl = public_favicon_url();
 @endphp
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
@@ -133,7 +136,7 @@
     @endif
     <meta name="robots" content="{{ $metaRobots }}">
     <link rel="canonical" href="{{ $canonicalUrl }}">
-    <link rel="icon" type="image/png" href="{{ asset('images/logo-lapas-perempuan.png') }}">
+    <link rel="icon" type="image/png" href="{{ $publicFaviconUrl }}">
 
     {{-- Open Graph & Social Sharing Meta --}}
     <meta property="og:site_name" content="{{ $siteName }}">
@@ -160,24 +163,37 @@
         <meta name="twitter:image" content="{{ $ogImage }}">
     @endif
 
-    {{-- Typography: Plus Jakarta Sans --}}
+    {{-- Typography: Plus Jakarta Sans (hanya bobot yang dipakai, non-render-blocking + font-display: swap) --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+    <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap">
+    <link id="public-google-fonts" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" media="print">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet"></noscript>
 
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @vite(['resources/css/public.css', 'resources/js/public.js'])
 
     @if (is_string($cspNonce) && $cspNonce !== '')
         <script nonce="{{ $cspNonce }}">
     @else
         <script>
     @endif
-        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            document.documentElement.classList.add('m-enter', 'm-reveal');
-            window.setTimeout(function () {
-                document.documentElement.classList.add('m-enter-done');
-            }, 700);
-        }
+        (function () {
+            var fontLink = document.getElementById('public-google-fonts');
+            if (fontLink) {
+                var activateFonts = function () {
+                    fontLink.media = 'all';
+                };
+                if (fontLink.sheet) {
+                    activateFonts();
+                } else {
+                    fontLink.addEventListener('load', activateFonts, { once: true });
+                    window.addEventListener('load', activateFonts, { once: true });
+                }
+            }
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.documentElement.classList.add('m-reveal');
+            }
+        })();
     </script>
 
     @stack('head')
@@ -286,8 +302,15 @@
                     >
                         <span class="shrink-0 inline-flex items-center justify-center rounded-xl px-1 py-0.5 transition-transform duration-300 group-hover:scale-[1.03]">
                             <img
-                                src="{{ site_logo_url() }}"
+                                src="{{ $publicLogoUrl }}"
+                                @if ($publicLogoSrcset !== null)
+                                    srcset="{{ $publicLogoSrcset }}"
+                                    sizes="80px"
+                                @endif
                                 alt="Logo {{ $siteName }}"
+                                width="75"
+                                height="44"
+                                decoding="async"
                                 class="editorial-nav-logo h-10 sm:h-11 w-auto max-w-[140px] object-contain"
                             >
                         </span>
@@ -411,7 +434,7 @@
     </main>
 
     {{-- Dynamic Editorial Footer (Dark iOS 26/27 Liquid Glass) --}}
-    <footer data-surface="dark" class="relative z-10 overflow-hidden bg-navy-950 text-white border-t border-white/10 py-10 sm:py-12">
+    <footer data-surface="dark" class="public-footer-cv relative z-10 overflow-hidden bg-navy-950 text-white border-t border-white/10 py-10 sm:py-12">
         {{-- Ambient luminous orbs for iOS 26/27 Liquid Glass refraction --}}
         <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
             <div class="liquid-glass-orb liquid-glass-orb--navy -top-24 -left-16 h-72 w-72 opacity-65"></div>
@@ -427,8 +450,16 @@
                     <div class="flex items-center gap-3.5">
                         <span class="shrink-0 inline-flex items-center justify-center rounded-2xl bg-white/92 backdrop-blur-md px-3.5 py-2.5 ring-1 ring-white/70 shadow-[0_8px_22px_-8px_rgba(2,8,18,0.55),inset_0_1px_0_rgba(255,255,255,1)]">
                             <img
-                                src="{{ site_logo_url() }}"
+                                src="{{ $publicLogoUrl }}"
+                                @if ($publicLogoSrcset !== null)
+                                    srcset="{{ $publicLogoSrcset }}"
+                                    sizes="110px"
+                                @endif
                                 alt="Logo {{ $siteName }}"
+                                width="109"
+                                height="64"
+                                loading="lazy"
+                                decoding="async"
                                 class="h-14 sm:h-16 w-auto max-w-[180px] object-contain"
                             >
                         </span>

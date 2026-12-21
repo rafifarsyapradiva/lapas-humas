@@ -6,16 +6,20 @@
     'video',
     'headingLevel' => 'h3',
     'variant' => 'split',
+    'priority' => false,
 ])
 
 @php
     $headingTag = in_array($headingLevel, ['h2', 'h3', 'h4'], true) ? $headingLevel : 'h3';
     $isPortraitCard = $variant === 'portrait-card';
+    $isPriority = filter_var($priority, FILTER_VALIDATE_BOOLEAN);
     $featuredAutoplayUrl = $video->autoplay_embed_src;
     $featuredVideoFileUrl = $video->video_file_url;
     $featuredPlayable = $featuredVideoFileUrl !== null || $featuredAutoplayUrl !== null;
     $featuredProvider = $video->provider ?? '';
     $featuredExternalUrl = $video->external_url;
+    $thumbUrl = $video->thumbnail_url;
+    $thumbSrcset = public_image_srcset($thumbUrl, [420]);
 @endphp
 
 @if ($isPortraitCard)
@@ -67,12 +71,23 @@
                         aria-label="Putar video: {{ $video->title }}"
                         class="group/play relative flex h-full w-full items-center justify-center text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-light focus-visible:ring-inset"
                     >
-                        @if ($video->thumbnail_url !== null)
+                        @if ($thumbUrl !== null)
                             <img
-                                src="{{ $video->thumbnail_url }}"
+                                src="{{ $thumbUrl }}"
+                                @if ($thumbSrcset !== null)
+                                    srcset="{{ $thumbSrcset }}"
+                                    sizes="(min-width: 768px) 380px, 72vw"
+                                @endif
                                 alt="{{ $video->title }}"
-                                loading="lazy"
-                                decoding="async"
+                                width="540"
+                                height="960"
+                                @if ($isPriority)
+                                    fetchpriority="high"
+                                    decoding="async"
+                                @else
+                                    loading="lazy"
+                                    decoding="async"
+                                @endif
                                 class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover/play:scale-[1.02]"
                             >
                         @else
@@ -213,12 +228,23 @@
                             aria-label="Putar video unggulan: {{ $video->title }}"
                             class="group/play relative flex h-full w-full items-center justify-center text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-light focus-visible:ring-inset"
                         >
-                            @if ($video->thumbnail_url !== null)
+                            @if ($thumbUrl !== null)
                                 <img
-                                    src="{{ $video->thumbnail_url }}"
+                                    src="{{ $thumbUrl }}"
+                                    @if ($thumbSrcset !== null)
+                                        srcset="{{ $thumbSrcset }}"
+                                        sizes="(min-width: 1024px) 350px, (min-width: 768px) 300px, 94vw"
+                                    @endif
                                     alt="{{ $video->title }}"
-                                    loading="lazy"
-                                    decoding="async"
+                                    width="540"
+                                    height="960"
+                                    @if ($isPriority)
+                                        fetchpriority="high"
+                                        decoding="async"
+                                    @else
+                                        loading="lazy"
+                                        decoding="async"
+                                    @endif
                                     class="h-full w-full object-cover transition-transform duration-500 ease-out group-hover/play:scale-[1.02]"
                                 >
                             @else

@@ -12,13 +12,12 @@
     @section('og_image_alt', $seo['og_image_alt'])
 @endif
 
-@push('scripts')
-    @vite(['resources/js/public-landing.js'])
-@endpush
-
 @php
     $heroImages = $hero['images'];
     $heroImageCount = count($heroImages);
+    $lcpHeroUrl = $heroImages[0]['url'] ?? null;
+    $lcpHeroSrcset = public_image_srcset($lcpHeroUrl, [640, 960]);
+    $aboutImgSrcset = public_image_srcset($about['image_url'] ?? null, [640, 960]);
 
     $albumTabs = array_merge(['all'], $gallery['categories']->pluck('slug')->all());
     $albumCategoryMap = [];
@@ -36,6 +35,25 @@
 
     $aboutPreviewParagraphs = $about['summary_paragraphs'] ?? $about['paragraphs'];
 @endphp
+
+@if (is_string($lcpHeroUrl) && $lcpHeroUrl !== '')
+    @push('head')
+        <link
+            rel="preload"
+            as="image"
+            href="{{ $lcpHeroUrl }}"
+            @if ($lcpHeroSrcset !== null)
+                imagesrcset="{{ $lcpHeroSrcset }}"
+                imagesizes="(min-width: 1280px) 610px, (min-width: 1024px) 46vw, 94vw"
+            @endif
+            fetchpriority="high"
+        >
+    @endpush
+@endif
+
+@push('scripts')
+    @vite(['resources/js/public-home.js'])
+@endpush
 
 @section('content')
     {{-- =========================================================================
@@ -117,27 +135,50 @@
                             aria-label="Sorotan foto kegiatan Lapas Perempuan Semarang"
                         >
                             @foreach ($heroImages as $heroIndex => $heroImage)
+                                @php
+                                    $slideSrcset = $heroIndex === 0
+                                        ? $lcpHeroSrcset
+                                        : public_image_srcset($heroImage['url'], [640, 960]);
+                                @endphp
                                 <div
                                     class="absolute inset-0 transition-opacity duration-[700ms] ease-in-out"
                                     :class="current === {{ $heroIndex }} ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'"
                                     aria-hidden="{{ $heroIndex === 0 ? 'false' : 'true' }}"
                                     :aria-hidden="(current !== {{ $heroIndex }}).toString()"
                                 >
-                                    <img
-                                        src="{{ $heroImage['url'] }}"
-                                        alt="{{ $heroImage['alt'] }}"
-                                        width="1600"
-                                        height="1100"
-                                        @if ($heroIndex === 0)
+                                    @if ($heroIndex === 0)
+                                        <img
+                                            src="{{ $heroImage['url'] }}"
+                                            @if ($slideSrcset !== null)
+                                                srcset="{{ $slideSrcset }}"
+                                                sizes="(min-width: 1280px) 610px, (min-width: 1024px) 46vw, 94vw"
+                                            @endif
+                                            alt="{{ $heroImage['alt'] }}"
+                                            width="1600"
+                                            height="1100"
                                             fetchpriority="high"
-                                            decoding="sync"
-                                            data-gsap-hero-media
-                                        @else
                                             decoding="async"
-                                        @endif
-                                        class="h-full w-full object-cover transition-transform duration-[2600ms] ease-out motion-reduce:transition-none"
-                                        :class="current === {{ $heroIndex }} ? 'scale-105' : 'scale-100'"
-                                    >
+                                            data-gsap-hero-media
+                                            class="h-full w-full object-cover transition-transform duration-[2600ms] ease-out motion-reduce:transition-none"
+                                            :class="current === 0 ? 'scale-105' : 'scale-100'"
+                                        >
+                                    @else
+                                        <template x-if="mountedSlides[{{ $heroIndex }}]">
+                                            <img
+                                                src="{{ $heroImage['url'] }}"
+                                                @if ($slideSrcset !== null)
+                                                    srcset="{{ $slideSrcset }}"
+                                                    sizes="(min-width: 1280px) 610px, (min-width: 1024px) 46vw, 94vw"
+                                                @endif
+                                                alt="{{ $heroImage['alt'] }}"
+                                                width="1600"
+                                                height="1100"
+                                                decoding="async"
+                                                class="h-full w-full object-cover transition-transform duration-[2600ms] ease-out motion-reduce:transition-none"
+                                                :class="current === {{ $heroIndex }} ? 'scale-105' : 'scale-100'"
+                                            >
+                                        </template>
+                                    @endif
                                 </div>
                             @endforeach
 
@@ -244,7 +285,7 @@
     <section
         id="foto-acara"
         aria-labelledby="heading-foto-acara"
-        class="public-band-mist py-16 sm:py-20 lg:py-24"
+        class="public-band-mist public-cv-auto py-16 sm:py-20 lg:py-24"
     >
         <div class="editorial-wrap">
             <div data-gsap-header data-gsap-managed>
@@ -267,6 +308,8 @@
             @if ($gallery['total_published'] > 0 && $gallery['albums']->isNotEmpty())
                 <div
                     class="mt-8 sm:mt-10"
+                    x-ignore
+                    data-lazy-alpine
                     x-data="editorialAlbumShowcase(@js([
                         'tabs' => $albumTabs,
                         'categories' => $albumCategoryMap,
@@ -706,6 +749,8 @@
 
             @if ($instagram['highlights']->isNotEmpty())
                 <div
+                    x-ignore
+                    data-lazy-alpine
                     x-data="editorialInstagramShowcase(@js([
                         'handle' => $instagram['handle'],
                         'highlights' => $instagram['highlights_json'],
@@ -713,7 +758,7 @@
                     @keydown.window="handleModalKeydown($event)"
                     class="mt-8 sm:mt-10"
                 >
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7">
+                    <div class="public-cv-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7">
                         @foreach ($instagram['highlights'] as $igIndex => $highlight)
                             <div
                                 data-gsap-curtain
@@ -811,7 +856,7 @@
                 @endphp
 
                 {{-- 6A. Etalase 3 Video Portrait 9:16 langsung di atas bidang section (swipe horizontal di mobile, 3 kolom di desktop) --}}
-                <div class="mt-8 sm:mt-10">
+                <div class="public-cv-auto mt-8 sm:mt-10" x-ignore data-lazy-alpine>
                     <div
                         data-gsap-video-showcase
                         class="editorial-pill-scroll flex md:grid md:grid-cols-3 gap-5 sm:gap-6 lg:gap-8 overflow-x-auto md:overflow-visible snap-x snap-mandatory pb-1 md:pb-0"
@@ -847,6 +892,8 @@
                 @if ($remainingVideos->isNotEmpty())
                     <div
                         class="mt-12 sm:mt-14"
+                        x-ignore
+                        data-lazy-alpine
                         x-data="editorialVideoGallery(@js([
                             'categories' => $remainingVideoFilterTabs,
                             'videos' => $remainingVideosJson,
@@ -927,7 +974,7 @@
                             @endif
                         </div>
 
-                        <div class="mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7">
+                        <div class="public-cv-auto mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7">
                             @foreach ($remainingVideos as $item)
                                 <x-public.video-card
                                     :video="$item"
@@ -958,7 +1005,7 @@
     <section
         id="tentang"
         aria-labelledby="heading-tentang"
-        class="public-band-clear py-16 sm:py-20 lg:py-24"
+        class="public-band-clear public-cv-auto py-16 sm:py-20 lg:py-24"
     >
         <div class="editorial-wrap">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
@@ -1013,6 +1060,10 @@
                         <div data-gsap-parallax class="liquid-glass-media-frame ios-bevel-ring aspect-editorial-card rounded-[24px] bg-warm-stone">
                             <img
                                 src="{{ $about['image_url'] }}"
+                                @if ($aboutImgSrcset !== null)
+                                    srcset="{{ $aboutImgSrcset }}"
+                                    sizes="(min-width: 1024px) 480px, 94vw"
+                                @endif
                                 alt="{{ $about['title'] }}"
                                 width="1200"
                                 height="900"

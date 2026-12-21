@@ -110,6 +110,9 @@
                         <img
                             :src="activeItem.thumbnail_url"
                             :alt="activeItem.alt"
+                            width="720"
+                            height="900"
+                            decoding="async"
                             class="h-full w-full object-cover"
                         >
                     </template>

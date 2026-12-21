@@ -362,20 +362,20 @@ class PublicMultiPageArchitectureTest extends TestCase
         $this->seed(SiteSettingSeeder::class);
         $admin = User::factory()->create();
 
-        // Tautan "Lihat Halaman Publik" tersedia di daftar Admin Album, Instagram, Video, dan tab Tentang Settings.
+        // Tautan "Lihat Publik" tersedia di daftar Admin Album, Instagram, Video, dan tab Tentang Settings.
         $this->actingAs($admin)->get(route('admin.albums.index'))
             ->assertOk()
-            ->assertSee('Lihat Halaman Publik')
+            ->assertSee('Lihat Publik')
             ->assertSee('href="'.route('gallery.index').'"', false);
 
         $this->actingAs($admin)->get(route('admin.instagram.index'))
             ->assertOk()
-            ->assertSee('Lihat Halaman Publik')
+            ->assertSee('Lihat Publik')
             ->assertSee('href="'.route('instagram.index').'"', false);
 
         $this->actingAs($admin)->get(route('admin.videos.index'))
             ->assertOk()
-            ->assertSee('Lihat Halaman Publik')
+            ->assertSee('Lihat Publik')
             ->assertSee('href="'.route('video.index').'"', false);
 
         $this->actingAs($admin)->get(route('admin.settings.edit'))

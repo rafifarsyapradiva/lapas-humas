@@ -12,6 +12,25 @@
     @section('og_image_alt', $seo['og_image_alt'])
 @endif
 
+@php
+    $aboutImgSrcset = public_image_srcset($about['image_url'] ?? null, [640, 960]);
+@endphp
+
+@if (is_string($about['image_url'] ?? null) && $about['image_url'] !== '')
+    @push('head')
+        <link
+            rel="preload"
+            as="image"
+            href="{{ $about['image_url'] }}"
+            @if ($aboutImgSrcset !== null)
+                imagesrcset="{{ $aboutImgSrcset }}"
+                imagesizes="(min-width: 1024px) 480px, 94vw"
+            @endif
+            fetchpriority="high"
+        >
+    @endpush
+@endif
+
 @section('content')
     {{-- =========================================================================
          EDITORIAL HEADER HALAMAN TENTANG WEBSITE & CATATAN PUBLIKASI
@@ -118,6 +137,10 @@
                         <div class="liquid-glass-media-frame ios-bevel-ring aspect-editorial-card rounded-[24px] bg-warm-stone">
                             <img
                                 src="{{ $about['image_url'] }}"
+                                @if ($aboutImgSrcset !== null)
+                                    srcset="{{ $aboutImgSrcset }}"
+                                    sizes="(min-width: 1024px) 480px, 94vw"
+                                @endif
                                 alt="{{ $about['title'] }}"
                                 width="1200"
                                 height="900"
@@ -150,7 +173,7 @@
          ========================================================================= --}}
     <section
         aria-labelledby="about-channels-heading"
-        class="public-band-mist py-14 sm:py-16 lg:py-20"
+        class="public-band-mist public-cv-auto py-14 sm:py-16 lg:py-20"
     >
         <div class="editorial-wrap">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">

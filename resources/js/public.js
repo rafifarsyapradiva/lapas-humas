@@ -1,0 +1,551 @@
+import Alpine from 'alpinejs';
+
+/**
+ * Sticky Public Navigation responsive mobile drawer & zero-reflow scroll progress controller.
+ */
+Alpine.data('editorialPublicNav', () => ({
+    mobileMenuOpen: false,
+    scrolled: false,
+    scrollProgress: 0,
+    _scrollTicking: false,
+    _maxScroll: 0,
+
+    init() {
+        this.$watch('mobileMenuOpen', (isOpen) => {
+            document.documentElement.classList.toggle('overflow-hidden', isOpen && window.innerWidth < 1024);
+        });
+
+        window.addEventListener('scroll', () => {
+            if (this._scrollTicking) {
+                return;
+            }
+            this._scrollTicking = true;
+            window.requestAnimationFrame(() => {
+                this.updateScrollState();
+                this._scrollTicking = false;
+            });
+        }, { passive: true });
+
+        window.addEventListener('resize', () => {
+            this._maxScroll = 0;
+        }, { passive: true });
+    },
+
+    updateScrollState() {
+        const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+        this.scrolled = this.scrolled ? scrollTop > 8 : scrollTop > 28;
+
+        if (scrollTop <= 0) {
+            this.scrollProgress = 0;
+            return;
+        }
+
+        if (this._maxScroll <= 0) {
+            this._maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        }
+
+        if (this._maxScroll <= 0) {
+            this.scrollProgress = 0;
+            return;
+        }
+
+        const ratio = scrollTop / this._maxScroll;
+        this.scrollProgress = Math.max(0, Math.min(1, ratio));
+    },
+
+    toggle() {
+        if (this.mobileMenuOpen) {
+            this.close(false);
+        } else {
+            this.open();
+        }
+    },
+
+    open() {
+        this.mobileMenuOpen = true;
+    },
+
+    close(restoreFocus = false) {
+        if (!this.mobileMenuOpen) {
+            return;
+        }
+
+        this.mobileMenuOpen = false;
+
+        if (restoreFocus) {
+            this.$nextTick(() => {
+                this.$refs.menuToggle?.focus();
+            });
+        }
+    },
+
+    handleResize() {
+        if (window.innerWidth >= 1024 && this.mobileMenuOpen) {
+            this.close(false);
+        }
+    },
+}));
+
+/**
+ * Accessible flash & runtime toast notification stack.
+ */
+Alpine.data('editorialToastStack', (initialToasts = [], defaultDuration = 5000) => ({
+    toasts: [],
+    nextId: 1,
+    timers: {},
+
+    init() {
+        if (Array.isArray(initialToasts)) {
+            initialToasts.forEach((item) => {
+                if (item && typeof item.message === 'string' && item.message.trim() !== '') {
+                    this.add(item);
+                }
+            });
+        }
+    },
+
+    add(detail) {
+        if (!detail) {
+            return;
+        }
+
+        const payload = typeof detail === 'string' ? { message: detail } : detail;
+        const message = typeof payload.message === 'string' ? payload.message.trim() : '';
+
+        if (message === '') {
+            return;
+        }
+
+        const allowedTypes = ['success', 'error', 'warning', 'info'];
+        const type = allowedTypes.includes(payload.type) ? payload.type : 'info';
+        const duration = typeof payload.duration === 'number' ? payload.duration : defaultDuration;
+
+        const toast = {
+            id: this.nextId++,
+            type,
+            title: typeof payload.title === 'string' ? payload.title.trim() : '',
+            message,
+            duration,
+            visible: true,
+        };
+
+        this.toasts.push(toast);
+
+        if (this.toasts.length > 5) {
+            const oldest = this.toasts.shift();
+            if (oldest) {
+                this.clearTimer(oldest.id);
+            }
+        }
+
+        this.scheduleDismiss(toast.id, duration);
+    },
+
+    scheduleDismiss(id, duration) {
+        this.clearTimer(id);
+
+        if (duration <= 0) {
+            return;
+        }
+
+        this.timers[id] = window.setTimeout(() => {
+            this.dismiss(id);
+        }, duration);
+    },
+
+    clearTimer(id) {
+        if (this.timers[id]) {
+            window.clearTimeout(this.timers[id]);
+            delete this.timers[id];
+        }
+    },
+
+    pause(id) {
+        this.clearTimer(id);
+    },
+
+    resume(id) {
+        const toast = this.toasts.find((item) => item.id === id);
+        if (toast && toast.duration > 0) {
+            this.scheduleDismiss(id, Math.min(toast.duration, 2500));
+        }
+    },
+
+    dismiss(id) {
+        this.clearTimer(id);
+        const index = this.toasts.findIndex((item) => item.id === id);
+        if (index !== -1) {
+            this.toasts.splice(index, 1);
+        }
+    },
+}));
+
+/**
+ * One-time animated count-up for statistics ribbon numbers.
+ */
+Alpine.data('editorialStatCounter', (formattedValue = '') => ({
+    display: String(formattedValue ?? ''),
+    started: false,
+
+    init() {
+        const raw = String(formattedValue ?? '').trim();
+        if (raw === '' || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            return;
+        }
+
+        const match = raw.match(/^([^\d]*)([\d.,]+)(.*)$/);
+        if (!match) {
+            return;
+        }
+
+        const prefix = match[1] || '';
+        const numberPart = match[2];
+        const suffix = match[3] || '';
+        const usesDotThousands = numberPart.includes('.') && !numberPart.includes(',');
+        const usesCommaThousands = numberPart.includes(',') && !numberPart.includes('.');
+        const numericString = numberPart.replace(/[.,]/g, '');
+        const target = parseInt(numericString, 10);
+
+        if (!Number.isFinite(target) || target <= 0) {
+            return;
+        }
+
+        const formatValue = (val) => {
+            const rounded = Math.round(val);
+            let formatted = String(rounded);
+            if (usesDotThousands) {
+                formatted = formatted.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+            } else if (usesCommaThousands) {
+                formatted = formatted.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+            }
+            return `${prefix}${formatted}${suffix}`;
+        };
+
+        const runCount = () => {
+            if (this.started) {
+                return;
+            }
+            this.started = true;
+
+            const duration = 950;
+            const startTime = performance.now();
+
+            const step = (now) => {
+                const elapsed = now - startTime;
+                const progress = Math.min(1, elapsed / duration);
+                const eased = 1 - Math.pow(1 - progress, 3);
+                this.display = progress < 1 ? formatValue(target * eased) : raw;
+
+                if (progress < 1) {
+                    window.requestAnimationFrame(step);
+                }
+            };
+
+            window.requestAnimationFrame(step);
+        };
+
+        if (!('IntersectionObserver' in window)) {
+            return;
+        }
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        runCount();
+                        observer.disconnect();
+                    }
+                });
+            },
+            { threshold: 0.3 }
+        );
+
+        observer.observe(this.$el);
+    },
+}));
+
+/**
+ * Pure GPU-composited Scroll Reveal via IntersectionObserver (replaces heavy GSAP ScrollTrigger).
+ */
+function initScrollReveals() {
+    const items = Array.from(document.querySelectorAll(
+        '[data-reveal-item], [data-reveal-line], [data-gsap-header], [data-gsap-curtain], [data-gsap-sheen]'
+    ));
+    if (items.length === 0) {
+        return;
+    }
+
+    const revealElement = (el) => {
+        if (el.hasAttribute('data-gsap-sheen')) {
+            el.classList.add('is-swept');
+        } else {
+            el.classList.add('is-revealed');
+        }
+    };
+
+    if (
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        || !('IntersectionObserver' in window)
+    ) {
+        items.forEach(revealElement);
+        return;
+    }
+
+    const observer = new IntersectionObserver(
+        (entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    revealElement(entry.target);
+                    observer.unobserve(entry.target);
+                }
+            });
+        },
+        {
+            rootMargin: '0px 0px -24px 0px',
+            threshold: 0.04,
+        }
+    );
+
+    // Zero synchronous getBoundingClientRect() calls: IntersectionObserver delivers
+    // initial in-viewport intersections asynchronously without forcing layout reflow.
+    items.forEach((el) => observer.observe(el));
+}
+
+/**
+ * Deferred Desktop-only Convex Bevel Lens Map for Chromium `backdrop-filter: url(...)`.
+ * Runs in idle time (zero TBT impact) and skips touch/mobile devices for 60fps scroll.
+ */
+function buildLiquidBevelDataUrl({ size = 64, circular = false, bevelX = 0.14, bevelY = 0.28 } = {}) {
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+        return null;
+    }
+
+    const imageData = ctx.createImageData(size, size);
+    const data = imageData.data;
+
+    for (let y = 0; y < size; y++) {
+        const ny = (y / (size - 1)) * 2 - 1;
+        for (let x = 0; x < size; x++) {
+            const nx = (x / (size - 1)) * 2 - 1;
+            let vx = 0;
+            let vy = 0;
+
+            if (circular) {
+                const r = Math.hypot(nx, ny);
+                if (r > 0.0001 && r <= 1) {
+                    const curve = Math.pow(r, 2.35);
+                    vx = -(nx / r) * curve;
+                    vy = -(ny / r) * curve;
+                }
+            } else {
+                const distX = 1 - Math.abs(nx);
+                const distY = 1 - Math.abs(ny);
+
+                if (distX < bevelX) {
+                    const t = 1 - distX / bevelX;
+                    vx = -Math.sign(nx) * Math.pow(t, 2.1);
+                }
+                if (distY < bevelY) {
+                    const t = 1 - distY / bevelY;
+                    vy = -Math.sign(ny) * Math.pow(t, 2.1);
+                }
+            }
+
+            const idx = (y * size + x) * 4;
+            data[idx] = Math.max(0, Math.min(255, Math.round(128 + vx * 124)));
+            data[idx + 1] = Math.max(0, Math.min(255, Math.round(128 + vy * 124)));
+            data[idx + 2] = 128;
+            data[idx + 3] = 255;
+        }
+    }
+
+    ctx.putImageData(imageData, 0, 0);
+    return canvas.toDataURL('image/png');
+}
+
+function scheduleIosLiquidGlassLens() {
+    if (
+        window.__editorialIosLensInitialized
+        || !window.matchMedia('(hover: hover) and (pointer: fine)').matches
+        || window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+        return;
+    }
+
+    window.__editorialIosLensInitialized = true;
+
+    const run = () => {
+        const barMapEl = document.getElementById('ios-lens-map-bar');
+        const dropletMapEl = document.getElementById('ios-lens-map-droplet');
+        if (!barMapEl || !dropletMapEl) {
+            return;
+        }
+
+        const ua = navigator.userAgent || '';
+        const isChromium = Boolean(window.chrome) && !/Firefox|FxiOS/i.test(ua);
+        const supportsUrlBackdrop = isChromium
+            && typeof CSS !== 'undefined'
+            && typeof CSS.supports === 'function'
+            && CSS.supports('backdrop-filter', 'url(#ios-liquid-lens)');
+
+        if (!supportsUrlBackdrop) {
+            return;
+        }
+
+        try {
+            const barUrl = buildLiquidBevelDataUrl({ size: 64, circular: false, bevelX: 0.14, bevelY: 0.28 });
+            const dropletUrl = buildLiquidBevelDataUrl({ size: 64, circular: true });
+
+            if (barUrl) {
+                barMapEl.setAttribute('href', barUrl);
+            }
+            if (dropletUrl) {
+                dropletMapEl.setAttribute('href', dropletUrl);
+            }
+
+            document.documentElement.classList.add('supports-svg-backdrop');
+        } catch {
+            // Fallback gracefully to pure CSS glass
+        }
+    };
+
+    if (typeof window.requestIdleCallback === 'function') {
+        window.requestIdleCallback(run, { timeout: 1800 });
+    } else {
+        window.setTimeout(run, 900);
+    }
+}
+
+/**
+ * Lightweight fine-pointer specular highlight tracker for `.editorial-card` & `.liquid-glass-panel`.
+ */
+function initCardSpecularTracking() {
+    if (
+        window.__editorialCardSpecularBound
+        || !window.matchMedia('(hover: hover) and (pointer: fine)').matches
+        || window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+        return;
+    }
+
+    window.__editorialCardSpecularBound = true;
+
+    let rafId = null;
+    let pendingTarget = null;
+    let pendingX = 0;
+    let pendingY = 0;
+
+    document.addEventListener('pointermove', (event) => {
+        const target = event.target instanceof Element
+            ? event.target.closest('.editorial-card, .liquid-glass-panel')
+            : null;
+        if (!(target instanceof HTMLElement)) {
+            return;
+        }
+
+        const rect = target.getBoundingClientRect();
+        pendingTarget = target;
+        pendingX = event.clientX - rect.left;
+        pendingY = event.clientY - rect.top;
+
+        if (rafId !== null) {
+            return;
+        }
+
+        rafId = window.requestAnimationFrame(() => {
+            if (pendingTarget && pendingTarget.isConnected) {
+                pendingTarget.style.setProperty('--mx', `${pendingX.toFixed(1)}px`);
+                pendingTarget.style.setProperty('--my', `${pendingY.toFixed(1)}px`);
+            }
+            rafId = null;
+        });
+    }, { passive: true });
+}
+
+window.Alpine = Alpine;
+
+/**
+ * Progressive below-the-fold Alpine hydration: keeps initial TBT near zero by hydrating
+ * offscreen interactive sections only as they approach the viewport (or on interaction).
+ */
+function initLazyAlpineTrees() {
+    const targets = Array.from(document.querySelectorAll('[data-lazy-alpine]'));
+    if (targets.length === 0) {
+        return;
+    }
+
+    const hydrate = (el) => {
+        if (!el || !el.hasAttribute('data-lazy-alpine')) {
+            return;
+        }
+        el.removeAttribute('data-lazy-alpine');
+        el.removeAttribute('x-ignore');
+        if (window.Alpine && typeof window.Alpine.initTree === 'function') {
+            window.Alpine.initTree(el);
+        }
+    };
+
+    if (!('IntersectionObserver' in window)) {
+        targets.forEach(hydrate);
+        return;
+    }
+
+    const observer = new IntersectionObserver(
+        (entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    const el = entry.target;
+                    observer.unobserve(el);
+                    window.requestAnimationFrame(() => hydrate(el));
+                }
+            });
+        },
+        { rootMargin: '420px 0px', threshold: 0.01 }
+    );
+
+    targets.forEach((el) => {
+        observer.observe(el);
+        const onInteract = () => {
+            observer.unobserve(el);
+            hydrate(el);
+        };
+        el.addEventListener('pointerdown', onInteract, { once: true, capture: true, passive: true });
+        el.addEventListener('focusin', onInteract, { once: true, capture: true, passive: true });
+    });
+}
+
+function bootPublicFrontend() {
+    if (!window.__editorialAlpineStarted) {
+        window.__editorialAlpineStarted = true;
+        Alpine.start();
+    }
+
+    initLazyAlpineTrees();
+
+    window.requestAnimationFrame(() => {
+        initScrollReveals();
+    });
+
+    if (typeof window.requestIdleCallback === 'function') {
+        window.requestIdleCallback(() => {
+            initCardSpecularTracking();
+            scheduleIosLiquidGlassLens();
+        }, { timeout: 1500 });
+    } else {
+        window.setTimeout(() => {
+            initCardSpecularTracking();
+            scheduleIosLiquidGlassLens();
+        }, 600);
+    }
+}
+
+if (document.readyState === 'complete') {
+    bootPublicFrontend();
+} else {
+    document.addEventListener('DOMContentLoaded', bootPublicFrontend, { once: true });
+    window.addEventListener('load', bootPublicFrontend, { once: true });
+}

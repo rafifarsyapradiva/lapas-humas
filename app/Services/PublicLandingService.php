@@ -57,15 +57,19 @@ class PublicLandingService
     ) {}
 
     /**
-     * Hapus cache statistik otomatis halaman publik setiap kali konten dipublikasikan/diubah/dihapus.
+     * Hapus cache statistik otomatis & data publik terkait setiap kali konten dipublikasikan/diubah/dihapus.
      */
     public static function clearStatsCache(): void
     {
         Cache::forget(self::STATS_CACHE_KEY);
+        PublicCacheService::bump(
+            PublicCacheService::DOMAIN_LANDING,
+            PublicCacheService::DOMAIN_GALLERY
+        );
     }
 
     /**
-     * Siapkan seluruh data 8 section Landing Page Publik (GET /) secara efisien (0 N+1 query).
+     * Siapkan seluruh data 8 section Landing Page Publik (GET /) secara efisien (0 N+1 query & ter-cache).
      *
      * @return array<string, mixed>
      */
@@ -74,34 +78,67 @@ class PublicLandingService
         $settings = $this->resolvePublicSettings($this->siteSettingService, self::REQUIRED_TEXT_KEYS);
         $stats = $this->getPublishedStats($settings);
 
-        $categories = Category::query()
-            ->ordered()
-            ->withCount('publishedAlbums')
-            ->get(['id', 'name', 'slug', 'sort_order']);
+        /**
+         * @var array{
+         *     categories: Collection<int, Category>,
+         *     albums: Collection<int, Album>,
+         *     instagramHighlights: Collection<int, InstagramHighlight>,
+         *     publishedVideos: Collection<int, Video>
+         * } $snapshot
+         */
+        $snapshot = PublicCacheService::remember(
+            PublicCacheService::DOMAIN_LANDING,
+            'home_snapshot',
+            static function (): array {
+                $categories = Category::query()
+                    ->ordered()
+                    ->withCount('publishedAlbums')
+                    ->get(['id', 'name', 'slug', 'sort_order']);
 
-        $albums = Album::query()
-            ->published()
-            ->with('category:id,name,slug')
-            ->withCount('photos')
-            ->ordered()
-            ->limit(self::INITIAL_ALBUMS_LIMIT)
-            ->get();
+                $albums = Album::query()
+                    ->published()
+                    ->select(['id', 'category_id', 'title', 'slug', 'event_date', 'cover_photo_path'])
+                    ->with('category:id,name,slug')
+                    ->withCount('photos')
+                    ->ordered()
+                    ->limit(self::INITIAL_ALBUMS_LIMIT)
+                    ->get();
+
+                $instagramHighlights = InstagramHighlight::query()
+                    ->published()
+                    ->select(['id', 'post_url', 'post_type', 'caption', 'thumbnail_path', 'posted_at', 'sort_order'])
+                    ->ordered()
+                    ->limit(self::INSTAGRAM_LIMIT)
+                    ->get();
+
+                $publishedVideos = Video::query()
+                    ->published()
+                    ->select([
+                        'id', 'title', 'slug', 'category_label', 'embed_url', 'video_path',
+                        'thumbnail_path', 'duration', 'creator_role', 'synopsis',
+                        'is_featured', 'sort_order', 'created_at',
+                    ])
+                    ->ordered()
+                    ->limit(self::VIDEOS_LIMIT)
+                    ->get();
+
+                return [
+                    'categories' => $categories,
+                    'albums' => $albums,
+                    'instagramHighlights' => $instagramHighlights,
+                    'publishedVideos' => $publishedVideos,
+                ];
+            }
+        );
+
+        $categories = $snapshot['categories'];
+        $albums = $snapshot['albums'];
+        $instagramHighlights = $snapshot['instagramHighlights'];
+        $publishedVideos = $snapshot['publishedVideos'];
 
         // Setiap album terpublikasi memiliki FK category_id wajib, sehingga penjumlahan
         // published_albums_count memberi total akurat tanpa tambahan query COUNT terpisah.
         $totalPublishedAlbums = (int) $categories->sum('published_albums_count');
-
-        $instagramHighlights = InstagramHighlight::query()
-            ->published()
-            ->ordered()
-            ->limit(self::INSTAGRAM_LIMIT)
-            ->get();
-
-        $publishedVideos = Video::query()
-            ->published()
-            ->ordered()
-            ->limit(self::VIDEOS_LIMIT)
-            ->get();
 
         /** @var Video|null $featuredVideo */
         $featuredVideo = $publishedVideos->firstWhere('is_featured', true)
@@ -239,53 +276,91 @@ class PublicLandingService
         $normalizedSlug = is_string($categorySlug) ? strtolower(trim($categorySlug)) : '';
         $boundedLimit = max(1, min(12, $limit));
         $requestedPage = max(1, $page);
-        $baseQuery = Album::query()->published();
+        $cacheSlug = $normalizedSlug !== '' ? $normalizedSlug : 'all';
 
-        $activeCategory = 'all';
-        $categoryName = null;
-        $archiveUrl = $this->resolveGalleryArchiveUrl();
+        /**
+         * @var array{
+         *     active_category: string,
+         *     category_name: ?string,
+         *     category_slug_for_url: ?string,
+         *     total_in_category: int,
+         *     pagination: array{
+         *         current_page: int,
+         *         last_page: int,
+         *         per_page: int,
+         *         total: int,
+         *         from: int,
+         *         to: int,
+         *         has_pages: bool,
+         *         has_prev: bool,
+         *         has_more: bool
+         *     },
+         *     albums: Collection<int, Album>
+         * } $cached
+         */
+        $cached = PublicCacheService::remember(
+            PublicCacheService::DOMAIN_GALLERY,
+            'home_albums.'.md5($cacheSlug.'|'.$boundedLimit.'|'.$requestedPage),
+            function () use ($normalizedSlug, $boundedLimit, $requestedPage): array {
+                $baseQuery = Album::query()->published();
 
-        if ($normalizedSlug !== '' && $normalizedSlug !== 'all') {
-            $category = Category::query()
-                ->where('slug', $normalizedSlug)
-                ->first(['id', 'name', 'slug']);
+                $activeCategory = 'all';
+                $categoryName = null;
+                $categorySlugForUrl = null;
 
-            if ($category === null) {
+                if ($normalizedSlug !== '' && $normalizedSlug !== 'all') {
+                    $category = Category::query()
+                        ->where('slug', $normalizedSlug)
+                        ->first(['id', 'name', 'slug']);
+
+                    if ($category === null) {
+                        return [
+                            'active_category' => $normalizedSlug,
+                            'category_name' => null,
+                            'category_slug_for_url' => null,
+                            'total_in_category' => 0,
+                            'pagination' => $this->buildPaginationMeta(1, $boundedLimit, 0),
+                            'albums' => collect(),
+                        ];
+                    }
+
+                    $activeCategory = $category->slug;
+                    $categoryName = $category->name;
+                    $categorySlugForUrl = $category->slug;
+                    $baseQuery->where('category_id', $category->id);
+                }
+
+                $totalInCategory = (clone $baseQuery)->count();
+                $pagination = $this->buildPaginationMeta($requestedPage, $boundedLimit, $totalInCategory);
+
+                $albums = $totalInCategory > 0
+                    ? $baseQuery
+                        ->select(['id', 'category_id', 'title', 'slug', 'event_date', 'cover_photo_path'])
+                        ->with('category:id,name,slug')
+                        ->withCount('photos')
+                        ->ordered()
+                        ->forPage($pagination['current_page'], $boundedLimit)
+                        ->get()
+                    : collect();
+
                 return [
-                    'active_category' => $normalizedSlug,
-                    'category_name' => null,
-                    'total_in_category' => 0,
-                    'archive_url' => $archiveUrl,
-                    'pagination' => $this->buildPaginationMeta(1, $boundedLimit, 0),
-                    'albums' => [],
+                    'active_category' => $activeCategory,
+                    'category_name' => $categoryName,
+                    'category_slug_for_url' => $categorySlugForUrl,
+                    'total_in_category' => $totalInCategory,
+                    'pagination' => $pagination,
+                    'albums' => $albums,
                 ];
             }
-
-            $activeCategory = $category->slug;
-            $categoryName = $category->name;
-            $archiveUrl = $this->resolveGalleryArchiveUrl($category->slug);
-            $baseQuery->where('category_id', $category->id);
-        }
-
-        $totalInCategory = (clone $baseQuery)->count();
-        $pagination = $this->buildPaginationMeta($requestedPage, $boundedLimit, $totalInCategory);
-
-        $albums = $totalInCategory > 0
-            ? $baseQuery
-                ->with('category:id,name,slug')
-                ->withCount('photos')
-                ->ordered()
-                ->forPage($pagination['current_page'], $boundedLimit)
-                ->get()
-            : collect();
+        );
 
         return [
-            'active_category' => $activeCategory,
-            'category_name' => $categoryName,
-            'total_in_category' => $totalInCategory,
-            'archive_url' => $archiveUrl,
-            'pagination' => $pagination,
-            'albums' => $albums
+            'active_category' => $cached['active_category'],
+            'category_name' => $cached['category_name'],
+            'total_in_category' => $cached['total_in_category'],
+            'archive_url' => $this->resolveGalleryArchiveUrl($cached['category_slug_for_url']),
+            'pagination' => $cached['pagination'],
+            'albums' => $cached['albums']
                 ->map(fn (Album $album): array => $this->serializeAlbumCard($album))
                 ->values()
                 ->all(),

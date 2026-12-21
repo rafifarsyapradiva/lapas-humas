@@ -59,13 +59,18 @@ class PublicInstagramService
             : 'kurasi';
         $sort = in_array($rawSort, ['kurasi', 'terbaru', 'terlama'], true) ? $rawSort : 'kurasi';
 
-        // 1 query agregasi tunggal untuk menghitung total per jenis unggahan yang published & cleared.
-        $rawTypeCounts = InstagramHighlight::query()
-            ->published()
-            ->toBase()
-            ->selectRaw('post_type, COUNT(*) as aggregate')
-            ->groupBy('post_type')
-            ->pluck('aggregate', 'post_type');
+        // 1 query agregasi tunggal ter-cache untuk menghitung total per jenis unggahan yang published & cleared.
+        $rawTypeCounts = PublicCacheService::remember(
+            PublicCacheService::DOMAIN_INSTAGRAM,
+            'type_counts',
+            static fn (): array => InstagramHighlight::query()
+                ->published()
+                ->toBase()
+                ->selectRaw('post_type, COUNT(*) as aggregate')
+                ->groupBy('post_type')
+                ->pluck('aggregate', 'post_type')
+                ->all()
+        );
 
         $typeFilters = [];
         $totalPublished = 0;
@@ -80,7 +85,9 @@ class PublicInstagramService
             ];
         }
 
-        $query = InstagramHighlight::query()->published();
+        $query = InstagramHighlight::query()
+            ->published()
+            ->select(['id', 'post_url', 'post_type', 'caption', 'thumbnail_path', 'posted_at', 'sort_order']);
 
         if ($isUnknownType) {
             // Parameter tipe yang tidak valid pada URL menghasilkan koleksi kosong secara eksplisit.

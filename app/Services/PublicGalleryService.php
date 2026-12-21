@@ -64,10 +64,14 @@ class PublicGalleryService
             : 'terbaru';
         $sort = in_array($rawSort, ['terbaru', 'terlama'], true) ? $rawSort : 'terbaru';
 
-        $categories = Category::query()
-            ->ordered()
-            ->withCount('publishedAlbums')
-            ->get(['id', 'name', 'slug', 'description', 'sort_order']);
+        $categories = PublicCacheService::remember(
+            PublicCacheService::DOMAIN_GALLERY,
+            'archive_categories',
+            static fn () => Category::query()
+                ->ordered()
+                ->withCount('publishedAlbums')
+                ->get(['id', 'name', 'slug', 'description', 'sort_order'])
+        );
 
         $totalPublishedAlbums = (int) $categories->sum('published_albums_count');
 
@@ -80,6 +84,7 @@ class PublicGalleryService
 
         $albumsQuery = Album::query()
             ->published()
+            ->select(['id', 'category_id', 'title', 'slug', 'event_date', 'cover_photo_path'])
             ->with('category:id,name,slug')
             ->withCount('photos');
 
@@ -160,16 +165,50 @@ class PublicGalleryService
     {
         $settings = $this->resolvePublicSettings($this->siteSettingService, self::REQUIRED_TEXT_KEYS);
 
-        $album = Album::query()
-            ->published()
-            ->where('slug', $slug)
-            ->with([
-                'category:id,name,slug',
-                'photos' => static function ($query): void {
-                    $query->ordered();
-                },
-            ])
-            ->firstOrFail();
+        /** @var array{album: Album, relatedAlbums: \Illuminate\Support\Collection<int, Album>} $cachedDetail */
+        $cachedDetail = PublicCacheService::remember(
+            PublicCacheService::DOMAIN_GALLERY,
+            'album_detail.'.md5($slug),
+            static function () use ($slug): array {
+                $album = Album::query()
+                    ->published()
+                    ->select([
+                        'id', 'category_id', 'title', 'slug', 'event_date',
+                        'description', 'photographer', 'cover_photo_path',
+                        'status', 'is_cleared_for_public',
+                    ])
+                    ->where('slug', $slug)
+                    ->with([
+                        'category:id,name,slug',
+                        'photos' => static function ($query): void {
+                            $query
+                                ->select(['id', 'album_id', 'thumb_path', 'large_path', 'caption', 'alt_text', 'sort_order'])
+                                ->ordered();
+                        },
+                    ])
+                    ->firstOrFail();
+
+                // Prioritaskan album terpublikasi dari kategori sama terlebih dahulu, lalu isi sisa kuota dengan terbaru.
+                $relatedAlbums = Album::query()
+                    ->published()
+                    ->select(['id', 'category_id', 'title', 'slug', 'event_date', 'cover_photo_path'])
+                    ->where('id', '!=', $album->id)
+                    ->with('category:id,name,slug')
+                    ->withCount('photos')
+                    ->orderByRaw('CASE WHEN category_id = ? THEN 0 ELSE 1 END', [$album->category_id])
+                    ->ordered()
+                    ->limit(self::RELATED_ALBUMS_LIMIT)
+                    ->get();
+
+                return [
+                    'album' => $album,
+                    'relatedAlbums' => $relatedAlbums,
+                ];
+            }
+        );
+
+        $album = $cachedDetail['album'];
+        $relatedAlbums = $cachedDetail['relatedAlbums'];
 
         $photos = [];
         foreach ($album->photos->values() as $index => $photo) {
@@ -191,17 +230,6 @@ class PublicGalleryService
                 'hash' => 'foto-'.$photo->id,
             ];
         }
-
-        // Prioritaskan album terpublikasi dari kategori sama terlebih dahulu, lalu isi sisa kuota dengan terbaru.
-        $relatedAlbums = Album::query()
-            ->published()
-            ->where('id', '!=', $album->id)
-            ->with('category:id,name,slug')
-            ->withCount('photos')
-            ->orderByRaw('CASE WHEN category_id = ? THEN 0 ELSE 1 END', [$album->category_id])
-            ->ordered()
-            ->limit(self::RELATED_ALBUMS_LIMIT)
-            ->get();
 
         $descriptionText = trim((string) ($album->description ?? ''));
         $descriptionParagraphs = $this->splitParagraphs($descriptionText);

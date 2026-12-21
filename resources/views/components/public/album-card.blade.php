@@ -5,12 +5,15 @@
 @props([
     'album',
     'headingLevel' => 'h2',
+    'priority' => false,
 ])
 
 @php
     $headingTag = in_array($headingLevel, ['h2', 'h3', 'h4'], true) ? $headingLevel : 'h2';
+    $isPriority = filter_var($priority, FILTER_VALIDATE_BOOLEAN);
     $albumHref = route('gallery.show', ['slug' => $album->slug]);
     $coverUrl = $album->cover_url;
+    $coverSrcset = public_image_srcset($coverUrl, [420]);
     $categoryName = $album->category?->name ?? 'Dokumentasi';
     $photosCount = (int) ($album->photos_count ?? 0);
 @endphp
@@ -20,11 +23,20 @@
         @if ($coverUrl !== null)
             <img
                 src="{{ $coverUrl }}"
+                @if ($coverSrcset !== null)
+                    srcset="{{ $coverSrcset }}"
+                    sizes="(min-width: 1024px) 390px, (min-width: 768px) 46vw, 94vw"
+                @endif
                 alt="{{ $album->title }}"
                 width="720"
                 height="540"
-                loading="lazy"
-                decoding="async"
+                @if ($isPriority)
+                    fetchpriority="high"
+                    decoding="async"
+                @else
+                    loading="lazy"
+                    decoding="async"
+                @endif
                 class="h-full w-full object-cover"
             >
         @else

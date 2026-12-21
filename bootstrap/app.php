@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\CompressPublicResponse;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -15,6 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->web(append: [
             SecurityHeaders::class,
+            CompressPublicResponse::class,
         ]);
         $middleware->redirectGuestsTo(fn (Request $request): string => route('admin.login'));
         $middleware->redirectUsersTo(fn (Request $request): string => route('admin.dashboard'));

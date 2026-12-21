@@ -5,12 +5,14 @@
 @props([
     'highlight',
     'handle' => '@lapasperempuansemarang',
+    'priority' => false,
 ])
 
 @php
     use Illuminate\Support\Facades\Route;
     use Illuminate\Support\Str;
 
+    $isPriority = filter_var($priority, FILTER_VALIDATE_BOOLEAN);
     $highlightHref = Route::has('go.instagram.highlight')
         ? route('go.instagram.highlight', ['highlight' => $highlight->id])
         : $highlight->post_url;
@@ -18,6 +20,8 @@
     $igAltText = $trimmedCaption !== ''
         ? Str::limit($trimmedCaption, 110)
         : sprintf('Unggahan %s %s', $highlight->post_type_label, $handle);
+    $thumbUrl = $highlight->thumbnail_url;
+    $thumbSrcset = public_image_srcset($thumbUrl, [420]);
 @endphp
 
 <article {{ $attributes->merge(['class' => 'editorial-card liquid-glass-card group flex flex-col rounded-[22px] overflow-hidden']) }}>
@@ -27,14 +31,23 @@
         aria-label="Pratinjau unggahan {{ $highlight->post_type_label }} {{ $handle }}{{ $trimmedCaption !== '' ? ': ' . Str::limit($trimmedCaption, 70) : '' }}"
         class="aspect-instagram editorial-zoom bg-warm-stone relative block w-full text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-inset"
     >
-        @if ($highlight->thumbnail_url !== null)
+        @if ($thumbUrl !== null)
             <img
-                src="{{ $highlight->thumbnail_url }}"
+                src="{{ $thumbUrl }}"
+                @if ($thumbSrcset !== null)
+                    srcset="{{ $thumbSrcset }}"
+                    sizes="(min-width: 1024px) 390px, (min-width: 640px) 46vw, 94vw"
+                @endif
                 alt="{{ $igAltText }}"
                 width="720"
                 height="900"
-                loading="lazy"
-                decoding="async"
+                @if ($isPriority)
+                    fetchpriority="high"
+                    decoding="async"
+                @else
+                    loading="lazy"
+                    decoding="async"
+                @endif
                 class="h-full w-full object-cover"
             >
         @else

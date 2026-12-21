@@ -33,7 +33,24 @@
 
     $isAllActive = $activeCategory === null && ! $filters['is_unknown_category'];
     $totalFound = $albums->total();
+    $firstAlbumCover = $albums->getCollection()->first()?->cover_url;
+    $firstAlbumSrcset = public_image_srcset($firstAlbumCover, [420]);
 @endphp
+
+@if (is_string($firstAlbumCover) && $firstAlbumCover !== '')
+    @push('head')
+        <link
+            rel="preload"
+            as="image"
+            href="{{ $firstAlbumCover }}"
+            @if ($firstAlbumSrcset !== null)
+                imagesrcset="{{ $firstAlbumSrcset }}"
+                imagesizes="(min-width: 1024px) 390px, (min-width: 768px) 46vw, 94vw"
+            @endif
+            fetchpriority="high"
+        >
+    @endpush
+@endif
 
 @section('content')
     {{-- =========================================================================
@@ -270,7 +287,7 @@
             @if ($albums->isNotEmpty())
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7">
                     @foreach ($albums as $album)
-                        <x-public.album-card :album="$album" heading-level="h2" />
+                        <x-public.album-card :album="$album" heading-level="h2" :priority="$loop->first" />
                     @endforeach
                 </div>
 

@@ -13,13 +13,15 @@
 @endif
 
 @push('scripts')
-    @vite(['resources/js/public-landing.js'])
+    @vite(['resources/js/public-instagram.js'])
 @endpush
 
 @php
     $highlights = $instagram['highlights'];
     $totalFound = $highlights->total();
     $isAllActive = $activeType === null && ! $filters['is_unknown_type'];
+    $firstHighlightThumb = $highlights->getCollection()->first()?->thumbnail_url;
+    $firstHighlightSrcset = public_image_srcset($firstHighlightThumb, [420]);
 
     $buildTypeUrl = static function (?string $typeValue) use ($filters): string {
         $params = [];
@@ -45,6 +47,21 @@
         'terlama' => 'urutan terlama',
     ];
 @endphp
+
+@if (is_string($firstHighlightThumb) && $firstHighlightThumb !== '')
+    @push('head')
+        <link
+            rel="preload"
+            as="image"
+            href="{{ $firstHighlightThumb }}"
+            @if ($firstHighlightSrcset !== null)
+                imagesrcset="{{ $firstHighlightSrcset }}"
+                imagesizes="(min-width: 1024px) 390px, (min-width: 640px) 46vw, 94vw"
+            @endif
+            fetchpriority="high"
+        >
+    @endpush
+@endif
 
 @section('content')
     {{-- =========================================================================
@@ -308,6 +325,7 @@
                             <x-public.instagram-card
                                 :highlight="$highlight"
                                 :handle="$instagram['handle']"
+                                :priority="$loop->first"
                             />
                         @endforeach
                     </div>

@@ -89,6 +89,7 @@ function registerPublicGalleryComponents() {
             photos,
             albumTitle,
             canonicalUrl,
+            visibleCount: 24,
 
             isOpen: false,
             activeIndex: 0,
@@ -200,6 +201,10 @@ function registerPublicGalleryComponents() {
                 return this.photos.findIndex((item) => Number(item.id) === photoId);
             },
 
+            showMorePhotos() {
+                this.visibleCount = Math.min(this.photos.length, this.visibleCount + 24);
+            },
+
             syncFromHash(isInitial = false) {
                 if (!this.hasPhotos) {
                     return;
@@ -211,6 +216,9 @@ function registerPublicGalleryComponents() {
                 if (photoId !== null) {
                     const matchedIndex = this.findIndexByPhotoId(photoId);
                     if (matchedIndex !== -1) {
+                        if (matchedIndex >= this.visibleCount) {
+                            this.visibleCount = matchedIndex + 1;
+                        }
                         if (!this.isOpen) {
                             const originTrigger = document.getElementById(`trigger-foto-${photoId}`);
                             this.openAt(matchedIndex, originTrigger, { updateHash: false });

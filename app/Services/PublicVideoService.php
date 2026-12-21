@@ -57,13 +57,18 @@ class PublicVideoService
             : 'kurasi';
         $sort = in_array($rawSort, ['kurasi', 'terbaru', 'terlama'], true) ? $rawSort : 'kurasi';
 
-        // 1 query agregasi tunggal untuk menghitung total video publik + daftar kategori unik & jumlahnya.
-        $categoryRows = Video::query()
-            ->published()
-            ->toBase()
-            ->selectRaw('category_label as normalized_category, COUNT(*) as aggregate')
-            ->groupBy('category_label')
-            ->get();
+        // 1 query agregasi tunggal ter-cache untuk menghitung total video publik + daftar kategori unik & jumlahnya.
+        $categoryRows = PublicCacheService::remember(
+            PublicCacheService::DOMAIN_VIDEO,
+            'category_counts',
+            static fn (): array => Video::query()
+                ->published()
+                ->toBase()
+                ->selectRaw('category_label as normalized_category, COUNT(*) as aggregate')
+                ->groupBy('category_label')
+                ->get()
+                ->all()
+        );
 
         $totalPublished = 0;
         $categoryCounts = [];
@@ -99,17 +104,30 @@ class PublicVideoService
         $hasActiveFilters = $rawCategory !== '' || $keyword !== '' || $sort !== 'kurasi';
         $currentPage = max(1, $page);
 
-        // Panggung Video Unggulan tampil penuh pada halaman 1 saat belum ada filter/pencarian aktif.
+        $videoColumns = [
+            'id', 'title', 'slug', 'category_label', 'embed_url', 'video_path',
+            'thumbnail_path', 'duration', 'creator_role', 'synopsis',
+            'is_featured', 'sort_order', 'created_at',
+        ];
+
+        // Panggung Video Unggulan tampil penuh pada halaman 1 saat belum ada filter/pencarian aktif (ter-cache).
         $featuredVideo = null;
         if (! $hasActiveFilters && $currentPage === 1 && $totalPublished > 0) {
-            $featuredVideo = Video::query()
-                ->published()
-                ->orderByDesc('is_featured')
-                ->orderByDesc('id')
-                ->first();
+            $featuredVideo = PublicCacheService::remember(
+                PublicCacheService::DOMAIN_VIDEO,
+                'featured_video',
+                static fn (): ?Video => Video::query()
+                    ->published()
+                    ->select($videoColumns)
+                    ->orderByDesc('is_featured')
+                    ->orderByDesc('id')
+                    ->first()
+            );
         }
 
-        $videosQuery = Video::query()->published();
+        $videosQuery = Video::query()
+            ->published()
+            ->select($videoColumns);
 
         if ($isUnknownCategory) {
             $videosQuery->whereRaw('1 = 0');

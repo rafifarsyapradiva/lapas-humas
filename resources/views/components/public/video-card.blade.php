@@ -6,16 +6,20 @@
     'video',
     'headingLevel' => 'h3',
     'clientFilter' => false,
+    'priority' => false,
 ])
 
 @php
     $headingTag = in_array($headingLevel, ['h2', 'h3', 'h4'], true) ? $headingLevel : 'h3';
     $useClientFilter = filter_var($clientFilter, FILTER_VALIDATE_BOOLEAN);
+    $isPriority = filter_var($priority, FILTER_VALIDATE_BOOLEAN);
     $itemCategoryLabel = trim((string) ($video->category_label ?? ''));
     $itemDuration = trim((string) ($video->duration ?? ''));
     $itemCreatorRole = trim((string) ($video->creator_role ?? ''));
     $itemSynopsis = trim((string) ($video->synopsis ?? ''));
     $itemPlayable = $video->video_file_url !== null || $video->autoplay_embed_src !== null;
+    $thumbUrl = $video->thumbnail_url;
+    $thumbSrcset = public_image_srcset($thumbUrl, [420]);
 @endphp
 
 <article
@@ -30,12 +34,23 @@
                 aria-label="Putar video: {{ $video->title }}"
                 class="group/vbtn relative block h-full w-full text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-gold-light focus-visible:ring-inset"
             >
-                @if ($video->thumbnail_url !== null)
+                @if ($thumbUrl !== null)
                     <img
-                        src="{{ $video->thumbnail_url }}"
+                        src="{{ $thumbUrl }}"
+                        @if ($thumbSrcset !== null)
+                            srcset="{{ $thumbSrcset }}"
+                            sizes="(min-width: 1024px) 390px, (min-width: 768px) 46vw, 94vw"
+                        @endif
                         alt="{{ $video->title }}"
-                        loading="lazy"
-                        decoding="async"
+                        width="720"
+                        height="405"
+                        @if ($isPriority)
+                            fetchpriority="high"
+                            decoding="async"
+                        @else
+                            loading="lazy"
+                            decoding="async"
+                        @endif
                         class="h-full w-full object-contain"
                     >
                 @else
