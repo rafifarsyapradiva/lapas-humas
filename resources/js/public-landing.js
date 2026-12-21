@@ -913,7 +913,7 @@ function registerPublicLandingComponents() {
                         return;
                     }
 
-                    const title = `Embed Instagram ${this.handle} — ${this.activeItem?.post_type_label || 'Post'}`;
+                    const title = `Embed Instagram ${this.handle} - ${this.activeItem?.post_type_label || 'Post'}`;
                     const iframe = createSafeInstagramIframe(embedUrl, title);
                     if (!iframe) {
                         this.embedLoading = false;

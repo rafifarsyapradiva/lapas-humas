@@ -216,7 +216,7 @@ class PublicInstagramService
 
         if ($activeType !== null) {
             return $this->formatSeoDescription(sprintf(
-                'Kurasi unggahan %s pilihan dari akun resmi %s — %s.',
+                'Kurasi unggahan %s pilihan dari akun resmi %s - %s.',
                 $activeType->label(),
                 $settings['instagram_handle'],
                 $settings['site_name']

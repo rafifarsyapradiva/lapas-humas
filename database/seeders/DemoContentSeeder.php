@@ -129,7 +129,7 @@ class DemoContentSeeder extends Seeder
                 'title' => 'Pameran Produk Unggulan & Pentas Seni Karya Warga Binaan',
                 'event_date' => '2026-08-21',
                 'description' => 'Etalase produk kerajinan tangan, rajutan, busana, dan olahan boga unggulan karya Warga Binaan dalam festival pameran UMKM Kota Semarang.',
-                'photographer' => 'Rafif — Tim Kreatif Dokumentasi',
+                'photographer' => 'Rafif - Tim Kreatif Dokumentasi',
                 'status' => PublishStatus::Published,
                 'is_cleared_for_public' => true,
                 'views_count' => 176,

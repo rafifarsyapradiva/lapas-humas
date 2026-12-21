@@ -433,8 +433,8 @@ class AdminDashboardService
 
                 $igLabels[] = $displayTitle;
                 $igFullLabels[] = $captionSnippet !== ''
-                    ? sprintf('%s — %s', $highlight->post_type_label, Str::limit($captionSnippet, 80))
-                    : sprintf('%s — %s', $highlight->post_type_label, $highlight->post_url);
+                    ? sprintf('%s - %s', $highlight->post_type_label, Str::limit($captionSnippet, 80))
+                    : sprintf('%s - %s', $highlight->post_type_label, $highlight->post_url);
                 $igValues[] = (int) $highlight->clicks_count;
                 $igTypes[] = 'ig_highlights';
             }

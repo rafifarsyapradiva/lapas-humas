@@ -621,8 +621,8 @@ class PublicLandingService
     {
         $slotConfigs = [
             'hero_image_path' => $settings['hero_title'],
-            'hero_collage_image_2_path' => $settings['site_name'].' — dokumentasi kegiatan',
-            'hero_collage_image_3_path' => $settings['site_name'].' — arsip visual pembinaan',
+            'hero_collage_image_2_path' => $settings['site_name'].' - dokumentasi kegiatan',
+            'hero_collage_image_3_path' => $settings['site_name'].' - arsip visual pembinaan',
         ];
 
         $uploadedImages = [];

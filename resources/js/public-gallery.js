@@ -155,7 +155,7 @@ function registerPublicGalleryComponents() {
                     return `Pratinjau foto ${this.albumTitle}`;
                 }
 
-                return `Pratinjau foto ${this.activeIndex + 1} dari ${this.photos.length} — ${this.albumTitle}`;
+                return `Pratinjau foto ${this.activeIndex + 1} dari ${this.photos.length} - ${this.albumTitle}`;
             },
 
             get swipeStyle() {

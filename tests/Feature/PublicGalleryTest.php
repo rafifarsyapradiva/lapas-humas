@@ -270,7 +270,7 @@ class PublicGalleryTest extends TestCase
         $response->assertSee('loading="lazy"', false);
         $response->assertSee('alt="Caption foto pertama pembukaan acara."', false);
         $response->assertSee('alt="Pengunjung mengamati kain batik tulis di stan pameran"', false);
-        $response->assertSee('alt="Pameran Karya Batik &amp; Rajut 2026 — Foto 3"', false);
+        $response->assertSee('alt="Pameran Karya Batik &amp; Rajut 2026 - Foto 3"', false);
 
         // large_url hanya ada di payload JSON Lightbox (bukan pada atribut src tag <img> grid awal)
         $html = $response->getContent();

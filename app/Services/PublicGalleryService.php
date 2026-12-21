@@ -237,7 +237,7 @@ class PublicGalleryService
         $siteName = $settings['site_name'];
         $canonicalUrl = route('gallery.show', ['slug' => $album->slug]);
 
-        $whatsappText = sprintf("%s — %s\n%s", $album->title, $siteName, $canonicalUrl);
+        $whatsappText = sprintf("%s - %s\n%s", $album->title, $siteName, $canonicalUrl);
         $whatsappShareUrl = 'https://wa.me/?text='.rawurlencode($whatsappText);
 
         $plainDescription = trim((string) preg_replace('/\s+/', ' ', strip_tags($descriptionText)));
@@ -245,7 +245,7 @@ class PublicGalleryService
             ? Str::limit($plainDescription, 152)
             : Str::limit(
                 sprintf(
-                    'Dokumentasi foto kegiatan %s (%s) — %s.',
+                    'Dokumentasi foto kegiatan %s (%s) - %s.',
                     $album->title,
                     $album->formatted_event_date ?? '',
                     $siteName
@@ -294,7 +294,7 @@ class PublicGalleryService
             return $caption;
         }
 
-        return sprintf('%s — Foto %d', $albumTitle, $number);
+        return sprintf('%s - Foto %d', $albumTitle, $number);
     }
 
     private function buildArchiveSeoTitle(string $siteName, ?Category $activeCategory, string $keyword): string
@@ -325,7 +325,7 @@ class PublicGalleryService
 
         if ($activeCategory !== null) {
             return Str::limit(
-                sprintf('Arsip album dokumentasi foto kegiatan kategori %s — %s.', $activeCategory->name, $settings['site_name']),
+                sprintf('Arsip album dokumentasi foto kegiatan kategori %s - %s.', $activeCategory->name, $settings['site_name']),
                 152
             );
         }
