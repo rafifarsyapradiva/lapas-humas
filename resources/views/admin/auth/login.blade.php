@@ -26,70 +26,73 @@
 
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="relative min-h-screen overflow-x-hidden bg-gradient-to-br from-[#e8eef7] via-[#f5f3ee] to-[#dce7f5] text-ink-900 antialiased selection:bg-navy selection:text-white flex items-center justify-center p-4 sm:p-6">
+<body class="admin-canvas-bg relative min-h-screen overflow-x-hidden text-ink-900 antialiased selection:bg-navy selection:text-white flex items-center justify-center p-4 sm:p-6">
     <a href="#login-main" class="skip-link">Lewati ke formulir masuk</a>
 
-    {{-- Ambient Liquid Glow Orbs --}}
-    <div class="pointer-events-none fixed inset-0 overflow-hidden" aria-hidden="true">
-        <div class="absolute -top-24 -left-20 h-96 w-96 rounded-full bg-[#1e4b85]/25 blur-[90px]"></div>
-        <div class="absolute top-1/3 -right-24 h-80 w-80 rounded-full bg-[#c9a35b]/25 blur-[85px]"></div>
-        <div class="absolute -bottom-28 left-1/3 h-96 w-96 rounded-full bg-[#0f243e]/20 blur-[100px]"></div>
+    {{-- Lapisan cahaya ambient daylight halus (tanpa warna neon/ungu) --}}
+    <div class="admin-ambient-layer" aria-hidden="true">
+        <span class="admin-ambient-pool admin-ambient-pool--navy"></span>
+        <span class="admin-ambient-pool admin-ambient-pool--teal"></span>
+        <span class="admin-ambient-pool admin-ambient-pool--gold"></span>
     </div>
 
     <div class="relative z-10 w-full max-w-[860px] space-y-5">
-        {{-- Satu Kotak Liquid Glass --}}
-        <div class="grid grid-cols-1 md:grid-cols-12 overflow-hidden rounded-[28px] border border-white/70 bg-white/55 backdrop-blur-2xl backdrop-saturate-150 shadow-[0_24px_60px_-15px_rgba(9,24,41,0.28)] ring-1 ring-inset ring-white/50">
-            {{-- Panel Kiri (Dark Liquid Glass) --}}
+        {{-- Satu Shell Liquid Glass iOS 26/27 --}}
+        <div class="admin-login-shell grid grid-cols-1 md:grid-cols-12 overflow-hidden">
+            {{-- Panel Kiri (Dark Institutional Liquid Glass) --}}
             <aside
                 data-surface="dark"
-                class="relative md:col-span-5 bg-gradient-to-br from-[#0f243e]/90 via-[#153257]/85 to-[#0b1b30]/95 backdrop-blur-xl text-white p-7 sm:p-9 flex flex-col justify-between gap-6 border-b md:border-b-0 md:border-r border-white/15"
+                class="admin-login-aside relative md:col-span-5 text-white p-7 sm:p-9 flex flex-col justify-between gap-8 border-b md:border-b-0 md:border-r border-white/[0.10]"
             >
-                <div class="space-y-5">
-                    <div class="inline-flex items-center gap-2.5 rounded-full bg-white/12 border border-white/25 backdrop-blur-md px-3.5 py-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]">
-                        <span class="inline-flex items-center justify-center rounded-full bg-white p-1">
+                <div class="space-y-6">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <span class="shrink-0 inline-flex h-11 w-11 items-center justify-center rounded-[14px] bg-white/95 p-1.5 shadow-[inset_0_1px_0_#fff,0_6px_16px_rgba(0,0,0,0.24)] ring-1 ring-white/40">
                             <img
                                 src="{{ site_logo_url() }}"
                                 alt="Logo {{ $siteName }}"
-                                class="h-5 w-auto object-contain"
+                                class="h-full w-full object-contain"
                             >
                         </span>
-                        <span class="text-[11px] font-semibold tracking-wider uppercase text-white/90">Panel Admin CMS</span>
+                        <div class="min-w-0">
+                            <p class="text-[14.5px] font-semibold text-white truncate leading-tight tracking-tight">LPP Semarang</p>
+                            <p class="text-[11.5px] font-medium text-gold-light/95 leading-tight mt-0.5">Panel Admin</p>
+                        </div>
                     </div>
 
                     <div class="space-y-2.5">
-                        <h2 class="font-editorial text-[26px] sm:text-[28px] font-semibold text-white leading-[1.16] tracking-tight">
-                            Portal Manajemen Administrator
+                        <h2 class="font-editorial text-[24px] sm:text-[26px] font-semibold text-white leading-[1.2] tracking-tight">
+                            Portal Manajemen Dokumentasi
                         </h2>
                         <p class="text-[13.5px] text-white/75 leading-relaxed">
-                            Kelola album foto kegiatan, galeri video karya, dan tampilan portal publik dari satu sistem terpusat.
+                            Kelola album foto, highlight Instagram, galeri video karya, dan pengaturan portal dari satu panel terpusat.
                         </p>
                     </div>
 
-                    <ul class="hidden md:block space-y-2.5 pt-2 text-[13px] text-white/85">
+                    <ul class="hidden md:block space-y-2.5 pt-2 text-[13px] text-white/82">
                         <li class="flex items-center gap-2.5">
                             <span class="h-1.5 w-1.5 rounded-full bg-gold-light shrink-0" aria-hidden="true"></span>
-                            <span>Arsip WebP &amp; kurasi draft tayang</span>
+                            <span>Konversi WebP &amp; kurasi izin tayang</span>
                         </li>
                         <li class="flex items-center gap-2.5">
                             <span class="h-1.5 w-1.5 rounded-full bg-gold-light shrink-0" aria-hidden="true"></span>
-                            <span>Akses privat administrator</span>
+                            <span>Akses khusus administrator terdaftar</span>
                         </li>
                     </ul>
                 </div>
 
-                <p class="hidden md:block text-[11px] font-medium tracking-wide text-white/50">
+                <p class="hidden md:block text-[11.5px] font-medium text-white/48">
                     {{ $siteName }}
                 </p>
             </aside>
 
-            {{-- Panel Kanan (Form Login Frosted Glass) --}}
+            {{-- Panel Kanan (Form Login Frosted Light Glass) --}}
             <main id="login-main" tabindex="-1" class="md:col-span-7 p-7 sm:p-9 lg:p-10 flex flex-col justify-center space-y-5 focus:outline-none">
                 <div class="space-y-1">
-                    <h1 class="font-editorial text-[26px] sm:text-[28px] font-semibold text-navy-950 leading-tight tracking-tight">
+                    <h1 class="font-editorial text-[25px] sm:text-[27px] font-semibold text-navy-950 leading-tight tracking-tight">
                         Masuk ke Panel Admin
                     </h1>
-                    <p class="text-[13.5px] text-ink-muted">
-                        Gunakan akun administrator terdaftar untuk melanjutkan.
+                    <p class="text-[13.5px] text-slate-600">
+                        Masukkan email dan kata sandi administrator untuk melanjutkan.
                     </p>
                 </div>
 
@@ -158,7 +161,7 @@
                                 @click="showPassword = !showPassword"
                                 :aria-pressed="showPassword.toString()"
                                 :aria-label="showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'"
-                                class="absolute inset-y-0 right-0 inline-flex w-11 items-center justify-center rounded-r-md text-ink-muted hover:text-navy-900 cursor-pointer"
+                                class="absolute inset-y-0 right-0 inline-flex w-11 items-center justify-center rounded-r-[12px] text-slate-500 hover:text-navy-950 transition-colors cursor-pointer"
                             >
                                 <svg x-show="!showPassword" class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M2.5 12s3.5-6.5 9.5-6.5S21.5 12 21.5 12s-3.5 6.5-9.5 6.5S2.5 12 2.5 12z"/>
@@ -197,7 +200,7 @@
                         type="submit"
                         variant="primary"
                         size="lg"
-                        class="w-full"
+                        class="admin-btn-primary w-full"
                         x-bind:disabled="submitting"
                     >
                         <span x-show="!submitting">Masuk ke Panel Admin &rarr;</span>
@@ -207,11 +210,11 @@
             </main>
         </div>
 
-        {{-- Tombol Kembali ke Website (Glass Pill) --}}
+        {{-- Tombol Kembali ke Website (Glass Capsule) --}}
         <div class="text-center">
             <a
                 href="{{ url('/') }}"
-                class="inline-flex items-center gap-1.5 rounded-full border border-white/75 bg-white/55 backdrop-blur-xl px-5 py-2 text-[13px] font-medium text-navy-900 shadow-[0_8px_24px_-6px_rgba(9,24,41,0.18)] ring-1 ring-inset ring-white/50 hover:bg-white/75 transition-all whitespace-nowrap"
+                class="admin-glass-pill-btn inline-flex items-center gap-1.5 px-5 py-2 text-[13px] font-medium text-navy-900 whitespace-nowrap"
             >
                 &larr; Kembali ke Website
             </a>
