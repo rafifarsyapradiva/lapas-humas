@@ -20,7 +20,7 @@
         : sprintf('Unggahan %s %s', $highlight->post_type_label, $handle);
 @endphp
 
-<article {{ $attributes->merge(['class' => 'editorial-card group flex flex-col rounded-lg border border-hairline bg-surface overflow-hidden']) }}>
+<article {{ $attributes->merge(['class' => 'editorial-card liquid-glass-card group flex flex-col rounded-2xl sm:rounded-[20px] overflow-hidden']) }}>
     <button
         type="button"
         @click="openById({{ $highlight->id }}, $event.currentTarget)"

@@ -15,7 +15,7 @@
     $photosCount = (int) ($album->photos_count ?? 0);
 @endphp
 
-<article {{ $attributes->merge(['class' => 'editorial-card group relative flex flex-col rounded-lg border border-hairline bg-surface overflow-hidden']) }}>
+<article {{ $attributes->merge(['class' => 'editorial-card liquid-glass-card group relative flex flex-col rounded-2xl sm:rounded-[20px] overflow-hidden']) }}>
     <div class="aspect-editorial-card editorial-zoom bg-warm-stone relative">
         @if ($coverUrl !== null)
             <img

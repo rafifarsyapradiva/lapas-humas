@@ -6,7 +6,7 @@
     <meta name="robots" content="noindex, nofollow">
     <meta name="theme-color" content="#F8F7F4">
     <title>Gangguan Sementara pada Server (500) — {{ config('app.name', 'Portal Dokumentasi Lapas Perempuan Semarang') }}</title>
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="icon" type="image/png" href="/images/logo-lapas-perempuan.png">
     <style>
         *, *::before, *::after { box-sizing: border-box; }
         html, body {

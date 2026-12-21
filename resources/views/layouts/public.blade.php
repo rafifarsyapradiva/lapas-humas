@@ -133,7 +133,7 @@
     @endif
     <meta name="robots" content="{{ $metaRobots }}">
     <link rel="canonical" href="{{ $canonicalUrl }}">
-    <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}">
+    <link rel="icon" type="image/png" href="{{ asset('images/logo-lapas-perempuan.png') }}">
 
     {{-- Open Graph & Social Sharing Meta --}}
     <meta property="og:site_name" content="{{ $siteName }}">
@@ -405,13 +405,21 @@
     </main>
 
     {{-- Dynamic Editorial Footer --}}
-    <footer data-surface="dark" class="bg-navy-950 text-white border-t border-white/10">
-        <div class="editorial-wrap py-14 sm:py-16">
+    <footer data-surface="dark" class="relative overflow-hidden bg-navy-950 text-white border-t border-white/10 py-10 sm:py-12">
+        {{-- Ambient luminous orbs for iOS 26/27 Liquid Glass refraction --}}
+        <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+            <div class="liquid-glass-orb liquid-glass-orb--navy -top-24 -left-16 h-72 w-72 opacity-65"></div>
+            <div class="liquid-glass-orb liquid-glass-orb--gold -bottom-24 left-1/3 h-64 w-80 opacity-30"></div>
+            <div class="liquid-glass-orb liquid-glass-orb--teal -top-20 -right-12 h-64 w-64 opacity-40"></div>
+        </div>
+
+        <div class="editorial-wrap relative z-10">
+            <div class="liquid-glass-footer-panel ios-bevel-ring rounded-3xl p-7 sm:p-10 lg:p-12">
             <div class="grid grid-cols-1 md:grid-cols-12 gap-10 lg:gap-12">
                 {{-- Column 1: Site Identity & Status Disclaimer --}}
                 <div class="md:col-span-12 lg:col-span-5 space-y-4">
-                    <div class="flex items-center gap-3">
-                        <span class="shrink-0 inline-flex items-center justify-center rounded-lg bg-white px-3 py-2">
+                    <div class="flex items-center gap-3.5">
+                        <span class="shrink-0 inline-flex items-center justify-center rounded-2xl bg-white/95 px-3.5 py-2.5 ring-1 ring-white/60 shadow-[0_8px_22px_-8px_rgba(2,8,18,0.55)]">
                             <img
                                 src="{{ site_logo_url() }}"
                                 alt="Logo {{ $siteName }}"
@@ -524,7 +532,7 @@
             </div>
 
             {{-- Bottom Legal & Copyright Row --}}
-            <div class="mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-[13px] text-white/70">
+            <div class="mt-10 pt-6 border-t border-white/12 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-[13px] text-white/70">
                 <p>{{ $footerCopyright }}</p>
                 <p>
                     Kanal resmi:
@@ -537,6 +545,7 @@
                         {{ $instagramHandle }}
                     </a>
                 </p>
+            </div>
             </div>
         </div>
     </footer>

@@ -20,7 +20,7 @@
 
 <article
     @if ($useClientFilter) x-show="matchesCategory(@js($itemCategoryLabel))" @endif
-    {{ $attributes->merge(['class' => 'editorial-card group flex flex-col rounded-lg border border-hairline bg-surface overflow-hidden']) }}
+    {{ $attributes->merge(['class' => 'editorial-card liquid-glass-card group flex flex-col rounded-2xl sm:rounded-[20px] overflow-hidden']) }}
 >
     <div class="aspect-video-stage editorial-zoom bg-navy-950 relative">
         @if ($itemPlayable)

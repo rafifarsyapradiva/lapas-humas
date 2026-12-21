@@ -96,7 +96,7 @@
                 <div
                     data-enter-item
                     style="--enter-delay: 140ms"
-                    class="shrink-0 inline-flex items-center gap-3 self-start lg:self-end rounded-lg border border-hairline bg-surface px-4 py-3"
+                    class="liquid-glass-panel shrink-0 inline-flex items-center gap-3.5 self-start lg:self-end rounded-2xl px-5 py-3.5"
                 >
                     <span class="font-editorial text-[28px] leading-none text-navy-900 tabular-nums">
                         {{ number_format($totalFound, 0, ',', '.') }}
@@ -121,15 +121,15 @@
         class="bg-warm-paper py-10 sm:py-12 lg:py-16"
     >
         <div class="editorial-wrap space-y-8">
-            {{-- Panel Pencarian, Urutan & Filter Kategori --}}
-            <div class="rounded-lg border border-hairline bg-surface p-4 sm:p-5 space-y-4">
+            {{-- Panel Pencarian, Urutan & Filter Kategori (iOS 26/27 Liquid Glass) --}}
+            <div class="liquid-glass-panel rounded-3xl p-5 sm:p-6 space-y-5">
                 <form
                     x-data
                     method="GET"
                     action="{{ route('gallery.index') }}"
                     role="search"
                     aria-label="Pencarian arsip dokumentasi foto"
-                    class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end"
+                    class="relative z-10 grid grid-cols-1 md:grid-cols-12 gap-3 items-end"
                 >
                     @if ($filters['kategori'] !== '')
                         <input type="hidden" name="kategori" value="{{ $filters['kategori'] }}">
@@ -156,7 +156,7 @@
                                 value="{{ $filters['q'] }}"
                                 maxlength="100"
                                 placeholder="Contoh: batik, kunjungan, hari bakti..."
-                                class="editorial-field pl-10 pr-3.5 py-2.5 text-[15px] placeholder:text-ink-muted/70"
+                                class="editorial-field rounded-xl bg-white/75 backdrop-blur-md border-white/80 pl-10 pr-3.5 py-2.5 text-[15px] placeholder:text-ink-muted/70 shadow-[inset_0_1px_2px_rgba(15,36,62,0.06),0_0_0_1px_rgba(15,36,62,0.10)]"
                             >
                         </div>
                     </div>
@@ -169,7 +169,7 @@
                             id="gallery-sort"
                             name="urut"
                             @change="$el.form.submit()"
-                            class="editorial-field px-3.5 py-2.5 pr-10 text-[15px]"
+                            class="editorial-field rounded-xl bg-white/75 backdrop-blur-md border-white/80 px-3.5 py-2.5 pr-10 text-[15px] shadow-[inset_0_1px_2px_rgba(15,36,62,0.06),0_0_0_1px_rgba(15,36,62,0.10)]"
                         >
                             <option value="terbaru" @selected($filters['urut'] === 'terbaru')>Terbaru</option>
                             <option value="terlama" @selected($filters['urut'] === 'terlama')>Terlama</option>
@@ -177,7 +177,7 @@
                     </div>
 
                     <div class="md:col-span-3 lg:col-span-3 flex items-center gap-2">
-                        <x-button type="submit" variant="primary" size="md" class="flex-1">
+                        <x-button type="submit" variant="primary" size="md" class="flex-1 rounded-xl">
                             Cari
                         </x-button>
 
@@ -187,6 +187,7 @@
                                 size="md"
                                 :href="route('gallery.index')"
                                 title="Hapus semua filter aktif"
+                                class="rounded-xl"
                             >
                                 Reset
                             </x-button>
@@ -194,9 +195,9 @@
                     </div>
                 </form>
 
-                {{-- Pil Filter Kategori Ramah Mobile (Horizontal Scroll Pills) --}}
+                {{-- Pil Filter Kategori Ramah Mobile (iOS 26/27 Liquid Glass Pills) --}}
                 @if ($categories->isNotEmpty())
-                    <div class="pt-4 border-t border-hairline">
+                    <div class="relative z-10 pt-4 border-t border-navy-900/10">
                         <nav aria-label="Filter kategori kegiatan">
                             <div class="editorial-pill-scroll overflow-x-auto pb-1 -mx-1 px-1">
                                 <ul class="flex items-center gap-2 min-w-max sm:min-w-0 sm:flex-wrap">
@@ -204,11 +205,11 @@
                                         <a
                                             href="{{ $buildCategoryUrl(null) }}"
                                             @if ($isAllActive) aria-current="page" @endif
-                                            class="btn-editorial inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-md border text-[14px] font-medium whitespace-nowrap {{ $isAllActive ? 'bg-navy text-white border-navy' : 'bg-warm-paper text-ink-700 border-hairline hover:border-border-strong hover:text-navy-900' }}"
+                                            class="inline-flex items-center gap-2 min-h-[40px] px-4 py-1.5 rounded-full text-[14px] font-medium whitespace-nowrap transition-all duration-200 {{ $isAllActive ? 'liquid-glass-pill-active text-white' : 'liquid-glass-pill-idle text-ink-700 hover:text-navy-900' }}"
                                         >
                                             <span>Semua</span>
                                             <span
-                                                class="inline-flex min-w-[22px] items-center justify-center rounded-full px-1.5 py-0.5 text-[12px] tabular-nums {{ $isAllActive ? 'bg-white/15 text-white' : 'bg-surface text-ink-muted border border-hairline/80' }}"
+                                                class="inline-flex min-w-[22px] items-center justify-center rounded-full px-1.5 py-0.5 text-[12px] tabular-nums {{ $isAllActive ? 'bg-white/20 text-white' : 'bg-navy-900/[0.06] text-ink-muted' }}"
                                             >
                                                 {{ $totalPublishedAlbums }}
                                             </span>
@@ -223,11 +224,11 @@
                                             <a
                                                 href="{{ $buildCategoryUrl($category->slug) }}"
                                                 @if ($isActive) aria-current="page" @endif
-                                                class="btn-editorial inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-md border text-[14px] font-medium whitespace-nowrap {{ $isActive ? 'bg-navy text-white border-navy' : 'bg-warm-paper text-ink-700 border-hairline hover:border-border-strong hover:text-navy-900' }}"
+                                                class="inline-flex items-center gap-2 min-h-[40px] px-4 py-1.5 rounded-full text-[14px] font-medium whitespace-nowrap transition-all duration-200 {{ $isActive ? 'liquid-glass-pill-active text-white' : 'liquid-glass-pill-idle text-ink-700 hover:text-navy-900' }}"
                                             >
                                                 <span>{{ $category->name }}</span>
                                                 <span
-                                                    class="inline-flex min-w-[22px] items-center justify-center rounded-full px-1.5 py-0.5 text-[12px] tabular-nums {{ $isActive ? 'bg-white/15 text-white' : 'bg-surface text-ink-muted border border-hairline/80' }}"
+                                                    class="inline-flex min-w-[22px] items-center justify-center rounded-full px-1.5 py-0.5 text-[12px] tabular-nums {{ $isActive ? 'bg-white/20 text-white' : 'bg-navy-900/[0.06] text-ink-muted' }}"
                                                 >
                                                     {{ (int) $category->published_albums_count }}
                                                 </span>

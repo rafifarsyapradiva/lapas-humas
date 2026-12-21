@@ -115,7 +115,7 @@
                 {{-- Kolom Kanan: Foto Tentang (jika diunggah) atau Kotak Catatan Resmi Etika Publikasi --}}
                 <div class="lg:col-span-5">
                     @if ($about['image_url'] !== null)
-                        <div class="aspect-editorial-card rounded-lg overflow-hidden border border-hairline bg-warm-stone">
+                        <div class="aspect-editorial-card rounded-2xl sm:rounded-[20px] overflow-hidden border border-white/60 shadow-[0_18px_42px_-16px_rgba(10,25,43,0.22),0_0_0_1px_rgba(15,36,62,0.08)] bg-warm-stone">
                             <img
                                 src="{{ $about['image_url'] }}"
                                 alt="{{ $about['title'] }}"
@@ -154,8 +154,8 @@
     >
         <div class="editorial-wrap">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-                {{-- Kolom Kiri: Kanal Resmi & Kontak Pengelola (100% dari site_settings) --}}
-                <div class="lg:col-span-6 rounded-lg border border-hairline bg-surface p-6 sm:p-8 space-y-6">
+                {{-- Kolom Kiri: Kanal Resmi & Kontak Pengelola (iOS 26/27 Liquid Glass) --}}
+                <div class="lg:col-span-6 liquid-glass-panel rounded-3xl p-6 sm:p-8 space-y-6">
                     <div class="space-y-2">
                         <p class="inline-flex items-center gap-2.5 text-[13px] font-medium text-gold-dark">
                             <span class="w-5 h-px bg-gold shrink-0" aria-hidden="true"></span>
@@ -254,7 +254,7 @@
                         @foreach ($exploreLinks as $link)
                             <a
                                 href="{{ $link['href'] }}"
-                                class="editorial-card group flex items-center justify-between gap-4 rounded-lg border border-hairline bg-surface p-5 sm:p-6 hover:border-border-strong"
+                                class="editorial-card liquid-glass-card group flex items-center justify-between gap-4 rounded-2xl p-5 sm:p-6"
                             >
                                 <div class="min-w-0 space-y-1">
                                     <span class="block text-[12px] font-medium text-gold-dark">
@@ -272,7 +272,7 @@
 
                                 <span
                                     aria-hidden="true"
-                                    class="shrink-0 inline-flex h-10 w-10 items-center justify-center rounded-md border border-hairline bg-warm-paper text-navy-900 group-hover:bg-navy group-hover:text-white group-hover:border-navy transition-colors duration-150"
+                                    class="liquid-glass-squircle shrink-0 inline-flex h-11 w-11 items-center justify-center rounded-full text-navy-900 group-hover:bg-navy group-hover:text-white transition-colors duration-200"
                                 >
                                     <svg class="editorial-arrow h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6"/>

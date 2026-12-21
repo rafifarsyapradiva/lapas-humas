@@ -112,7 +112,7 @@
                             @focusout="resume()"
                             :class="{ 'is-paused': paused }"
                             style="--slide-interval: 2000ms"
-                            class="relative aspect-[4/3] sm:aspect-[16/11] rounded-lg overflow-hidden border border-hairline bg-warm-stone group"
+                            class="relative aspect-[4/3] sm:aspect-[16/11] rounded-2xl sm:rounded-[20px] overflow-hidden border border-white/60 shadow-[0_18px_42px_-16px_rgba(10,25,43,0.22),0_0_0_1px_rgba(15,36,62,0.08)] bg-warm-stone group"
                             aria-roledescription="carousel"
                             aria-label="Sorotan foto kegiatan Lapas Perempuan Semarang"
                         >
