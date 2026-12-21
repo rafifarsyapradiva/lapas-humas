@@ -1266,6 +1266,17 @@
     .editorial-pill-scroll::-webkit-scrollbar {
         display: none;
     }
+
+    [data-async-filter-results],
+    [data-async-filter-featured] {
+        transition: opacity var(--m-in) var(--ease-ui);
+    }
+
+    [data-async-filter-results].is-loading,
+    [data-async-filter-featured].is-loading {
+        opacity: 0.58;
+        pointer-events: none;
+    }
 }
 
 /* Fine-pointer gated hover micro-interactions */

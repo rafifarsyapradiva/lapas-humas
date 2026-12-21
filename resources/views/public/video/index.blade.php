@@ -124,6 +124,7 @@
 
                 <div
                     data-enter-item
+                    data-async-filter-count
                     style="--enter-delay: 140ms"
                     class="liquid-glass-panel ios-bevel-ring shrink-0 inline-flex items-center gap-3.5 self-start lg:self-end rounded-2xl px-5 py-3.5"
                 >
@@ -145,6 +146,7 @@
     {{-- =========================================================================
          PANGGUNG VIDEO UNGGULAN (FEATURED VIDEO — FACADE PLAYER INLINE, 0 IFRAME AWAL)
          ========================================================================= --}}
+    <div data-async-filter-featured>
     @if ($featuredVideo !== null)
         <section
             aria-label="Video unggulan pilihan"
@@ -155,20 +157,22 @@
             </div>
         </section>
     @endif
+    </div>
 
     {{-- =========================================================================
          PENCARIAN, FILTER KATEGORI VIDEO & GRID VIDEO LAINNYA + MODAL CINEMA (FR-05)
          ========================================================================= --}}
     <section
+        data-async-filter-section
         aria-label="Daftar galeri video karya"
         class="public-band-mist py-10 sm:py-12 lg:py-16"
     >
         <div class="editorial-wrap space-y-8">
             @if ($video['total_published'] > 0 || $filters['has_active'])
                 {{-- Panel Pencarian, Urutan & Filter Kategori Video (iOS 26/27 Liquid Glass) --}}
-                <div class="liquid-glass-panel ios-bevel-ring rounded-3xl p-5 sm:p-6 space-y-5">
+                <div data-async-filter-panel class="liquid-glass-panel ios-bevel-ring rounded-3xl p-5 sm:p-6 space-y-5">
                     <form
-                        x-data
+                        data-async-filter-form
                         method="GET"
                         action="{{ route('video.index') }}"
                         role="search"
@@ -212,7 +216,7 @@
                             <select
                                 id="video-sort"
                                 name="urut"
-                                @change="$el.form.submit()"
+                                data-async-filter-sort
                                 class="liquid-glass-field px-3.5 py-2.5 pr-10 text-[15px]"
                             >
                                 <option value="kurasi" @selected($filters['urut'] === 'kurasi')>Urutan Kurasi</option>
@@ -226,28 +230,32 @@
                                 Cari
                             </x-button>
 
-                            @if ($filters['has_active'])
-                                <x-button
-                                    variant="secondary"
-                                    size="md"
-                                    :href="route('video.index')"
-                                    title="Hapus semua filter aktif"
-                                >
-                                    Reset
-                                </x-button>
-                            @endif
+                            <span data-async-filter-reset class="{{ $filters['has_active'] ? '' : 'hidden' }} shrink-0">
+                                @if ($filters['has_active'])
+                                    <x-button
+                                        variant="secondary"
+                                        size="md"
+                                        :href="route('video.index')"
+                                        title="Hapus semua filter aktif"
+                                        data-async-filter
+                                    >
+                                        Reset
+                                    </x-button>
+                                @endif
+                            </span>
                         </div>
                     </form>
 
                     {{-- Pil Filter Kategori Video Dinamis dari DB (iOS 26/27 Liquid Glass Pills) --}}
                     @if ($categories !== [])
-                        <div class="relative z-10 pt-4 border-t border-navy-900/10">
+                        <div data-async-filter-pills class="relative z-10 pt-4 border-t border-navy-900/10">
                             <nav aria-label="Filter kategori video">
                                 <div class="editorial-pill-scroll overflow-x-auto pb-1 -mx-1 px-1">
                                     <ul class="flex items-center gap-2 min-w-max sm:min-w-0 sm:flex-wrap">
                                         <li>
                                             <a
                                                 href="{{ $buildCategoryUrl(null) }}"
+                                                data-async-filter
                                                 @if ($isAllActive) aria-current="page" @endif
                                                 class="inline-flex items-center gap-2 min-h-[40px] px-4 py-1.5 rounded-full text-[14px] font-medium whitespace-nowrap transition-all duration-200 {{ $isAllActive ? 'liquid-glass-pill-active text-white' : 'liquid-glass-pill-idle text-ink-700 hover:text-navy-900' }}"
                                             >
@@ -267,6 +275,7 @@
                                             <li>
                                                 <a
                                                     href="{{ $buildCategoryUrl($categoryItem['label']) }}"
+                                                    data-async-filter
                                                     @if ($isActive) aria-current="page" @endif
                                                     class="inline-flex items-center gap-2 min-h-[40px] px-4 py-1.5 rounded-full text-[14px] font-medium whitespace-nowrap transition-all duration-200 {{ $isActive ? 'liquid-glass-pill-active text-white' : 'liquid-glass-pill-idle text-ink-700 hover:text-navy-900' }}"
                                                 >
@@ -287,6 +296,7 @@
                 </div>
             @endif
 
+            <div data-async-filter-results class="space-y-8">
             {{-- Ringkasan Filter Aktif --}}
             @if ($filters['has_active'] && $videos->isNotEmpty())
                 <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-[14px] text-ink-muted">
@@ -305,6 +315,7 @@
 
                     <a
                         href="{{ route('video.index') }}"
+                        data-async-filter
                         class="editorial-link self-start sm:self-auto text-[14px] font-medium text-navy-900 hover:text-navy-700"
                     >
                         Reset semua filter
@@ -383,7 +394,7 @@
                         title="Video tidak ditemukan"
                         :description="$emptyDescription"
                     >
-                        <x-button variant="primary" :href="route('video.index')">
+                        <x-button variant="primary" :href="route('video.index')" data-async-filter>
                             Reset Filter
                         </x-button>
                     </x-empty-state>
@@ -405,6 +416,7 @@
                     </x-empty-state>
                 </div>
             @endif
+            </div>
         </div>
     </section>
 @endsection

@@ -1,4 +1,5 @@
 import Alpine from 'alpinejs';
+import { initAsyncFilters } from './modules/public-async-filter';
 
 /**
  * Sticky Public Navigation responsive mobile drawer & zero-reflow scroll progress controller.
@@ -525,6 +526,7 @@ function bootPublicFrontend() {
     }
 
     initLazyAlpineTrees();
+    initAsyncFilters();
 
     window.requestAnimationFrame(() => {
         initScrollReveals();
