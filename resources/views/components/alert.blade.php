@@ -14,27 +14,23 @@
     $config = match ($normalizedType) {
         'success' => [
             'role' => 'status',
-            'box' => 'bg-success-soft border-success-border text-success',
-            'accent' => 'border-l-success',
-            'iconColor' => 'text-success',
+            'box' => 'bg-emerald-600/[0.08] text-emerald-900',
+            'title' => 'text-emerald-950',
         ],
         'error' => [
             'role' => 'alert',
-            'box' => 'bg-danger-soft border-danger-border text-danger-dark',
-            'accent' => 'border-l-danger',
-            'iconColor' => 'text-danger',
+            'box' => 'bg-red-600/[0.08] text-red-900',
+            'title' => 'text-red-950',
         ],
         'warning' => [
             'role' => 'alert',
-            'box' => 'bg-warning-soft border-warning-border text-warning',
-            'accent' => 'border-l-gold-dark',
-            'iconColor' => 'text-warning',
+            'box' => 'bg-amber-600/[0.09] text-amber-950',
+            'title' => 'text-amber-950',
         ],
         default => [
             'role' => 'status',
-            'box' => 'bg-teal-soft border-teal-border text-teal-dark',
-            'accent' => 'border-l-teal',
-            'iconColor' => 'text-teal',
+            'box' => 'bg-teal/[0.08] text-navy-950',
+            'title' => 'text-navy-950',
         ],
     };
 
@@ -50,43 +46,12 @@
         x-transition:leave-end="opacity-0"
     @endif
     role="{{ $config['role'] }}"
-    {{ $attributes->merge(['class' => "rounded-md border border-l-[3px] p-4 {$config['box']} {$config['accent']}"]) }}
+    {{ $attributes->merge(['class' => "rounded-xl px-4 py-3.5 backdrop-blur-md {$config['box']}"]) }}
 >
-    <div class="flex items-start gap-3">
-        <span class="shrink-0 mt-0.5 {{ $config['iconColor'] }}" aria-hidden="true">
-            @switch($normalizedType)
-                @case('success')
-                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
-                        <circle cx="12" cy="12" r="9"/>
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M8.5 12.5l2.25 2.25L15.5 9.5"/>
-                    </svg>
-                    @break
-
-                @case('error')
-                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
-                        <circle cx="12" cy="12" r="9"/>
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v5m0 3h.01"/>
-                    </svg>
-                    @break
-
-                @case('warning')
-                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.3 4.3L2.8 17.2A1.8 1.8 0 004.4 20h15.2a1.8 1.8 0 001.6-2.8L13.7 4.3a1.9 1.9 0 00-3.4 0z"/>
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9.5v4m0 3h.01"/>
-                    </svg>
-                    @break
-
-                @default
-                    <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
-                        <circle cx="12" cy="12" r="9"/>
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 11v5m0-8h.01"/>
-                    </svg>
-            @endswitch
-        </span>
-
-        <div class="min-w-0 flex-1 text-[14px] leading-relaxed">
+    <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0 flex-1 text-[13.5px] leading-relaxed">
             @if (is_string($title) && trim($title) !== '')
-                <p class="font-semibold mb-1">{{ $title }}</p>
+                <p class="font-semibold mb-0.5 {{ $config['title'] }}">{{ $title }}</p>
             @endif
             <div>{{ $slot }}</div>
         </div>
@@ -96,7 +61,7 @@
                 type="button"
                 @click="visible = false"
                 aria-label="Tutup pemberitahuan"
-                class="shrink-0 -mr-1 -mt-1 inline-flex h-8 w-8 items-center justify-center rounded-md opacity-75 hover:opacity-100 hover:bg-black/5 transition-opacity duration-150 cursor-pointer"
+                class="shrink-0 -mr-1 -mt-0.5 inline-flex h-7 w-7 items-center justify-center rounded-lg opacity-70 hover:opacity-100 hover:bg-black/5 transition-opacity duration-150 cursor-pointer"
             >
                 <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18"/>

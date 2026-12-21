@@ -115,22 +115,14 @@
 
     @stack('head')
 </head>
-<body class="relative min-h-screen overflow-x-hidden bg-gradient-to-br from-[#e6eef8] via-[#f2f5fa] to-[#e2ecf6] text-ink-900 antialiased selection:bg-navy selection:text-white">
+<body class="admin-canvas-bg relative min-h-screen overflow-x-hidden text-ink-900 antialiased selection:bg-navy selection:text-white">
     <a href="#admin-main-content" class="skip-link">Lewati ke konten utama</a>
-
-    {{-- Ambient Liquid Refraction Mesh Orbs (gives iOS 26/27 glass real optical depth) --}}
-    <div class="pointer-events-none fixed inset-0 overflow-hidden z-0" aria-hidden="true">
-        <div class="admin-glass-ambient-orb -top-28 left-[18%] h-[420px] w-[420px] bg-[#2a6f77]/18"></div>
-        <div class="admin-glass-ambient-orb top-[12%] -right-24 h-[460px] w-[460px] bg-[#3b82f6]/18" style="animation-delay: -6s;"></div>
-        <div class="admin-glass-ambient-orb -bottom-32 left-[32%] h-[480px] w-[480px] bg-[#c6a15b]/22" style="animation-delay: -11s;"></div>
-        <div class="admin-glass-ambient-orb top-[55%] left-[6%] h-[360px] w-[360px] bg-[#0f243e]/16" style="animation-delay: -4s;"></div>
-    </div>
 
     <div
         x-data="editorialAdminShell"
         @keydown.escape.window="close(true)"
         @resize.window="handleResize()"
-        class="relative z-10 min-h-screen flex"
+        class="relative min-h-screen flex"
     >
         {{-- Mobile / Tablet Backdrop --}}
         <div
@@ -143,25 +135,25 @@
             x-transition:leave-start="opacity-100"
             x-transition:leave-end="opacity-0"
             @click="close(true)"
-            class="fixed inset-0 z-40 bg-slate-950/40 backdrop-blur-sm lg:hidden"
+            class="fixed inset-0 z-40 bg-slate-950/40 backdrop-blur-xs lg:hidden"
             aria-hidden="true"
         ></div>
 
-        {{-- Floating Dark Liquid Glass Sidebar (iOS 26/27) --}}
+        {{-- Floating Institutional Liquid Glass Sidebar --}}
         <aside
             id="admin-sidebar"
             data-surface="dark"
             :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
-            class="admin-glass-sidebar ios-bevel-ring fixed inset-y-0 left-0 z-50 w-[260px] lg:inset-y-3 lg:left-3 lg:rounded-[26px] text-white border border-white/15 flex flex-col overflow-hidden transition-transform duration-200 ease-out lg:z-30"
+            class="admin-glass-sidebar fixed inset-y-0 left-0 z-50 w-[256px] lg:inset-y-3 lg:left-3 lg:rounded-[20px] text-white border border-white/10 flex flex-col overflow-hidden transition-transform duration-200 ease-out lg:z-30"
         >
             {{-- Sidebar Header --}}
-            <div class="h-16 px-4 flex items-center justify-between gap-2.5 border-b border-white/[0.12] shrink-0">
+            <div class="h-16 px-4 flex items-center justify-between gap-2.5 border-b border-white/10 shrink-0">
                 <a
                     href="{{ $resolveAdminHref('admin.dashboard', '/admin/dashboard') }}"
                     class="flex items-center gap-3 min-w-0 group"
                     title="{{ $siteName }}"
                 >
-                    <span class="shrink-0 inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-white/95 p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,1),0_6px_14px_-6px_rgba(0,0,0,0.4)] ring-1 ring-white/40">
+                    <span class="shrink-0 inline-flex h-9 w-9 items-center justify-center rounded-xl bg-white p-1">
                         <img
                             src="{{ site_logo_url() }}"
                             alt="Logo {{ $siteName }}"
@@ -170,7 +162,7 @@
                     </span>
                     <span class="min-w-0">
                         <span class="block text-[14px] font-semibold text-white truncate leading-tight tracking-tight">LPP Semarang</span>
-                        <span class="block text-[10.5px] font-semibold text-gold-light uppercase tracking-widest leading-tight mt-0.5">Panel Admin</span>
+                        <span class="block text-[11px] font-medium text-gold-light leading-tight mt-0.5">Panel Admin</span>
                     </span>
                 </a>
 
@@ -179,7 +171,7 @@
                     type="button"
                     @click="close(true)"
                     aria-label="Tutup menu sidebar"
-                    class="lg:hidden inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-slate-200 hover:bg-white/20 hover:text-white transition-colors"
+                    class="lg:hidden inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white/10 text-slate-200 hover:bg-white/20 hover:text-white transition-colors"
                 >
                     <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18"/>
@@ -188,23 +180,23 @@
             </div>
 
             {{-- Sidebar Navigation --}}
-            <nav aria-label="Menu panel admin" class="flex-1 overflow-y-auto px-3 py-5 space-y-6">
+            <nav aria-label="Menu panel admin" class="flex-1 overflow-y-auto px-3 py-4 space-y-5">
                 @foreach ($navGroups as $group)
                     <div>
-                        <p class="px-3 mb-2 text-[10.5px] font-semibold uppercase tracking-widest text-white/50">
+                        <p class="px-3 mb-1.5 text-[11px] font-medium uppercase tracking-wider text-white/45">
                             {{ $group['label'] }}
                         </p>
-                        <ul class="space-y-1">
+                        <ul class="space-y-0.5">
                             @foreach ($group['items'] as $item)
                                 <li>
                                     <a
                                         href="{{ $item['href'] }}"
                                         @if ($item['active']) aria-current="page" @endif
                                         @click="close(false)"
-                                        class="relative flex items-center gap-3 min-h-[42px] px-3 rounded-2xl text-[13.5px] font-medium transition-all duration-200 {{ $item['active'] ? 'bg-white/[0.17] text-white border border-white/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.34),0_8px_18px_-8px_rgba(0,0,0,0.42)]' : 'border border-transparent text-white/75 hover:bg-white/[0.08] hover:text-white' }}"
+                                        class="relative flex items-center gap-3 min-h-[40px] px-3 rounded-[10px] text-[13.5px] font-medium transition-colors duration-150 {{ $item['active'] ? 'bg-white/[0.15] text-white' : 'text-white/75 hover:bg-white/[0.08] hover:text-white' }}"
                                     >
                                         @if ($item['active'])
-                                            <span class="absolute right-3 h-1.5 w-1.5 rounded-full bg-gold-light shadow-[0_0_8px_rgba(198,161,91,0.9)]" aria-hidden="true"></span>
+                                            <span class="absolute left-0 top-2.5 bottom-2.5 w-[2.5px] rounded-r bg-gold-light" aria-hidden="true"></span>
                                         @endif
 
                                         @switch($item['icon'])
@@ -307,10 +299,10 @@
         </aside>
 
         {{-- Content Column --}}
-        <div class="flex-1 min-w-0 flex flex-col lg:pl-[284px]">
+        <div class="flex-1 min-w-0 flex flex-col lg:pl-[280px]">
             {{-- Floating Liquid Glass Topbar --}}
             <div class="sticky top-3 z-20 px-4 sm:px-6 lg:px-8 pt-3">
-                <header class="admin-glass-topbar ios-bevel-ring h-16 rounded-[22px] overflow-hidden">
+                <header class="admin-glass-topbar h-[60px] rounded-[16px] overflow-hidden">
                     <div class="h-full px-4 sm:px-5 flex items-center justify-between gap-4">
                         <div class="flex items-center gap-3 min-w-0">
                             <button
@@ -320,18 +312,16 @@
                                 :aria-expanded="sidebarOpen.toString()"
                                 aria-controls="admin-sidebar"
                                 aria-label="Buka menu sidebar"
-                                class="admin-glass-pill-btn lg:hidden inline-flex h-10 w-10 shrink-0 items-center justify-center text-navy-900"
+                                class="admin-glass-pill-btn lg:hidden inline-flex h-9 w-9 shrink-0 items-center justify-center text-navy-900"
                             >
                                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16"/>
                                 </svg>
                             </button>
 
-                            <div class="min-w-0 flex items-center gap-3">
-                                <h1 class="font-editorial text-[19px] sm:text-[21px] font-semibold text-navy-950 leading-tight truncate tracking-tight">
-                                    {{ $pageTitle }}
-                                </h1>
-                            </div>
+                            <h1 class="font-editorial text-[18px] sm:text-[20px] font-semibold text-navy-950 leading-tight truncate tracking-tight">
+                                {{ $pageTitle }}
+                            </h1>
                         </div>
 
                         <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
@@ -339,23 +329,22 @@
                                 <div class="hidden sm:flex items-center gap-2">
                                     @yield('header_actions')
                                 </div>
-                                <span class="hidden sm:block h-6 w-px bg-navy-900/10" aria-hidden="true"></span>
+                                <span class="hidden sm:block h-5 w-px bg-navy-900/10" aria-hidden="true"></span>
                             @endif
 
                             <a
                                 href="{{ $profileHref }}"
-                                class="admin-glass-pill-btn inline-flex items-center gap-2.5 min-h-[40px] pl-1.5 pr-3.5"
+                                class="admin-glass-pill-btn inline-flex items-center gap-2 min-h-[38px] pl-1.5 pr-3"
                                 title="Buka profil admin"
                             >
                                 <span
-                                    class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-navy-700 to-navy-950 text-white text-[11px] font-semibold tracking-wide shadow-xs"
+                                    class="inline-flex h-6.5 w-6.5 shrink-0 items-center justify-center rounded-full bg-navy-900 text-white text-[11px] font-semibold"
                                     aria-hidden="true"
                                 >
                                     {{ $adminInitials }}
                                 </span>
-                                <span class="hidden md:block text-left min-w-0 max-w-[150px]">
-                                    <span class="block text-[13px] font-semibold text-navy-950 leading-tight truncate">{{ $adminName }}</span>
-                                    <span class="block text-[10.5px] font-medium text-ink-muted leading-tight">Admin CMS</span>
+                                <span class="hidden md:block text-[13px] font-medium text-navy-950 leading-tight truncate max-w-[150px]">
+                                    {{ $adminName }}
                                 </span>
                             </a>
                         </div>
