@@ -7,7 +7,7 @@
 @endphp
 
 @if ($errors->any())
-    <x-alert type="error" class="mb-6">
+    <x-alert type="error" class="mb-5 rounded-[14px]">
         Mohon periksa kembali isian formulir kategori yang ditandai di bawah ini.
     </x-alert>
 @endif
@@ -18,26 +18,26 @@
         'slug' => $initialSlug,
         'locked' => $isEdit || $initialSlug !== '',
     ]))"
-    class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8"
+    class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-7 items-start"
 >
-    <div class="lg:col-span-4 space-y-2">
-        <h2 class="font-editorial text-xl font-medium text-navy-900">
-            Detail Kategori Kegiatan
-        </h2>
-        <p class="text-[14px] text-ink-muted leading-relaxed">
-            Kategori kegiatan digunakan sebagai tab filter di beranda dan halaman arsip galeri publik. Gunakan nama yang singkat, formal, dan konsisten.
-        </p>
+    <div class="lg:col-span-4 space-y-3">
+        <div class="admin-card p-5 space-y-2">
+            <h2 class="text-[15.5px] font-semibold text-navy-950 tracking-tight">
+                Detail Kategori Kegiatan
+            </h2>
+            <p class="text-[13px] text-slate-600 leading-relaxed">
+                Kategori digunakan sebagai tab filter di beranda dan halaman arsip galeri publik. Gunakan nama yang singkat, formal, dan konsisten.
+            </p>
+        </div>
 
         @if ($isEdit && ($category->albums_count ?? 0) > 0)
-            <div class="pt-2">
-                <x-alert type="info">
-                    Kategori ini sedang digunakan oleh <strong>{{ $category->albums_count }} album</strong> dokumentasi.
-                </x-alert>
-            </div>
+            <x-alert type="info" class="rounded-[14px]">
+                Kategori ini sedang digunakan oleh <strong>{{ $category->albums_count }} album</strong> dokumentasi.
+            </x-alert>
         @endif
     </div>
 
-    <div class="lg:col-span-8 rounded-lg border border-hairline bg-surface p-5 sm:p-6">
+    <div class="lg:col-span-8 admin-card p-5 sm:p-6">
         <form method="POST" action="{{ $action }}" class="space-y-5">
             @csrf
             @if ($isEdit)
@@ -63,7 +63,7 @@
                     <button
                         type="button"
                         @click="regenerate()"
-                        class="text-[13px] font-medium text-navy-700 hover:text-navy-900 underline underline-offset-2 cursor-pointer"
+                        class="text-[12.5px] font-medium text-navy-700 hover:text-navy-950 underline underline-offset-2 cursor-pointer"
                     >
                         Buat otomatis dari nama
                     </button>
@@ -79,10 +79,10 @@
                     maxlength="191"
                     placeholder="pembinaan-kemandirian"
                     @if ($errors->has('slug')) aria-invalid="true" aria-describedby="slug-hint slug-error" @else aria-describedby="slug-hint" @endif
-                    class="editorial-field font-mono px-3.5 py-2.5 text-[14px] placeholder:text-ink-muted/70"
+                    class="editorial-field px-3.5 py-2.5 text-[14px] placeholder:text-slate-400"
                 >
 
-                <p id="slug-hint" class="text-[13px] text-ink-muted leading-snug">
+                <p id="slug-hint" class="text-[12.5px] text-slate-500 leading-snug">
                     Kosongkan untuk membuat slug otomatis secara unik. Hanya huruf kecil, angka, dan tanda hubung (-).
                 </p>
 
@@ -121,7 +121,7 @@
                 />
             </div>
 
-            <div class="pt-4 border-t border-hairline flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5">
+            <div class="pt-4 border-t border-navy-900/[0.07] flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2">
                 <x-button variant="secondary" :href="route('admin.categories.index')">
                     Batal
                 </x-button>

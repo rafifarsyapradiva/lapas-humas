@@ -54,7 +54,7 @@
         x-transition:leave="transition ease-in duration-120"
         x-transition:leave-start="opacity-100"
         x-transition:leave-end="opacity-0"
-        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy-950/60"
+        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-xs"
         @click.self="closeModal()"
     >
         <div
@@ -70,40 +70,40 @@
             x-transition:leave="transition ease-in duration-120"
             x-transition:leave-start="opacity-100 translate-y-0 scale-100"
             x-transition:leave-end="opacity-0 translate-y-1 scale-[0.98]"
-            class="w-full max-w-md rounded-lg border border-hairline bg-surface p-6 shadow-xl"
+            class="admin-modal-panel w-full max-w-md p-6"
         >
             <div class="flex items-start gap-4">
                 <span
-                    :class="variant === 'danger' ? 'bg-danger-soft text-danger border-danger-border' : 'bg-navy-50 text-navy-900 border-navy-100'"
-                    class="shrink-0 inline-flex h-11 w-11 items-center justify-center rounded-full border"
+                    :class="variant === 'danger' ? 'bg-red-50 text-danger border-red-200/80' : 'bg-navy-50 text-navy-900 border-navy-100'"
+                    class="shrink-0 inline-flex h-10 w-10 items-center justify-center rounded-xl border"
                     aria-hidden="true"
                 >
-                    <svg x-show="variant === 'danger'" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                    <svg x-show="variant === 'danger'" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M10.3 4.3L2.8 17.2A1.8 1.8 0 004.4 20h15.2a1.8 1.8 0 001.6-2.8L13.7 4.3a1.9 1.9 0 00-3.4 0z"/>
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 9.5v4m0 3h.01"/>
                     </svg>
-                    <svg x-show="variant !== 'danger'" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                    <svg x-show="variant !== 'danger'" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85">
                         <circle cx="12" cy="12" r="9"/>
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 11v5m0-8h.01"/>
                     </svg>
                 </span>
 
                 <div class="min-w-0 flex-1">
-                    <h2 id="{{ $titleId }}" x-text="title" class="font-editorial text-xl font-medium text-navy-900 leading-snug">
+                    <h2 id="{{ $titleId }}" x-text="title" class="text-[17px] font-semibold text-navy-950 leading-snug tracking-tight">
                         {{ $title }}
                     </h2>
-                    <p id="{{ $descId }}" x-text="message" class="mt-2 text-[15px] text-ink-muted leading-relaxed">
+                    <p id="{{ $descId }}" x-text="message" class="mt-1.5 text-[13.5px] text-slate-600 leading-relaxed">
                         {{ $message }}
                     </p>
                 </div>
             </div>
 
-            <div class="mt-6 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5">
+            <div class="mt-6 flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
                 <button
                     x-ref="cancelButton"
                     type="button"
                     @click="closeModal()"
-                    class="btn-editorial inline-flex items-center justify-center min-h-[44px] px-5 rounded-md border border-hairline bg-warm-stone text-ink-900 text-[15px] font-medium hover:bg-[#EAE6DD] hover:border-border-strong cursor-pointer"
+                    class="btn-editorial inline-flex items-center justify-center min-h-[40px] px-4 rounded-[10px] border border-navy-900/12 bg-white text-navy-900 text-[14px] font-medium hover:bg-slate-50 cursor-pointer"
                 >
                     <span x-text="cancelText">{{ $cancelText }}</span>
                 </button>
@@ -117,7 +117,7 @@
                         :disabled="submitting || !action"
                         :aria-busy="submitting.toString()"
                         :class="variant === 'danger' ? 'bg-danger border-danger hover:bg-danger-dark hover:border-danger-dark' : 'bg-navy border-navy hover:bg-navy-800 hover:border-navy-800'"
-                        class="btn-editorial inline-flex items-center justify-center min-h-[44px] px-5 rounded-md border text-white text-[15px] font-medium disabled:opacity-55 disabled:cursor-not-allowed cursor-pointer"
+                        class="btn-editorial inline-flex items-center justify-center min-h-[40px] px-4 rounded-[10px] border text-white text-[14px] font-medium disabled:opacity-55 disabled:cursor-not-allowed cursor-pointer"
                     >
                         <span x-text="submitting ? 'Memproses...' : confirmText">{{ $confirmText }}</span>
                     </button>

@@ -70,7 +70,7 @@
     {{-- Bagian 1: Informasi Metadata Video --}}
     <section aria-labelledby="heading-video-metadata" class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8">
         <div class="lg:col-span-4 space-y-1.5">
-            <h2 id="heading-video-metadata" class="font-editorial text-xl font-medium text-navy-900">
+            <h2 id="heading-video-metadata" class="text-[15.5px] font-semibold text-navy-950 tracking-tight">
                 Informasi Video Karya
             </h2>
             <p class="text-[14px] text-ink-muted leading-relaxed">
@@ -78,7 +78,7 @@
             </p>
         </div>
 
-        <div class="lg:col-span-8 rounded-lg border border-hairline bg-surface p-5 sm:p-6 space-y-5">
+        <div class="lg:col-span-8 admin-card p-5 sm:p-6 space-y-5">
             <x-form-input
                 name="title"
                 label="Judul Video"
@@ -193,9 +193,9 @@
     </section>
 
     {{-- Bagian 2: Sumber URL Video & Pratinjau Embed Whitelist --}}
-    <section aria-labelledby="heading-video-embed" class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 pt-6 border-t border-hairline">
+    <section aria-labelledby="heading-video-embed" class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 pt-6 border-t border-navy-900/[0.07]">
         <div class="lg:col-span-4 space-y-1.5">
-            <h2 id="heading-video-embed" class="font-editorial text-xl font-medium text-navy-900">
+            <h2 id="heading-video-embed" class="text-[15.5px] font-semibold text-navy-950 tracking-tight">
                 Sumber Video &amp; File Lokal
             </h2>
             <p class="text-[14px] text-ink-muted leading-relaxed">
@@ -203,7 +203,7 @@
             </p>
         </div>
 
-        <div class="lg:col-span-8 rounded-lg border border-hairline bg-surface p-5 sm:p-6 space-y-5">
+        <div class="lg:col-span-8 admin-card p-5 sm:p-6 space-y-5">
             <div class="space-y-4">
                 <x-form-input
                     name="embed_url"
@@ -286,7 +286,7 @@
 
             {{-- Sub-bagian: Unggah File Video Lokal MP4/WebM (Opsional, 100% pasti diputar di web) --}}
             <div
-                class="pt-5 border-t border-hairline space-y-3.5"
+                class="pt-5 border-t border-navy-900/[0.07] space-y-3.5"
                 x-data="editorialVideoFileField(@js([
                     'initialUrl' => $existingVideoFileUrl,
                     'maxUploadKb' => $maxVideoUploadKb ?? 30720,
@@ -376,9 +376,9 @@
     </section>
 
     {{-- Bagian 3: Thumbnail Kustom WebP (Opsional) --}}
-    <section aria-labelledby="heading-video-thumbnail" class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 pt-6 border-t border-hairline">
+    <section aria-labelledby="heading-video-thumbnail" class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 pt-6 border-t border-navy-900/[0.07]">
         <div class="lg:col-span-4 space-y-1.5">
-            <h2 id="heading-video-thumbnail" class="font-editorial text-xl font-medium text-navy-900">
+            <h2 id="heading-video-thumbnail" class="text-[15.5px] font-semibold text-navy-950 tracking-tight">
                 Thumbnail Kustom (Opsional)
             </h2>
             <p class="text-[14px] text-ink-muted leading-relaxed">
@@ -387,7 +387,7 @@
         </div>
 
         <div
-            class="lg:col-span-8 rounded-lg border border-hairline bg-surface p-5 sm:p-6"
+            class="lg:col-span-8 admin-card p-5 sm:p-6"
             x-data="editorialImageField(@js([
                 'initialUrl' => $existingCustomThumbUrl,
                 'maxUploadKb' => $maxUploadKb ?? 10240,
@@ -533,9 +533,9 @@
     </section>
 
     {{-- Bagian 4: Video Unggulan & Status Publikasi (FR-13) --}}
-    <section aria-labelledby="heading-video-publication" class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 pt-6 border-t border-hairline">
+    <section aria-labelledby="heading-video-publication" class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 pt-6 border-t border-navy-900/[0.07]">
         <div class="lg:col-span-4 space-y-1.5">
-            <h2 id="heading-video-publication" class="font-editorial text-xl font-medium text-navy-900">
+            <h2 id="heading-video-publication" class="text-[15.5px] font-semibold text-navy-950 tracking-tight">
                 Video Unggulan &amp; Izin Publikasi
             </h2>
             <p class="text-[14px] text-ink-muted leading-relaxed">
@@ -543,7 +543,7 @@
             </p>
         </div>
 
-        <div class="lg:col-span-8 rounded-lg border border-hairline bg-surface p-5 sm:p-6 space-y-5">
+        <div class="lg:col-span-8 admin-card p-5 sm:p-6 space-y-5">
             {{-- Toggle Video Unggulan (Single is_featured) --}}
             <div
                 :class="isFeatured ? 'border-gold/55 bg-gold-soft/55' : 'border-hairline bg-warm-paper/75'"
@@ -645,7 +645,7 @@
                 @enderror
             </div>
 
-            <div class="pt-3 border-t border-hairline flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5">
+            <div class="pt-3 border-t border-navy-900/[0.07] flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5">
                 <x-button variant="secondary" :href="route('admin.videos.index')">
                     Batal
                 </x-button>

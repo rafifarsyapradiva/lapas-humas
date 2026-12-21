@@ -59,7 +59,7 @@
             }"
             @album-meta-updated.window="coverUrl = $event.detail.coverUrl; photoCount = $event.detail.photoCount"
             aria-label="Ringkasan album dokumentasi"
-            class="rounded-lg border border-hairline bg-surface p-5 sm:p-6"
+            class="admin-card p-5 sm:p-6"
         >
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
                 <div class="flex items-start sm:items-center gap-4 min-w-0">
@@ -84,7 +84,7 @@
                     </div>
 
                     <div class="min-w-0 space-y-1.5">
-                        <h2 class="font-editorial text-xl sm:text-2xl font-medium text-navy-900 leading-snug">
+                        <h2 class="text-[19px] sm:text-[21px] font-semibold text-navy-950 tracking-tight leading-snug">
                             {{ $album->title }}
                         </h2>
                         <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] text-ink-muted">
@@ -139,7 +139,7 @@
             x-data="editorialAlbumPhotoManager"
             @keydown.window="handleModalKeydown($event)"
             aria-labelledby="heading-kelola-foto"
-            class="pt-8 border-t border-hairline space-y-6"
+            class="pt-8 border-t border-navy-900/[0.07] space-y-6"
         >
             <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
                 <div>
@@ -160,7 +160,7 @@
             <div class="sr-only" aria-live="polite" aria-atomic="true" x-text="liveStatus"></div>
 
             {{-- Area Drag & Drop Multi-Upload Aksesibel --}}
-            <div class="rounded-lg border border-hairline bg-surface p-5 sm:p-6 space-y-5">
+            <div class="admin-card p-5 sm:p-6 space-y-5">
                 <div
                     @dragenter="onDropzoneDragEnter($event)"
                     @dragover="onDropzoneDragOver($event)"
@@ -268,7 +268,7 @@
                 </div>
 
                 {{-- Daftar Antrean File Terpilih --}}
-                <div x-show="queue.length > 0" x-cloak class="space-y-3 pt-2 border-t border-hairline">
+                <div x-show="queue.length > 0" x-cloak class="space-y-3 pt-2 border-t border-navy-900/[0.07]">
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <p class="text-[14px] font-medium text-navy-900">
                             Antrean Unggah (<span class="tabular-nums" x-text="queue.length"></span> file)
@@ -387,8 +387,8 @@
             </div>
 
             {{-- Toolbar & Grid Pengelolaan Foto dalam Album --}}
-            <div class="rounded-lg border border-hairline bg-surface overflow-hidden">
-                <div class="px-5 py-4 sm:px-6 border-b border-hairline bg-warm-paper/65 flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div class="admin-card overflow-hidden">
+                <div class="px-5 py-4 sm:px-6 border-b border-navy-900/[0.07] bg-warm-paper/65 flex flex-col md:flex-row md:items-center justify-between gap-3">
                     <div class="flex flex-wrap items-center gap-3">
                         <label
                             x-show="photos.length > 0"
@@ -454,7 +454,7 @@
                                     'ring-2 ring-gold border-gold bg-gold-soft/20': dragOverPhotoId === photo.id,
                                     'opacity-60': dragPhotoId === photo.id,
                                 }"
-                                class="rounded-lg border border-hairline bg-surface overflow-hidden flex flex-col transition-all duration-150"
+                                class="admin-card overflow-hidden flex flex-col transition-all duration-150"
                             >
                                 {{-- Thumbnail 4:3 + Kontrol Overlay --}}
                                 <div class="relative aspect-editorial-card bg-warm-stone overflow-hidden group">
@@ -529,7 +529,7 @@
                                     </div>
 
                                     {{-- Bar Aksi Foto (Aksesibel Keyboard) --}}
-                                    <div class="pt-3 border-t border-hairline space-y-2">
+                                    <div class="pt-3 border-t border-navy-900/[0.07] space-y-2">
                                         <div class="flex items-center justify-between gap-1.5">
                                             <div class="inline-flex items-center gap-1" role="group" :aria-label="'Atur urutan foto #' + (index + 1)">
                                                 <button
@@ -626,11 +626,11 @@
                     role="dialog"
                     aria-modal="true"
                     aria-labelledby="edit-photo-modal-title"
-                    class="w-full max-w-lg rounded-lg border border-hairline bg-surface p-6 shadow-xl space-y-5"
+                    class="admin-modal-panel w-full max-w-lg p-6 space-y-5"
                 >
                     <div class="flex items-start justify-between gap-3">
                         <div>
-                            <h3 id="edit-photo-modal-title" class="font-editorial text-xl font-medium text-navy-900">
+                            <h3 id="edit-photo-modal-title" class="text-[15.5px] font-semibold text-navy-950 tracking-tight">
                                 Edit Metadata Foto
                             </h3>
                             <p class="mt-0.5 text-[13px] text-ink-muted">
@@ -724,7 +724,7 @@
                             ></p>
                         </div>
 
-                        <div class="pt-3 border-t border-hairline flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5">
+                        <div class="pt-3 border-t border-navy-900/[0.07] flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5">
                             <button
                                 type="button"
                                 @click="closeEditModal()"
@@ -765,7 +765,7 @@
                     aria-modal="true"
                     aria-labelledby="delete-photo-modal-title"
                     aria-describedby="delete-photo-modal-desc"
-                    class="w-full max-w-md rounded-lg border border-hairline bg-surface p-6 shadow-xl"
+                    class="admin-modal-panel w-full max-w-md p-6"
                 >
                     <div class="flex items-start gap-4">
                         <span class="shrink-0 inline-flex h-11 w-11 items-center justify-center rounded-full border border-danger-border bg-danger-soft text-danger" aria-hidden="true">
@@ -775,7 +775,7 @@
                             </svg>
                         </span>
                         <div class="min-w-0 flex-1">
-                            <h3 id="delete-photo-modal-title" class="font-editorial text-xl font-medium text-navy-900 leading-snug" x-text="deleteModal.title"></h3>
+                            <h3 id="delete-photo-modal-title" class="text-[15.5px] font-semibold text-navy-950 tracking-tight leading-snug" x-text="deleteModal.title"></h3>
                             <p id="delete-photo-modal-desc" class="mt-2 text-[14px] text-ink-muted leading-relaxed" x-text="deleteModal.message"></p>
                         </div>
                     </div>

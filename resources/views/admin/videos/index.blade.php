@@ -1,7 +1,6 @@
 @extends('layouts.admin')
 
 @section('page_title', 'Galeri Video')
-@section('page_subtitle', 'Kelola karya video YouTube, Vimeo, & Instagram terverifikasi whitelist, thumbnail kustom WebP multi-rasio, dan Video Unggulan.')
 
 @section('header_actions')
     <x-button
@@ -11,14 +10,17 @@
         target="_blank"
         rel="noopener noreferrer"
     >
-        <span>Lihat Halaman Publik</span>
+        <span>Lihat Publik</span>
         <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
             <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M9 7h8v8"/>
         </svg>
     </x-button>
 
     <x-button variant="primary" size="sm" :href="route('admin.videos.create')">
-        + Tambah Video
+        <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/>
+        </svg>
+        <span>Tambah Video</span>
     </x-button>
 @endsection
 
@@ -30,51 +32,68 @@
             || $filters['per_page'] !== $defaultPerPage;
     @endphp
 
-    <div class="space-y-6">
+    <div class="space-y-5">
+        {{-- Ringkasan Singkat Halaman --}}
+        <section class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <p class="text-[13.5px] text-slate-600 leading-relaxed">
+                Kelola karya video YouTube, Vimeo, &amp; Instagram terverifikasi, thumbnail WebP, dan Video Unggulan.
+            </p>
+            <span class="admin-glass-capsule self-start sm:self-center tabular-nums">
+                <span class="h-1.5 w-1.5 rounded-full bg-teal" aria-hidden="true"></span>
+                <span>{{ number_format($videos->total(), 0, ',', '.') }} video tersimpan</span>
+            </span>
+        </section>
+
         {{-- Inline Flash Notifications --}}
         @if (is_string(session('success')) && trim((string) session('success')) !== '')
-            <x-alert type="success" :dismissible="true">
+            <x-alert type="success" :dismissible="true" class="rounded-[14px]">
                 {{ session('success') }}
             </x-alert>
         @endif
 
         @if (is_string(session('warning')) && trim((string) session('warning')) !== '')
-            <x-alert type="warning" :dismissible="true">
+            <x-alert type="warning" :dismissible="true" class="rounded-[14px]">
                 {{ session('warning') }}
             </x-alert>
         @endif
 
         @if (is_string(session('error')) && trim((string) session('error')) !== '')
-            <x-alert type="error" :dismissible="true">
+            <x-alert type="error" :dismissible="true" class="rounded-[14px]">
                 {{ session('error') }}
             </x-alert>
         @endif
 
         {{-- Panel Pencarian & Filter --}}
-        <section aria-label="Pencarian dan filter video" class="rounded-lg border border-hairline bg-surface p-4 sm:p-5">
+        <section aria-label="Pencarian dan filter video" class="admin-card p-4 sm:p-5">
             <form method="GET" action="{{ route('admin.videos.index') }}" class="grid grid-cols-1 md:grid-cols-12 gap-3 items-end">
                 <div class="md:col-span-4">
-                    <label for="video-search" class="block text-[13px] font-medium text-ink-muted mb-1.5">
+                    <label for="video-search" class="block text-[12px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
                         Cari Video
                     </label>
-                    <input
-                        id="video-search"
-                        name="search"
-                        type="search"
-                        value="{{ $filters['search'] }}"
-                        placeholder="Judul video, kategori, peran kreator, atau sinopsis..."
-                        class="editorial-field px-3.5 py-2.5 text-[15px] placeholder:text-ink-muted/70"
-                    >
+                    <div class="relative">
+                        <svg class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                            <circle cx="11" cy="11" r="7"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M20 20l-3.5-3.5"/>
+                        </svg>
+                        <input
+                            id="video-search"
+                            name="search"
+                            type="search"
+                            value="{{ $filters['search'] }}"
+                            placeholder="Judul video, kategori, atau kreator..."
+                            class="editorial-field pl-10 pr-3.5 py-2.5 text-[14px] placeholder:text-slate-400"
+                        >
+                    </div>
                 </div>
 
                 <div class="md:col-span-2">
-                    <label for="video-category-filter" class="block text-[13px] font-medium text-ink-muted mb-1.5">
-                        Kategori Video
+                    <label for="video-category-filter" class="block text-[12px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                        Kategori
                     </label>
                     <select
                         id="video-category-filter"
                         name="category_label"
-                        class="editorial-field px-3.5 py-2.5 pr-10 text-[15px]"
+                        class="editorial-field px-3.5 py-2.5 pr-9 text-[14px]"
                     >
                         <option value="">Semua Kategori</option>
                         @foreach ($categoryLabels as $label)
@@ -89,13 +108,13 @@
                 </div>
 
                 <div class="md:col-span-2">
-                    <label for="video-status-filter" class="block text-[13px] font-medium text-ink-muted mb-1.5">
+                    <label for="video-status-filter" class="block text-[12px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
                         Status
                     </label>
                     <select
                         id="video-status-filter"
                         name="status"
-                        class="editorial-field px-3.5 py-2.5 pr-10 text-[15px]"
+                        class="editorial-field px-3.5 py-2.5 pr-9 text-[14px]"
                     >
                         <option value="" @selected($filters['status'] === '')>Semua Status</option>
                         <option value="published" @selected($filters['status'] === 'published')>Publik</option>
@@ -105,13 +124,13 @@
                 </div>
 
                 <div class="md:col-span-2">
-                    <label for="video-per-page" class="block text-[13px] font-medium text-ink-muted mb-1.5">
-                        Per Halaman
+                    <label for="video-per-page" class="block text-[12px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                        Tampilkan
                     </label>
                     <select
                         id="video-per-page"
                         name="per_page"
-                        class="editorial-field px-3.5 py-2.5 pr-10 text-[15px] tabular-nums"
+                        class="editorial-field px-3.5 py-2.5 pr-9 text-[14px] tabular-nums"
                     >
                         @foreach ($perPageOptions as $option)
                             <option value="{{ $option }}" @selected($filters['per_page'] === $option)>
@@ -135,51 +154,51 @@
             </form>
         </section>
 
-        {{-- Daftar Video --}}
-        <section aria-labelledby="heading-video-list" class="rounded-lg border border-hairline bg-surface overflow-hidden">
-            <div class="px-5 py-4 sm:px-6 border-b border-hairline flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        {{-- Tabel Daftar Video --}}
+        <section aria-labelledby="heading-video-list" class="admin-card overflow-hidden">
+            <div class="px-5 py-4 sm:px-6 border-b border-navy-900/[0.07] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
-                    <h2 id="heading-video-list" class="font-editorial text-xl font-medium text-navy-900">
+                    <h2 id="heading-video-list" class="text-[15.5px] font-semibold text-navy-950 tracking-tight">
                         Daftar Galeri Video Karya
                     </h2>
-                    <p class="mt-0.5 text-[13px] text-ink-muted">
+                    <p class="mt-0.5 text-[12.5px] text-slate-500">
                         @if ($videos->isNotEmpty())
                             Menampilkan {{ $videos->firstItem() }}–{{ $videos->lastItem() }} dari {{ $videos->total() }} video (Video Unggulan ditampilkan paling atas).
                         @elseif ($videos->total() > 0 && $videos->currentPage() > $videos->lastPage())
-                            Halaman {{ $videos->currentPage() }} melebihi batas halaman yang tersedia (total {{ $videos->lastPage() }} halaman, {{ $videos->total() }} video).
+                            Halaman {{ $videos->currentPage() }} melebihi batas halaman (total {{ $videos->lastPage() }} halaman, {{ $videos->total() }} video).
                         @else
                             Belum ada video yang sesuai dengan filter saat ini.
                         @endif
                     </p>
                 </div>
                 @if ($videos->hasPages() && $videos->isNotEmpty())
-                    <span class="inline-flex items-center self-start sm:self-center rounded-full border border-hairline bg-warm-paper px-3 py-1 text-[12px] font-medium text-navy-900 tabular-nums whitespace-nowrap">
-                        Halaman {{ $videos->currentPage() }} dari {{ $videos->lastPage() }}
+                    <span class="inline-flex items-center self-start sm:self-center rounded-full border border-navy-900/10 bg-white/75 px-3 py-1 text-[12px] font-medium text-navy-900 tabular-nums whitespace-nowrap">
+                        Hal. {{ $videos->currentPage() }} / {{ $videos->lastPage() }}
                     </span>
                 @endif
             </div>
 
             @if ($videos->isNotEmpty())
                 <div class="overflow-x-auto">
-                    <table class="w-full text-left border-collapse">
+                    <table class="admin-table">
                         <thead>
-                            <tr class="border-b border-hairline bg-warm-paper/80 text-[13px] font-medium text-ink-muted">
-                                <th scope="col" class="py-3.5 pl-5 pr-3 sm:pl-6">Video &amp; Platform</th>
-                                <th scope="col" class="py-3.5 px-3 whitespace-nowrap">Kategori</th>
-                                <th scope="col" class="py-3.5 px-3 whitespace-nowrap">Durasi &amp; Peran</th>
-                                <th scope="col" class="py-3.5 px-3 whitespace-nowrap">Urutan</th>
-                                <th scope="col" class="py-3.5 px-3 whitespace-nowrap">Status &amp; Izin</th>
-                                <th scope="col" class="py-3.5 pl-3 pr-5 sm:pr-6 text-right whitespace-nowrap">Aksi</th>
+                            <tr>
+                                <th scope="col" class="pl-5 pr-3 sm:pl-6">Video &amp; Platform</th>
+                                <th scope="col" class="px-3">Kategori</th>
+                                <th scope="col" class="px-3">Durasi &amp; Peran</th>
+                                <th scope="col" class="px-3 text-center">Urutan</th>
+                                <th scope="col" class="px-3">Status &amp; Izin</th>
+                                <th scope="col" class="pl-3 pr-5 sm:pr-6 text-right">Aksi</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-hairline text-[14px]">
+                        <tbody class="text-[14px]">
                             @foreach ($videos as $video)
-                                <tr class="hover:bg-warm-paper/55 transition-colors duration-150">
-                                    <td class="py-4 pl-5 pr-3 sm:pl-6 align-top min-w-[310px]">
-                                        <div class="flex items-start gap-3.5">
+                                <tr>
+                                    <td class="pl-5 pr-3 sm:pl-6 min-w-[310px]">
+                                        <div class="flex items-center gap-3.5">
                                             <a
                                                 href="{{ route('admin.videos.edit', $video) }}"
-                                                class="relative shrink-0 block w-24 aspect-video-stage rounded-md overflow-hidden border border-hairline {{ $video->thumbnail_url ? 'bg-navy-950' : 'bg-warm-stone' }}"
+                                                class="relative shrink-0 block w-24 aspect-video-stage rounded-[10px] overflow-hidden border border-navy-900/10 {{ $video->thumbnail_url ? 'bg-navy-950' : 'bg-slate-100' }}"
                                                 tabindex="-1"
                                                 aria-hidden="true"
                                             >
@@ -191,7 +210,7 @@
                                                         class="h-full w-full object-contain"
                                                     >
                                                 @else
-                                                    <span class="h-full w-full flex items-center justify-center text-ink-muted/60">
+                                                    <span class="h-full w-full flex items-center justify-center text-slate-400">
                                                         <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
                                                             <rect x="3" y="5" width="18" height="14" rx="2"/>
                                                             <path stroke-linecap="round" stroke-linejoin="round" d="M10 9.5l5 2.5-5 2.5v-5z"/>
@@ -200,22 +219,22 @@
                                                 @endif
                                             </a>
 
-                                            <div class="min-w-0 flex-1 space-y-1.5">
+                                            <div class="min-w-0 flex-1 space-y-1">
                                                 <div class="flex flex-wrap items-center gap-2">
                                                     <a
                                                         href="{{ route('admin.videos.edit', $video) }}"
-                                                        class="text-[15px] font-medium text-navy-900 hover:text-navy-700 leading-snug"
+                                                        class="text-[14.5px] font-semibold text-navy-950 hover:text-navy-700 leading-snug transition-colors"
                                                     >
                                                         {{ $video->title }}
                                                     </a>
 
                                                     @if ($video->is_featured)
-                                                        <x-status-badge status="featured" size="sm">Video Unggulan</x-status-badge>
+                                                        <x-status-badge status="featured" size="sm">Unggulan</x-status-badge>
                                                     @endif
                                                 </div>
 
-                                                <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] text-ink-muted">
-                                                    <span class="font-mono truncate max-w-[200px]" title="{{ $video->slug }}">{{ $video->slug }}</span>
+                                                <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[12px] text-slate-500">
+                                                    <span class="truncate max-w-[200px]" title="{{ $video->slug }}">{{ $video->slug }}</span>
                                                     @if ($video->provider_label)
                                                         <span aria-hidden="true">&middot;</span>
                                                         <span class="font-medium text-navy-800">{{ $video->provider_label }}</span>
@@ -233,36 +252,36 @@
                                         </div>
                                     </td>
 
-                                    <td class="py-4 px-3 align-top whitespace-nowrap">
+                                    <td class="px-3 whitespace-nowrap">
                                         @if (is_string($video->category_label) && trim($video->category_label) !== '')
-                                            <span class="inline-flex items-center rounded-md border border-hairline bg-warm-paper px-2.5 py-1 text-[13px] font-medium text-ink-700">
+                                            <span class="admin-glass-chip">
                                                 {{ $video->category_label }}
                                             </span>
                                         @else
-                                            <span class="text-ink-muted">-</span>
+                                            <span class="text-slate-400">-</span>
                                         @endif
                                     </td>
 
-                                    <td class="py-4 px-3 align-top">
+                                    <td class="px-3">
                                         <div class="space-y-0.5">
-                                            <p class="text-[14px] font-medium text-ink-900 tabular-nums">
+                                            <p class="text-[13.5px] font-medium text-navy-950 tabular-nums">
                                                 {{ $video->duration ?: '-' }}
                                             </p>
                                             @if (is_string($video->creator_role) && trim($video->creator_role) !== '')
-                                                <p class="text-[12px] text-ink-muted max-w-[180px] truncate" title="{{ $video->creator_role }}">
+                                                <p class="text-[12px] text-slate-500 max-w-[180px] truncate" title="{{ $video->creator_role }}">
                                                     {{ $video->creator_role }}
                                                 </p>
                                             @endif
                                         </div>
                                     </td>
 
-                                    <td class="py-4 px-3 align-top whitespace-nowrap">
-                                        <span class="inline-flex items-center rounded-md border border-hairline bg-warm-paper px-2.5 py-0.5 text-[13px] font-medium text-ink-900 tabular-nums">
-                                            #{{ $video->sort_order }}
+                                    <td class="px-3 whitespace-nowrap text-center">
+                                        <span class="admin-glass-squircle">
+                                            {{ $video->sort_order }}
                                         </span>
                                     </td>
 
-                                    <td class="py-4 px-3 align-top">
+                                    <td class="px-3">
                                         <x-status-badge
                                             :status="$video->status"
                                             :cleared="$video->is_cleared_for_public"
@@ -270,15 +289,17 @@
                                         />
                                     </td>
 
-                                    <td class="py-4 pl-3 pr-5 sm:pr-6 align-top text-right whitespace-nowrap">
-                                        <div class="inline-flex items-center justify-end gap-2">
-                                            <x-button
-                                                variant="outline"
-                                                size="sm"
-                                                :href="route('admin.videos.edit', $video)"
+                                    <td class="pl-3 pr-5 sm:pr-6 text-right whitespace-nowrap">
+                                        <div class="inline-flex items-center justify-end gap-1.5">
+                                            <a
+                                                href="{{ route('admin.videos.edit', $video) }}"
+                                                class="admin-action-btn"
                                             >
-                                                Edit
-                                            </x-button>
+                                                <svg class="h-3.5 w-3.5 shrink-0 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/>
+                                                </svg>
+                                                <span>Edit</span>
+                                            </a>
 
                                             <button
                                                 type="button"
@@ -291,9 +312,12 @@
                                                     confirmText: 'Ya, Hapus Video',
                                                 })"
                                                 aria-label="Hapus video {{ $video->title }}"
-                                                class="btn-editorial inline-flex items-center justify-center min-h-[38px] px-3.5 py-1.5 rounded-md border border-danger-border bg-danger-soft text-[14px] font-medium text-danger hover:bg-danger hover:text-white hover:border-danger transition-colors duration-150 cursor-pointer"
+                                                class="admin-action-danger"
                                             >
-                                                Hapus
+                                                <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3"/>
+                                                </svg>
+                                                <span>Hapus</span>
                                             </button>
                                         </div>
                                     </td>
@@ -304,7 +328,7 @@
                 </div>
 
                 @if ($videos->hasPages())
-                    <div class="px-5 py-4 sm:px-6 border-t border-hairline bg-warm-paper/40">
+                    <div class="px-5 py-4 sm:px-6 border-t border-navy-900/[0.07] bg-white/30">
                         {{ $videos->links('components.editorial-pagination', [
                             'itemLabel' => 'video',
                             'ariaLabel' => 'Navigasi halaman daftar video admin',

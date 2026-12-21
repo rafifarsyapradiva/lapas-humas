@@ -49,7 +49,7 @@
     {{-- Bagian 1: Informasi Dasar Album --}}
     <section aria-labelledby="heading-album-metadata" class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8">
         <div class="lg:col-span-4 space-y-1.5">
-            <h2 id="heading-album-metadata" class="font-editorial text-xl font-medium text-navy-900">
+            <h2 id="heading-album-metadata" class="text-[15.5px] font-semibold text-navy-950 tracking-tight">
                 Informasi Album Acara
             </h2>
             <p class="text-[14px] text-ink-muted leading-relaxed">
@@ -57,7 +57,7 @@
             </p>
         </div>
 
-        <div class="lg:col-span-8 rounded-lg border border-hairline bg-surface p-5 sm:p-6 space-y-5">
+        <div class="lg:col-span-8 admin-card p-5 sm:p-6 space-y-5">
             <x-form-input
                 name="title"
                 label="Judul Album Kegiatan"
@@ -152,9 +152,9 @@
     </section>
 
     {{-- Bagian 2: Status Publikasi & Checklist Etika Publikasi (FR-13) --}}
-    <section aria-labelledby="heading-album-publication" class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 pt-6 border-t border-hairline">
+    <section aria-labelledby="heading-album-publication" class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 pt-6 border-t border-navy-900/[0.07]">
         <div class="lg:col-span-4 space-y-1.5">
-            <h2 id="heading-album-publication" class="font-editorial text-xl font-medium text-navy-900">
+            <h2 id="heading-album-publication" class="text-[15.5px] font-semibold text-navy-950 tracking-tight">
                 Status &amp; Izin Publikasi
             </h2>
             <p class="text-[14px] text-ink-muted leading-relaxed">
@@ -162,7 +162,7 @@
             </p>
         </div>
 
-        <div class="lg:col-span-8 rounded-lg border border-hairline bg-surface p-5 sm:p-6 space-y-5">
+        <div class="lg:col-span-8 admin-card p-5 sm:p-6 space-y-5">
             <div class="max-w-xs">
                 <x-form-select
                     name="status"
@@ -231,7 +231,7 @@
                 @enderror
             </div>
 
-            <div class="pt-3 border-t border-hairline flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5">
+            <div class="pt-3 border-t border-navy-900/[0.07] flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5">
                 <x-button variant="secondary" :href="route('admin.albums.index')">
                     Batal
                 </x-button>
