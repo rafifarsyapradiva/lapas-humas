@@ -1,6 +1,7 @@
 @extends('layouts.admin')
 
 @section('page_title', 'Buat Album Dokumentasi')
+@section('page_subtitle', 'Lengkapi informasi dasar album sebelum mengunggah foto kegiatan.')
 
 @section('header_actions')
     <x-button variant="outline" size="sm" :href="route('admin.albums.index')">
@@ -9,7 +10,7 @@
 @endsection
 
 @section('content')
-    <div class="max-w-5xl space-y-5">
+    <div class="space-y-6">
         @if ($categories->isEmpty())
             <x-alert type="warning" title="Kategori Kegiatan Belum Tersedia" class="rounded-[14px]">
                 Tambahkan minimal satu kategori kegiatan terlebih dahulu sebelum membuat album baru.

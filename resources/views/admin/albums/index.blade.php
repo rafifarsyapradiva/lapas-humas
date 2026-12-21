@@ -1,6 +1,7 @@
 @extends('layouts.admin')
 
 @section('page_title', 'Album & Foto')
+@section('page_subtitle', 'Kelola arsip album kegiatan, sampul, dan status izin publikasi.')
 
 @section('header_actions')
     <x-button
@@ -14,7 +15,10 @@
     </x-button>
 
     <x-button variant="primary" size="sm" :href="route('admin.albums.create')">
-        Buat Album
+        <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/>
+        </svg>
+        <span>Buat Album</span>
     </x-button>
 @endsection
 
@@ -24,6 +28,24 @@
             || $filters['category_id'] !== null
             || $filters['status'] !== ''
             || $filters['per_page'] !== $defaultPerPage;
+
+        $statusTabs = [
+            ['value' => '', 'label' => 'Semua'],
+            ['value' => 'published', 'label' => 'Publik'],
+            ['value' => 'draft', 'label' => 'Draft'],
+            ['value' => 'pending_clearance', 'label' => 'Belum Izin'],
+        ];
+
+        $buildTabUrl = static function (string $statusValue) use ($filters): string {
+            $params = array_filter([
+                'search' => $filters['search'] !== '' ? $filters['search'] : null,
+                'category_id' => $filters['category_id'],
+                'status' => $statusValue !== '' ? $statusValue : null,
+                'per_page' => $filters['per_page'],
+            ], static fn ($value) => $value !== null && $value !== '');
+
+            return route('admin.albums.index', $params);
+        };
     @endphp
 
     <div class="space-y-5">
@@ -48,16 +70,45 @@
 
         {{-- Daftar Album + Filter --}}
         <section aria-labelledby="heading-album-list" class="admin-card overflow-hidden">
-            <div class="px-5 py-4 sm:px-6 border-b border-navy-900/[0.06] flex flex-col gap-3">
-                <div class="flex items-center justify-between gap-2">
-                    <h2 id="heading-album-list" class="text-[15px] font-semibold text-navy-950 tracking-tight">
-                        Daftar Album
-                        <span class="ml-1.5 font-normal text-slate-500 tabular-nums">{{ number_format($albums->total(), 0, ',', '.') }}</span>
-                    </h2>
+            {{-- Header Card + Segmented Status Tabs --}}
+            <div class="px-5 py-4 sm:px-6 border-b border-navy-900/[0.06] flex flex-col gap-4">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <h2 id="heading-album-list" class="text-[15.5px] font-semibold text-navy-950 tracking-tight">
+                            Daftar Album
+                        </h2>
+                        <span class="inline-flex items-center rounded-full bg-navy-900/[0.06] px-2.5 py-0.5 text-[12px] font-semibold text-navy-900 tabular-nums">
+                            {{ number_format($albums->total(), 0, ',', '.') }}
+                        </span>
+                    </div>
+
+                    <nav aria-label="Filter cepat status album" class="admin-segmented overflow-x-auto max-w-full self-start md:self-auto">
+                        @foreach ($statusTabs as $tab)
+                            @php
+                                $isActiveTab = $filters['status'] === $tab['value'];
+                            @endphp
+                            <a
+                                href="{{ $buildTabUrl($tab['value']) }}"
+                                @if ($isActiveTab) aria-current="true" @endif
+                                class="admin-filter-tab {{ $isActiveTab ? 'is-active' : '' }}"
+                            >
+                                {{ $tab['label'] }}
+                            </a>
+                        @endforeach
+                    </nav>
                 </div>
 
-                <form method="GET" action="{{ route('admin.albums.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2 items-center">
-                    <div class="sm:col-span-2 lg:col-span-4">
+                {{-- Filter Toolbar --}}
+                <form method="GET" action="{{ route('admin.albums.index') }}" class="flex flex-col lg:flex-row lg:items-center gap-2.5">
+                    @if ($filters['status'] !== '')
+                        <input type="hidden" name="status" value="{{ $filters['status'] }}">
+                    @endif
+
+                    <div class="relative flex-1 min-w-0">
+                        <svg class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                            <circle cx="11" cy="11" r="7"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M20 20l-3.5-3.5"/>
+                        </svg>
                         <input
                             id="album-search"
                             name="search"
@@ -65,16 +116,16 @@
                             value="{{ $filters['search'] }}"
                             aria-label="Cari album"
                             placeholder="Cari judul, slug, atau fotografer..."
-                            class="editorial-field min-h-[38px] px-3 py-1.5 text-[13.5px] placeholder:text-slate-400"
+                            class="editorial-field min-h-[38px] pl-9 pr-3 py-1.5 text-[13.5px] placeholder:text-slate-400"
                         >
                     </div>
 
-                    <div class="lg:col-span-2">
+                    <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
                         <select
                             id="album-category-filter"
                             name="category_id"
                             aria-label="Filter kategori"
-                            class="editorial-field min-h-[38px] px-3 py-1.5 pr-8 text-[13.5px]"
+                            class="editorial-field sm:w-[190px] min-h-[38px] px-3 py-1.5 pr-8 text-[13.5px]"
                         >
                             <option value="">Semua Kategori</option>
                             @foreach ($categories as $category)
@@ -86,28 +137,12 @@
                                 </option>
                             @endforeach
                         </select>
-                    </div>
 
-                    <div class="lg:col-span-2">
-                        <select
-                            id="album-status-filter"
-                            name="status"
-                            aria-label="Filter status"
-                            class="editorial-field min-h-[38px] px-3 py-1.5 pr-8 text-[13.5px]"
-                        >
-                            <option value="" @selected($filters['status'] === '')>Semua Status</option>
-                            <option value="published" @selected($filters['status'] === 'published')>Publik</option>
-                            <option value="draft" @selected($filters['status'] === 'draft')>Draft</option>
-                            <option value="pending_clearance" @selected($filters['status'] === 'pending_clearance')>Belum Izin Tayang</option>
-                        </select>
-                    </div>
-
-                    <div class="lg:col-span-2">
                         <select
                             id="album-per-page"
                             name="per_page"
                             aria-label="Jumlah baris per halaman"
-                            class="editorial-field min-h-[38px] px-3 py-1.5 pr-8 text-[13.5px] tabular-nums"
+                            class="editorial-field w-[120px] shrink-0 min-h-[38px] px-3 py-1.5 pr-8 text-[13.5px] tabular-nums"
                         >
                             @foreach ($perPageOptions as $option)
                                 <option value="{{ $option }}" @selected($filters['per_page'] === $option)>
@@ -115,15 +150,13 @@
                                 </option>
                             @endforeach
                         </select>
-                    </div>
 
-                    <div class="lg:col-span-2 flex items-center gap-2">
-                        <x-button type="submit" variant="secondary" size="sm" class="min-h-[38px] flex-1">
-                            Filter
+                        <x-button type="submit" variant="secondary" size="sm" class="min-h-[38px] shrink-0">
+                            Terapkan
                         </x-button>
 
                         @if ($hasActiveFilters)
-                            <x-button variant="ghost" size="sm" :href="route('admin.albums.index')" class="min-h-[38px]">
+                            <x-button variant="ghost" size="sm" :href="route('admin.albums.index')" class="min-h-[38px] shrink-0">
                                 Reset
                             </x-button>
                         @endif
@@ -147,11 +180,11 @@
                         <tbody class="text-[13.5px]">
                             @foreach ($albums as $album)
                                 <tr>
-                                    <td class="pl-5 pr-3 sm:pl-6 min-w-[290px]">
+                                    <td class="pl-5 pr-3 sm:pl-6 min-w-[300px]">
                                         <div class="flex items-center gap-3.5">
                                             <a
                                                 href="{{ route('admin.albums.edit', $album) }}"
-                                                class="shrink-0 block w-16 aspect-editorial-card rounded-lg overflow-hidden bg-slate-200/70"
+                                                class="admin-thumb shrink-0 flex items-center justify-center w-[72px] aspect-editorial-card"
                                                 tabindex="-1"
                                                 aria-hidden="true"
                                             >
@@ -162,25 +195,37 @@
                                                         loading="lazy"
                                                         class="h-full w-full object-cover"
                                                     >
+                                                @else
+                                                    <svg class="h-5 w-5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                                                        <rect x="3" y="5" width="18" height="14" rx="2"/>
+                                                        <circle cx="8.5" cy="10" r="1.5"/>
+                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 16l-5-5-4.5 4.5-2.5-2.5L3 19"/>
+                                                    </svg>
                                                 @endif
                                             </a>
 
                                             <div class="min-w-0 flex-1 space-y-0.5">
                                                 <a
                                                     href="{{ route('admin.albums.edit', $album) }}"
-                                                    class="block font-medium text-navy-950 hover:text-navy-700 leading-snug transition-colors"
+                                                    class="block font-semibold text-navy-950 hover:text-navy-700 leading-snug line-clamp-2 transition-colors"
                                                 >
                                                     {{ $album->title }}
                                                 </a>
-                                                <p class="text-[12px] text-slate-500 truncate max-w-[260px]" title="{{ $album->slug }}">
+                                                <p class="text-[12px] text-slate-500 truncate max-w-[360px]" title="{{ $album->slug }}">
                                                     {{ $album->slug }}@if (is_string($album->photographer) && trim($album->photographer) !== '') &middot; {{ $album->photographer }}@endif
                                                 </p>
                                             </div>
                                         </div>
                                     </td>
 
-                                    <td class="px-3 whitespace-nowrap text-slate-700">
-                                        {{ $album->category?->name ?? '-' }}
+                                    <td class="px-3 whitespace-nowrap">
+                                        @if ($album->category?->name)
+                                            <span class="inline-flex items-center rounded-[6px] bg-navy-900/[0.045] px-2 py-0.5 text-[12.5px] font-medium text-slate-700">
+                                                {{ $album->category->name }}
+                                            </span>
+                                        @else
+                                            <span class="text-slate-400">-</span>
+                                        @endif
                                     </td>
 
                                     <td class="px-3 whitespace-nowrap text-slate-600 tabular-nums">
@@ -190,16 +235,22 @@
                                     <td class="px-3 whitespace-nowrap tabular-nums">
                                         <a
                                             href="{{ route('admin.albums.edit', $album) }}#kelola-foto"
-                                            class="font-medium text-navy-800 hover:text-navy-950 hover:underline underline-offset-2"
+                                            class="inline-flex items-center gap-1.5 font-medium text-navy-900 hover:text-teal-dark transition-colors"
                                         >
-                                            {{ $album->photos_count }} foto
+                                            <svg class="h-3.5 w-3.5 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                                <rect x="3" y="5" width="18" height="14" rx="2"/>
+                                                <circle cx="8.5" cy="10" r="1.5"/>
+                                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 16l-5-5-4.5 4.5-2.5-2.5L3 19"/>
+                                            </svg>
+                                            <span>{{ $album->photos_count }}</span>
                                         </a>
                                     </td>
 
-                                    <td class="px-3">
+                                    <td class="px-3 whitespace-nowrap">
                                         <x-status-badge
                                             :status="$album->status"
                                             :cleared="$album->is_cleared_for_public"
+                                            :stacked="true"
                                             size="sm"
                                         />
                                     </td>

@@ -1,6 +1,7 @@
 @extends('layouts.admin')
 
 @section('page_title', 'Tambah Highlight Instagram')
+@section('page_subtitle', 'Tambahkan tautan postingan resmi beserta thumbnail lokal.')
 
 @section('header_actions')
     <x-button variant="outline" size="sm" :href="route('admin.instagram.index')">
@@ -9,7 +10,7 @@
 @endsection
 
 @section('content')
-    <div class="max-w-5xl">
+    <div class="space-y-6">
         @include('admin.instagram._form', [
             'action' => route('admin.instagram.store'),
             'submitLabel' => 'Simpan Highlight',

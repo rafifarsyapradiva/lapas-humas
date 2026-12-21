@@ -24,7 +24,7 @@
 @endphp
 
 @if ($errors->any())
-    <x-alert type="error" class="mb-6">
+    <x-alert type="error" class="rounded-[14px]">
         Penyimpanan album belum berhasil. Mohon periksa pesan validasi pada kolom yang ditandai di bawah ini.
     </x-alert>
 @endif
@@ -39,7 +39,7 @@
         'status' => $initialStatus,
         'cleared' => $initialCleared,
     ]))"
-    class="space-y-8"
+    class="space-y-6"
 >
     @csrf
     @if ($isEdit)
@@ -47,12 +47,12 @@
     @endif
 
     {{-- Bagian 1: Informasi Dasar Album --}}
-    <section aria-labelledby="heading-album-metadata" class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8">
-        <div class="lg:col-span-4 space-y-1.5">
+    <section aria-labelledby="heading-album-metadata" class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start">
+        <div class="lg:col-span-4 space-y-1.5 pt-1">
             <h2 id="heading-album-metadata" class="text-[15.5px] font-semibold text-navy-950 tracking-tight">
                 Informasi Album Acara
             </h2>
-            <p class="text-[14px] text-ink-muted leading-relaxed">
+            <p class="text-[13.5px] text-slate-600 leading-relaxed">
                 Lengkapi judul kegiatan, kategori, tanggal pelaksanaan, kredit fotografer, dan ringkasan acara agar arsip mudah dicari publik dan mitra.
             </p>
         </div>
@@ -71,13 +71,13 @@
 
             <div class="space-y-1.5">
                 <div class="flex items-center justify-between gap-2">
-                    <label for="slug" class="block text-[14px] font-medium text-ink-900">
+                    <label for="slug" class="block text-[14px] font-medium text-navy-950">
                         Slug URL Album
                     </label>
                     <button
                         type="button"
                         @click="regenerate()"
-                        class="text-[13px] font-medium text-navy-700 hover:text-navy-900 underline underline-offset-2 cursor-pointer"
+                        class="text-[12.5px] font-medium text-navy-700 hover:text-navy-950 underline underline-offset-2 cursor-pointer"
                     >
                         Buat otomatis dari judul
                     </button>
@@ -93,11 +93,11 @@
                     maxlength="191"
                     placeholder="pelatihan-batik-tulis-kemandirian"
                     @if ($errors->has('slug')) aria-invalid="true" aria-describedby="slug-hint slug-error" @else aria-describedby="slug-hint" @endif
-                    class="editorial-field font-mono px-3.5 py-2.5 text-[14px] placeholder:text-ink-muted/70"
+                    class="editorial-field px-3.5 py-2.5 text-[14px] placeholder:text-slate-400"
                 >
 
-                <p id="slug-hint" class="text-[13px] text-ink-muted leading-snug">
-                    Digunakan pada tautan publik <code class="font-mono text-[12px]">/galeri/{slug}</code>. Kosongkan agar dibuat otomatis secara unik.
+                <p id="slug-hint" class="text-[12.5px] text-slate-500 leading-snug">
+                    Digunakan pada tautan publik <code class="font-medium text-navy-800">/galeri/{slug}</code>. Kosongkan agar dibuat otomatis secara unik.
                 </p>
 
                 @error('slug')
@@ -151,19 +151,19 @@
         </div>
     </section>
 
-    {{-- Bagian 2: Status Publikasi & Checklist Etika Publikasi (FR-13) --}}
-    <section aria-labelledby="heading-album-publication" class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 pt-6 border-t border-navy-900/[0.07]">
-        <div class="lg:col-span-4 space-y-1.5">
+    {{-- Bagian 2: Status Publikasi & Checklist Etika Publikasi --}}
+    <section aria-labelledby="heading-album-publication" class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start pt-6 border-t border-navy-900/[0.07]">
+        <div class="lg:col-span-4 space-y-1.5 pt-1">
             <h2 id="heading-album-publication" class="text-[15.5px] font-semibold text-navy-950 tracking-tight">
                 Status &amp; Izin Publikasi
             </h2>
-            <p class="text-[14px] text-ink-muted leading-relaxed">
-                Sesuai etika publikasi pemasyarakatan, album hanya dapat berstatus <strong>Publik</strong> setelah memperoleh konfirmasi izin tayang dan bebas detail keamanan sensitif.
+            <p class="text-[13.5px] text-slate-600 leading-relaxed">
+                Sesuai etika publikasi pemasyarakatan, album hanya dapat berstatus <strong class="text-navy-900">Publik</strong> setelah memperoleh konfirmasi izin tayang dan bebas detail keamanan sensitif.
             </p>
         </div>
 
         <div class="lg:col-span-8 admin-card p-5 sm:p-6 space-y-5">
-            <div class="max-w-xs">
+            <div class="max-w-sm">
                 <x-form-select
                     name="status"
                     label="Status Publikasi"
@@ -177,14 +177,14 @@
                 />
             </div>
 
-            {{-- Kotak Checklist Izin Publikasi Wajib (FR-13) --}}
+            {{-- Kotak Checklist Izin Publikasi Wajib --}}
             <div
-                :class="needsClearanceWarning ? 'border-danger-border bg-danger-soft/60' : (cleared ? 'border-teal-border bg-teal-soft/55' : 'border-hairline bg-warm-paper/75')"
-                class="rounded-md border p-4 transition-colors duration-150"
+                :class="needsClearanceWarning ? 'border-red-300/80 bg-red-50/75' : (cleared ? 'border-teal/35 bg-teal-soft/70' : 'border-navy-900/10 bg-white/55')"
+                class="rounded-[12px] border p-4 transition-colors duration-150"
             >
                 <input type="hidden" name="is_cleared_for_public" value="0">
 
-                <label for="is_cleared_for_public" class="flex items-start gap-3.5 cursor-pointer">
+                <label for="is_cleared_for_public" class="flex items-start gap-3 cursor-pointer">
                     <input
                         id="is_cleared_for_public"
                         name="is_cleared_for_public"
@@ -193,13 +193,13 @@
                         x-model="cleared"
                         @checked($initialCleared)
                         @if ($errors->has('is_cleared_for_public')) aria-invalid="true" aria-describedby="clearance-hint clearance-error" @else aria-describedby="clearance-hint" @endif
-                        class="mt-1 h-5 w-5 shrink-0 rounded border-border-strong text-navy focus:ring-navy/30 cursor-pointer"
+                        class="mt-0.5 h-4.5 w-4.5 shrink-0 rounded border-slate-300 text-navy focus:ring-navy/30 cursor-pointer"
                     >
                     <span class="space-y-1">
-                        <span class="block text-[14px] font-semibold text-navy-900 leading-snug">
+                        <span class="block text-[13.5px] font-semibold text-navy-950 leading-snug">
                             Konfirmasi Checklist Izin Publikasi (Wajib untuk Status Publik)
                         </span>
-                        <span id="clearance-hint" class="block text-[14px] text-ink-700 leading-relaxed">
+                        <span id="clearance-hint" class="block text-[13px] text-slate-600 leading-relaxed">
                             Saya memastikan dokumentasi ini telah memperoleh izin publikasi dan tidak menampilkan detail keamanan sensitif atau privasi WBP tanpa persetujuan.
                         </span>
                     </span>
@@ -209,7 +209,7 @@
                     x-show="needsClearanceWarning"
                     x-cloak
                     role="alert"
-                    class="mt-3 pt-3 border-t border-danger-border/70 flex items-start gap-2 text-[13px] font-medium text-danger"
+                    class="mt-3 pt-3 border-t border-red-200/80 flex items-start gap-2 text-[13px] font-medium text-danger"
                 >
                     <svg class="h-4 w-4 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M10.3 4.3L2.8 17.2A1.8 1.8 0 004.4 20h15.2a1.8 1.8 0 001.6-2.8L13.7 4.3a1.9 1.9 0 00-3.4 0z"/>
@@ -221,7 +221,7 @@
                 </div>
 
                 @error('is_cleared_for_public')
-                    <p id="clearance-error" role="alert" class="mt-3 pt-3 border-t border-danger-border/70 flex items-start gap-2 text-[13px] font-medium text-danger">
+                    <p id="clearance-error" role="alert" class="mt-3 pt-3 border-t border-red-200/80 flex items-start gap-2 text-[13px] font-medium text-danger">
                         <svg class="h-4 w-4 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                             <circle cx="12" cy="12" r="9"/>
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v5m0 3h.01"/>
@@ -231,7 +231,7 @@
                 @enderror
             </div>
 
-            <div class="pt-3 border-t border-navy-900/[0.07] flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5">
+            <div class="pt-4 border-t border-navy-900/[0.06] flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2">
                 <x-button variant="secondary" :href="route('admin.albums.index')">
                     Batal
                 </x-button>

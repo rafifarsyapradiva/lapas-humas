@@ -1,10 +1,14 @@
 @extends('layouts.admin')
 
 @section('page_title', 'Kategori Kegiatan')
+@section('page_subtitle', 'Atur kelompok kegiatan yang dipakai sebagai filter di galeri publik.')
 
 @section('header_actions')
     <x-button variant="primary" size="sm" :href="route('admin.categories.create')">
-        Tambah Kategori
+        <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/>
+        </svg>
+        <span>Tambah Kategori</span>
     </x-button>
 @endsection
 
@@ -57,29 +61,37 @@
         {{-- Daftar Kategori + Pencarian --}}
         <section aria-labelledby="heading-category-list" class="admin-card overflow-hidden">
             <div class="px-5 py-4 sm:px-6 border-b border-navy-900/[0.06] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
-                <div class="min-w-0">
-                    <h2 id="heading-category-list" class="text-[15px] font-semibold text-navy-950 tracking-tight">
+                <div class="flex items-center gap-2.5 min-w-0">
+                    <h2 id="heading-category-list" class="text-[15.5px] font-semibold text-navy-950 tracking-tight">
                         Daftar Kategori
-                        <span class="ml-1.5 font-normal text-slate-500 tabular-nums">{{ number_format($categories->total(), 0, ',', '.') }}</span>
                     </h2>
+                    <span class="inline-flex items-center rounded-full bg-navy-900/[0.06] px-2.5 py-0.5 text-[12px] font-semibold text-navy-900 tabular-nums">
+                        {{ number_format($categories->total(), 0, ',', '.') }}
+                    </span>
                 </div>
 
                 <form method="GET" action="{{ route('admin.categories.index') }}" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
-                    <input
-                        id="category-search"
-                        name="search"
-                        type="search"
-                        value="{{ $search }}"
-                        aria-label="Cari kategori"
-                        placeholder="Cari nama atau slug..."
-                        class="editorial-field sm:w-64 min-h-[38px] px-3 py-1.5 text-[13.5px] placeholder:text-slate-400"
-                    >
+                    <div class="relative sm:w-64">
+                        <svg class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                            <circle cx="11" cy="11" r="7"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M20 20l-3.5-3.5"/>
+                        </svg>
+                        <input
+                            id="category-search"
+                            name="search"
+                            type="search"
+                            value="{{ $search }}"
+                            aria-label="Cari kategori"
+                            placeholder="Cari nama atau slug..."
+                            class="editorial-field min-h-[38px] pl-9 pr-3 py-1.5 text-[13.5px] placeholder:text-slate-400"
+                        >
+                    </div>
 
                     <select
                         id="category-per-page"
                         name="per_page"
                         aria-label="Jumlah baris per halaman"
-                        class="editorial-field sm:w-32 min-h-[38px] px-3 py-1.5 pr-8 text-[13.5px] tabular-nums"
+                        class="editorial-field sm:w-[120px] min-h-[38px] px-3 py-1.5 pr-8 text-[13.5px] tabular-nums"
                     >
                         @foreach ($perPageOptions as $option)
                             <option value="{{ $option }}" @selected($perPage === $option)>
@@ -90,7 +102,7 @@
 
                     <div class="flex items-center gap-2">
                         <x-button type="submit" variant="secondary" size="sm" class="min-h-[38px]">
-                            Filter
+                            Terapkan
                         </x-button>
 
                         @if ($hasActiveFilters)

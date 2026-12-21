@@ -8,12 +8,9 @@
         Kembali
     </x-button>
 
-    <a
-        href="#kelola-foto"
-        class="btn-editorial inline-flex items-center justify-center min-h-[38px] px-3.5 py-1.5 rounded-md border border-navy bg-navy text-white text-[14px] font-medium hover:bg-navy-800"
-    >
+    <x-button variant="primary" size="sm" href="#kelola-foto">
         Unggah &amp; Kelola Foto
-    </a>
+    </x-button>
 @endsection
 
 @section('content')
@@ -31,22 +28,22 @@
         ];
     @endphp
 
-    <div class="space-y-8">
+    <div class="space-y-6">
         {{-- Inline Flash Notifications --}}
         @if (is_string(session('success')) && trim((string) session('success')) !== '')
-            <x-alert type="success" :dismissible="true">
+            <x-alert type="success" :dismissible="true" class="rounded-[14px]">
                 {{ session('success') }}
             </x-alert>
         @endif
 
         @if (is_string(session('warning')) && trim((string) session('warning')) !== '')
-            <x-alert type="warning" :dismissible="true">
+            <x-alert type="warning" :dismissible="true" class="rounded-[14px]">
                 {{ session('warning') }}
             </x-alert>
         @endif
 
         @if (is_string(session('error')) && trim((string) session('error')) !== '')
-            <x-alert type="error" :dismissible="true">
+            <x-alert type="error" :dismissible="true" class="rounded-[14px]">
                 {{ session('error') }}
             </x-alert>
         @endif
@@ -63,7 +60,7 @@
         >
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-5">
                 <div class="flex items-start sm:items-center gap-4 min-w-0">
-                    <div class="shrink-0 w-24 sm:w-28 aspect-editorial-card rounded-md overflow-hidden border border-hairline bg-warm-stone">
+                    <div class="admin-thumb shrink-0 w-24 sm:w-28 aspect-editorial-card">
                         <template x-if="coverUrl">
                             <img
                                 :src="coverUrl"
@@ -72,27 +69,27 @@
                             >
                         </template>
                         <template x-if="!coverUrl">
-                            <div class="h-full w-full flex flex-col items-center justify-center text-ink-muted/65 p-2 text-center">
+                            <div class="h-full w-full flex flex-col items-center justify-center text-slate-400 p-2 text-center">
                                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
                                     <rect x="3" y="5" width="18" height="14" rx="2"/>
                                     <circle cx="8.5" cy="10" r="1.5"/>
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M21 16l-5-5-4.5 4.5-2.5-2.5L3 19"/>
                                 </svg>
-                                <span class="mt-1 text-[11px] leading-tight">Belum ada sampul</span>
+                                <span class="mt-1 text-[11px] leading-tight">Tanpa sampul</span>
                             </div>
                         </template>
                     </div>
 
                     <div class="min-w-0 space-y-1.5">
-                        <h2 class="text-[19px] sm:text-[21px] font-semibold text-navy-950 tracking-tight leading-snug">
+                        <h2 class="text-[18px] sm:text-[20px] font-semibold text-navy-950 tracking-tight leading-snug">
                             {{ $album->title }}
                         </h2>
-                        <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] text-ink-muted">
+                        <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[13px] text-slate-600">
                             <span>{{ $album->category?->name ?? 'Tanpa Kategori' }}</span>
-                            <span aria-hidden="true">&middot;</span>
-                            <span>{{ $album->formatted_event_date ?? '-' }}</span>
-                            <span aria-hidden="true">&middot;</span>
-                            <span class="font-medium text-ink-900 tabular-nums"><span x-text="photoCount">{{ count($initialPhotos) }}</span> foto</span>
+                            <span class="text-slate-300" aria-hidden="true">&middot;</span>
+                            <span class="tabular-nums">{{ $album->formatted_event_date ?? '-' }}</span>
+                            <span class="text-slate-300" aria-hidden="true">&middot;</span>
+                            <span class="font-medium text-navy-950 tabular-nums"><span x-text="photoCount">{{ count($initialPhotos) }}</span> foto</span>
                         </div>
                         <div class="pt-0.5">
                             <x-status-badge
@@ -104,7 +101,19 @@
                     </div>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    @if ($album->is_publicly_visible ?? ($album->status->value === 'published' && $album->is_cleared_for_public))
+                        <x-button
+                            variant="outline"
+                            size="sm"
+                            :href="route('gallery.show', $album->slug)"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+                            Lihat di Galeri
+                        </x-button>
+                    @endif
+
                     <button
                         type="button"
                         @click="$dispatch('open-confirm-modal', {
@@ -115,7 +124,7 @@
                             message: 'Album \u201C' + @js($album->title) + '\u201D beserta seluruh ' + photoCount + ' foto WebP di storage akan dihapus permanen dan tidak dapat dikembalikan.',
                             confirmText: 'Ya, Hapus Album',
                         })"
-                        class="btn-editorial inline-flex items-center justify-center min-h-[42px] px-4 py-2 rounded-md border border-danger-border bg-danger-soft text-[14px] font-medium text-danger hover:bg-danger hover:text-white hover:border-danger transition-colors duration-150 cursor-pointer"
+                        class="btn-editorial inline-flex items-center justify-center min-h-[36px] px-4 py-1.5 rounded-full border border-red-200/80 bg-red-50/70 backdrop-blur-md text-[13.5px] font-medium text-danger hover:bg-danger hover:text-white hover:border-danger transition-colors duration-150 cursor-pointer"
                     >
                         Hapus Album
                     </button>
@@ -124,14 +133,12 @@
         </section>
 
         {{-- Form Edit Informasi Album & Checklist Izin --}}
-        <div class="max-w-5xl">
-            @include('admin.albums._form', [
-                'album' => $album,
-                'action' => route('admin.albums.update', $album),
-                'submitLabel' => 'Simpan Perubahan Album',
-                'categories' => $categories,
-            ])
-        </div>
+        @include('admin.albums._form', [
+            'album' => $album,
+            'action' => route('admin.albums.update', $album),
+            'submitLabel' => 'Simpan Perubahan Album',
+            'categories' => $categories,
+        ])
 
         {{-- Bagian 3: Multi-Upload Drag & Drop & Manajemen Grid Foto --}}
         <section
@@ -139,13 +146,13 @@
             x-data="editorialAlbumPhotoManager"
             @keydown.window="handleModalKeydown($event)"
             aria-labelledby="heading-kelola-foto"
-            class="pt-8 border-t border-navy-900/[0.07] space-y-6"
+            class="pt-6 border-t border-navy-900/[0.07] space-y-5"
         >
             <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
                 <div>
-                    <h2 id="heading-kelola-foto" class="text-[17px] font-semibold text-navy-950 tracking-tight">
-                        Galeri Foto
-                        <span class="ml-1.5 font-normal text-slate-500 tabular-nums" x-text="photos.length">{{ count($initialPhotos) }}</span>
+                    <h2 id="heading-kelola-foto" class="text-[16.5px] font-semibold text-navy-950 tracking-tight flex items-center gap-2">
+                        <span>Galeri Foto</span>
+                        <span class="inline-flex items-center rounded-full bg-navy-900/[0.06] px-2.5 py-0.5 text-[12px] font-semibold text-navy-900 tabular-nums" x-text="photos.length">{{ count($initialPhotos) }}</span>
                     </h2>
                     <p class="mt-0.5 text-[13px] text-slate-600">
                         Unggah banyak foto sekaligus. Otomatis dikonversi ke WebP tanpa metadata EXIF.
@@ -164,9 +171,9 @@
                     @dragleave="onDropzoneDragLeave($event)"
                     @drop="onDropzoneDrop($event)"
                     :class="isDraggingFiles
-                        ? 'border-navy bg-navy-50/75 ring-2 ring-navy/20'
-                        : 'border-border-strong bg-warm-paper/65 hover:border-navy/55'"
-                    class="rounded-lg border-2 border-dashed p-6 sm:p-8 text-center transition-colors duration-150"
+                        ? 'border-navy bg-navy-50/85 ring-2 ring-navy/20'
+                        : 'border-navy-900/15 bg-white/50 hover:border-navy/45 hover:bg-white/75'"
+                    class="rounded-[14px] border-2 border-dashed px-6 py-8 sm:py-10 text-center transition-colors duration-150"
                 >
                     <input
                         x-ref="fileInput"
@@ -180,7 +187,13 @@
                         class="sr-only"
                     >
 
-                    <p class="text-[15px] font-medium text-navy-950">
+                    <div class="mx-auto mb-3 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-navy-900/[0.06] text-navy-800">
+                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0l-4 4m4-4l4 4M4 16.5v1.5A2 2 0 006 20h12a2 2 0 002-2v-1.5"/>
+                        </svg>
+                    </div>
+
+                    <p class="text-[15px] font-semibold text-navy-950">
                         <span x-show="!isDraggingFiles">Tarik &amp; lepas foto di sini</span>
                         <span x-show="isDraggingFiles" x-cloak>Lepaskan file untuk mengunggah</span>
                     </p>
@@ -194,7 +207,7 @@
                             type="button"
                             @click="openFilePicker()"
                             :disabled="uploading"
-                            class="btn-editorial inline-flex items-center justify-center min-h-[44px] px-5 py-2 rounded-md border border-navy bg-navy text-white text-[15px] font-medium hover:bg-navy-800 disabled:opacity-55 disabled:cursor-not-allowed cursor-pointer"
+                            class="ios-liquid-cta btn-editorial inline-flex items-center justify-center min-h-[40px] px-5 py-2 rounded-full text-white text-[14px] font-medium disabled:opacity-55 disabled:cursor-not-allowed cursor-pointer"
                         >
                             Pilih Foto dari Perangkat
                         </button>
@@ -271,7 +284,7 @@
                                 @click="startUpload(false)"
                                 :disabled="uploading || convertingQueueCount > 0"
                                 :aria-busy="(uploading || convertingQueueCount > 0).toString()"
-                                class="btn-editorial inline-flex items-center justify-center min-h-[40px] px-4 py-1.5 rounded-md border border-navy bg-navy text-white text-[14px] font-medium hover:bg-navy-800 disabled:opacity-55 disabled:cursor-not-allowed cursor-pointer"
+                                class="btn-editorial inline-flex items-center justify-center min-h-[38px] px-4 py-1.5 rounded-[10px] border border-navy bg-navy text-white text-[13.5px] font-medium hover:bg-navy-800 disabled:opacity-55 disabled:cursor-not-allowed cursor-pointer"
                             >
                                 <span x-show="!uploading && convertingQueueCount === 0" x-text="'Unggah ' + readyQueueCount + ' Foto'"></span>
                                 <span x-show="!uploading && convertingQueueCount > 0" x-cloak x-text="'Menyiapkan HEIC (' + convertingQueueCount + ')...'"></span>
@@ -282,7 +295,7 @@
                                 x-show="failedQueueCount > 0 && !uploading"
                                 type="button"
                                 @click="startUpload(true)"
-                                class="btn-editorial inline-flex items-center justify-center min-h-[40px] px-4 py-1.5 rounded-md border border-warning-border bg-warning-soft text-warning text-[14px] font-medium hover:bg-warning-border/40 cursor-pointer"
+                                class="btn-editorial inline-flex items-center justify-center min-h-[38px] px-4 py-1.5 rounded-[10px] border border-amber-300 bg-amber-50 text-amber-900 text-[13.5px] font-medium hover:bg-amber-100 cursor-pointer"
                             >
                                 <span x-text="'Coba Ulang (' + failedQueueCount + ')'"></span>
                             </button>
@@ -291,14 +304,14 @@
                                 type="button"
                                 @click="clearQueue()"
                                 :disabled="uploading"
-                                class="btn-editorial inline-flex items-center justify-center min-h-[40px] px-3.5 py-1.5 rounded-md border border-hairline bg-warm-stone text-ink-900 text-[14px] font-medium hover:bg-[#EAE6DD] disabled:opacity-55 cursor-pointer"
+                                class="btn-editorial inline-flex items-center justify-center min-h-[38px] px-3.5 py-1.5 rounded-[10px] border border-navy-900/12 bg-white text-navy-900 text-[13.5px] font-medium hover:bg-slate-50 disabled:opacity-55 cursor-pointer"
                             >
                                 Bersihkan
                             </button>
                         </div>
                     </div>
 
-                    <ul class="divide-y divide-hairline rounded-md border border-hairline bg-warm-paper/45 max-h-[320px] overflow-y-auto">
+                    <ul class="divide-y divide-navy-900/[0.06] rounded-[12px] border border-navy-900/[0.08] bg-white/75 max-h-[320px] overflow-y-auto">
                         <template x-for="item in queue" :key="item.uid">
                             <li class="px-3.5 py-2.5 flex items-center justify-between gap-3">
                                 <div class="flex items-center gap-3 min-w-0 flex-1">
@@ -378,17 +391,17 @@
 
             {{-- Toolbar & Grid Pengelolaan Foto dalam Album --}}
             <div class="admin-card overflow-hidden">
-                <div class="px-5 py-4 sm:px-6 border-b border-navy-900/[0.07] bg-warm-paper/65 flex flex-col md:flex-row md:items-center justify-between gap-3">
+                <div class="px-5 py-3.5 sm:px-6 border-b border-navy-900/[0.06] bg-navy-900/[0.02] flex flex-col md:flex-row md:items-center justify-between gap-3">
                     <div class="flex flex-wrap items-center gap-3">
                         <label
                             x-show="photos.length > 0"
-                            class="inline-flex items-center gap-2.5 min-h-[40px] pr-2 text-[14px] font-medium text-ink-900 cursor-pointer select-none"
+                            class="inline-flex items-center gap-2 min-h-[36px] pr-2 text-[13.5px] font-medium text-navy-950 cursor-pointer select-none"
                         >
                             <input
                                 type="checkbox"
                                 :checked="allSelected"
                                 @change="toggleSelectAll()"
-                                class="h-5 w-5 rounded border-border-strong text-navy focus:ring-navy/30 cursor-pointer"
+                                class="h-4.5 w-4.5 rounded border-slate-300 text-navy focus:ring-navy/30 cursor-pointer"
                             >
                             <span>Pilih Semua</span>
                         </label>
@@ -410,7 +423,7 @@
                     </div>
 
                     <div class="flex flex-wrap items-center gap-2.5">
-                        <p x-show="photos.length > 1 && !hasSelection" class="text-[13px] text-ink-muted">
+                        <p x-show="photos.length > 1 && !hasSelection" class="text-[12.5px] text-slate-500">
                             Seret kartu foto atau gunakan tombol panah untuk mengatur urutan tampil.
                         </p>
 
@@ -419,7 +432,7 @@
                             x-cloak
                             type="button"
                             @click="confirmBulkDelete()"
-                            class="btn-editorial inline-flex items-center justify-center min-h-[40px] px-4 py-1.5 rounded-md border border-danger bg-danger text-white text-[14px] font-medium hover:bg-danger-dark cursor-pointer"
+                            class="btn-editorial inline-flex items-center justify-center min-h-[36px] px-3.5 py-1.5 rounded-[10px] border border-danger bg-danger text-white text-[13.5px] font-medium hover:bg-danger-dark cursor-pointer"
                         >
                             <span x-text="'Hapus Terpilih (' + selectedIds.length + ')'"></span>
                         </button>
@@ -441,13 +454,13 @@
                                 @dragend="onPhotoDragEnd()"
                                 :class="{
                                     'ring-2 ring-navy border-navy': isSelected(photo.id),
-                                    'ring-2 ring-gold border-gold bg-gold-soft/20': dragOverPhotoId === photo.id,
+                                    'ring-2 ring-gold border-gold bg-gold-soft/30': dragOverPhotoId === photo.id,
                                     'opacity-60': dragPhotoId === photo.id,
                                 }"
-                                class="admin-card overflow-hidden flex flex-col transition-all duration-150"
+                                class="admin-subcard overflow-hidden flex flex-col cursor-grab active:cursor-grabbing"
                             >
                                 {{-- Thumbnail 4:3 + Kontrol Overlay --}}
-                                <div class="relative aspect-editorial-card bg-warm-stone overflow-hidden group">
+                                <div class="relative aspect-editorial-card bg-slate-100 overflow-hidden group">
                                     <img
                                         :src="photo.thumb_url"
                                         :alt="photo.effective_alt_text"
@@ -455,9 +468,9 @@
                                         class="h-full w-full object-cover"
                                     >
 
-                                    {{-- Checkbox Bulk Select (target sentuh 44px) --}}
+                                    {{-- Checkbox Bulk Select --}}
                                     <label
-                                        class="absolute top-1 left-1 inline-flex h-11 w-11 items-center justify-center rounded-md cursor-pointer"
+                                        class="absolute top-1 left-1 inline-flex h-10 w-10 items-center justify-center rounded-lg cursor-pointer"
                                         :title="'Pilih foto urutan #' + (index + 1)"
                                     >
                                         <input
@@ -465,7 +478,7 @@
                                             :checked="isSelected(photo.id)"
                                             @change="toggleSelect(photo.id)"
                                             :aria-label="'Pilih foto urutan #' + (index + 1)"
-                                            class="h-5 w-5 rounded border-white/90 bg-white/95 text-navy shadow-sm focus:ring-navy cursor-pointer"
+                                            class="h-4.5 w-4.5 rounded border-white/90 bg-white/95 text-navy shadow-sm focus:ring-navy cursor-pointer"
                                         >
                                     </label>
 
@@ -473,12 +486,12 @@
                                     <div class="absolute top-2.5 right-2.5 flex items-center gap-1.5">
                                         <span
                                             x-show="photo.is_cover"
-                                            class="inline-flex items-center gap-1 rounded-full bg-navy-900/92 text-gold-light border border-gold/40 px-2.5 py-0.5 text-[12px] font-medium shadow-sm"
+                                            class="inline-flex items-center gap-1 rounded-[6px] bg-navy-950/90 text-gold-light border border-gold/40 px-2 py-0.5 text-[11px] font-semibold shadow-sm"
                                         >
                                             Sampul
                                         </span>
                                         <span
-                                            class="inline-flex items-center rounded-full bg-navy-950/75 text-white px-2 py-0.5 text-[12px] font-mono tabular-nums"
+                                            class="inline-flex items-center rounded-[6px] bg-navy-950/75 text-white px-1.5 py-0.5 text-[11px] font-medium tabular-nums"
                                             x-text="'#' + (index + 1)"
                                         ></span>
                                     </div>
@@ -486,20 +499,20 @@
 
                                 {{-- Ringkasan Metadata --}}
                                 <div class="p-3.5 flex-1 flex flex-col justify-between gap-3">
-                                    <div class="space-y-1.5 min-w-0">
+                                    <div class="space-y-1 min-w-0">
                                         <p
                                             x-show="photo.caption"
                                             x-text="photo.caption"
-                                            class="text-[13px] font-medium text-ink-900 leading-snug line-clamp-2"
+                                            class="text-[13px] font-medium text-navy-950 leading-snug line-clamp-2"
                                         ></p>
                                         <p
                                             x-show="!photo.caption"
-                                            class="text-[13px] italic text-ink-muted"
+                                            class="text-[13px] italic text-slate-400"
                                         >
                                             Belum ada caption foto
                                         </p>
 
-                                        <div class="flex items-center gap-1.5 text-[12px]">
+                                        <div class="flex items-center gap-1.5 text-[11.5px]">
                                             <span
                                                 x-show="photo.alt_text"
                                                 class="inline-flex items-center gap-1 text-teal-dark font-medium"
@@ -511,7 +524,7 @@
                                             </span>
                                             <span
                                                 x-show="!photo.alt_text"
-                                                class="text-ink-muted"
+                                                class="text-slate-400"
                                             >
                                                 Alt text fallback judul album
                                             </span>
@@ -519,7 +532,7 @@
                                     </div>
 
                                     {{-- Bar Aksi Foto (Aksesibel Keyboard) --}}
-                                    <div class="pt-3 border-t border-navy-900/[0.07] space-y-2">
+                                    <div class="pt-3 border-t border-navy-900/[0.06] space-y-2">
                                         <div class="flex items-center justify-between gap-1.5">
                                             <div class="inline-flex items-center gap-1" role="group" :aria-label="'Atur urutan foto #' + (index + 1)">
                                                 <button
@@ -528,9 +541,9 @@
                                                     :disabled="index === 0 || reordering"
                                                     :aria-label="'Pindahkan foto #' + (index + 1) + ' lebih awal'"
                                                     title="Pindahkan lebih awal"
-                                                    class="inline-flex h-9 w-9 items-center justify-center rounded-md border border-hairline bg-warm-paper text-navy-900 hover:bg-warm-stone disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
+                                                    class="inline-flex h-8 w-8 items-center justify-center rounded-[8px] border border-navy-900/10 bg-white text-navy-900 hover:bg-slate-50 disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
                                                 >
-                                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 18l-6-6 6-6"/>
                                                     </svg>
                                                 </button>
@@ -540,9 +553,9 @@
                                                     :disabled="index === photos.length - 1 || reordering"
                                                     :aria-label="'Pindahkan foto #' + (index + 1) + ' lebih akhir'"
                                                     title="Pindahkan lebih akhir"
-                                                    class="inline-flex h-9 w-9 items-center justify-center rounded-md border border-hairline bg-warm-paper text-navy-900 hover:bg-warm-stone disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
+                                                    class="inline-flex h-8 w-8 items-center justify-center rounded-[8px] border border-navy-900/10 bg-white text-navy-900 hover:bg-slate-50 disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
                                                 >
-                                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                                    <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/>
                                                     </svg>
                                                 </button>
@@ -552,7 +565,7 @@
                                                 <button
                                                     type="button"
                                                     @click="openEditModal(photo)"
-                                                    class="inline-flex items-center justify-center min-h-[36px] px-2.5 rounded-md border border-hairline bg-surface text-[13px] font-medium text-navy-900 hover:bg-warm-stone cursor-pointer"
+                                                    class="admin-action-link border border-navy-900/10 bg-white"
                                                 >
                                                     Edit
                                                 </button>
@@ -560,7 +573,7 @@
                                                     type="button"
                                                     @click="confirmDeleteSingle(photo)"
                                                     :aria-label="'Hapus foto #' + (index + 1)"
-                                                    class="inline-flex items-center justify-center min-h-[36px] px-2.5 rounded-md border border-danger-border bg-danger-soft text-[13px] font-medium text-danger hover:bg-danger hover:text-white cursor-pointer"
+                                                    class="admin-action-link-danger border border-red-200/70 bg-red-50/60"
                                                 >
                                                     Hapus
                                                 </button>
@@ -572,9 +585,9 @@
                                             @click="setAsCover(photo)"
                                             :disabled="photo.is_cover || busyPhotoId === photo.id"
                                             :class="photo.is_cover
-                                                ? 'border-teal-border bg-teal-soft text-teal-dark cursor-default'
-                                                : 'border-hairline bg-warm-paper text-navy-900 hover:border-navy hover:bg-navy-50 cursor-pointer'"
-                                            class="w-full inline-flex items-center justify-center min-h-[38px] px-3 rounded-md border text-[13px] font-medium transition-colors duration-150 disabled:opacity-80"
+                                                ? 'border-teal/30 bg-teal-soft text-teal-dark cursor-default'
+                                                : 'border-navy-900/10 bg-slate-50/80 text-navy-900 hover:border-navy/30 hover:bg-navy-50 cursor-pointer'"
+                                            class="w-full inline-flex items-center justify-center min-h-[34px] px-3 rounded-[9px] border text-[12.5px] font-medium transition-colors duration-150 disabled:opacity-90"
                                         >
                                             <span x-show="photo.is_cover">Sampul Album Aktif</span>
                                             <span x-show="!photo.is_cover && busyPhotoId !== photo.id">Jadikan Sampul Album</span>
@@ -639,11 +652,11 @@
                         </button>
                     </div>
 
-                    <div class="flex items-center gap-3.5 rounded-md border border-hairline bg-warm-paper/70 p-3">
-                        <div class="w-20 aspect-editorial-card rounded overflow-hidden border border-hairline bg-warm-stone shrink-0">
+                    <div class="flex items-center gap-3.5 rounded-[12px] border border-navy-900/[0.08] bg-slate-50/80 p-3">
+                        <div class="admin-thumb w-20 aspect-editorial-card shrink-0">
                             <img :src="editModal.thumbUrl" alt="" class="h-full w-full object-cover">
                         </div>
-                        <p class="text-[13px] text-ink-muted leading-snug">
+                        <p class="text-[13px] text-slate-600 leading-snug">
                             Perubahan caption dan alt text langsung tersimpan ke database tanpa mengunggah ulang file WebP.
                         </p>
                     </div>
@@ -714,12 +727,12 @@
                             ></p>
                         </div>
 
-                        <div class="pt-3 border-t border-navy-900/[0.07] flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5">
+                        <div class="pt-3 border-t border-navy-900/[0.07] flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
                             <button
                                 type="button"
                                 @click="closeEditModal()"
                                 :disabled="editModal.saving"
-                                class="btn-editorial inline-flex items-center justify-center min-h-[44px] px-5 rounded-md border border-hairline bg-warm-stone text-ink-900 text-[15px] font-medium hover:bg-[#EAE6DD] cursor-pointer"
+                                class="btn-editorial inline-flex items-center justify-center min-h-[40px] px-4 rounded-[10px] border border-navy-900/12 bg-white text-navy-900 text-[14px] font-medium hover:bg-slate-50 cursor-pointer"
                             >
                                 Batal
                             </button>
@@ -727,7 +740,7 @@
                                 type="submit"
                                 :disabled="editModal.saving"
                                 :aria-busy="editModal.saving.toString()"
-                                class="btn-editorial inline-flex items-center justify-center min-h-[44px] px-5 rounded-md border border-navy bg-navy text-white text-[15px] font-medium hover:bg-navy-800 disabled:opacity-55 cursor-pointer"
+                                class="btn-editorial inline-flex items-center justify-center min-h-[40px] px-4 rounded-[10px] border border-navy bg-navy text-white text-[14px] font-medium hover:bg-navy-800 disabled:opacity-55 cursor-pointer"
                             >
                                 <span x-text="editModal.saving ? 'Menyimpan...' : 'Simpan Perubahan'"></span>
                             </button>
@@ -762,13 +775,13 @@
                         <p id="delete-photo-modal-desc" class="text-[13.5px] text-slate-600 leading-relaxed" x-text="deleteModal.message"></p>
                     </div>
 
-                    <div class="mt-6 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5">
+                    <div class="mt-6 flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
                         <button
                             x-ref="cancelDeleteButton"
                             type="button"
                             @click="closeDeleteModal()"
                             :disabled="deleteModal.deleting"
-                            class="btn-editorial inline-flex items-center justify-center min-h-[44px] px-5 rounded-md border border-hairline bg-warm-stone text-ink-900 text-[15px] font-medium hover:bg-[#EAE6DD] cursor-pointer"
+                            class="btn-editorial inline-flex items-center justify-center min-h-[40px] px-4 rounded-[10px] border border-navy-900/12 bg-white text-navy-900 text-[14px] font-medium hover:bg-slate-50 cursor-pointer"
                         >
                             Batal
                         </button>
@@ -778,7 +791,7 @@
                             @click="executeDelete()"
                             :disabled="deleteModal.deleting"
                             :aria-busy="deleteModal.deleting.toString()"
-                            class="btn-editorial inline-flex items-center justify-center min-h-[44px] px-5 rounded-md border border-danger bg-danger text-white text-[15px] font-medium hover:bg-danger-dark disabled:opacity-55 cursor-pointer"
+                            class="btn-editorial inline-flex items-center justify-center min-h-[40px] px-4 rounded-[10px] border border-danger bg-danger text-white text-[14px] font-medium hover:bg-danger-dark disabled:opacity-55 cursor-pointer"
                         >
                             <span x-text="deleteModal.deleting ? 'Menghapus...' : deleteModal.confirmText"></span>
                         </button>

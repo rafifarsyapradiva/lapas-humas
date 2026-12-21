@@ -310,7 +310,7 @@
                     accept=".mp4,.webm,video/mp4,video/webm"
                     @change="onFileChange($event)"
                     @if ($errors->has('video_file')) aria-invalid="true" aria-describedby="video-file-hint video-file-error" @else aria-describedby="video-file-hint" @endif
-                    class="block w-full text-[14px] text-ink-700 file:mr-3 file:min-h-[44px] file:rounded-md file:border file:border-hairline file:bg-warm-stone file:px-4 file:py-2 file:text-[14px] file:font-medium file:text-navy-900 hover:file:bg-[#EAE6DD] file:cursor-pointer cursor-pointer rounded-md border border-hairline bg-surface p-1.5"
+                    class="block w-full text-[13.5px] text-slate-700 file:mr-3 file:min-h-[38px] file:rounded-[8px] file:border file:border-navy-900/12 file:bg-slate-100 file:px-3.5 file:py-1.5 file:text-[13.5px] file:font-medium file:text-navy-900 hover:file:bg-slate-200/80 file:cursor-pointer cursor-pointer rounded-[10px] border border-navy-900/10 bg-white/75 p-1.5"
                 >
 
                 <p id="video-file-hint" class="text-[13px] text-ink-muted leading-snug">
@@ -461,7 +461,7 @@
                             @change="onFileChange($event)"
                             :disabled="converting"
                             @if ($errors->has('thumbnail')) aria-invalid="true" aria-describedby="video-thumb-hint video-thumb-error" @else aria-describedby="video-thumb-hint" @endif
-                            class="block w-full text-[14px] text-ink-700 file:mr-3 file:min-h-[44px] file:rounded-md file:border file:border-hairline file:bg-warm-stone file:px-4 file:py-2 file:text-[14px] file:font-medium file:text-navy-900 hover:file:bg-[#EAE6DD] file:cursor-pointer cursor-pointer rounded-md border border-hairline bg-surface p-1.5"
+                            class="block w-full text-[13.5px] text-slate-700 file:mr-3 file:min-h-[38px] file:rounded-[8px] file:border file:border-navy-900/12 file:bg-slate-100 file:px-3.5 file:py-1.5 file:text-[13.5px] file:font-medium file:text-navy-900 hover:file:bg-slate-200/80 file:cursor-pointer cursor-pointer rounded-[10px] border border-navy-900/10 bg-white/75 p-1.5"
                         >
 
                         <p id="video-thumb-hint" class="mt-2 text-[13px] text-ink-muted leading-snug">
@@ -546,12 +546,12 @@
         <div class="lg:col-span-8 admin-card p-5 sm:p-6 space-y-5">
             {{-- Toggle Video Unggulan (Single is_featured) --}}
             <div
-                :class="isFeatured ? 'border-gold/55 bg-gold-soft/55' : 'border-hairline bg-warm-paper/75'"
-                class="rounded-md border p-4 transition-colors duration-150"
+                :class="isFeatured ? 'border-gold/55 bg-gold-soft/65' : 'border-navy-900/10 bg-white/55'"
+                class="rounded-[12px] border p-4 transition-colors duration-150"
             >
                 <input type="hidden" name="is_featured" value="0">
 
-                <label for="is_featured" class="flex items-start gap-3.5 cursor-pointer">
+                <label for="is_featured" class="flex items-start gap-3 cursor-pointer">
                     <input
                         id="is_featured"
                         name="is_featured"
@@ -559,13 +559,13 @@
                         value="1"
                         x-model="isFeatured"
                         @checked($initialFeatured)
-                        class="mt-1 h-5 w-5 shrink-0 rounded border-border-strong text-navy focus:ring-navy/30 cursor-pointer"
+                        class="mt-0.5 h-4.5 w-4.5 shrink-0 rounded border-slate-300 text-navy focus:ring-navy/30 cursor-pointer"
                     >
                     <span class="space-y-1">
-                        <span class="block text-[14px] font-semibold text-navy-900 leading-snug">
+                        <span class="block text-[13.5px] font-semibold text-navy-950 leading-snug">
                             Tandai sebagai Video Unggulan Utama (Featured)
                         </span>
-                        <span class="block text-[13px] text-ink-700 leading-relaxed">
+                        <span class="block text-[13px] text-slate-600 leading-relaxed">
                             Ditampilkan dengan ukuran panggung besar di bagian paling atas Galeri Video pada halaman utama.
                             @if ($currentFeatured)
                                 <span class="block mt-1 text-gold-dark font-medium">
@@ -593,12 +593,12 @@
 
             {{-- Kotak Checklist Izin Publikasi Wajib (FR-13) --}}
             <div
-                :class="needsClearanceWarning ? 'border-danger-border bg-danger-soft/60' : (cleared ? 'border-teal-border bg-teal-soft/55' : 'border-hairline bg-warm-paper/75')"
-                class="rounded-md border p-4 transition-colors duration-150"
+                :class="needsClearanceWarning ? 'border-red-300/80 bg-red-50/75' : (cleared ? 'border-teal/35 bg-teal-soft/70' : 'border-navy-900/10 bg-white/55')"
+                class="rounded-[12px] border p-4 transition-colors duration-150"
             >
                 <input type="hidden" name="is_cleared_for_public" value="0">
 
-                <label for="is_cleared_for_public" class="flex items-start gap-3.5 cursor-pointer">
+                <label for="is_cleared_for_public" class="flex items-start gap-3 cursor-pointer">
                     <input
                         id="is_cleared_for_public"
                         name="is_cleared_for_public"
@@ -607,13 +607,13 @@
                         x-model="cleared"
                         @checked($initialCleared)
                         @if ($errors->has('is_cleared_for_public')) aria-invalid="true" aria-describedby="clearance-hint clearance-error" @else aria-describedby="clearance-hint" @endif
-                        class="mt-1 h-5 w-5 shrink-0 rounded border-border-strong text-navy focus:ring-navy/30 cursor-pointer"
+                        class="mt-0.5 h-4.5 w-4.5 shrink-0 rounded border-slate-300 text-navy focus:ring-navy/30 cursor-pointer"
                     >
                     <span class="space-y-1">
-                        <span class="block text-[14px] font-semibold text-navy-900 leading-snug">
+                        <span class="block text-[13.5px] font-semibold text-navy-950 leading-snug">
                             Konfirmasi Checklist Izin Publikasi (Wajib untuk Status Publik)
                         </span>
-                        <span id="clearance-hint" class="block text-[14px] text-ink-700 leading-relaxed">
+                        <span id="clearance-hint" class="block text-[13px] text-slate-600 leading-relaxed">
                             Saya memastikan karya video ini telah memperoleh izin publikasi resmi dan bebas dari detail pengamanan sensitif maupun pelanggaran privasi WBP.
                         </span>
                     </span>
@@ -623,7 +623,7 @@
                     x-show="needsClearanceWarning"
                     x-cloak
                     role="alert"
-                    class="mt-3 pt-3 border-t border-danger-border/70 flex items-start gap-2 text-[13px] font-medium text-danger"
+                    class="mt-3 pt-3 border-t border-red-200/80 flex items-start gap-2 text-[13px] font-medium text-danger"
                 >
                     <svg class="h-4 w-4 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M10.3 4.3L2.8 17.2A1.8 1.8 0 004.4 20h15.2a1.8 1.8 0 001.6-2.8L13.7 4.3a1.9 1.9 0 00-3.4 0z"/>
@@ -635,7 +635,7 @@
                 </div>
 
                 @error('is_cleared_for_public')
-                    <p id="clearance-error" role="alert" class="mt-3 pt-3 border-t border-danger-border/70 flex items-start gap-2 text-[13px] font-medium text-danger">
+                    <p id="clearance-error" role="alert" class="mt-3 pt-3 border-t border-red-200/80 flex items-start gap-2 text-[13px] font-medium text-danger">
                         <svg class="h-4 w-4 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                             <circle cx="12" cy="12" r="9"/>
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v5m0 3h.01"/>
@@ -645,7 +645,7 @@
                 @enderror
             </div>
 
-            <div class="pt-3 border-t border-navy-900/[0.07] flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5">
+            <div class="pt-4 border-t border-navy-900/[0.06] flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2">
                 <x-button variant="secondary" :href="route('admin.videos.index')">
                     Batal
                 </x-button>

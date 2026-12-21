@@ -1,6 +1,7 @@
 @extends('layouts.admin')
 
 @section('page_title', 'Highlight Instagram')
+@section('page_subtitle', 'Kurasi unggahan pilihan dan thumbnail lokal dari akun resmi Instagram.')
 
 @section('header_actions')
     <x-button
@@ -14,7 +15,10 @@
     </x-button>
 
     <x-button variant="primary" size="sm" :href="route('admin.instagram.create')">
-        Tambah Highlight
+        <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/>
+        </svg>
+        <span>Tambah Highlight</span>
     </x-button>
 @endsection
 
@@ -26,6 +30,24 @@
             || $filters['post_type'] !== ''
             || $filters['status'] !== ''
             || $filters['per_page'] !== $defaultPerPage;
+
+        $statusTabs = [
+            ['value' => '', 'label' => 'Semua'],
+            ['value' => 'published', 'label' => 'Publik'],
+            ['value' => 'draft', 'label' => 'Draft'],
+            ['value' => 'pending_clearance', 'label' => 'Belum Izin'],
+        ];
+
+        $buildTabUrl = static function (string $statusValue) use ($filters): string {
+            $params = array_filter([
+                'search' => $filters['search'] !== '' ? $filters['search'] : null,
+                'post_type' => $filters['post_type'] !== '' ? $filters['post_type'] : null,
+                'status' => $statusValue !== '' ? $statusValue : null,
+                'per_page' => $filters['per_page'],
+            ], static fn ($value) => $value !== null && $value !== '');
+
+            return route('admin.instagram.index', $params);
+        };
     @endphp
 
     <div class="space-y-5">
@@ -50,33 +72,60 @@
 
         {{-- Daftar Highlight + Filter --}}
         <section aria-labelledby="heading-instagram-list" class="admin-card overflow-hidden">
-            <div class="px-5 py-4 sm:px-6 border-b border-navy-900/[0.06] flex flex-col gap-3">
-                <div class="flex items-center justify-between gap-2">
-                    <h2 id="heading-instagram-list" class="text-[15px] font-semibold text-navy-950 tracking-tight">
-                        Daftar Highlight
-                        <span class="ml-1.5 font-normal text-slate-500 tabular-nums">{{ number_format($highlights->total(), 0, ',', '.') }}</span>
-                    </h2>
+            <div class="px-5 py-4 sm:px-6 border-b border-navy-900/[0.06] flex flex-col gap-4">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <h2 id="heading-instagram-list" class="text-[15.5px] font-semibold text-navy-950 tracking-tight">
+                            Daftar Highlight
+                        </h2>
+                        <span class="inline-flex items-center rounded-full bg-navy-900/[0.06] px-2.5 py-0.5 text-[12px] font-semibold text-navy-900 tabular-nums">
+                            {{ number_format($highlights->total(), 0, ',', '.') }}
+                        </span>
+                    </div>
+
+                    <nav aria-label="Filter cepat status highlight Instagram" class="admin-segmented overflow-x-auto max-w-full self-start md:self-auto">
+                        @foreach ($statusTabs as $tab)
+                            @php
+                                $isActiveTab = $filters['status'] === $tab['value'];
+                            @endphp
+                            <a
+                                href="{{ $buildTabUrl($tab['value']) }}"
+                                @if ($isActiveTab) aria-current="true" @endif
+                                class="admin-filter-tab {{ $isActiveTab ? 'is-active' : '' }}"
+                            >
+                                {{ $tab['label'] }}
+                            </a>
+                        @endforeach
+                    </nav>
                 </div>
 
-                <form method="GET" action="{{ route('admin.instagram.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-2 items-center">
-                    <div class="sm:col-span-2 lg:col-span-4">
+                <form method="GET" action="{{ route('admin.instagram.index') }}" class="flex flex-col lg:flex-row lg:items-center gap-2.5">
+                    @if ($filters['status'] !== '')
+                        <input type="hidden" name="status" value="{{ $filters['status'] }}">
+                    @endif
+
+                    <div class="relative flex-1 min-w-0">
+                        <svg class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                            <circle cx="11" cy="11" r="7"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M20 20l-3.5-3.5"/>
+                        </svg>
                         <input
                             id="instagram-search"
                             name="search"
                             type="search"
                             value="{{ $filters['search'] }}"
                             aria-label="Cari postingan Instagram"
-                            placeholder="Cari caption atau URL..."
-                            class="editorial-field min-h-[38px] px-3 py-1.5 text-[13.5px] placeholder:text-slate-400"
+                            placeholder="Cari caption atau URL postingan..."
+                            class="editorial-field min-h-[38px] pl-9 pr-3 py-1.5 text-[13.5px] placeholder:text-slate-400"
                         >
                     </div>
 
-                    <div class="lg:col-span-2">
+                    <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
                         <select
                             id="instagram-type-filter"
                             name="post_type"
                             aria-label="Filter tipe konten"
-                            class="editorial-field min-h-[38px] px-3 py-1.5 pr-8 text-[13.5px]"
+                            class="editorial-field sm:w-[160px] min-h-[38px] px-3 py-1.5 pr-8 text-[13.5px]"
                         >
                             <option value="">Semua Tipe</option>
                             @foreach ($postTypes as $type)
@@ -88,28 +137,12 @@
                                 </option>
                             @endforeach
                         </select>
-                    </div>
 
-                    <div class="lg:col-span-2">
-                        <select
-                            id="instagram-status-filter"
-                            name="status"
-                            aria-label="Filter status"
-                            class="editorial-field min-h-[38px] px-3 py-1.5 pr-8 text-[13.5px]"
-                        >
-                            <option value="" @selected($filters['status'] === '')>Semua Status</option>
-                            <option value="published" @selected($filters['status'] === 'published')>Publik</option>
-                            <option value="draft" @selected($filters['status'] === 'draft')>Draft</option>
-                            <option value="pending_clearance" @selected($filters['status'] === 'pending_clearance')>Belum Izin Tayang</option>
-                        </select>
-                    </div>
-
-                    <div class="lg:col-span-2">
                         <select
                             id="instagram-per-page"
                             name="per_page"
                             aria-label="Jumlah baris per halaman"
-                            class="editorial-field min-h-[38px] px-3 py-1.5 pr-8 text-[13.5px] tabular-nums"
+                            class="editorial-field w-[120px] shrink-0 min-h-[38px] px-3 py-1.5 pr-8 text-[13.5px] tabular-nums"
                         >
                             @foreach ($perPageOptions as $option)
                                 <option value="{{ $option }}" @selected($filters['per_page'] === $option)>
@@ -117,15 +150,13 @@
                                 </option>
                             @endforeach
                         </select>
-                    </div>
 
-                    <div class="lg:col-span-2 flex items-center gap-2">
-                        <x-button type="submit" variant="secondary" size="sm" class="min-h-[38px] flex-1">
-                            Filter
+                        <x-button type="submit" variant="secondary" size="sm" class="min-h-[38px] shrink-0">
+                            Terapkan
                         </x-button>
 
                         @if ($hasActiveFilters)
-                            <x-button variant="ghost" size="sm" :href="route('admin.instagram.index')" class="min-h-[38px]">
+                            <x-button variant="ghost" size="sm" :href="route('admin.instagram.index')" class="min-h-[38px] shrink-0">
                                 Reset
                             </x-button>
                         @endif
@@ -157,7 +188,7 @@
                                         <div class="flex items-center gap-3.5">
                                             <a
                                                 href="{{ route('admin.instagram.edit', $item) }}"
-                                                class="shrink-0 block w-12 aspect-instagram rounded-lg overflow-hidden bg-slate-200/70"
+                                                class="admin-thumb shrink-0 flex items-center justify-center w-12 aspect-instagram"
                                                 tabindex="-1"
                                                 aria-hidden="true"
                                             >
@@ -168,13 +199,18 @@
                                                         loading="lazy"
                                                         class="h-full w-full object-cover"
                                                     >
+                                                @else
+                                                    <svg class="h-4.5 w-4.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                                                        <rect x="3" y="3" width="18" height="18" rx="5"/>
+                                                        <circle cx="12" cy="12" r="4"/>
+                                                    </svg>
                                                 @endif
                                             </a>
 
                                             <div class="min-w-0 flex-1 space-y-0.5">
                                                 <a
                                                     href="{{ route('admin.instagram.edit', $item) }}"
-                                                    class="block font-medium text-navy-950 hover:text-navy-700 leading-snug line-clamp-2 transition-colors"
+                                                    class="block font-semibold text-navy-950 hover:text-navy-700 leading-snug line-clamp-2 transition-colors"
                                                 >
                                                     {{ $item->caption ? Str::limit($item->caption, 110) : 'Tanpa caption' }}
                                                 </a>
@@ -183,7 +219,7 @@
                                                     href="{{ $item->post_url }}"
                                                     target="_blank"
                                                     rel="noopener noreferrer"
-                                                    class="block text-[12px] text-slate-500 hover:text-navy-900 max-w-[280px] truncate transition-colors"
+                                                    class="block text-[12px] text-slate-500 hover:text-navy-900 max-w-[340px] truncate transition-colors"
                                                     title="{{ $item->post_url }}"
                                                 >
                                                     {{ preg_replace('#^https?://(?:www\.)?#i', '', $item->post_url) }}
@@ -200,10 +236,11 @@
                                         {{ $item->formatted_posted_at ?? '-' }}
                                     </td>
 
-                                    <td class="px-3">
+                                    <td class="px-3 whitespace-nowrap">
                                         <x-status-badge
                                             :status="$item->status"
                                             :cleared="$item->is_cleared_for_public"
+                                            :stacked="true"
                                             size="sm"
                                         />
                                     </td>
