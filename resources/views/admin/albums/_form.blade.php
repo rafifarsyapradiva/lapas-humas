@@ -25,7 +25,7 @@
 
 @if ($errors->any())
     <x-alert type="error" class="rounded-[14px]">
-        Penyimpanan album belum berhasil. Mohon periksa pesan validasi pada kolom yang ditandai di bawah ini.
+        Periksa kembali kolom yang ditandai sebelum menyimpan.
     </x-alert>
 @endif
 
@@ -48,23 +48,23 @@
 
     {{-- Bagian 1: Informasi Dasar Album --}}
     <section aria-labelledby="heading-album-metadata" class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start">
-        <div class="lg:col-span-4 space-y-1.5 pt-1">
+        <div class="lg:col-span-4 space-y-1 pt-1">
             <h2 id="heading-album-metadata" class="text-[15.5px] font-semibold text-navy-950 tracking-tight">
-                Informasi Album Acara
+                Informasi Album
             </h2>
-            <p class="text-[13.5px] text-slate-600 leading-relaxed">
-                Judul, kategori, tanggal, dan ringkasan kegiatan.
+            <p class="text-[13px] text-slate-600 leading-relaxed">
+                Judul, kategori, tanggal, dan deskripsi kegiatan.
             </p>
         </div>
 
         <div class="lg:col-span-8 admin-card p-5 sm:p-6 space-y-5">
             <x-form-input
                 name="title"
-                label="Judul Album Kegiatan"
+                label="Judul Album"
                 :value="$initialTitle"
                 x-model="source"
                 @input="onSourceInput()"
-                placeholder="Contoh: Pelatihan Batik Tulis & Kemandirian Warga Binaan"
+                placeholder="Contoh: Pelatihan Batik Tulis"
                 maxlength="200"
                 :required="true"
             />
@@ -72,14 +72,14 @@
             <div class="space-y-1.5">
                 <div class="flex items-center justify-between gap-2">
                     <label for="slug" class="block text-[14px] font-medium text-navy-950">
-                        Slug URL Album
+                        Slug
                     </label>
                     <button
                         type="button"
                         @click="regenerate()"
                         class="text-[12.5px] font-medium text-navy-700 hover:text-navy-950 underline underline-offset-2 cursor-pointer"
                     >
-                        Buat otomatis dari judul
+                        Buat otomatis
                     </button>
                 </div>
 
@@ -91,22 +91,18 @@
                     x-model="slug"
                     @input="onSlugInput()"
                     maxlength="191"
-                    placeholder="pelatihan-batik-tulis-kemandirian"
+                    placeholder="pelatihan-batik-tulis"
                     @if ($errors->has('slug')) aria-invalid="true" aria-describedby="slug-hint slug-error" @else aria-describedby="slug-hint" @endif
                     class="editorial-field px-3.5 py-2.5 text-[14px] placeholder:text-slate-400"
                 >
 
-                <p id="slug-hint" class="text-[12.5px] text-slate-500 leading-snug">
-                    Tautan publik <code class="font-medium text-navy-800">/galeri/{slug}</code>. Kosongkan agar dibuat otomatis.
+                <p id="slug-hint" class="text-[12px] text-slate-500">
+                    URL <code class="font-medium text-navy-800">/galeri/{slug}</code>. Kosongkan agar dibuat otomatis.
                 </p>
 
                 @error('slug')
-                    <p id="slug-error" role="alert" class="flex items-start gap-1.5 text-[13px] font-medium text-danger leading-snug">
-                        <svg class="h-4 w-4 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                            <circle cx="12" cy="12" r="9"/>
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v5m0 3h.01"/>
-                        </svg>
-                        <span>{{ $message }}</span>
+                    <p id="slug-error" role="alert" class="text-[12.5px] font-medium text-danger">
+                        {{ $message }}
                     </p>
                 @enderror
             </div>
@@ -114,8 +110,8 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                 <x-form-select
                     name="category_id"
-                    label="Kategori Kegiatan"
-                    placeholder="Pilih kategori kegiatan"
+                    label="Kategori"
+                    placeholder="Pilih kategori"
                     :options="$categoryOptions"
                     :selected="$initialCategoryId"
                     :required="true"
@@ -124,7 +120,7 @@
                 <x-form-input
                     name="event_date"
                     type="date"
-                    label="Tanggal Pelaksanaan"
+                    label="Tanggal Kegiatan"
                     :value="$initialEventDate"
                     :required="true"
                 />
@@ -132,21 +128,19 @@
 
             <x-form-input
                 name="photographer"
-                label="Kredit Fotografer / Tim Dokumentasi"
+                label="Fotografer"
                 :value="$initialPhotographer"
-                placeholder="Contoh: Tim Humas Lapas Perempuan Semarang"
+                placeholder="Tim Humas Lapas Perempuan Semarang"
                 maxlength="150"
-                hint="Opsional — ditampilkan sebagai atribusi pada halaman detail album."
             />
 
             <x-form-textarea
                 name="description"
-                label="Deskripsi Singkat Acara"
+                label="Deskripsi"
                 :value="$initialDescription"
                 :rows="4"
                 maxlength="5000"
-                placeholder="Tuliskan konteks singkat kegiatan, peserta, dan tujuan acara..."
-                hint="Ditampilkan sebagai pengantar album di halaman detail galeri."
+                placeholder="Ringkasan singkat kegiatan..."
             />
         </div>
     </section>
@@ -216,17 +210,13 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M12 9.5v4m0 3h.01"/>
                     </svg>
                     <span>
-                        Album tidak dapat disimpan dengan status <strong>Publik</strong> sebelum kotak konfirmasi izin publikasi di atas dicentang. Ubah ke <strong>Draft</strong> atau centang persetujuan terlebih dahulu.
+                        Album tidak dapat disimpan sebagai <strong>Publik</strong> sebelum izin publikasi dicentang.
                     </span>
                 </div>
 
                 @error('is_cleared_for_public')
-                    <p id="clearance-error" role="alert" class="mt-3 pt-3 border-t border-red-200/80 flex items-start gap-2 text-[13px] font-medium text-danger">
-                        <svg class="h-4 w-4 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                            <circle cx="12" cy="12" r="9"/>
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v5m0 3h.01"/>
-                        </svg>
-                        <span>{{ $message }}</span>
+                    <p id="clearance-error" role="alert" class="mt-3 pt-3 border-t border-red-200/80 text-[12.5px] font-medium text-danger">
+                        {{ $message }}
                     </p>
                 @enderror
             </div>

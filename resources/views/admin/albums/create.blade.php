@@ -22,7 +22,7 @@
         @else
             @include('admin.albums._form', [
                 'action' => route('admin.albums.store'),
-                'submitLabel' => 'Simpan & Lanjut Unggah Foto',
+                'submitLabel' => 'Simpan & Lanjut',
                 'categories' => $categories,
                 'defaultEventDate' => $defaultEventDate,
             ])

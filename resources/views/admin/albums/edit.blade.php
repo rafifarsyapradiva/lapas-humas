@@ -155,7 +155,7 @@
                         <span class="inline-flex items-center rounded-full bg-navy-900/[0.06] px-2.5 py-0.5 text-[12px] font-semibold text-navy-900 tabular-nums" x-text="photos.length">{{ count($initialPhotos) }}</span>
                     </h2>
                     <p class="mt-0.5 text-[13px] text-slate-600">
-                        Unggah banyak foto sekaligus. Otomatis dikonversi ke WebP tanpa metadata EXIF.
+                        Otomatis dikonversi ke WebP tanpa metadata EXIF.
                     </p>
                 </div>
             </div>
@@ -503,24 +503,21 @@
                                             x-show="!photo.caption"
                                             class="text-[13px] italic text-slate-400"
                                         >
-                                            Belum ada caption foto
+                                            Tanpa caption
                                         </p>
 
                                         <div class="flex items-center gap-1.5 text-[11.5px]">
                                             <span
                                                 x-show="photo.alt_text"
-                                                class="inline-flex items-center gap-1 text-teal-dark font-medium"
+                                                class="text-teal-dark font-medium"
                                             >
-                                                <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-                                                </svg>
-                                                Alt text terisi
+                                                Alt text
                                             </span>
                                             <span
                                                 x-show="!photo.alt_text"
                                                 class="text-slate-400"
                                             >
-                                                Alt text otomatis dari judul album
+                                                Alt otomatis
                                             </span>
                                         </div>
                                     </div>
@@ -583,8 +580,8 @@
                                                 : 'border-navy-900/10 bg-slate-50/80 text-navy-900 hover:border-navy/30 hover:bg-navy-50 cursor-pointer'"
                                             class="w-full inline-flex items-center justify-center min-h-[34px] px-3 rounded-[9px] border text-[12.5px] font-medium transition-colors duration-150 disabled:opacity-90"
                                         >
-                                            <span x-show="photo.is_cover">Sampul Album Aktif</span>
-                                            <span x-show="!photo.is_cover && busyPhotoId !== photo.id">Jadikan Sampul Album</span>
+                                            <span x-show="photo.is_cover">Sampul Aktif</span>
+                                            <span x-show="!photo.is_cover && busyPhotoId !== photo.id">Jadikan Sampul</span>
                                             <span x-show="busyPhotoId === photo.id" x-cloak>Menyimpan...</span>
                                         </button>
                                     </div>
@@ -598,8 +595,8 @@
                         <x-empty-state
                             icon="photo"
                             :compact="true"
-                            title="Belum ada foto dalam album ini"
-                            description="Tarik foto ke area unggah di atas atau tekan tombol Pilih Foto dari Perangkat. Foto pertama yang berhasil diunggah otomatis menjadi sampul album."
+                            title="Belum ada foto"
+                            description="Tarik foto ke area di atas atau pilih dari perangkat. Foto pertama otomatis menjadi sampul."
                         />
                     </div>
                 </div>
