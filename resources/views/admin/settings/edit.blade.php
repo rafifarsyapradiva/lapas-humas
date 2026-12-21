@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
 @section('page_title', 'Pengaturan Situs')
-@section('page_subtitle', 'Kelola seluruh konten dinamis Hero, Pita Statistik, Tentang & Etika, Sosial Media, Footer, dan SEO.')
+@section('page_subtitle', 'Kelola identitas portal, Hero, statistik, halaman Tentang, kanal sosial, footer, dan SEO.')
 
 @section('header_actions')
     <button
@@ -15,9 +15,13 @@
             confirmText: 'Ya, Reset Teks Default',
             variant: 'primary',
         })"
-        class="btn-editorial inline-flex items-center justify-center min-h-[38px] px-3.5 py-1.5 rounded-md border border-hairline bg-surface text-[14px] font-medium text-navy-900 hover:bg-warm-stone hover:border-border-strong transition-colors duration-150 cursor-pointer"
+        class="ios-lg-btn inline-flex items-center justify-center gap-1.5 min-h-[38px] px-4 py-1.5 text-[13.5px] font-medium text-navy-900 cursor-pointer"
     >
-        Reset Teks ke Default
+        <svg class="h-4 w-4 shrink-0 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3v5h5"/>
+        </svg>
+        <span>Reset Teks ke Default</span>
     </button>
 @endsection
 
@@ -27,6 +31,7 @@
             [
                 'id' => 'hero',
                 'label' => 'Identitas & Hero',
+                'icon' => 'hero',
                 'fields' => [
                     'site_name', 'site_tagline', 'site_logo', 'hero_title', 'hero_subtitle',
                     'hero_cta_primary_label', 'hero_cta_secondary_label',
@@ -38,6 +43,7 @@
             [
                 'id' => 'stats',
                 'label' => 'Pita Statistik',
+                'icon' => 'stats',
                 'fields' => [
                     'stats_mode',
                     'stats_albums_label', 'stats_albums_manual',
@@ -48,6 +54,7 @@
             [
                 'id' => 'about',
                 'label' => 'Tentang & Etika',
+                'icon' => 'about',
                 'fields' => [
                     'about_title', 'about_description', 'about_credit',
                     'about_publication_notice', 'about_image',
@@ -56,6 +63,7 @@
             [
                 'id' => 'social_contact',
                 'label' => 'Sosial & Footer',
+                'icon' => 'social',
                 'fields' => [
                     'instagram_handle', 'instagram_url',
                     'instagram_section_title', 'instagram_section_description',
@@ -66,6 +74,7 @@
             [
                 'id' => 'seo_media',
                 'label' => 'SEO & Media',
+                'icon' => 'seo',
                 'fields' => [
                     'seo_meta_title', 'seo_meta_description', 'seo_og_image',
                     'watermark_enabled', 'watermark_text',
@@ -112,22 +121,29 @@
         );
     @endphp
 
-    <div class="max-w-5xl space-y-6">
+    <div class="ios-lg-stage space-y-6">
+        {{-- Ambient Refracted Orbs behind Liquid Glass --}}
+        <div class="ios-lg-ambient" aria-hidden="true">
+            <span class="ios-lg-orb ios-lg-orb--navy"></span>
+            <span class="ios-lg-orb ios-lg-orb--teal"></span>
+            <span class="ios-lg-orb ios-lg-orb--gold"></span>
+        </div>
+
         {{-- Inline Flash Notifications --}}
         @if (is_string(session('success')) && trim((string) session('success')) !== '')
-            <x-alert type="success" :dismissible="true">
+            <x-alert type="success" :dismissible="true" class="rounded-[18px] ring-1 ring-inset ring-emerald-500/20">
                 {{ session('success') }}
             </x-alert>
         @endif
 
         @if (is_string(session('error')) && trim((string) session('error')) !== '')
-            <x-alert type="error" :dismissible="true">
+            <x-alert type="error" :dismissible="true" class="rounded-[18px] ring-1 ring-inset ring-red-500/20">
                 {{ session('error') }}
             </x-alert>
         @endif
 
         @if ($errors->any())
-            <x-alert type="error" title="Beberapa pengaturan belum valid">
+            <x-alert type="error" title="Beberapa pengaturan belum valid" class="rounded-[18px] ring-1 ring-inset ring-red-500/20">
                 Mohon periksa kolom yang ditandai merah pada tab terkait. Perubahan Anda di seluruh tab tetap terjaga.
             </x-alert>
         @endif
@@ -151,13 +167,13 @@
             @method('PUT')
             <input type="hidden" name="active_tab" :value="activeTab">
 
-            {{-- Accessible WAI-ARIA Tablist Navigation --}}
-            <div class="rounded-lg border border-hairline bg-surface p-2 overflow-x-auto">
+            {{-- iOS 26/27 Liquid Glass Segmented Tab Track --}}
+            <div class="liquid-glass-track ios-bevel-ring overflow-x-auto editorial-pill-scroll">
                 <div
                     role="tablist"
                     aria-label="Kategori Pengaturan Situs"
                     aria-orientation="horizontal"
-                    class="flex items-center gap-1.5 min-w-max"
+                    class="flex items-center gap-1 min-w-max"
                 >
                     @foreach ($tabsMeta as $index => $tab)
                         @php
@@ -174,15 +190,48 @@
                             @click="selectTab('{{ $tab['id'] }}')"
                             @keydown="handleTabKeydown($event, {{ $index }})"
                             :class="activeTab === '{{ $tab['id'] }}'
-                                ? 'bg-navy text-white border-navy'
-                                : 'bg-transparent text-ink-700 border-transparent hover:bg-warm-stone hover:text-navy-900'"
-                            class="inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-md border text-[14px] font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer"
+                                ? 'is-active'
+                                : 'text-slate-700'"
+                            class="ios-lg-tab inline-flex items-center gap-2 min-h-[42px] px-4.5 py-2 text-[13.5px] font-medium whitespace-nowrap cursor-pointer"
                         >
+                            @switch($tab['icon'])
+                                @case('hero')
+                                    <svg class="h-4 w-4 shrink-0 opacity-85" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                        <rect x="3" y="4" width="18" height="16" rx="2"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M9 14h6"/>
+                                    </svg>
+                                    @break
+                                @case('stats')
+                                    <svg class="h-4 w-4 shrink-0 opacity-85" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 19h16M7 16v-5M12 16V7M17 16v-3"/>
+                                    </svg>
+                                    @break
+                                @case('about')
+                                    <svg class="h-4 w-4 shrink-0 opacity-85" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                        <circle cx="12" cy="12" r="9"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6M12 7h.01"/>
+                                    </svg>
+                                    @break
+                                @case('social')
+                                    <svg class="h-4 w-4 shrink-0 opacity-85" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                        <rect x="3" y="3" width="18" height="18" rx="5"/>
+                                        <circle cx="12" cy="12" r="4"/>
+                                        <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+                                    </svg>
+                                    @break
+                                @case('seo')
+                                    <svg class="h-4 w-4 shrink-0 opacity-85" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                                        <circle cx="11" cy="11" r="7"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M20 20l-3.5-3.5"/>
+                                    </svg>
+                                    @break
+                            @endswitch
+
                             <span>{{ $tab['label'] }}</span>
 
                             @if ($errCount > 0)
                                 <span
-                                    :class="activeTab === '{{ $tab['id'] }}' ? 'bg-danger text-white' : 'bg-danger-soft text-danger border border-danger-border'"
+                                    :class="activeTab === '{{ $tab['id'] }}' ? 'bg-red-500 text-white' : 'bg-red-50 text-red-700 ring-1 ring-inset ring-red-600/20'"
                                     class="inline-flex h-5 min-w-[20px] items-center justify-center rounded-full px-1.5 text-[11px] font-semibold tabular-nums"
                                     aria-label="{{ $errCount }} kesalahan validasi"
                                 >
@@ -203,105 +252,109 @@
                 aria-labelledby="settings-tab-hero"
                 tabindex="0"
                 x-show="activeTab === 'hero'"
-                class="space-y-8 focus:outline-none"
+                class="space-y-6 focus:outline-none"
             >
                 {{-- Grup 1A: Identitas & Teks Hero --}}
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8">
-                    <div class="lg:col-span-4 space-y-1.5">
-                        <h2 class="font-editorial text-xl font-medium text-navy-900">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start">
+                    <div class="lg:col-span-4 space-y-1.5 pt-2">
+                        <h2 class="text-[16px] font-semibold text-navy-950 tracking-tight">
                             Identitas Website &amp; Hero
                         </h2>
-                        <p class="text-[14px] text-ink-muted leading-relaxed">
+                        <p class="text-[13.5px] text-slate-600 leading-relaxed">
                             Mengendalikan nama portal di navigasi, tajuk utama Hero layar pertama, deskripsi singkat, serta label dua tombol ajakan aksi (CTA).
                         </p>
                     </div>
 
-                    <div class="lg:col-span-8 rounded-lg border border-hairline bg-surface p-5 sm:p-6 space-y-5">
-                        <x-form-input
-                            name="site_name"
-                            label="Nama Website"
-                            :value="$settings['site_name'] ?? ''"
-                            maxlength="160"
-                            placeholder="Portal Dokumentasi Lapas Perempuan Semarang"
-                            :required="true"
-                        />
+                    <div class="lg:col-span-8 ios-lg-card p-5 sm:p-6 space-y-5">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                            <x-form-input
+                                name="site_name"
+                                label="Nama Website"
+                                :value="$settings['site_name'] ?? ''"
+                                maxlength="160"
+                                placeholder="Portal Dokumentasi Lapas Perempuan Semarang"
+                                :required="true"
+                            />
 
-                        <x-form-input
-                            name="site_tagline"
-                            label="Tagline Website"
-                            :value="$settings['site_tagline'] ?? ''"
-                            maxlength="255"
-                            placeholder="Etalase Visual Kegiatan Pembinaan & Karya Dokumentasi"
-                            hint="Ditampilkan pada bilah identitas header desktop dan footer."
-                        />
+                            <x-form-input
+                                name="site_tagline"
+                                label="Tagline Website"
+                                :value="$settings['site_tagline'] ?? ''"
+                                maxlength="255"
+                                placeholder="Etalase Visual Kegiatan Pembinaan & Karya Dokumentasi"
+                                hint="Ditampilkan pada bilah identitas header desktop dan footer."
+                            />
+                        </div>
 
                         @include('admin.settings._image-field', [
                             'name' => 'site_logo',
                             'removeField' => 'remove_site_logo',
                             'label' => 'Logo Situs',
-                            'hint' => 'Ditampilkan pada header, footer, panel admin, dan halaman login. Jika kosong atau dihapus, logo bawaan akan digunakan.',
+                            'hint' => 'Ditampilkan pada header, footer, panel admin, dan login. Jika kosong, logo bawaan akan digunakan.',
                             'currentUrl' => $imageUrls['site_logo'] ?? asset('images/logo-lapas-perempuan.png'),
                             'allowRemove' => filled($imageUrls['site_logo'] ?? null),
                             'aspectClass' => 'aspect-[16/10]',
                             'fitClass' => 'object-contain p-2',
-                            'previewContainerClass' => 'bg-white',
+                            'previewContainerClass' => 'bg-white/90',
                             'maxUploadKb' => $maxUploadKb,
                         ])
 
-                        <x-form-input
-                            name="hero_title"
-                            label="Judul Hero Utama"
-                            :value="$settings['hero_title'] ?? ''"
-                            maxlength="200"
-                            placeholder="Dokumentasi Visual Kegiatan Lapas Perempuan Semarang"
-                            :required="true"
-                        />
-
-                        <x-form-textarea
-                            name="hero_subtitle"
-                            label="Subjudul / Deskripsi Hero"
-                            :value="$settings['hero_subtitle'] ?? ''"
-                            :rows="3"
-                            maxlength="1000"
-                            hint="Disarankan 1–2 kalimat padat agar layar pertama tetap lega dan cepat terbaca."
-                        />
-
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <div class="pt-4 border-t border-navy-900/[0.08] space-y-5">
                             <x-form-input
-                                name="hero_cta_primary_label"
-                                label="Label Tombol CTA Primer"
-                                :value="$settings['hero_cta_primary_label'] ?? ''"
-                                maxlength="60"
-                                placeholder="Lihat Dokumentasi Foto"
-                                hint="Mengarah ke halaman Foto Acara (/galeri)."
+                                name="hero_title"
+                                label="Judul Hero Utama"
+                                :value="$settings['hero_title'] ?? ''"
+                                maxlength="200"
+                                placeholder="Dokumentasi Visual Kegiatan Lapas Perempuan Semarang"
                                 :required="true"
                             />
 
-                            <x-form-input
-                                name="hero_cta_secondary_label"
-                                label="Label Tombol CTA Sekunder"
-                                :value="$settings['hero_cta_secondary_label'] ?? ''"
-                                maxlength="60"
-                                placeholder="Tonton Galeri Video"
-                                hint="Mengarah ke halaman Galeri Video (/video)."
-                                :required="true"
+                            <x-form-textarea
+                                name="hero_subtitle"
+                                label="Subjudul / Deskripsi Hero"
+                                :value="$settings['hero_subtitle'] ?? ''"
+                                :rows="3"
+                                maxlength="1000"
+                                hint="Disarankan 1–2 kalimat padat agar layar pertama tetap lega dan cepat terbaca."
                             />
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                                <x-form-input
+                                    name="hero_cta_primary_label"
+                                    label="Label Tombol CTA Primer"
+                                    :value="$settings['hero_cta_primary_label'] ?? ''"
+                                    maxlength="60"
+                                    placeholder="Lihat Dokumentasi Foto"
+                                    hint="Mengarah ke halaman Foto Acara (/galeri)."
+                                    :required="true"
+                                />
+
+                                <x-form-input
+                                    name="hero_cta_secondary_label"
+                                    label="Label Tombol CTA Sekunder"
+                                    :value="$settings['hero_cta_secondary_label'] ?? ''"
+                                    maxlength="60"
+                                    placeholder="Tonton Galeri Video"
+                                    hint="Mengarah ke halaman Galeri Video (/video)."
+                                    :required="true"
+                                />
+                            </div>
                         </div>
                     </div>
                 </div>
 
                 {{-- Grup 1B: Visual & Kolase Editorial Hero --}}
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 pt-6 border-t border-hairline">
-                    <div class="lg:col-span-4 space-y-1.5">
-                        <h3 class="font-editorial text-xl font-medium text-navy-900">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start pt-6 border-t border-navy-900/[0.07]">
+                    <div class="lg:col-span-4 space-y-1.5 pt-2">
+                        <h3 class="text-[16px] font-semibold text-navy-950 tracking-tight">
                             Visual &amp; Kolase Hero
                         </h3>
-                        <p class="text-[14px] text-ink-muted leading-relaxed">
+                        <p class="text-[13.5px] text-slate-600 leading-relaxed">
                             Unggah foto utama Hero (lebar maks. 1600 px WebP) serta opsional 2 foto pendukung untuk kolase editorial. Mengganti foto otomatis menghapus berkas lama di penyimpanan.
                         </p>
                     </div>
 
-                    <div class="lg:col-span-8 rounded-lg border border-hairline bg-surface p-5 sm:p-6 space-y-4">
+                    <div class="lg:col-span-8 ios-lg-card p-5 sm:p-6 space-y-4">
                         @include('admin.settings._image-field', [
                             'name' => 'hero_image',
                             'removeField' => 'remove_hero_image',
@@ -335,17 +388,17 @@
                 </div>
 
                 {{-- Grup 1C: Judul Section Galeri Foto & Video --}}
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 pt-6 border-t border-hairline">
-                    <div class="lg:col-span-4 space-y-1.5">
-                        <h3 class="font-editorial text-xl font-medium text-navy-900">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start pt-6 border-t border-navy-900/[0.07]">
+                    <div class="lg:col-span-4 space-y-1.5 pt-2">
+                        <h3 class="text-[16px] font-semibold text-navy-950 tracking-tight">
                             Tajuk Section Galeri &amp; Video
                         </h3>
-                        <p class="text-[14px] text-ink-muted leading-relaxed">
-                            Atur judul dan keterangan singkat Dokumentasi Foto Acara dan Galeri Video Karya. Tampil pada ringkasan Beranda sekaligus menjadi tajuk utama halaman dedikasi <code class="font-mono text-[12px]">/galeri</code> dan <code class="font-mono text-[12px]">/video</code>.
+                        <p class="text-[13.5px] text-slate-600 leading-relaxed">
+                            Atur judul dan keterangan singkat Dokumentasi Foto Acara dan Galeri Video Karya. Tampil pada ringkasan Beranda serta tajuk utama <code class="font-medium text-navy-800">/galeri</code> dan <code class="font-medium text-navy-800">/video</code>.
                         </p>
                     </div>
 
-                    <div class="lg:col-span-8 rounded-lg border border-hairline bg-surface p-5 sm:p-6 space-y-5">
+                    <div class="lg:col-span-8 ios-lg-card p-5 sm:p-6 space-y-5">
                         <x-form-input
                             name="gallery_section_title"
                             label="Judul Section Dokumentasi Foto"
@@ -362,7 +415,7 @@
                             maxlength="400"
                         />
 
-                        <div class="pt-4 border-t border-hairline space-y-5">
+                        <div class="pt-5 border-t border-navy-900/[0.08] space-y-5">
                             <x-form-input
                                 name="video_section_title"
                                 label="Judul Section Galeri Video"
@@ -393,40 +446,45 @@
                 tabindex="0"
                 x-show="activeTab === 'stats'"
                 x-cloak
-                class="space-y-8 focus:outline-none"
+                class="space-y-6 focus:outline-none"
             >
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8">
-                    <div class="lg:col-span-4 space-y-1.5">
-                        <h2 class="font-editorial text-xl font-medium text-navy-900">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start">
+                    <div class="lg:col-span-4 space-y-1.5 pt-2">
+                        <h2 class="text-[16px] font-semibold text-navy-950 tracking-tight">
                             Mode Pita Statistik
                         </h2>
-                        <p class="text-[14px] text-ink-muted leading-relaxed">
-                            Pilih apakah angka statistik pada Beranda dan halaman Tentang (<code class="font-mono text-[12px]">/tentang</code>) dihitung otomatis dari konten terpublikasi di database, atau memakai nilai override manual.
+                        <p class="text-[13.5px] text-slate-600 leading-relaxed">
+                            Pilih apakah angka statistik pada Beranda dan halaman Tentang (<code class="font-medium text-navy-800">/tentang</code>) dihitung otomatis dari konten terpublikasi di database, atau memakai nilai override manual.
                         </p>
                     </div>
 
-                    <div class="lg:col-span-8 rounded-lg border border-hairline bg-surface p-5 sm:p-6 space-y-6">
+                    <div class="lg:col-span-8 ios-lg-card p-5 sm:p-6 space-y-6">
                         {{-- Pratinjau Hitungan Otomatis Live dari DB --}}
-                        <div class="rounded-md border border-navy-100 bg-navy-50/75 p-4 space-y-3">
-                            <p class="text-[13px] font-semibold text-navy-900">
-                                Hitungan Otomatis Saat Ini (Hanya Konten Publik &amp; Lolos Izin Tayang)
-                            </p>
-                            <div class="grid grid-cols-3 gap-3">
-                                <div class="rounded-md border border-hairline bg-surface p-3">
-                                    <p class="text-[12px] text-ink-muted">Album Publik</p>
-                                    <p class="mt-1 font-editorial text-2xl font-medium text-navy-900 tabular-nums">
+                        <div class="ios-lg-well p-4 space-y-3">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <p class="text-[13px] font-semibold text-navy-950">
+                                    Hitungan Otomatis Saat Ini
+                                </p>
+                                <span class="text-[11.5px] font-medium text-emerald-800 bg-emerald-50/90 px-2.5 py-0.5 rounded-full ring-1 ring-inset ring-emerald-600/20">
+                                    Live DB · Publik &amp; Lolos Izin
+                                </span>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                                <div class="ios-lg-well p-3.5">
+                                    <p class="text-[12px] font-medium text-slate-500">Album Publik</p>
+                                    <p class="mt-1 text-[28px] font-semibold text-navy-950 leading-none tracking-tight tabular-nums">
                                         {{ number_format($autoStats['albums'], 0, ',', '.') }}
                                     </p>
                                 </div>
-                                <div class="rounded-md border border-hairline bg-surface p-3">
-                                    <p class="text-[12px] text-ink-muted">Foto Terpublikasi</p>
-                                    <p class="mt-1 font-editorial text-2xl font-medium text-navy-900 tabular-nums">
+                                <div class="ios-lg-well p-3.5">
+                                    <p class="text-[12px] font-medium text-slate-500">Foto Terpublikasi</p>
+                                    <p class="mt-1 text-[28px] font-semibold text-navy-950 leading-none tracking-tight tabular-nums">
                                         {{ number_format($autoStats['photos'], 0, ',', '.') }}
                                     </p>
                                 </div>
-                                <div class="rounded-md border border-hairline bg-surface p-3">
-                                    <p class="text-[12px] text-ink-muted">Video Publik</p>
-                                    <p class="mt-1 font-editorial text-2xl font-medium text-navy-900 tabular-nums">
+                                <div class="ios-lg-well p-3.5">
+                                    <p class="text-[12px] font-medium text-slate-500">Video Publik</p>
+                                    <p class="mt-1 text-[28px] font-semibold text-navy-950 leading-none tracking-tight tabular-nums">
                                         {{ number_format($autoStats['videos'], 0, ',', '.') }}
                                     </p>
                                 </div>
@@ -435,15 +493,15 @@
 
                         {{-- Pilihan Mode Auto vs Manual --}}
                         <fieldset class="space-y-3">
-                            <legend class="text-[14px] font-medium text-ink-900">
+                            <legend class="text-[14px] font-semibold text-navy-950">
                                 Sumber Angka Statistik <span class="text-danger" aria-hidden="true">*</span>
                             </legend>
 
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                                 <label
                                     for="stats-mode-auto"
-                                    :class="statsMode === 'auto' ? 'border-navy bg-navy-50/60' : 'border-hairline bg-surface hover:border-border-strong'"
-                                    class="flex items-start gap-3 rounded-md border p-4 cursor-pointer transition-colors duration-150"
+                                    :class="statsMode === 'auto' ? 'is-selected' : ''"
+                                    class="ios-lg-choice flex items-start gap-3 p-4 cursor-pointer"
                                 >
                                     <input
                                         id="stats-mode-auto"
@@ -452,20 +510,20 @@
                                         value="auto"
                                         x-model="statsMode"
                                         @checked($initialStatsMode === 'auto')
-                                        class="mt-1 h-4 w-4 text-navy border-border-strong focus:ring-navy/30 cursor-pointer"
+                                        class="mt-1 h-4 w-4 text-navy border-slate-300 focus:ring-navy/30 cursor-pointer"
                                     >
                                     <span>
-                                        <span class="block text-[14px] font-semibold text-navy-900">Otomatis dari Database</span>
-                                        <span class="block mt-0.5 text-[13px] text-ink-muted leading-snug">
-                                            Angka selalu sinkron secara real-time dengan jumlah album, foto, dan video berstatus Publik.
+                                        <span class="block text-[14px] font-semibold text-navy-950">Otomatis dari Database</span>
+                                        <span class="block mt-0.5 text-[12.5px] text-slate-600 leading-snug">
+                                            Angka selalu sinkron real-time dengan jumlah album, foto, dan video berstatus Publik.
                                         </span>
                                     </span>
                                 </label>
 
                                 <label
                                     for="stats-mode-manual"
-                                    :class="statsMode === 'manual' ? 'border-navy bg-navy-50/60' : 'border-hairline bg-surface hover:border-border-strong'"
-                                    class="flex items-start gap-3 rounded-md border p-4 cursor-pointer transition-colors duration-150"
+                                    :class="statsMode === 'manual' ? 'is-selected' : ''"
+                                    class="ios-lg-choice flex items-start gap-3 p-4 cursor-pointer"
                                 >
                                     <input
                                         id="stats-mode-manual"
@@ -474,12 +532,12 @@
                                         value="manual"
                                         x-model="statsMode"
                                         @checked($initialStatsMode === 'manual')
-                                        class="mt-1 h-4 w-4 text-navy border-border-strong focus:ring-navy/30 cursor-pointer"
+                                        class="mt-1 h-4 w-4 text-navy border-slate-300 focus:ring-navy/30 cursor-pointer"
                                     >
                                     <span>
-                                        <span class="block text-[14px] font-semibold text-navy-900">Override Manual</span>
-                                        <span class="block mt-0.5 text-[13px] text-ink-muted leading-snug">
-                                            Menampilkan angka kustom di bawah (cocok untuk merangkum arsip historis sebelum migrasi).
+                                        <span class="block text-[14px] font-semibold text-navy-950">Override Manual</span>
+                                        <span class="block mt-0.5 text-[12.5px] text-slate-600 leading-snug">
+                                            Menampilkan angka kustom di bawah (cocok untuk merangkum arsip historis).
                                         </span>
                                     </span>
                                 </label>
@@ -491,7 +549,7 @@
                         </fieldset>
 
                         {{-- Label & Nilai Override 3 Metrik --}}
-                        <div class="pt-4 border-t border-hairline space-y-5">
+                        <div class="pt-5 border-t border-navy-900/[0.08] space-y-5">
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
                                 <x-form-input
                                     name="stats_albums_label"
@@ -502,7 +560,7 @@
                                     :required="true"
                                 />
 
-                                <div :class="statsMode === 'manual' ? 'opacity-100' : 'opacity-65'">
+                                <div :class="statsMode === 'manual' ? 'opacity-100' : 'opacity-60 transition-opacity'">
                                     <x-form-input
                                         name="stats_albums_manual"
                                         type="number"
@@ -515,7 +573,7 @@
                                 </div>
                             </div>
 
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start pt-4 border-t border-navy-900/[0.06]">
                                 <x-form-input
                                     name="stats_photos_label"
                                     label="Label Statistik 2 (Foto)"
@@ -525,7 +583,7 @@
                                     :required="true"
                                 />
 
-                                <div :class="statsMode === 'manual' ? 'opacity-100' : 'opacity-65'">
+                                <div :class="statsMode === 'manual' ? 'opacity-100' : 'opacity-60 transition-opacity'">
                                     <x-form-input
                                         name="stats_photos_manual"
                                         type="number"
@@ -538,7 +596,7 @@
                                 </div>
                             </div>
 
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start pt-4 border-t border-navy-900/[0.06]">
                                 <x-form-input
                                     name="stats_videos_label"
                                     label="Label Statistik 3 (Video)"
@@ -548,7 +606,7 @@
                                     :required="true"
                                 />
 
-                                <div :class="statsMode === 'manual' ? 'opacity-100' : 'opacity-65'">
+                                <div :class="statsMode === 'manual' ? 'opacity-100' : 'opacity-60 transition-opacity'">
                                     <x-form-input
                                         name="stats_videos_manual"
                                         type="number"
@@ -575,32 +633,33 @@
                 tabindex="0"
                 x-show="activeTab === 'about'"
                 x-cloak
-                class="space-y-8 focus:outline-none"
+                class="space-y-6 focus:outline-none"
             >
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8">
-                    <div class="lg:col-span-4 space-y-1.5">
-                        <h2 class="font-editorial text-xl font-medium text-navy-900">
-                            Tentang Portal &amp; Etika Publikasi
-                        </h2>
-                        <p class="text-[14px] text-ink-muted leading-relaxed">
-                            Jelaskan tujuan portal dokumentasi, kredit pengelola/kreator, serta pernyataan resmi status situs dan etika publikasi (PRD Bagian 9). Tampil ringkas di Beranda dan lengkap pada halaman dedikasi <code class="font-mono text-[12px]">/tentang</code>.
-                        </p>
-                        <div class="pt-1">
-                            <a
-                                href="{{ route('about.index') }}"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                class="editorial-link inline-flex items-center gap-1.5 text-[13px] font-medium text-navy-900 hover:text-navy-700"
-                            >
-                                <span>Lihat Halaman Tentang Publik</span>
-                                <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M9 7h8v8"/>
-                                </svg>
-                            </a>
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start">
+                    <div class="lg:col-span-4 space-y-3 pt-2">
+                        <div class="space-y-1.5">
+                            <h2 class="text-[16px] font-semibold text-navy-950 tracking-tight">
+                                Tentang Portal &amp; Etika Publikasi
+                            </h2>
+                            <p class="text-[13.5px] text-slate-600 leading-relaxed">
+                                Jelaskan tujuan portal dokumentasi, kredit pengelola/kreator, serta pernyataan resmi status situs dan etika publikasi. Tampil ringkas di Beranda dan lengkap pada halaman <code class="font-medium text-navy-800">/tentang</code>.
+                            </p>
                         </div>
+
+                        <a
+                            href="{{ route('about.index') }}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="ios-lg-btn inline-flex items-center gap-1.5 min-h-[38px] px-4 py-1.5 text-[13px] font-medium text-navy-900"
+                        >
+                            <span>Lihat Halaman Tentang Publik</span>
+                            <svg class="h-3.5 w-3.5 shrink-0 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M9 7h8v8"/>
+                            </svg>
+                        </a>
                     </div>
 
-                    <div class="lg:col-span-8 rounded-lg border border-hairline bg-surface p-5 sm:p-6 space-y-5">
+                    <div class="lg:col-span-8 ios-lg-card p-5 sm:p-6 space-y-5">
                         <x-form-input
                             name="about_title"
                             label="Judul Bagian Tentang"
@@ -636,7 +695,7 @@
                             :required="true"
                         />
 
-                        <div class="pt-3 border-t border-hairline">
+                        <div class="pt-4 border-t border-navy-900/[0.08]">
                             @include('admin.settings._image-field', [
                                 'name' => 'about_image',
                                 'removeField' => 'remove_about_image',
@@ -661,20 +720,20 @@
                 tabindex="0"
                 x-show="activeTab === 'social_contact'"
                 x-cloak
-                class="space-y-8 focus:outline-none"
+                class="space-y-6 focus:outline-none"
             >
                 {{-- Kanal Instagram --}}
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8">
-                    <div class="lg:col-span-4 space-y-1.5">
-                        <h2 class="font-editorial text-xl font-medium text-navy-900">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start">
+                    <div class="lg:col-span-4 space-y-1.5 pt-2">
+                        <h2 class="text-[16px] font-semibold text-navy-950 tracking-tight">
                             Kanal Instagram Resmi
                         </h2>
-                        <p class="text-[14px] text-ink-muted leading-relaxed">
-                            Digunakan pada tombol <strong>Ikuti Instagram</strong> di header, ringkasan Beranda, halaman dedikasi <code class="font-mono text-[12px]">/instagram</code>, blok kanal resmi <code class="font-mono text-[12px]">/tentang</code>, serta atribusi resmi di footer.
+                        <p class="text-[13.5px] text-slate-600 leading-relaxed">
+                            Digunakan pada tombol <strong>Ikuti Instagram</strong> di header, ringkasan Beranda, halaman <code class="font-medium text-navy-800">/instagram</code>, blok kanal resmi <code class="font-medium text-navy-800">/tentang</code>, serta atribusi resmi di footer.
                         </p>
                     </div>
 
-                    <div class="lg:col-span-8 rounded-lg border border-hairline bg-surface p-5 sm:p-6 space-y-5">
+                    <div class="lg:col-span-8 ios-lg-card p-5 sm:p-6 space-y-5">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                             <x-form-input
                                 name="instagram_handle"
@@ -716,17 +775,17 @@
                 </div>
 
                 {{-- Kontak Admin & Footer --}}
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 pt-6 border-t border-hairline">
-                    <div class="lg:col-span-4 space-y-1.5">
-                        <h3 class="font-editorial text-xl font-medium text-navy-900">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start pt-6 border-t border-navy-900/[0.07]">
+                    <div class="lg:col-span-4 space-y-1.5 pt-2">
+                        <h3 class="text-[16px] font-semibold text-navy-950 tracking-tight">
                             Kontak Admin &amp; Footer
                         </h3>
-                        <p class="text-[14px] text-ink-muted leading-relaxed">
-                            Menyediakan jalur pertanyaan dokumentasi bagi publik/media pada Footer serta blok Kanal Resmi &amp; Kontak di halaman <code class="font-mono text-[12px]">/tentang</code>, lengkap dengan hak cipta dan disclaimer.
+                        <p class="text-[13.5px] text-slate-600 leading-relaxed">
+                            Menyediakan jalur pertanyaan dokumentasi bagi publik/media pada Footer serta blok Kanal Resmi &amp; Kontak di halaman <code class="font-medium text-navy-800">/tentang</code>, lengkap dengan hak cipta dan disclaimer.
                         </p>
                     </div>
 
-                    <div class="lg:col-span-8 rounded-lg border border-hairline bg-surface p-5 sm:p-6 space-y-5">
+                    <div class="lg:col-span-8 ios-lg-card p-5 sm:p-6 space-y-5">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
                             <x-form-input
                                 name="contact_email"
@@ -756,21 +815,23 @@
                             maxlength="400"
                         />
 
-                        <x-form-input
-                            name="footer_copyright"
-                            label="Teks Hak Cipta Footer"
-                            :value="$settings['footer_copyright'] ?? ''"
-                            maxlength="200"
-                            :required="true"
-                        />
+                        <div class="pt-4 border-t border-navy-900/[0.08] space-y-5">
+                            <x-form-input
+                                name="footer_copyright"
+                                label="Teks Hak Cipta Footer"
+                                :value="$settings['footer_copyright'] ?? ''"
+                                maxlength="200"
+                                :required="true"
+                            />
 
-                        <x-form-textarea
-                            name="footer_disclaimer"
-                            label="Catatan Disclaimer Singkat Footer"
-                            :value="$settings['footer_disclaimer'] ?? ''"
-                            :rows="3"
-                            maxlength="1000"
-                        />
+                            <x-form-textarea
+                                name="footer_disclaimer"
+                                label="Catatan Disclaimer Singkat Footer"
+                                :value="$settings['footer_disclaimer'] ?? ''"
+                                :rows="3"
+                                maxlength="1000"
+                            />
+                        </div>
                     </div>
                 </div>
             </section>
@@ -785,20 +846,38 @@
                 tabindex="0"
                 x-show="activeTab === 'seo_media'"
                 x-cloak
-                class="space-y-8 focus:outline-none"
+                class="space-y-6 focus:outline-none"
             >
                 {{-- SEO & Open Graph --}}
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8">
-                    <div class="lg:col-span-4 space-y-1.5">
-                        <h2 class="font-editorial text-xl font-medium text-navy-900">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start">
+                    <div class="lg:col-span-4 space-y-1.5 pt-2">
+                        <h2 class="text-[16px] font-semibold text-navy-950 tracking-tight">
                             SEO &amp; Open Graph Default
                         </h2>
-                        <p class="text-[14px] text-ink-muted leading-relaxed">
-                            Mengatur pratinjau tautan (<code class="font-mono text-[12px]">og:title</code>, <code class="font-mono text-[12px]">og:description</code>, <code class="font-mono text-[12px]">og:image</code>) ketika halaman beranda dibagikan ke WhatsApp, media sosial, atau mesin pencari.
+                        <p class="text-[13.5px] text-slate-600 leading-relaxed">
+                            Mengatur pratinjau tautan (<code class="font-medium text-navy-800">og:title</code>, <code class="font-medium text-navy-800">og:description</code>, <code class="font-medium text-navy-800">og:image</code>) ketika halaman beranda dibagikan ke WhatsApp, media sosial, atau mesin pencari.
                         </p>
                     </div>
 
-                    <div class="lg:col-span-8 rounded-lg border border-hairline bg-surface p-5 sm:p-6 space-y-5">
+                    <div class="lg:col-span-8 ios-lg-card p-5 sm:p-6 space-y-5">
+                        {{-- Pratinjau Kartu Tautan Live --}}
+                        <div class="ios-lg-well p-4 space-y-2">
+                            <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                                Pratinjau Hasil Pencarian
+                            </p>
+                            <div class="space-y-0.5">
+                                <p class="text-[12px] text-emerald-700 truncate">{{ url('/') }}</p>
+                                <p
+                                    class="text-[16px] font-semibold text-navy-800 leading-snug line-clamp-1"
+                                    x-text="seoMetaTitle.trim() !== '' ? seoMetaTitle : 'Portal Dokumentasi Lapas Perempuan Semarang'"
+                                ></p>
+                                <p
+                                    class="text-[13px] text-slate-600 leading-snug line-clamp-2"
+                                    x-text="seoMetaDescription.trim() !== '' ? seoMetaDescription : 'Tambahkan deskripsi meta agar ringkasan halaman tampil rapi saat dibagikan.'"
+                                ></p>
+                            </div>
+                        </div>
+
                         <div class="space-y-1.5">
                             <x-form-input
                                 name="seo_meta_title"
@@ -808,9 +887,13 @@
                                 maxlength="160"
                                 :required="true"
                             />
-                            <p class="text-[12px] text-ink-muted tabular-nums">
-                                Panjang saat ini: <strong x-text="seoMetaTitle.length"></strong> / 160 karakter (ideal 50–65 karakter).
-                            </p>
+                            <div class="flex items-center justify-between text-[12px] text-slate-500 tabular-nums">
+                                <span>Ideal: 50–65 karakter</span>
+                                <span
+                                    :class="seoMetaTitle.length > 65 ? 'text-amber-700 font-semibold' : 'text-slate-600 font-medium'"
+                                    x-text="`${seoMetaTitle.length} / 160`"
+                                ></span>
+                            </div>
                         </div>
 
                         <div class="space-y-1.5">
@@ -822,12 +905,16 @@
                                 :rows="3"
                                 maxlength="320"
                             />
-                            <p class="text-[12px] text-ink-muted tabular-nums">
-                                Panjang saat ini: <strong x-text="seoMetaDescription.length"></strong> / 320 karakter (ideal 120–160 karakter).
-                            </p>
+                            <div class="flex items-center justify-between text-[12px] text-slate-500 tabular-nums">
+                                <span>Ideal: 120–160 karakter</span>
+                                <span
+                                    :class="seoMetaDescription.length > 160 ? 'text-amber-700 font-semibold' : 'text-slate-600 font-medium'"
+                                    x-text="`${seoMetaDescription.length} / 320`"
+                                ></span>
+                            </div>
                         </div>
 
-                        <div class="pt-3 border-t border-hairline">
+                        <div class="pt-4 border-t border-navy-900/[0.08]">
                             @include('admin.settings._image-field', [
                                 'name' => 'seo_og_image',
                                 'removeField' => 'remove_seo_og_image',
@@ -842,20 +929,22 @@
                 </div>
 
                 {{-- Persiapan Media & Watermark Fase 2 --}}
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 pt-6 border-t border-hairline">
-                    <div class="lg:col-span-4 space-y-1.5">
-                        <h3 class="font-editorial text-xl font-medium text-navy-900">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start pt-6 border-t border-navy-900/[0.07]">
+                    <div class="lg:col-span-4 space-y-1.5 pt-2">
+                        <h3 class="text-[16px] font-semibold text-navy-950 tracking-tight">
                             Media &amp; Watermark (Fase 2)
                         </h3>
-                        <p class="text-[14px] text-ink-muted leading-relaxed">
-                            Pengaturan persiapan proteksi aset karya foto opsional (PRD Bagian 9 &amp; 10) untuk menambahkan watermark teks tipis semi-transparan di sudut bawah foto saat proses resize.
+                        <p class="text-[13.5px] text-slate-600 leading-relaxed">
+                            Proteksi aset karya foto opsional untuk menambahkan watermark teks tipis semi-transparan di sudut bawah foto saat proses resize.
                         </p>
                     </div>
 
-                    <div class="lg:col-span-8 rounded-lg border border-hairline bg-surface p-5 sm:p-6 space-y-5">
+                    <div class="lg:col-span-8 ios-lg-card p-5 sm:p-6 space-y-5">
                         <div
-                            :class="watermarkEnabled ? 'border-teal-border bg-teal-soft/55' : 'border-hairline bg-warm-paper/75'"
-                            class="rounded-md border p-4 transition-colors duration-150"
+                            :class="watermarkEnabled
+                                ? 'is-selected'
+                                : ''"
+                            class="ios-lg-choice p-4"
                         >
                             <input type="hidden" name="watermark_enabled" value="0">
                             <label for="watermark_enabled" class="flex items-start gap-3.5 cursor-pointer">
@@ -866,20 +955,20 @@
                                     value="1"
                                     x-model="watermarkEnabled"
                                     @checked($initialWatermarkEnabled)
-                                    class="mt-1 h-5 w-5 shrink-0 rounded border-border-strong text-navy focus:ring-navy/30 cursor-pointer"
+                                    class="mt-1 h-4.5 w-4.5 shrink-0 rounded border-slate-300 text-navy focus:ring-navy/30 cursor-pointer"
                                 >
                                 <span class="space-y-1">
-                                    <span class="block text-[14px] font-semibold text-navy-900 leading-snug">
+                                    <span class="block text-[14px] font-semibold text-navy-950 leading-snug">
                                         Aktifkan Watermark Teks Otomatis pada Unggahan Foto Baru
                                     </span>
-                                    <span class="block text-[13px] text-ink-700 leading-relaxed">
-                                        Setiap foto album yang diunggah setelah opsi ini aktif akan diberi watermark teks tipis semi-transparan di sudut kanan bawah pada versi tampilan lightbox (<code class="font-mono text-[12px]">large</code>), sementara thumbnail grid tetap bersih.
+                                    <span class="block text-[13px] text-slate-600 leading-relaxed">
+                                        Setiap foto album baru akan diberi watermark tipis semi-transparan di sudut kanan bawah pada tampilan lightbox (<code class="font-medium text-navy-800">large</code>), sementara thumbnail grid tetap bersih.
                                     </span>
                                 </span>
                             </label>
                         </div>
 
-                        <div :class="watermarkEnabled ? 'opacity-100' : 'opacity-70'">
+                        <div :class="watermarkEnabled ? 'opacity-100' : 'opacity-65 transition-opacity'">
                             <x-form-input
                                 name="watermark_text"
                                 label="Teks Watermark Foto"
@@ -893,16 +982,19 @@
                 </div>
             </section>
 
-            {{-- Bar Simpan Terpadu (menyimpan seluruh 5 tab sekaligus) --}}
-            <div class="sticky bottom-3 z-10 rounded-lg border border-hairline bg-surface/95 backdrop-blur-sm p-4 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
-                <p class="text-[13px] text-ink-muted leading-snug">
-                    Menyimpan perubahan di <strong>seluruh 5 tab</strong> sekaligus dan otomatis menyegarkan cache halaman publik.
+            {{-- Floating iOS 26/27 Liquid Glass Save Dock --}}
+            <div class="sticky bottom-3.5 z-10 ios-lg-dock ios-bevel-ring px-5 py-3 sm:pl-6 sm:pr-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <p class="text-[13px] text-slate-700 leading-snug">
+                    Menyimpan perubahan di <strong class="font-semibold text-navy-950">seluruh 5 tab</strong> sekaligus dan otomatis menyegarkan cache halaman publik.
                 </p>
 
                 <div class="flex items-center justify-end gap-2.5 shrink-0">
-                    <x-button type="submit" variant="primary">
+                    <button
+                        type="submit"
+                        class="ios-liquid-cta inline-flex items-center justify-center min-h-[42px] px-6 py-2 rounded-full text-[14px] font-semibold text-white cursor-pointer whitespace-nowrap"
+                    >
                         Simpan Semua Pengaturan
-                    </x-button>
+                    </button>
                 </div>
             </div>
         </form>
