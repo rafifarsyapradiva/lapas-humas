@@ -304,7 +304,7 @@ class DatabaseSchemaAndModelsTest extends TestCase
         // Jalankan dua kali untuk membuktikan idempotensi.
         $this->seed(DemoContentSeeder::class);
 
-        $this->assertSame(15, Category::query()->count());
+        $this->assertSame(count(CategorySeeder::defaults()), Category::query()->count());
         $this->assertSame(14, Album::published()->count());
         $this->assertSame(15, Album::query()->count());
         $this->assertGreaterThanOrEqual(15, Photo::fromPublishedAlbum()->count());

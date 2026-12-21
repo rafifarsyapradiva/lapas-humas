@@ -27,41 +27,12 @@ class DemoContentSeeder extends Seeder
             $this->call(CategorySeeder::class);
         }
 
-        $this->seedSimulationCategories();
-
         $categories = Category::query()->pluck('id', 'slug');
         $disk = (string) config('media.disk', 'public');
 
         $this->seedAlbumsAndPhotos($categories->all(), $disk);
         $this->seedInstagramHighlights($disk);
         $this->seedVideos($disk);
-    }
-
-    /**
-     * Tambahkan kategori dummy hingga total 15 data untuk simulasi pagination admin.
-     */
-    private function seedSimulationCategories(): void
-    {
-        $existingCount = Category::query()->count();
-        $target = 15;
-
-        if ($existingCount >= $target) {
-            return;
-        }
-
-        $nextOrder = ((int) Category::query()->max('sort_order')) + 1;
-
-        for ($i = $existingCount + 1; $i <= $target; $i++) {
-            $num = str_pad((string) $i, 2, '0', STR_PAD_LEFT);
-            Category::query()->updateOrCreate(
-                ['slug' => "simulasi-kategori-{$num}"],
-                [
-                    'name' => "Kategori Simulasi {$num}",
-                    'description' => "Data dummy kategori ke-{$num} untuk simulasi tampilan pagination.",
-                    'sort_order' => $nextOrder++,
-                ]
-            );
-        }
     }
 
     /**

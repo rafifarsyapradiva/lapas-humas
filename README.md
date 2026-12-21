@@ -135,7 +135,7 @@ php artisan storage:link
 # 4. Migrasi & seed data fondasi awal (admin, 4 kategori default, site settings)
 php artisan migrate --seed
 
-# 5. (Opsional — khusus lokal/pratinjau) Simulasi 15 data dummy per modul
+# 5. (Opsional — khusus lokal/pratinjau) Simulasi 15 data dummy album, Instagram, & video (4 kategori default)
 php artisan db:seed --class=DemoContentSeeder
 
 # 6. Pra-generasi varian WebP responsif untuk media publik
