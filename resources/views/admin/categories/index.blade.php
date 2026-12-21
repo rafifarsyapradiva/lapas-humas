@@ -125,10 +125,8 @@
                         <tbody class="text-[13.5px]">
                             @foreach ($categories as $category)
                                 <tr>
-                                    <td class="pl-5 pr-3 sm:pl-6 text-center">
-                                        <span class="inline-flex h-7 min-w-[28px] items-center justify-center rounded-md bg-navy-900/[0.045] px-1.5 text-[12.5px] font-semibold text-slate-600 tabular-nums">
-                                            {{ $category->sort_order }}
-                                        </span>
+                                    <td class="pl-5 pr-3 sm:pl-6 text-center text-slate-500 tabular-nums">
+                                        {{ $category->sort_order }}
                                     </td>
 
                                     <td class="px-3 min-w-[240px]">

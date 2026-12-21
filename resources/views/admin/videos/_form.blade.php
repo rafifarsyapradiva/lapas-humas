@@ -297,9 +297,6 @@
                     <label for="video_file" class="block text-[14px] font-medium text-navy-950">
                         {{ $existingVideoFileUrl !== '' ? 'Ganti File Video Lokal (MP4/WebM)' : 'File Video Lokal (MP4/WebM)' }}
                     </label>
-                    <span class="inline-flex items-center rounded-[6px] bg-teal/10 px-2 py-0.5 text-[11.5px] font-medium text-teal-dark">
-                        Putar Langsung
-                    </span>
                 </div>
 
                 <input
@@ -563,7 +560,7 @@
                     >
                     <span class="space-y-1">
                         <span class="block text-[13.5px] font-semibold text-navy-950 leading-snug">
-                            Tandai sebagai Video Unggulan Utama (Featured)
+                            Tandai sebagai Video Unggulan
                         </span>
                         <span class="block text-[13px] text-slate-600 leading-relaxed">
                             Ditampilkan dengan ukuran panggung besar di bagian paling atas Galeri Video pada halaman utama.

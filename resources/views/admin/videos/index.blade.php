@@ -174,10 +174,8 @@
                         <tbody class="text-[13.5px]">
                             @foreach ($videos as $video)
                                 <tr>
-                                    <td class="pl-5 pr-3 sm:pl-6 text-center">
-                                        <span class="inline-flex h-7 min-w-[28px] items-center justify-center rounded-md bg-navy-900/[0.045] px-1.5 text-[12.5px] font-semibold text-slate-600 tabular-nums">
-                                            {{ $video->sort_order }}
-                                        </span>
+                                    <td class="pl-5 pr-3 sm:pl-6 text-center text-slate-500 tabular-nums">
+                                        {{ $video->sort_order }}
                                     </td>
 
                                     <td class="px-3 min-w-[280px]">
@@ -193,7 +191,7 @@
                                                         src="{{ $video->thumbnail_url }}"
                                                         alt=""
                                                         loading="lazy"
-                                                        class="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
+                                                        class="h-full w-full object-contain"
                                                     >
                                                 @else
                                                     <svg class="h-5 w-5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">

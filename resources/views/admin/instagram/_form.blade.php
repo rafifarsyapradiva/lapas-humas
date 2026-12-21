@@ -48,7 +48,6 @@
         'status' => $initialStatus,
         'cleared' => $initialCleared,
     ]))"
-    @ig-preview-image.window="$refs.previewImgWrap.dataset.src = $event.detail"
     class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start"
 >
     @csrf
@@ -320,7 +319,7 @@
         }"
         @ig-sync.window="caption = $event.detail.caption; postType = $event.detail.postType; postedAt = $event.detail.postedAt; previewUrl = $event.detail.previewUrl"
     >
-        <article class="admin-ig-preview" x-ref="previewImgWrap">
+        <article class="admin-ig-preview">
             <div class="px-3.5 py-2.5 flex items-center justify-between gap-2 border-b border-navy-900/[0.06]">
                 <span class="text-[12.5px] font-semibold text-navy-950 truncate">
                     {{ $instagramHandle }}

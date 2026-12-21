@@ -14,10 +14,7 @@
     </x-button>
 
     <x-button variant="primary" size="sm" :href="route('admin.instagram.create')">
-        <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/>
-        </svg>
-        <span>Tambah Highlight</span>
+        Tambah Highlight
     </x-button>
 @endsection
 
@@ -256,17 +253,15 @@
                                     $shortUrl = $formatShortPermalink($item->post_url);
                                 @endphp
                                 <tr>
-                                    <td class="pl-5 pr-3 sm:pl-6 text-center">
-                                        <span class="inline-flex h-7 min-w-[28px] items-center justify-center rounded-md bg-navy-900/[0.045] px-1.5 text-[12.5px] font-semibold text-slate-600 tabular-nums">
-                                            {{ $item->sort_order }}
-                                        </span>
+                                    <td class="pl-5 pr-3 sm:pl-6 text-center text-slate-500 tabular-nums">
+                                        {{ $item->sort_order }}
                                     </td>
 
                                     <td class="px-3 min-w-[280px]">
                                         <div class="flex items-center gap-3.5">
                                             <a
                                                 href="{{ route('admin.instagram.edit', $item) }}"
-                                                class="admin-thumb shrink-0 flex items-center justify-center w-14 aspect-instagram group"
+                                                class="admin-thumb shrink-0 flex items-center justify-center w-14 aspect-instagram"
                                                 tabindex="-1"
                                                 aria-hidden="true"
                                             >
@@ -275,22 +270,13 @@
                                                         src="{{ $item->thumbnail_url }}"
                                                         alt=""
                                                         loading="lazy"
-                                                        class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                                                        class="h-full w-full object-cover"
                                                     >
                                                 @else
                                                     <svg class="h-5 w-5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
                                                         <rect x="3" y="3" width="18" height="18" rx="5"/>
                                                         <circle cx="12" cy="12" r="4"/>
                                                     </svg>
-                                                @endif
-                                                @if ($item->post_type->value === 'reels')
-                                                    <span class="absolute top-1 right-1 inline-flex h-4 w-4 items-center justify-center rounded-full bg-slate-950/65 text-white">
-                                                        <svg class="h-2.5 w-2.5 fill-current" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                                                    </span>
-                                                @elseif ($item->post_type->value === 'carousel')
-                                                    <span class="absolute top-1 right-1 inline-flex h-4 w-4 items-center justify-center rounded-full bg-slate-950/65 text-white">
-                                                        <svg class="h-2.5 w-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="7" y="7" width="12" height="12" rx="2"/><path d="M5 15V7a2 2 0 012-2h8"/></svg>
-                                                    </span>
                                                 @endif
                                             </a>
 
@@ -367,7 +353,7 @@
                     </table>
                 </div>
 
-                {{-- Professional Instagram Feed Grid Preview --}}
+                {{-- Grid View --}}
                 <div x-show="viewMode === 'grid'" x-cloak class="p-5 sm:p-6">
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                         @foreach ($highlights as $item)
@@ -375,30 +361,17 @@
                                 $shortUrl = $formatShortPermalink($item->post_url);
                             @endphp
                             <article class="admin-ig-grid-card flex flex-col">
-                                {{-- Card Header --}}
-                                <div class="px-3.5 py-2.5 flex items-center justify-between gap-2 border-b border-navy-900/[0.06]">
-                                    <div class="flex items-center gap-2 min-w-0">
-                                        <span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-navy-50 text-[10px] font-bold text-navy-900 tabular-nums">
-                                            {{ $item->sort_order }}
-                                        </span>
-                                        <span class="text-[12.5px] font-semibold text-navy-950 truncate">
-                                            {{ $instagramHandle }}
-                                        </span>
-                                    </div>
-                                    <x-status-badge :status="$item->post_type" size="sm" />
-                                </div>
-
                                 {{-- 4:5 Media Frame --}}
                                 <a
                                     href="{{ route('admin.instagram.edit', $item) }}"
-                                    class="relative block aspect-instagram bg-slate-100 overflow-hidden group"
+                                    class="block aspect-instagram bg-slate-100 overflow-hidden"
                                 >
                                     @if ($item->thumbnail_url)
                                         <img
                                             src="{{ $item->thumbnail_url }}"
                                             alt="{{ $item->caption ? Str::limit($item->caption, 80) : 'Highlight Instagram' }}"
                                             loading="lazy"
-                                            class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-103"
+                                            class="h-full w-full object-cover"
                                         >
                                     @else
                                         <div class="h-full w-full flex items-center justify-center text-slate-400">
@@ -408,43 +381,32 @@
                                             </svg>
                                         </div>
                                     @endif
-
-                                    @if ($item->formatted_posted_at)
-                                        <span class="absolute bottom-2.5 left-2.5 inline-flex items-center rounded-full bg-slate-950/60 backdrop-blur-xs px-2.5 py-0.5 text-[11px] font-medium text-white tabular-nums">
-                                            {{ $item->formatted_posted_at }}
-                                        </span>
-                                    @endif
                                 </a>
 
                                 {{-- Card Body --}}
-                                <div class="p-3.5 flex-1 flex flex-col gap-3">
-                                    <p class="text-[13px] text-slate-700 leading-relaxed line-clamp-2 min-h-[2.6rem]">
+                                <div class="p-3.5 flex-1 flex flex-col gap-2.5">
+                                    <div class="flex items-center justify-between gap-2 text-[12px] text-slate-500">
+                                        <div class="flex items-center gap-2">
+                                            <x-status-badge :status="$item->post_type" size="sm" />
+                                            <span class="tabular-nums">#{{ $item->sort_order }}</span>
+                                        </div>
+                                        @if ($item->formatted_posted_at)
+                                            <span class="tabular-nums whitespace-nowrap">{{ $item->formatted_posted_at }}</span>
+                                        @endif
+                                    </div>
+
+                                    <p class="text-[13px] text-slate-700 leading-relaxed line-clamp-2">
                                         {{ $item->caption ?: 'Tanpa caption' }}
                                     </p>
 
-                                    <div class="pt-0.5">
+                                    <div class="mt-auto pt-2.5 border-t border-navy-900/[0.06] flex items-center justify-between gap-2">
                                         <x-status-badge
                                             :status="$item->status"
                                             :cleared="$item->is_cleared_for_public"
                                             size="sm"
                                         />
-                                    </div>
 
-                                    <div class="mt-auto pt-2.5 border-t border-navy-900/[0.06] flex items-center justify-between gap-2">
-                                        <a
-                                            href="{{ $item->post_url }}"
-                                            target="_blank"
-                                            rel="noopener noreferrer"
-                                            class="inline-flex items-center gap-1 text-[12px] font-medium text-slate-500 hover:text-navy-900 truncate transition-colors"
-                                            title="{{ $shortUrl }}"
-                                        >
-                                            <span>Instagram</span>
-                                            <svg class="h-3 w-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M9 7h8v8"/>
-                                            </svg>
-                                        </a>
-
-                                        <div class="inline-flex items-center gap-1 shrink-0">
+                                        <div class="inline-flex items-center gap-0.5 shrink-0">
                                             <a
                                                 href="{{ route('admin.instagram.edit', $item) }}"
                                                 class="admin-action-link"
