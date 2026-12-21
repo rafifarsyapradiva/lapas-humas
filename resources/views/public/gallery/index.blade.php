@@ -42,7 +42,7 @@
     <section
         data-enter
         aria-labelledby="gallery-archive-heading"
-        class="bg-warm-paper border-b border-hairline"
+        class="public-page-header"
     >
         <div class="editorial-wrap py-10 sm:py-12 lg:py-14">
             {{-- Breadcrumb Navigasi --}}
@@ -96,7 +96,7 @@
                 <div
                     data-enter-item
                     style="--enter-delay: 140ms"
-                    class="liquid-glass-panel shrink-0 inline-flex items-center gap-3.5 self-start lg:self-end rounded-2xl px-5 py-3.5"
+                    class="liquid-glass-panel ios-bevel-ring shrink-0 inline-flex items-center gap-3.5 self-start lg:self-end rounded-2xl px-5 py-3.5"
                 >
                     <span class="font-editorial text-[28px] leading-none text-navy-900 tabular-nums">
                         {{ number_format($totalFound, 0, ',', '.') }}
@@ -118,11 +118,11 @@
          ========================================================================= --}}
     <section
         aria-label="Daftar arsip album foto"
-        class="bg-warm-paper py-10 sm:py-12 lg:py-16"
+        class="public-band-mist py-10 sm:py-12 lg:py-16"
     >
         <div class="editorial-wrap space-y-8">
             {{-- Panel Pencarian, Urutan & Filter Kategori (iOS 26/27 Liquid Glass) --}}
-            <div class="liquid-glass-panel rounded-3xl p-5 sm:p-6 space-y-5">
+            <div class="liquid-glass-panel ios-bevel-ring rounded-3xl p-5 sm:p-6 space-y-5">
                 <form
                     x-data
                     method="GET"
@@ -156,7 +156,7 @@
                                 value="{{ $filters['q'] }}"
                                 maxlength="100"
                                 placeholder="Contoh: batik, kunjungan, hari bakti..."
-                                class="editorial-field rounded-xl bg-white/75 backdrop-blur-md border-white/80 pl-10 pr-3.5 py-2.5 text-[15px] placeholder:text-ink-muted/70 shadow-[inset_0_1px_2px_rgba(15,36,62,0.06),0_0_0_1px_rgba(15,36,62,0.10)]"
+                                class="liquid-glass-field pl-10 pr-3.5 py-2.5 text-[15px] placeholder:text-ink-muted/70"
                             >
                         </div>
                     </div>
@@ -169,7 +169,7 @@
                             id="gallery-sort"
                             name="urut"
                             @change="$el.form.submit()"
-                            class="editorial-field rounded-xl bg-white/75 backdrop-blur-md border-white/80 px-3.5 py-2.5 pr-10 text-[15px] shadow-[inset_0_1px_2px_rgba(15,36,62,0.06),0_0_0_1px_rgba(15,36,62,0.10)]"
+                            class="liquid-glass-field px-3.5 py-2.5 pr-10 text-[15px]"
                         >
                             <option value="terbaru" @selected($filters['urut'] === 'terbaru')>Terbaru</option>
                             <option value="terlama" @selected($filters['urut'] === 'terlama')>Terlama</option>
@@ -177,7 +177,7 @@
                     </div>
 
                     <div class="md:col-span-3 lg:col-span-3 flex items-center gap-2">
-                        <x-button type="submit" variant="primary" size="md" class="flex-1 rounded-xl">
+                        <x-button type="submit" variant="primary" size="md" class="flex-1">
                             Cari
                         </x-button>
 
@@ -187,7 +187,6 @@
                                 size="md"
                                 :href="route('gallery.index')"
                                 title="Hapus semua filter aktif"
-                                class="rounded-xl"
                             >
                                 Reset
                             </x-button>
@@ -278,6 +277,7 @@
                 {{-- Pagination Editorial (mempertahankan query string kategori, q, urut) --}}
                 {{ $albums->links('components.editorial-pagination') }}
             @else
+                <div class="liquid-glass-empty ios-bevel-ring rounded-3xl">
                 @if ($albums->total() > 0 && $albums->currentPage() > $albums->lastPage())
                     <x-empty-state
                         icon="search"
@@ -323,6 +323,7 @@
                         </x-button>
                     </x-empty-state>
                 @endif
+                </div>
             @endif
         </div>
     </section>

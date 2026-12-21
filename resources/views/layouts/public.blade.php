@@ -124,7 +124,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#F8F7F4">
+    <meta name="theme-color" content="#E9EFF6">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>{{ $pageTitle }}</title>
@@ -182,7 +182,13 @@
 
     @stack('head')
 </head>
-<body class="min-h-screen flex flex-col bg-warm-paper text-ink-900 antialiased selection:bg-navy selection:text-white">
+<body class="public-liquid-shell min-h-screen flex flex-col text-ink-900 antialiased selection:bg-navy selection:text-white">
+    {{-- Calm daylight ambient optical pools for authentic iOS 26/27 Liquid Glass refraction --}}
+    <div class="public-ambient-layer" aria-hidden="true">
+        <div class="public-ambient-pool public-ambient-pool--navy"></div>
+        <div class="public-ambient-pool public-ambient-pool--teal"></div>
+        <div class="public-ambient-pool public-ambient-pool--gold"></div>
+    </div>
     {{-- Hidden SVG Optical Refraction Filters for iOS 26/27 Liquid Glass (objectBoundingBox safe) --}}
     <svg
         id="ios-liquid-glass-defs"
@@ -359,32 +365,32 @@
                 x-transition:leave-end="opacity-0 -translate-y-2 scale-[0.98]"
                 class="editorial-mobile-drawer ios-liquid-refract ios-bevel-ring lg:hidden mt-2.5 rounded-3xl max-h-[calc(100svh-var(--nav-height)-24px)] overflow-y-auto"
             >
-                <nav aria-label="Navigasi seluler" class="px-5 py-4">
-                <ul class="divide-y divide-hairline">
+                <nav aria-label="Navigasi seluler" class="px-4 py-4">
+                <ul class="space-y-1.5">
                     @foreach ($navItems as $item)
                         <li>
                             <a
                                 href="{{ $item['href'] }}"
                                 @click="close(false)"
                                 @if ($item['active']) aria-current="page" @endif
-                                class="flex items-center justify-between min-h-[52px] text-[16px] font-medium {{ $item['active'] ? 'text-navy-900' : 'text-ink-700 hover:text-navy-900' }}"
+                                class="flex items-center justify-between min-h-[48px] px-4 rounded-2xl text-[15.5px] font-medium transition-all duration-200 {{ $item['active'] ? 'bg-white/80 text-navy-900 shadow-[0_0_0_0.75px_rgba(255,255,255,0.95),0_4px_14px_-6px_rgba(15,36,62,0.18)]' : 'text-ink-700 hover:bg-white/50 hover:text-navy-900' }}"
                             >
                                 <span>{{ $item['label'] }}</span>
                                 @if ($item['active'])
-                                    <span class="h-2 w-2 rounded-full bg-gold" aria-hidden="true"></span>
+                                    <span class="h-2 w-2 rounded-full bg-gold shadow-[0_0_8px_rgba(184,145,70,0.55)]" aria-hidden="true"></span>
                                 @endif
                             </a>
                         </li>
                     @endforeach
                 </ul>
 
-                <div class="pt-4 mt-2 border-t border-hairline">
+                <div class="pt-3.5 mt-3.5 border-t border-navy-900/10">
                     <a
                         href="{{ $instagramHref }}"
                         target="_blank"
                         rel="noopener noreferrer"
                         @click="close(false)"
-                        class="btn-editorial inline-flex w-full items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 text-center rounded-md bg-navy text-white text-[15px] font-medium border border-navy hover:bg-navy-800"
+                        class="ios-liquid-cta inline-flex w-full items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 text-center rounded-full text-white text-[15px] font-medium"
                     >
                         <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                             <rect x="3" y="3" width="18" height="18" rx="5"/>
@@ -400,12 +406,12 @@
     </header>
 
     {{-- Main Content Area --}}
-    <main id="konten-utama" tabindex="-1" class="flex-1 focus:outline-none">
+    <main id="konten-utama" tabindex="-1" class="relative z-10 flex-1 focus:outline-none">
         @yield('content')
     </main>
 
-    {{-- Dynamic Editorial Footer --}}
-    <footer data-surface="dark" class="relative overflow-hidden bg-navy-950 text-white border-t border-white/10 py-10 sm:py-12">
+    {{-- Dynamic Editorial Footer (Dark iOS 26/27 Liquid Glass) --}}
+    <footer data-surface="dark" class="relative z-10 overflow-hidden bg-navy-950 text-white border-t border-white/10 py-10 sm:py-12">
         {{-- Ambient luminous orbs for iOS 26/27 Liquid Glass refraction --}}
         <div class="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
             <div class="liquid-glass-orb liquid-glass-orb--navy -top-24 -left-16 h-72 w-72 opacity-65"></div>
@@ -419,14 +425,14 @@
                 {{-- Column 1: Site Identity & Status Disclaimer --}}
                 <div class="md:col-span-12 lg:col-span-5 space-y-4">
                     <div class="flex items-center gap-3.5">
-                        <span class="shrink-0 inline-flex items-center justify-center rounded-2xl bg-white/95 px-3.5 py-2.5 ring-1 ring-white/60 shadow-[0_8px_22px_-8px_rgba(2,8,18,0.55)]">
+                        <span class="shrink-0 inline-flex items-center justify-center rounded-2xl bg-white/92 backdrop-blur-md px-3.5 py-2.5 ring-1 ring-white/70 shadow-[0_8px_22px_-8px_rgba(2,8,18,0.55),inset_0_1px_0_rgba(255,255,255,1)]">
                             <img
                                 src="{{ site_logo_url() }}"
                                 alt="Logo {{ $siteName }}"
-                                class="h-16 w-auto max-w-[190px] object-contain"
+                                class="h-14 sm:h-16 w-auto max-w-[180px] object-contain"
                             >
                         </span>
-                        <p class="font-editorial text-xl font-medium leading-snug text-white">
+                        <p class="font-editorial text-xl font-semibold leading-snug text-white">
                             {{ $siteName }}
                         </p>
                     </div>
@@ -450,15 +456,18 @@
                 <div class="md:col-span-5 lg:col-span-3 space-y-4">
                     <h3 class="text-[14px] font-medium text-gold-light">Navigasi Portal</h3>
                     <nav aria-label="Navigasi footer">
-                        <ul class="space-y-2.5 text-[15px]">
+                        <ul class="space-y-2 text-[15px]">
                             @foreach ($navItems as $item)
                                 <li>
                                     <a
                                         href="{{ $item['href'] }}"
                                         @if ($item['active']) aria-current="page" @endif
-                                        class="editorial-link text-white/85 hover:text-white py-0.5"
+                                        class="inline-flex items-center gap-2 rounded-full px-3 py-1 -mx-3 transition-colors duration-200 {{ $item['active'] ? 'bg-white/14 text-white font-medium shadow-[inset_0_1px_0_rgba(255,255,255,0.28)]' : 'text-white/80 hover:bg-white/10 hover:text-white' }}"
                                     >
-                                        {{ $item['label'] }}
+                                        @if ($item['active'])
+                                            <span class="h-1.5 w-1.5 rounded-full bg-gold-light" aria-hidden="true"></span>
+                                        @endif
+                                        <span>{{ $item['label'] }}</span>
                                     </a>
                                 </li>
                             @endforeach
@@ -476,23 +485,27 @@
                                 href="{{ $instagramHref }}"
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                class="inline-flex items-center gap-2.5 text-white hover:text-gold-light transition-colors duration-150"
+                                class="group inline-flex items-center gap-3 text-white hover:text-gold-light transition-colors duration-150"
                             >
-                                <svg class="h-4 w-4 shrink-0 text-gold-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                                    <rect x="3" y="3" width="18" height="18" rx="5"/>
-                                    <circle cx="12" cy="12" r="4"/>
-                                    <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
-                                </svg>
+                                <span class="liquid-glass-footer-icon inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-gold-light group-hover:scale-105 transition-transform duration-200" aria-hidden="true">
+                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                        <rect x="3" y="3" width="18" height="18" rx="5"/>
+                                        <circle cx="12" cy="12" r="4"/>
+                                        <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+                                    </svg>
+                                </span>
                                 <span class="editorial-link">{{ $instagramHandle }}</span>
                             </a>
                         </li>
 
                         @if ($contactEmail !== '')
-                            <li class="flex items-start gap-2.5">
-                                <svg class="h-4 w-4 shrink-0 text-gold-light mt-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                                    <rect x="3" y="5" width="18" height="14" rx="2"/>
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 7l9 6 9-6"/>
-                                </svg>
+                            <li class="flex items-center gap-3">
+                                <span class="liquid-glass-footer-icon inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-gold-light" aria-hidden="true">
+                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                        <rect x="3" y="5" width="18" height="14" rx="2"/>
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 7l9 6 9-6"/>
+                                    </svg>
+                                </span>
                                 <a
                                     href="mailto:{{ $contactEmail }}"
                                     class="editorial-link text-white/85 hover:text-white break-all"
@@ -503,10 +516,12 @@
                         @endif
 
                         @if ($contactWhatsapp !== '' && $contactWhatsappDigits !== '')
-                            <li class="flex items-start gap-2.5">
-                                <svg class="h-4 w-4 shrink-0 text-gold-light mt-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/>
-                                </svg>
+                            <li class="flex items-center gap-3">
+                                <span class="liquid-glass-footer-icon inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-gold-light" aria-hidden="true">
+                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/>
+                                    </svg>
+                                </span>
                                 <a
                                     href="https://wa.me/{{ $contactWhatsappDigits }}"
                                     target="_blank"
@@ -519,12 +534,14 @@
                         @endif
 
                         @if ($contactAddress !== '')
-                            <li class="flex items-start gap-2.5 text-[14px] text-white/75 leading-relaxed">
-                                <svg class="h-4 w-4 shrink-0 text-gold-light mt-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s7-5.686 7-11a7 7 0 10-14 0c0 5.314 7 11 7 11z"/>
-                                    <circle cx="12" cy="10" r="2.5"/>
-                                </svg>
-                                <span>{{ $contactAddress }}</span>
+                            <li class="flex items-start gap-3 text-[14px] text-white/75 leading-relaxed">
+                                <span class="liquid-glass-footer-icon inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-gold-light mt-0.5" aria-hidden="true">
+                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s7-5.686 7-11a7 7 0 10-14 0c0 5.314 7 11 7 11z"/>
+                                        <circle cx="12" cy="10" r="2.5"/>
+                                    </svg>
+                                </span>
+                                <span class="pt-1">{{ $contactAddress }}</span>
                             </li>
                         @endif
                     </ul>

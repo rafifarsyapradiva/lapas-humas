@@ -28,7 +28,7 @@
         x-transition:leave-start="opacity-100 scale-100 translate-y-0"
         x-transition:leave-end="opacity-0 scale-[0.98] translate-y-1"
         :class="(!activeVideo?.video_file_url && activeVideo?.provider === 'instagram') ? 'max-w-lg' : 'max-w-4xl'"
-        class="liquid-glass-modal-dark w-full max-h-[90svh] flex flex-col rounded-3xl text-white overflow-hidden"
+        class="liquid-glass-modal-dark ios-bevel-ring w-full max-h-[90svh] flex flex-col rounded-[28px] text-white overflow-hidden"
     >
         <div class="shrink-0 flex items-start justify-between gap-4 px-5 py-4 border-b border-white/12 bg-white/[0.04] backdrop-blur-md">
             <div class="min-w-0">
@@ -49,7 +49,7 @@
                 type="button"
                 @click="closeModal()"
                 aria-label="Tutup pemutar video"
-                class="shrink-0 inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/12 border border-white/25 text-white hover:bg-white/22 hover:scale-105 active:scale-95 transition-all duration-150 cursor-pointer"
+                class="liquid-glass-dark-pill shrink-0 inline-flex h-10 w-10 items-center justify-center rounded-full text-white hover:scale-105 active:scale-95 cursor-pointer"
             >
                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18"/>

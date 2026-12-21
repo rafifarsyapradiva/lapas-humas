@@ -54,7 +54,7 @@
     <section
         data-enter
         aria-labelledby="video-page-heading"
-        class="bg-warm-paper border-b border-hairline"
+        class="public-page-header"
     >
         <div class="editorial-wrap py-10 sm:py-12 lg:py-14">
             {{-- Breadcrumb Navigasi --}}
@@ -108,7 +108,7 @@
                 <div
                     data-enter-item
                     style="--enter-delay: 140ms"
-                    class="liquid-glass-panel shrink-0 inline-flex items-center gap-3.5 self-start lg:self-end rounded-2xl px-5 py-3.5"
+                    class="liquid-glass-panel ios-bevel-ring shrink-0 inline-flex items-center gap-3.5 self-start lg:self-end rounded-2xl px-5 py-3.5"
                 >
                     <span class="font-editorial text-[28px] leading-none text-navy-900 tabular-nums">
                         {{ number_format($displayCount, 0, ',', '.') }}
@@ -131,7 +131,7 @@
     @if ($featuredVideo !== null)
         <section
             aria-label="Video unggulan pilihan"
-            class="bg-warm-stone border-b border-hairline py-10 sm:py-12 lg:py-14"
+            class="public-band-warm py-10 sm:py-12 lg:py-14"
         >
             <div class="editorial-wrap">
                 <x-public.featured-video :video="$featuredVideo" heading-level="h2" />
@@ -144,12 +144,12 @@
          ========================================================================= --}}
     <section
         aria-label="Daftar galeri video karya"
-        class="bg-warm-paper py-10 sm:py-12 lg:py-16"
+        class="public-band-mist py-10 sm:py-12 lg:py-16"
     >
         <div class="editorial-wrap space-y-8">
             @if ($video['total_published'] > 0 || $filters['has_active'])
                 {{-- Panel Pencarian, Urutan & Filter Kategori Video (iOS 26/27 Liquid Glass) --}}
-                <div class="liquid-glass-panel rounded-3xl p-5 sm:p-6 space-y-5">
+                <div class="liquid-glass-panel ios-bevel-ring rounded-3xl p-5 sm:p-6 space-y-5">
                     <form
                         x-data
                         method="GET"
@@ -183,7 +183,7 @@
                                     value="{{ $filters['q'] }}"
                                     maxlength="100"
                                     placeholder="Contoh: dokumenter, profil pembinaan, videografer..."
-                                    class="editorial-field rounded-xl bg-white/75 backdrop-blur-md border-white/80 pl-10 pr-3.5 py-2.5 text-[15px] placeholder:text-ink-muted/70 shadow-[inset_0_1px_2px_rgba(15,36,62,0.06),0_0_0_1px_rgba(15,36,62,0.10)]"
+                                    class="liquid-glass-field pl-10 pr-3.5 py-2.5 text-[15px] placeholder:text-ink-muted/70"
                                 >
                             </div>
                         </div>
@@ -196,7 +196,7 @@
                                 id="video-sort"
                                 name="urut"
                                 @change="$el.form.submit()"
-                                class="editorial-field rounded-xl bg-white/75 backdrop-blur-md border-white/80 px-3.5 py-2.5 pr-10 text-[15px] shadow-[inset_0_1px_2px_rgba(15,36,62,0.06),0_0_0_1px_rgba(15,36,62,0.10)]"
+                                class="liquid-glass-field px-3.5 py-2.5 pr-10 text-[15px]"
                             >
                                 <option value="kurasi" @selected($filters['urut'] === 'kurasi')>Urutan Kurasi</option>
                                 <option value="terbaru" @selected($filters['urut'] === 'terbaru')>Terbaru</option>
@@ -205,7 +205,7 @@
                         </div>
 
                         <div class="md:col-span-3 lg:col-span-3 flex items-center gap-2">
-                            <x-button type="submit" variant="primary" size="md" class="flex-1 rounded-xl">
+                            <x-button type="submit" variant="primary" size="md" class="flex-1">
                                 Cari
                             </x-button>
 
@@ -215,7 +215,6 @@
                                     size="md"
                                     :href="route('video.index')"
                                     title="Hapus semua filter aktif"
-                                    class="rounded-xl"
                                 >
                                     Reset
                                 </x-button>
@@ -334,15 +333,17 @@
                     ]) }}
                 </div>
             @elseif ($videos->total() > 0 && $videos->currentPage() > $videos->lastPage())
-                <x-empty-state
-                    icon="search"
-                    title="Halaman tidak ditemukan"
-                    :description="'Halaman ' . $videos->currentPage() . ' melebihi total halaman yang tersedia (' . $videos->lastPage() . ' halaman untuk ' . $videos->total() . ' video).'"
-                >
-                    <x-button variant="primary" :href="$videos->url($videos->lastPage())">
-                        Kembali ke Halaman Terakhir
-                    </x-button>
-                </x-empty-state>
+                <div class="liquid-glass-empty ios-bevel-ring rounded-3xl">
+                    <x-empty-state
+                        icon="search"
+                        title="Halaman tidak ditemukan"
+                        :description="'Halaman ' . $videos->currentPage() . ' melebihi total halaman yang tersedia (' . $videos->lastPage() . ' halaman untuk ' . $videos->total() . ' video).'"
+                    >
+                        <x-button variant="primary" :href="$videos->url($videos->lastPage())">
+                            Kembali ke Halaman Terakhir
+                        </x-button>
+                    </x-empty-state>
+                </div>
             @elseif ($filters['has_active'])
                 @php
                     $emptyParts = [];
@@ -358,29 +359,33 @@
                         ? 'Tidak ada karya video terpublikasi yang sesuai dengan ' . implode(' dan ', $emptyParts) . '.'
                         : 'Tidak ada karya video yang sesuai dengan filter saat ini.';
                 @endphp
-                <x-empty-state
-                    icon="search"
-                    title="Video tidak ditemukan"
-                    :description="$emptyDescription"
-                >
-                    <x-button variant="primary" :href="route('video.index')">
-                        Reset Filter
-                    </x-button>
-                </x-empty-state>
+                <div class="liquid-glass-empty ios-bevel-ring rounded-3xl">
+                    <x-empty-state
+                        icon="search"
+                        title="Video tidak ditemukan"
+                        :description="$emptyDescription"
+                    >
+                        <x-button variant="primary" :href="route('video.index')">
+                            Reset Filter
+                        </x-button>
+                    </x-empty-state>
+                </div>
             @elseif ($featuredVideo !== null)
-                <div class="rounded-lg border border-hairline bg-surface px-6 py-5 text-[15px] text-ink-muted">
-                    Seluruh karya video yang terpublikasi saat ini telah ditampilkan pada bagian <strong>Video Unggulan</strong> di atas.
+                <div class="liquid-glass-panel ios-bevel-ring rounded-2xl px-6 py-5 text-[15px] text-ink-700">
+                    <span class="relative z-10">Seluruh karya video yang terpublikasi saat ini telah ditampilkan pada bagian <strong class="text-navy-900">Video Unggulan</strong> di atas.</span>
                 </div>
             @else
-                <x-empty-state
-                    icon="video"
-                    title="Belum ada karya video terpublikasi"
-                    description="Koleksi video profil pembinaan, liputan kegiatan, dan karya audio visual akan ditampilkan di halaman ini setelah disetujui tayang."
-                >
-                    <x-button variant="outline" :href="route('home')">
-                        Kembali ke Beranda
-                    </x-button>
-                </x-empty-state>
+                <div class="liquid-glass-empty ios-bevel-ring rounded-3xl">
+                    <x-empty-state
+                        icon="video"
+                        title="Belum ada karya video terpublikasi"
+                        description="Koleksi video profil pembinaan, liputan kegiatan, dan karya audio visual akan ditampilkan di halaman ini setelah disetujui tayang."
+                    >
+                        <x-button variant="outline" :href="route('home')">
+                            Kembali ke Beranda
+                        </x-button>
+                    </x-empty-state>
+                </div>
             @endif
         </div>
     </section>

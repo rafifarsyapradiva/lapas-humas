@@ -15,7 +15,7 @@
     $photosCount = (int) ($album->photos_count ?? 0);
 @endphp
 
-<article {{ $attributes->merge(['class' => 'editorial-card liquid-glass-card group relative flex flex-col rounded-2xl sm:rounded-[20px] overflow-hidden']) }}>
+<article {{ $attributes->merge(['class' => 'editorial-card liquid-glass-card group relative flex flex-col rounded-[22px] overflow-hidden']) }}>
     <div class="aspect-editorial-card editorial-zoom bg-warm-stone relative">
         @if ($coverUrl !== null)
             <img
@@ -40,7 +40,7 @@
 
     <div class="p-5 flex-1 flex flex-col">
         <div class="flex items-center justify-between gap-2 text-[13px]">
-            <span class="inline-flex items-center rounded-full border border-navy-100 bg-navy-50 px-2.5 py-0.5 font-medium text-navy-800 truncate">
+            <span class="liquid-glass-tag inline-flex items-center rounded-full px-2.5 py-0.5 font-medium text-navy-800 truncate">
                 {{ $categoryName }}
             </span>
             <span class="inline-flex items-center gap-1.5 text-ink-muted tabular-nums whitespace-nowrap shrink-0">
@@ -62,7 +62,7 @@
             </a>
         </{{ $headingTag }}>
 
-        <div class="mt-auto pt-4 border-t border-hairline/70 flex items-center justify-between gap-3 text-[14px]">
+        <div class="mt-auto pt-4 border-t border-navy-900/[0.08] flex items-center justify-between gap-3 text-[14px]">
             <time
                 datetime="{{ $album->event_date?->format('Y-m-d') }}"
                 class="text-ink-muted"

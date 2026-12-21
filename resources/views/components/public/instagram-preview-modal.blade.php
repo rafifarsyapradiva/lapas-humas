@@ -30,7 +30,7 @@
         x-transition:leave="transition ease-in duration-150"
         x-transition:leave-start="opacity-100 scale-100 translate-y-0"
         x-transition:leave-end="opacity-0 scale-[0.98] translate-y-1"
-        class="liquid-glass-modal-light w-full max-w-4xl max-h-[90svh] flex flex-col rounded-3xl text-ink-900 overflow-hidden"
+        class="liquid-glass-modal-light ios-bevel-ring w-full max-w-4xl max-h-[90svh] flex flex-col rounded-[28px] text-ink-900 overflow-hidden"
     >
         {{-- Modal Header (iOS 26/27 Liquid Glass) --}}
         <div class="shrink-0 flex items-center justify-between gap-4 px-5 py-4 border-b border-navy-900/10 bg-white/45 backdrop-blur-md">
@@ -121,10 +121,10 @@
                     x-cloak
                     class="flex-1 flex flex-col gap-3"
                 >
-                    <div class="relative min-h-[440px] w-full rounded-md border border-hairline bg-surface overflow-hidden">
+                    <div class="relative min-h-[440px] w-full rounded-2xl border border-white/75 bg-white/80 overflow-hidden shadow-[0_10px_26px_-14px_rgba(15,36,62,0.22)]">
                         <div
                             x-show="embedLoading"
-                            class="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2.5 bg-surface/95 p-6 text-center text-[14px] text-ink-muted"
+                            class="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2.5 bg-white/90 backdrop-blur-md p-6 text-center text-[14px] text-ink-muted"
                             role="status"
                             aria-live="polite"
                         >
@@ -145,8 +145,8 @@
                     </div>
 
                     <div
-                        :class="embedFailed ? 'border-warning-border bg-warning-soft text-warning' : 'border-hairline bg-surface text-ink-muted'"
-                        class="rounded-md border px-3.5 py-2.5 text-[13px] leading-relaxed"
+                        :class="embedFailed ? 'border-warning-border bg-warning-soft/90 text-warning' : 'border-white/75 bg-white/60 text-ink-muted'"
+                        class="rounded-2xl border backdrop-blur-md px-3.5 py-2.5 text-[13px] leading-relaxed"
                     >
                         <span x-show="!embedFailed">
                             Embed pihak ketiga dapat diblokir oleh fitur privasi browser atau ekstensi pemblokir pelacak. Gunakan tombol <strong>Buka Langsung di Instagram</strong> apabila pratinjau tidak muncul.
@@ -159,11 +159,11 @@
             </div>
 
             {{-- Kolom Kanan: Caption Lengkap & CTA Fallback Langsung ke Instagram --}}
-            <div class="lg:col-span-6 p-5 sm:p-6 flex flex-col justify-between gap-6 bg-surface">
+            <div class="lg:col-span-6 p-5 sm:p-6 flex flex-col justify-between gap-6 bg-white/35 backdrop-blur-md">
                 <div class="space-y-4">
-                    <div class="flex items-center justify-between gap-2 pb-3 border-b border-hairline">
+                    <div class="flex items-center justify-between gap-2 pb-3 border-b border-navy-900/10">
                         <span class="text-[13px] font-medium text-gold-dark">Keterangan Unggahan</span>
-                        <span class="inline-flex items-center rounded-full border border-navy-100 bg-navy-50 px-2.5 py-0.5 text-[12px] font-medium text-navy-800" x-text="activeItem?.post_type_label || 'Post'"></span>
+                        <span class="liquid-glass-tag inline-flex items-center rounded-full px-2.5 py-0.5 text-[12px] font-medium text-navy-800" x-text="activeItem?.post_type_label || 'Post'"></span>
                     </div>
 
                     <p
@@ -180,12 +180,12 @@
                     </p>
                 </div>
 
-                <div class="pt-4 border-t border-hairline space-y-3">
+                <div class="pt-4 border-t border-navy-900/10 space-y-3">
                     <a
                         :href="activeItem?.track_url || '#'"
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="btn-editorial inline-flex w-full items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-md border border-navy bg-navy text-white text-[15px] font-medium hover:bg-navy-800"
+                        class="liquid-glass-pill-active btn-editorial inline-flex w-full items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 rounded-full text-white text-[15px] font-medium hover:brightness-110"
                     >
                         <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                             <rect x="3" y="3" width="18" height="18" rx="5"/>
@@ -202,7 +202,7 @@
                         x-show="activeItem?.embed_iframe_url && mode === 'preview'"
                         type="button"
                         @click="loadEmbed()"
-                        class="btn-editorial inline-flex w-full items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-md border border-hairline bg-warm-paper text-navy-900 text-[14px] font-medium hover:bg-warm-stone hover:border-border-strong cursor-pointer"
+                        class="liquid-glass-pill-idle btn-editorial inline-flex w-full items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-full text-navy-900 text-[14px] font-medium cursor-pointer"
                     >
                         <span>Tampilkan Embed Instagram di Modal</span>
                     </button>

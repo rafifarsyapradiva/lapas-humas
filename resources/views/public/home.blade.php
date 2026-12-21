@@ -45,7 +45,7 @@
         id="beranda"
         data-enter
         aria-labelledby="hero-heading"
-        class="bg-warm-paper"
+        class="public-hero-band"
     >
         <div class="editorial-wrap py-10 sm:py-14 lg:py-16 xl:py-20">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-12 items-center">
@@ -112,7 +112,7 @@
                             @focusout="resume()"
                             :class="{ 'is-paused': paused }"
                             style="--slide-interval: 2000ms"
-                            class="relative aspect-[4/3] sm:aspect-[16/11] rounded-2xl sm:rounded-[20px] overflow-hidden border border-white/60 shadow-[0_18px_42px_-16px_rgba(10,25,43,0.22),0_0_0_1px_rgba(15,36,62,0.08)] bg-warm-stone group"
+                            class="ios-bevel-ring relative aspect-[4/3] sm:aspect-[16/11] rounded-[24px] sm:rounded-[28px] overflow-hidden border border-white/75 shadow-[0_24px_52px_-20px_rgba(10,25,43,0.28),0_0_0_1px_rgba(15,36,62,0.08)] bg-warm-stone group"
                             aria-roledescription="carousel"
                             aria-label="Sorotan foto kegiatan Lapas Perempuan Semarang"
                         >
@@ -198,11 +198,11 @@
                         {{-- Fallback Visual Institusional Elegan saat belum ada gambar Hero maupun Album Publik --}}
                         <div
                             data-surface="dark"
-                            class="aspect-[4/3] sm:aspect-[16/11] rounded-lg bg-navy-900 border border-navy-800 p-5 sm:p-7"
+                            class="liquid-glass-footer-panel ios-bevel-ring aspect-[4/3] sm:aspect-[16/11] rounded-[24px] sm:rounded-[28px] bg-navy-900 p-5 sm:p-7"
                         >
-                            <div class="h-full w-full rounded-md border border-gold/30 p-6 sm:p-8 flex flex-col justify-between">
+                            <div class="h-full w-full rounded-[20px] border border-white/15 p-6 sm:p-8 flex flex-col justify-between">
                                 <div class="flex items-center justify-between gap-4">
-                                    <span class="inline-flex h-11 w-11 items-center justify-center rounded-md bg-navy-950 border border-white/15" aria-hidden="true">
+                                    <span class="liquid-glass-footer-icon inline-flex h-11 w-11 items-center justify-center rounded-xl" aria-hidden="true">
                                         <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
                                             <rect x="3.75" y="5.75" width="16.5" height="12.5" rx="2" stroke="#C6A15B"/>
                                             <circle cx="12" cy="12" r="2.75" stroke="#FFFFFF"/>
@@ -244,7 +244,7 @@
     <section
         id="foto-acara"
         aria-labelledby="heading-foto-acara"
-        class="bg-warm-paper py-16 sm:py-20 lg:py-24"
+        class="public-band-mist py-16 sm:py-20 lg:py-24"
     >
         <div class="editorial-wrap">
             <div data-gsap-header data-gsap-managed>
@@ -380,12 +380,12 @@
                                 aria-busy="true"
                             >
                                 @for ($i = 0; $i < 3; $i++)
-                                    <div class="rounded-lg border border-hairline bg-surface overflow-hidden animate-pulse">
-                                        <div class="aspect-editorial-card bg-warm-stone"></div>
+                                    <div class="liquid-glass-card rounded-[22px] overflow-hidden animate-pulse">
+                                        <div class="aspect-editorial-card bg-navy-900/[0.06]"></div>
                                         <div class="p-5 space-y-3">
-                                            <div class="h-4 w-24 rounded bg-warm-stone"></div>
-                                            <div class="h-6 w-11/12 rounded bg-warm-stone"></div>
-                                            <div class="h-4 w-1/2 rounded bg-warm-stone"></div>
+                                            <div class="h-4 w-24 rounded-full bg-navy-900/[0.07]"></div>
+                                            <div class="h-6 w-11/12 rounded-lg bg-navy-900/[0.07]"></div>
+                                            <div class="h-4 w-1/2 rounded-full bg-navy-900/[0.06]"></div>
                                         </div>
                                     </div>
                                 @endfor
@@ -395,20 +395,20 @@
                             <div
                                 x-show="!loading && error !== ''"
                                 role="alert"
-                                class="rounded-lg border border-danger-border bg-danger-soft px-6 py-8 text-center"
+                                class="liquid-glass-panel rounded-3xl border border-danger-border/70 px-6 py-8 text-center"
                             >
                                 <p class="text-[15px] font-medium text-danger" x-text="error"></p>
                                 <div class="mt-4 flex flex-wrap items-center justify-center gap-3">
                                     <button
                                         type="button"
                                         @click="retryCategory()"
-                                        class="btn-editorial inline-flex items-center justify-center min-h-[44px] px-5 py-2 rounded-md border border-navy bg-navy text-white text-[14px] font-medium cursor-pointer"
+                                        class="liquid-glass-pill-active inline-flex items-center justify-center min-h-[44px] px-5 py-2 rounded-full text-white text-[14px] font-medium cursor-pointer"
                                     >
                                         Coba Lagi
                                     </button>
                                     <a
                                         :href="archiveUrl"
-                                        class="btn-editorial inline-flex items-center justify-center min-h-[44px] px-5 py-2 rounded-md border border-navy/35 bg-surface text-navy-900 text-[14px] font-medium"
+                                        class="liquid-glass-pill-idle inline-flex items-center justify-center min-h-[44px] px-5 py-2 rounded-full text-navy-900 text-[14px] font-medium"
                                     >
                                         Buka Arsip Kategori
                                     </a>
@@ -421,7 +421,7 @@
                                 x-transition:enter="transition ease-out duration-200"
                                 x-transition:enter-start="opacity-0 translate-y-1.5"
                                 x-transition:enter-end="opacity-100 translate-y-0"
-                                class="rounded-lg border border-dashed border-border-strong bg-surface px-6 py-12 text-center"
+                                class="liquid-glass-empty ios-bevel-ring rounded-3xl px-6 py-12 text-center"
                             >
                                 <h3 class="font-editorial text-xl font-medium text-navy-900">
                                     Belum ada dokumentasi pada kategori <span x-text="activeCategoryName"></span>
@@ -433,7 +433,7 @@
                                     <button
                                         type="button"
                                         @click="selectCategory('all', true)"
-                                        class="btn-editorial inline-flex items-center justify-center min-h-[44px] px-5 py-2 rounded-md border border-navy bg-navy text-white text-[14px] font-medium cursor-pointer"
+                                        class="liquid-glass-pill-active inline-flex items-center justify-center min-h-[44px] px-5 py-2 rounded-full text-white text-[14px] font-medium cursor-pointer"
                                     >
                                         Tampilkan Semua Kategori
                                     </button>
@@ -449,7 +449,7 @@
                                 class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7"
                             >
                                 <template x-for="album in items" :key="album.id">
-                                    <article class="editorial-card group relative flex flex-col rounded-lg border border-hairline bg-surface overflow-hidden">
+                                    <article class="editorial-card liquid-glass-card group relative flex flex-col rounded-[22px] overflow-hidden">
                                         <div class="aspect-editorial-card editorial-zoom bg-warm-stone relative">
                                             <template x-if="album.cover_url">
                                                 <img
@@ -476,7 +476,7 @@
                                         <div class="p-5 flex-1 flex flex-col">
                                             <div class="flex items-center justify-between gap-2 text-[13px]">
                                                 <span
-                                                    class="inline-flex items-center rounded-full border border-navy-100 bg-navy-50 px-2.5 py-0.5 font-medium text-navy-800 truncate"
+                                                    class="liquid-glass-tag inline-flex items-center rounded-full px-2.5 py-0.5 font-medium text-navy-800 truncate"
                                                     x-text="album.category_name"
                                                 ></span>
                                                 <span class="inline-flex items-center gap-1.5 text-ink-muted tabular-nums whitespace-nowrap shrink-0">
@@ -497,7 +497,7 @@
                                                 ></a>
                                             </h3>
 
-                                            <div class="mt-auto pt-4 border-t border-hairline/70 flex items-center justify-between gap-3 text-[14px]">
+                                            <div class="mt-auto pt-4 border-t border-navy-900/[0.08] flex items-center justify-between gap-3 text-[14px]">
                                                 <time
                                                     :datetime="album.event_date_iso"
                                                     class="text-ink-muted"
@@ -518,7 +518,7 @@
                     </div>
 
                     {{-- Ringkasan Jumlah & Navigasi Pagination Editorial Landing Page --}}
-                    <div class="mt-8 pt-6 border-t border-hairline">
+                    <div class="mt-8 pt-6 border-t border-navy-900/[0.08]">
                         {{-- Navigasi Pagination Penuh (saat total album > 1 halaman) --}}
                         <nav
                             x-show="pagination.has_pages"
@@ -541,10 +541,10 @@
                                     type="button"
                                     @click="goToPage(pagination.current_page - 1)"
                                     :disabled="!pagination.has_prev || loading"
-                                    class="btn-editorial inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 rounded-md border text-[14px] font-medium transition-colors"
+                                    class="btn-editorial inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 rounded-full text-[14px] font-medium transition-all"
                                     :class="!pagination.has_prev || loading
-                                        ? 'border-hairline bg-warm-stone text-ink-muted/65 cursor-not-allowed'
-                                        : 'border-hairline bg-surface text-navy-900 hover:bg-navy-50 hover:border-navy cursor-pointer'"
+                                        ? 'border border-navy-900/[0.06] bg-white/30 text-ink-muted/65 cursor-not-allowed'
+                                        : 'liquid-glass-pill-idle text-navy-900 cursor-pointer'"
                                 >
                                     <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m6 6l-6-6 6-6"/>
@@ -561,10 +561,10 @@
                                     type="button"
                                     @click="goToPage(pagination.current_page + 1)"
                                     :disabled="!pagination.has_more || loading"
-                                    class="btn-editorial inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 rounded-md border text-[14px] font-medium transition-colors"
+                                    class="btn-editorial inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 rounded-full text-[14px] font-medium transition-all"
                                     :class="!pagination.has_more || loading
-                                        ? 'border-hairline bg-warm-stone text-ink-muted/65 cursor-not-allowed'
-                                        : 'border-hairline bg-surface text-navy-900 hover:bg-navy-50 hover:border-navy cursor-pointer'"
+                                        ? 'border border-navy-900/[0.06] bg-white/30 text-ink-muted/65 cursor-not-allowed'
+                                        : 'liquid-glass-pill-idle text-navy-900 cursor-pointer'"
                                 >
                                     <span>Berikutnya</span>
                                     <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
@@ -580,10 +580,10 @@
                                     @click="goToPage(pagination.current_page - 1)"
                                     :disabled="!pagination.has_prev || loading"
                                     aria-label="Halaman sebelumnya"
-                                    class="btn-editorial inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 rounded-md border text-[14px] font-medium transition-colors"
+                                    class="btn-editorial inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 rounded-full text-[14px] font-medium transition-all"
                                     :class="!pagination.has_prev || loading
-                                        ? 'border-hairline bg-warm-stone text-ink-muted/65 cursor-not-allowed'
-                                        : 'border-hairline bg-surface text-navy-900 hover:bg-navy-50 hover:border-navy cursor-pointer'"
+                                        ? 'border border-navy-900/[0.06] bg-white/30 text-ink-muted/65 cursor-not-allowed'
+                                        : 'liquid-glass-pill-idle text-navy-900 cursor-pointer'"
                                 >
                                     <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m6 6l-6-6 6-6"/>
@@ -604,7 +604,7 @@
                                         <template x-if="entry !== '...' && entry === pagination.current_page">
                                             <span
                                                 aria-current="page"
-                                                class="inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-3 rounded-md border border-navy bg-navy text-white text-[14px] font-medium tabular-nums select-none"
+                                                class="liquid-glass-pill-active inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-3 rounded-full text-white text-[14px] font-semibold tabular-nums select-none"
                                                 x-text="entry"
                                             ></span>
                                         </template>
@@ -614,7 +614,7 @@
                                                 @click="goToPage(entry)"
                                                 :disabled="loading"
                                                 :aria-label="`Halaman ${entry}`"
-                                                class="btn-editorial inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-3 rounded-md border border-hairline bg-surface text-ink-700 text-[14px] font-medium tabular-nums hover:bg-navy-50 hover:border-navy hover:text-navy-900 cursor-pointer transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
+                                                class="liquid-glass-pill-idle btn-editorial inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-3 rounded-full text-ink-700 text-[14px] font-medium tabular-nums hover:text-navy-900 cursor-pointer transition-all disabled:opacity-60 disabled:cursor-not-allowed"
                                                 x-text="entry"
                                             ></button>
                                         </template>
@@ -626,10 +626,10 @@
                                     @click="goToPage(pagination.current_page + 1)"
                                     :disabled="!pagination.has_more || loading"
                                     aria-label="Halaman berikutnya"
-                                    class="btn-editorial inline-flex items-center justify-center gap-1.5 min-h-[44px] px-3.5 rounded-md border text-[14px] font-medium transition-colors"
+                                    class="btn-editorial inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 rounded-full text-[14px] font-medium transition-all"
                                     :class="!pagination.has_more || loading
-                                        ? 'border-hairline bg-warm-stone text-ink-muted/65 cursor-not-allowed'
-                                        : 'border-hairline bg-surface text-navy-900 hover:bg-navy-50 hover:border-navy cursor-pointer'"
+                                        ? 'border border-navy-900/[0.06] bg-white/30 text-ink-muted/65 cursor-not-allowed'
+                                        : 'liquid-glass-pill-idle text-navy-900 cursor-pointer'"
                                 >
                                     <span>Berikutnya</span>
                                     <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
@@ -652,7 +652,7 @@
                     </div>
                 </div>
             @else
-                <div class="mt-8">
+                <div class="mt-8 liquid-glass-empty ios-bevel-ring rounded-3xl">
                     <x-empty-state
                         icon="photo"
                         title="Belum ada album foto terpublikasi"
@@ -669,7 +669,7 @@
     <section
         id="instagram"
         aria-labelledby="heading-instagram"
-        class="bg-surface border-t border-hairline py-16 sm:py-20 lg:py-24"
+        class="public-band-clear py-16 sm:py-20 lg:py-24"
     >
         <div class="editorial-wrap">
             <div data-gsap-header data-gsap-managed>
@@ -732,7 +732,7 @@
                     <x-public.instagram-preview-modal :handle="$instagram['handle']" />
                 </div>
             @else
-                <div class="mt-8">
+                <div class="mt-8 liquid-glass-empty ios-bevel-ring rounded-3xl">
                     <x-empty-state
                         icon="instagram"
                         title="Belum ada sorotan Instagram terpublikasi"
@@ -758,7 +758,7 @@
     <section
         id="video"
         aria-labelledby="heading-video"
-        class="bg-warm-stone border-t border-hairline py-16 sm:py-20 lg:py-24"
+        class="public-band-warm py-16 sm:py-20 lg:py-24"
     >
         <div class="editorial-wrap">
             <div data-gsap-header data-gsap-managed>
@@ -941,7 +941,7 @@
                     </div>
                 @endif
             @else
-                <div class="mt-8">
+                <div class="mt-8 liquid-glass-empty ios-bevel-ring rounded-3xl">
                     <x-empty-state
                         icon="video"
                         title="Belum ada karya video terpublikasi"
@@ -958,7 +958,7 @@
     <section
         id="tentang"
         aria-labelledby="heading-tentang"
-        class="bg-surface border-t border-hairline py-16 sm:py-20 lg:py-24"
+        class="public-band-clear py-16 sm:py-20 lg:py-24"
     >
         <div class="editorial-wrap">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
@@ -1010,7 +1010,7 @@
                 {{-- Kolom Kanan: Foto Tentang (jika diunggah) atau Kotak Catatan Resmi Etika Publikasi --}}
                 <div data-gsap-curtain data-gsap-managed class="lg:col-span-5">
                     @if ($about['image_url'] !== null)
-                        <div data-gsap-parallax class="aspect-editorial-card rounded-lg overflow-hidden border border-hairline bg-warm-stone">
+                        <div data-gsap-parallax class="liquid-glass-media-frame ios-bevel-ring aspect-editorial-card rounded-[24px] bg-warm-stone">
                             <img
                                 src="{{ $about['image_url'] }}"
                                 alt="{{ $about['title'] }}"

@@ -8,16 +8,19 @@
     $isCompact = (bool) ($compact ?? false);
     $wrapperClasses = $isCompact
         ? 'flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3'
-        : 'flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-8 border-t border-hairline';
+        : 'flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-8 border-t border-navy-900/[0.08]';
     $btnHeight = $isCompact ? 'min-h-[34px]' : 'min-h-[44px]';
-    $btnRadius = $isCompact ? 'rounded-full' : 'rounded-md';
+    $btnRadius = 'rounded-full';
     $btnSize = $isCompact ? 'min-w-[34px] text-[13px]' : 'min-w-[44px] text-[14px]';
     $idleSurface = $isCompact
         ? 'border-white/90 bg-white/68 text-navy-900 shadow-[0_0_0_1px_rgba(15,36,62,0.08),inset_0_1px_0_rgba(255,255,255,0.95)] hover:bg-white hover:border-white'
-        : 'border-hairline bg-surface text-navy-900 hover:bg-navy-50 hover:border-navy';
+        : 'liquid-glass-pill-idle text-navy-900 border-transparent';
+    $activeSurface = $isCompact
+        ? 'border border-navy bg-navy text-white'
+        : 'liquid-glass-pill-active text-white';
     $disabledSurface = $isCompact
         ? 'border-navy-900/[0.06] bg-white/25 text-slate-400'
-        : 'border-hairline bg-warm-stone text-ink-muted/65';
+        : 'border-navy-900/[0.06] bg-white/30 text-ink-muted/65';
 @endphp
 
 @if ($paginator->hasPages())
@@ -140,7 +143,7 @@
                         @if ($page === $paginator->currentPage())
                             <span
                                 aria-current="page"
-                                class="inline-flex items-center justify-center {{ $btnHeight }} {{ $btnSize }} px-2.5 {{ $btnRadius }} border border-navy bg-navy text-white font-semibold tabular-nums select-none"
+                                class="inline-flex items-center justify-center {{ $btnHeight }} {{ $btnSize }} px-2.5 {{ $btnRadius }} {{ $activeSurface }} font-semibold tabular-nums select-none"
                             >
                                 {{ $page }}
                             </span>

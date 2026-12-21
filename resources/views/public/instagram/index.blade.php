@@ -53,7 +53,7 @@
     <section
         data-enter
         aria-labelledby="instagram-page-heading"
-        class="bg-warm-paper border-b border-hairline"
+        class="public-page-header"
     >
         <div class="editorial-wrap py-10 sm:py-12 lg:py-14">
             {{-- Breadcrumb Navigasi --}}
@@ -109,7 +109,7 @@
                     style="--enter-delay: 140ms"
                     class="shrink-0 flex flex-wrap items-center gap-3 self-start lg:self-end"
                 >
-                    <div class="liquid-glass-panel inline-flex items-center gap-3.5 rounded-2xl px-5 py-3">
+                    <div class="liquid-glass-panel ios-bevel-ring inline-flex items-center gap-3.5 rounded-2xl px-5 py-3">
                         <span class="font-editorial text-[26px] leading-none text-navy-900 tabular-nums">
                             {{ number_format($totalFound, 0, ',', '.') }}
                         </span>
@@ -146,11 +146,11 @@
          ========================================================================= --}}
     <section
         aria-label="Daftar highlight Instagram terkurasi"
-        class="bg-warm-paper py-10 sm:py-12 lg:py-16"
+        class="public-band-mist py-10 sm:py-12 lg:py-16"
     >
         <div class="editorial-wrap space-y-8">
             {{-- Panel Pencarian, Urutan & Filter Jenis Konten (iOS 26/27 Liquid Glass) --}}
-            <div class="liquid-glass-panel rounded-3xl p-5 sm:p-6 space-y-5">
+            <div class="liquid-glass-panel ios-bevel-ring rounded-3xl p-5 sm:p-6 space-y-5">
                 <form
                     x-data
                     method="GET"
@@ -184,7 +184,7 @@
                                 value="{{ $filters['q'] }}"
                                 maxlength="100"
                                 placeholder="Contoh: pembinaan, karya batik, informasi kunjungan..."
-                                class="editorial-field rounded-xl bg-white/75 backdrop-blur-md border-white/80 pl-10 pr-3.5 py-2.5 text-[15px] placeholder:text-ink-muted/70 shadow-[inset_0_1px_2px_rgba(15,36,62,0.06),0_0_0_1px_rgba(15,36,62,0.10)]"
+                                class="liquid-glass-field pl-10 pr-3.5 py-2.5 text-[15px] placeholder:text-ink-muted/70"
                             >
                         </div>
                     </div>
@@ -197,7 +197,7 @@
                             id="instagram-sort"
                             name="urut"
                             @change="$el.form.submit()"
-                            class="editorial-field rounded-xl bg-white/75 backdrop-blur-md border-white/80 px-3.5 py-2.5 pr-10 text-[15px] shadow-[inset_0_1px_2px_rgba(15,36,62,0.06),0_0_0_1px_rgba(15,36,62,0.10)]"
+                            class="liquid-glass-field px-3.5 py-2.5 pr-10 text-[15px]"
                         >
                             <option value="kurasi" @selected($filters['urut'] === 'kurasi')>Urutan Kurasi</option>
                             <option value="terbaru" @selected($filters['urut'] === 'terbaru')>Terbaru</option>
@@ -206,7 +206,7 @@
                     </div>
 
                     <div class="md:col-span-3 lg:col-span-3 flex items-center gap-2">
-                        <x-button type="submit" variant="primary" size="md" class="flex-1 rounded-xl">
+                        <x-button type="submit" variant="primary" size="md" class="flex-1">
                             Cari
                         </x-button>
 
@@ -216,7 +216,6 @@
                                 size="md"
                                 :href="route('instagram.index')"
                                 title="Hapus semua filter aktif"
-                                class="rounded-xl"
                             >
                                 Reset
                             </x-button>
@@ -321,6 +320,7 @@
                     ]) }}
                 </div>
             @else
+                <div class="liquid-glass-empty ios-bevel-ring rounded-3xl">
                 @if ($highlights->total() > 0 && $highlights->currentPage() > $highlights->lastPage())
                     <x-empty-state
                         icon="search"
@@ -374,6 +374,7 @@
                         </x-button>
                     </x-empty-state>
                 @endif
+                </div>
             @endif
         </div>
     </section>

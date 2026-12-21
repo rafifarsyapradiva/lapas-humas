@@ -19,7 +19,7 @@
     <section
         data-enter
         aria-labelledby="about-page-heading"
-        class="bg-warm-paper border-b border-hairline"
+        class="public-page-header"
     >
         <div class="editorial-wrap py-10 sm:py-12 lg:py-14">
             {{-- Breadcrumb Navigasi --}}
@@ -76,7 +76,7 @@
          ========================================================================= --}}
     <section
         aria-labelledby="about-narrative-heading"
-        class="bg-surface py-12 sm:py-16 lg:py-20"
+        class="public-band-clear py-12 sm:py-16 lg:py-20"
     >
         <div class="editorial-wrap">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
@@ -115,7 +115,7 @@
                 {{-- Kolom Kanan: Foto Tentang (jika diunggah) atau Kotak Catatan Resmi Etika Publikasi --}}
                 <div class="lg:col-span-5">
                     @if ($about['image_url'] !== null)
-                        <div class="aspect-editorial-card rounded-2xl sm:rounded-[20px] overflow-hidden border border-white/60 shadow-[0_18px_42px_-16px_rgba(10,25,43,0.22),0_0_0_1px_rgba(15,36,62,0.08)] bg-warm-stone">
+                        <div class="liquid-glass-media-frame ios-bevel-ring aspect-editorial-card rounded-[24px] bg-warm-stone">
                             <img
                                 src="{{ $about['image_url'] }}"
                                 alt="{{ $about['title'] }}"
@@ -150,12 +150,13 @@
          ========================================================================= --}}
     <section
         aria-labelledby="about-channels-heading"
-        class="bg-warm-paper py-14 sm:py-16 lg:py-20"
+        class="public-band-mist py-14 sm:py-16 lg:py-20"
     >
         <div class="editorial-wrap">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
                 {{-- Kolom Kiri: Kanal Resmi & Kontak Pengelola (iOS 26/27 Liquid Glass) --}}
-                <div class="lg:col-span-6 liquid-glass-panel rounded-3xl p-6 sm:p-8 space-y-6">
+                <div class="lg:col-span-6 liquid-glass-panel ios-bevel-ring rounded-3xl p-6 sm:p-8 space-y-6">
+                    <div class="relative z-10 space-y-6">
                     <div class="space-y-2">
                         <p class="inline-flex items-center gap-2.5 text-[13px] font-medium text-gold-dark">
                             <span class="w-5 h-px bg-gold shrink-0" aria-hidden="true"></span>
@@ -169,9 +170,18 @@
                         </h2>
                     </div>
 
-                    <dl class="divide-y divide-hairline text-[15px]">
-                        <div class="py-3.5 first:pt-0 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5">
-                            <dt class="text-[14px] font-medium text-ink-muted">Instagram Resmi</dt>
+                    <dl class="divide-y divide-navy-900/[0.08] text-[15px]">
+                        <div class="py-3.5 first:pt-0 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                            <dt class="flex items-center gap-2.5 text-[14px] font-medium text-ink-muted">
+                                <span class="liquid-glass-squircle inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-gold-dark" aria-hidden="true">
+                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                        <rect x="3" y="3" width="18" height="18" rx="5"/>
+                                        <circle cx="12" cy="12" r="4"/>
+                                        <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+                                    </svg>
+                                </span>
+                                <span>Instagram Resmi</span>
+                            </dt>
                             <dd>
                                 <a
                                     href="{{ $channels['instagram_profile_href'] }}"
@@ -179,19 +189,22 @@
                                     rel="noopener noreferrer"
                                     class="editorial-link inline-flex items-center gap-2 font-medium text-navy-900 hover:text-navy-700"
                                 >
-                                    <svg class="h-4 w-4 shrink-0 text-gold-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                                        <rect x="3" y="3" width="18" height="18" rx="5"/>
-                                        <circle cx="12" cy="12" r="4"/>
-                                        <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
-                                    </svg>
                                     <span>{{ $channels['instagram_handle'] }}</span>
                                 </a>
                             </dd>
                         </div>
 
                         @if ($channels['contact_email'] !== '')
-                            <div class="py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5">
-                                <dt class="text-[14px] font-medium text-ink-muted">Email</dt>
+                            <div class="py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                                <dt class="flex items-center gap-2.5 text-[14px] font-medium text-ink-muted">
+                                    <span class="liquid-glass-squircle inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-gold-dark" aria-hidden="true">
+                                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                            <rect x="3" y="5" width="18" height="14" rx="2"/>
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 7l9 6 9-6"/>
+                                        </svg>
+                                    </span>
+                                    <span>Email</span>
+                                </dt>
                                 <dd>
                                     <a
                                         href="mailto:{{ $channels['contact_email'] }}"
@@ -204,8 +217,15 @@
                         @endif
 
                         @if ($channels['contact_whatsapp'] !== '' && $channels['contact_whatsapp_digits'] !== '')
-                            <div class="py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5">
-                                <dt class="text-[14px] font-medium text-ink-muted">WhatsApp</dt>
+                            <div class="py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                                <dt class="flex items-center gap-2.5 text-[14px] font-medium text-ink-muted">
+                                    <span class="liquid-glass-squircle inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-teal" aria-hidden="true">
+                                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/>
+                                        </svg>
+                                    </span>
+                                    <span>WhatsApp</span>
+                                </dt>
                                 <dd>
                                     <a
                                         href="https://wa.me/{{ $channels['contact_whatsapp_digits'] }}"
@@ -220,9 +240,17 @@
                         @endif
 
                         @if ($channels['contact_address'] !== '')
-                            <div class="py-3.5 space-y-1">
-                                <dt class="text-[14px] font-medium text-ink-muted">Alamat Instansi</dt>
-                                <dd class="text-[15px] text-ink-700 leading-relaxed">
+                            <div class="py-3.5 space-y-1.5">
+                                <dt class="flex items-center gap-2.5 text-[14px] font-medium text-ink-muted">
+                                    <span class="liquid-glass-squircle inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-navy-700" aria-hidden="true">
+                                        <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 21s7-5.686 7-11a7 7 0 10-14 0c0 5.314 7 11 7 11z"/>
+                                            <circle cx="12" cy="10" r="2.5"/>
+                                        </svg>
+                                    </span>
+                                    <span>Alamat Instansi</span>
+                                </dt>
+                                <dd class="pl-[42px] text-[15px] text-ink-700 leading-relaxed">
                                     {{ $channels['contact_address'] }}
                                 </dd>
                             </div>
@@ -230,12 +258,13 @@
                     </dl>
 
                     @if ($channels['footer_disclaimer'] !== '')
-                        <div class="pt-4 border-t border-hairline">
+                        <div class="pt-4 border-t border-navy-900/[0.08]">
                             <p class="text-[14px] leading-relaxed text-ink-muted">
                                 {{ $channels['footer_disclaimer'] }}
                             </p>
                         </div>
                     @endif
+                    </div>
                 </div>
 
                 {{-- Kolom Kanan: Jelajahi Bagian Portal (/galeri, /instagram, /video) --}}

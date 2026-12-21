@@ -20,7 +20,7 @@
 
 <article
     @if ($useClientFilter) x-show="matchesCategory(@js($itemCategoryLabel))" @endif
-    {{ $attributes->merge(['class' => 'editorial-card liquid-glass-card group flex flex-col rounded-2xl sm:rounded-[20px] overflow-hidden']) }}
+    {{ $attributes->merge(['class' => 'editorial-card liquid-glass-card group flex flex-col rounded-[22px] overflow-hidden']) }}
 >
     <div class="aspect-video-stage editorial-zoom bg-navy-950 relative">
         @if ($itemPlayable)
@@ -72,11 +72,11 @@
     <div class="p-5 flex-1 flex flex-col">
         <div class="flex items-center justify-between gap-2 text-[13px]">
             @if ($itemCategoryLabel !== '')
-                <span class="inline-flex items-center rounded-full border border-navy-100 bg-navy-50 px-2.5 py-0.5 font-medium text-navy-800 truncate">
+                <span class="liquid-glass-tag inline-flex items-center rounded-full px-2.5 py-0.5 font-medium text-navy-800 truncate">
                     {{ $itemCategoryLabel }}
                 </span>
             @else
-                <span class="inline-flex items-center rounded-full border border-hairline bg-warm-stone px-2.5 py-0.5 font-medium text-ink-700">
+                <span class="liquid-glass-tag inline-flex items-center rounded-full px-2.5 py-0.5 font-medium text-ink-700">
                     Video
                 </span>
             @endif
@@ -111,7 +111,7 @@
             </p>
         @endif
 
-        <div class="mt-auto pt-4 border-t border-hairline/70 flex items-center justify-between gap-3 text-[13px]">
+        <div class="mt-auto pt-4 border-t border-navy-900/[0.08] flex items-center justify-between gap-3 text-[13px]">
             <span class="text-ink-muted truncate">
                 {{ $itemCreatorRole !== '' ? $itemCreatorRole : ($video->provider_label ?? 'Karya Video') }}
             </span>

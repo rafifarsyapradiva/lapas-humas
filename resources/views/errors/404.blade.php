@@ -7,10 +7,11 @@
 @section('content')
     <section
         aria-labelledby="error-404-heading"
-        class="bg-warm-paper py-20 sm:py-28 lg:py-32"
+        class="public-hero-band py-16 sm:py-24 lg:py-28"
     >
         <div class="editorial-wrap">
-            <div class="max-w-2xl space-y-6">
+            <div class="liquid-glass-panel ios-bevel-ring max-w-2xl rounded-3xl p-8 sm:p-10 lg:p-12">
+            <div class="relative z-10 space-y-6">
                 <p class="inline-flex items-center gap-3 text-[13px] font-medium text-gold-dark tracking-wide">
                     <span class="w-8 h-px bg-gold shrink-0" aria-hidden="true"></span>
                     <span class="tabular-nums">Galat 404</span>
@@ -39,6 +40,7 @@
                         <span>Jelajahi Arsip Galeri</span>
                     </x-button>
                 </div>
+            </div>
             </div>
         </div>
     </section>

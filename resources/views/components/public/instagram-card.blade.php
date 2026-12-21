@@ -20,7 +20,7 @@
         : sprintf('Unggahan %s %s', $highlight->post_type_label, $handle);
 @endphp
 
-<article {{ $attributes->merge(['class' => 'editorial-card liquid-glass-card group flex flex-col rounded-2xl sm:rounded-[20px] overflow-hidden']) }}>
+<article {{ $attributes->merge(['class' => 'editorial-card liquid-glass-card group flex flex-col rounded-[22px] overflow-hidden']) }}>
     <button
         type="button"
         @click="openById({{ $highlight->id }}, $event.currentTarget)"
@@ -68,7 +68,7 @@
             </p>
         @endif
 
-        <div class="mt-auto pt-3 border-t border-hairline/70 flex items-center justify-between gap-2">
+        <div class="mt-auto pt-3 border-t border-navy-900/[0.08] flex items-center justify-between gap-2">
             <button
                 type="button"
                 @click="openById({{ $highlight->id }}, $event.currentTarget)"

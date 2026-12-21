@@ -30,7 +30,7 @@
             'provider' => $featuredProvider,
         ]))"
         @editorial-stop-featured-video.window="if (!$event.detail?.exceptId || $event.detail.exceptId !== id) stop()"
-        {{ $attributes->merge(['class' => 'flex flex-col h-full']) }}
+        {{ $attributes->merge(['class' => 'liquid-glass-card rounded-[24px] p-3 flex flex-col h-full']) }}
     >
         {{-- Stage Media Portrait 9:16 --}}
         <div
@@ -38,7 +38,7 @@
                 'aspect-auto! min-h-[520px]! p-3 flex flex-col items-center justify-center gap-3': playing && !isLocalPlayback && provider === 'instagram',
                 'bg-black! flex items-center justify-center': playing && isLocalPlayback
             }"
-            class="w-full aspect-[9/16] rounded-md bg-navy-950 relative overflow-hidden"
+            class="w-full aspect-[9/16] rounded-[18px] bg-navy-950 relative overflow-hidden ring-1 ring-black/10"
         >
             <div
                 x-ref="playerHost"
@@ -47,7 +47,7 @@
                 :class="isLocalPlayback
                     ? 'absolute inset-0 h-full w-full flex items-center justify-center bg-black'
                     : (provider === 'instagram'
-                        ? 'w-full max-w-[350px] mx-auto rounded-md overflow-hidden border border-white/10 bg-white shadow-lg'
+                        ? 'w-full max-w-[350px] mx-auto rounded-2xl overflow-hidden border border-white/15 bg-white shadow-lg'
                         : 'absolute inset-0 h-full w-full')"
             ></div>
 
@@ -102,7 +102,7 @@
         </div>
 
         {{-- Konten Ringkas Kartu Portrait --}}
-        <div class="pt-4 flex-1 flex flex-col">
+        <div class="px-2 pt-4 pb-1 flex-1 flex flex-col">
             @if ($video->is_featured)
                 <div class="mb-2.5 flex flex-wrap items-center gap-2">
                     <x-status-badge status="featured" size="sm">Video Unggulan</x-status-badge>
@@ -125,7 +125,7 @@
                         type="button"
                         x-show="!playing"
                         @click="play()"
-                        class="btn-editorial inline-flex w-full items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-md border border-navy bg-navy text-white text-[14px] font-medium hover:bg-navy-800 cursor-pointer"
+                        class="liquid-glass-pill-active btn-editorial inline-flex w-full items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-full text-white text-[14px] font-medium hover:brightness-110 cursor-pointer"
                     >
                         <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                             <polygon points="6 4 20 12 6 20 6 4"/>
@@ -138,7 +138,7 @@
                         x-show="playing"
                         x-cloak
                         @click="stop()"
-                        class="btn-editorial inline-flex w-full items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-md border border-hairline bg-warm-stone text-ink-900 text-[14px] font-medium hover:border-border-strong cursor-pointer"
+                        class="liquid-glass-pill-idle btn-editorial inline-flex w-full items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-full text-ink-900 text-[14px] font-medium cursor-pointer"
                     >
                         <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                             <rect x="6" y="6" width="12" height="12" rx="1"/>
@@ -151,7 +151,7 @@
                             href="{{ $featuredExternalUrl }}"
                             target="_blank"
                             rel="noopener noreferrer"
-                            class="btn-editorial inline-flex w-full items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-md border border-hairline bg-warm-paper text-navy-900 text-[14px] font-medium hover:bg-warm-stone hover:border-border-strong"
+                            class="liquid-glass-pill-idle btn-editorial inline-flex w-full items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-full text-navy-900 text-[14px] font-medium"
                         >
                             <span>Buka Langsung di Instagram</span>
                             <svg class="editorial-arrow h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
@@ -175,16 +175,16 @@
             'provider' => $featuredProvider,
         ]))"
         @editorial-stop-featured-video.window="if (!$event.detail?.exceptId || $event.detail.exceptId !== id) stop()"
-        {{ $attributes->merge(['class' => 'rounded-lg border border-hairline bg-surface overflow-hidden']) }}
+        {{ $attributes->merge(['class' => 'liquid-glass-panel rounded-[28px] overflow-hidden']) }}
     >
-        <div class="flex flex-col md:flex-row">
+        <div class="relative z-10 flex flex-col md:flex-row">
             {{-- Stage Media Portrait 9:16 (0 <iframe> & 0 <video> di HTML awal) --}}
             <div
                 :class="{
                     'aspect-auto! min-h-[560px]! p-4 flex flex-col items-center justify-center gap-3': playing && !isLocalPlayback && provider === 'instagram',
                     'bg-black! flex items-center justify-center': playing && isLocalPlayback
                 }"
-                class="w-full md:w-[300px] lg:w-[330px] xl:w-[350px] shrink-0 bg-navy-950 relative aspect-[9/16] overflow-hidden"
+                class="w-full md:w-[300px] lg:w-[330px] xl:w-[350px] shrink-0 bg-navy-950 relative aspect-[9/16] overflow-hidden md:rounded-l-[28px]"
             >
                 <div
                     x-ref="playerHost"
@@ -193,7 +193,7 @@
                     :class="isLocalPlayback
                         ? 'absolute inset-0 h-full w-full flex items-center justify-center bg-black'
                         : (provider === 'instagram'
-                            ? 'w-full max-w-[350px] mx-auto rounded-md overflow-hidden border border-white/10 bg-white shadow-lg'
+                            ? 'w-full max-w-[350px] mx-auto rounded-2xl overflow-hidden border border-white/15 bg-white shadow-lg'
                             : 'absolute inset-0 h-full w-full')"
                 ></div>
 
@@ -248,7 +248,7 @@
             </div>
 
             {{-- Panel Sinopsis Video Unggulan --}}
-            <div class="flex-1 min-w-0 p-6 sm:p-8 lg:p-10 flex flex-col justify-between bg-surface border-t md:border-t-0 md:border-l border-hairline">
+            <div class="flex-1 min-w-0 p-6 sm:p-8 lg:p-10 flex flex-col justify-between bg-white/25 border-t md:border-t-0 md:border-l border-white/50">
                 <div>
                     <div class="flex flex-wrap items-center gap-2">
                         <x-status-badge status="featured" size="sm">Video Unggulan</x-status-badge>
@@ -266,13 +266,13 @@
                 </div>
 
                 @if ($featuredPlayable)
-                    <div class="mt-6 pt-5 border-t border-hairline">
+                    <div class="mt-6 pt-5 border-t border-navy-900/10">
                         <div class="flex flex-col sm:flex-row sm:flex-wrap gap-2.5">
                             <button
                                 type="button"
                                 x-show="!playing"
                                 @click="play()"
-                                class="btn-editorial inline-flex w-full sm:w-auto sm:min-w-[180px] items-center justify-center gap-2 min-h-[44px] px-6 py-2 rounded-md border border-navy bg-navy text-white text-[15px] font-medium hover:bg-navy-800 cursor-pointer"
+                                class="liquid-glass-pill-active btn-editorial inline-flex w-full sm:w-auto sm:min-w-[180px] items-center justify-center gap-2 min-h-[44px] px-6 py-2 rounded-full text-white text-[15px] font-medium hover:brightness-110 cursor-pointer"
                             >
                                 <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                                     <polygon points="6 4 20 12 6 20 6 4"/>
@@ -285,7 +285,7 @@
                                 x-show="playing"
                                 x-cloak
                                 @click="stop()"
-                                class="btn-editorial inline-flex w-full sm:w-auto sm:min-w-[180px] items-center justify-center gap-2 min-h-[44px] px-6 py-2 rounded-md border border-hairline bg-warm-stone text-ink-900 text-[15px] font-medium hover:border-border-strong cursor-pointer"
+                                class="liquid-glass-pill-idle btn-editorial inline-flex w-full sm:w-auto sm:min-w-[180px] items-center justify-center gap-2 min-h-[44px] px-6 py-2 rounded-full text-ink-900 text-[15px] font-medium cursor-pointer"
                             >
                                 <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                     <rect x="6" y="6" width="12" height="12" rx="1"/>
@@ -298,7 +298,7 @@
                                     href="{{ $featuredExternalUrl }}"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    class="btn-editorial inline-flex w-full sm:w-auto items-center justify-center gap-2 min-h-[44px] px-5 py-2 rounded-md border border-hairline bg-warm-paper text-navy-900 text-[14px] font-medium hover:bg-warm-stone hover:border-border-strong"
+                                    class="liquid-glass-pill-idle btn-editorial inline-flex w-full sm:w-auto items-center justify-center gap-2 min-h-[44px] px-5 py-2 rounded-full text-navy-900 text-[14px] font-medium"
                                 >
                                     <span>Buka Langsung di Instagram</span>
                                     <svg class="editorial-arrow h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">

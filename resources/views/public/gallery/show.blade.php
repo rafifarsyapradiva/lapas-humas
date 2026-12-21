@@ -48,7 +48,7 @@
         <section
             data-enter
             aria-labelledby="album-detail-heading"
-            class="bg-warm-paper border-b border-hairline"
+            class="public-page-header"
         >
             <div class="editorial-wrap py-10 sm:py-12 lg:py-14">
                 {{-- Breadcrumb Navigasi --}}
@@ -91,12 +91,12 @@
                         @if ($categorySlug !== '')
                             <a
                                 href="{{ route('gallery.index', ['kategori' => $categorySlug]) }}"
-                                class="inline-flex items-center rounded-full border border-navy-100 bg-navy-50 px-3 py-1 text-[13px] font-medium text-navy-800 hover:bg-navy-100 transition-colors duration-150"
+                                class="liquid-glass-pill-idle inline-flex items-center rounded-full px-3.5 py-1 text-[13px] font-medium text-navy-800 transition-all duration-150"
                             >
                                 {{ $categoryName }}
                             </a>
                         @else
-                            <span class="inline-flex items-center rounded-full border border-navy-100 bg-navy-50 px-3 py-1 text-[13px] font-medium text-navy-800">
+                            <span class="liquid-glass-tag inline-flex items-center rounded-full px-3.5 py-1 text-[13px] font-medium text-navy-800">
                                 {{ $categoryName }}
                             </span>
                         @endif
@@ -192,7 +192,7 @@
 
                     <a
                         href="{{ route('gallery.index') }}"
-                        class="btn-editorial inline-flex items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-md border border-transparent text-ink-700 text-[15px] font-medium hover:bg-warm-stone hover:text-navy-900 w-full sm:w-auto sm:ml-auto"
+                        class="liquid-glass-pill-idle btn-editorial inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2 rounded-full text-ink-700 text-[15px] font-medium hover:text-navy-900 w-full sm:w-auto sm:ml-auto"
                     >
                         <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M19 12H5m6 6l-6-6 6-6"/>
@@ -208,7 +208,7 @@
              ========================================================================= --}}
         <section
             aria-labelledby="album-photos-heading"
-            class="bg-warm-paper py-12 sm:py-16 lg:py-20"
+            class="public-band-mist py-12 sm:py-16 lg:py-20"
         >
             <div class="editorial-wrap">
                 <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2 mb-7 sm:mb-8">
@@ -257,12 +257,12 @@
                                     </span>
                                 @endif
 
-                                {{-- Indikator perbesar halus saat hover/focus --}}
+                                {{-- Indikator perbesar halus bergaya Liquid Glass saat hover/focus --}}
                                 <span
                                     aria-hidden="true"
-                                    class="pointer-events-none absolute top-3 right-3 inline-flex h-9 w-9 items-center justify-center rounded-md bg-navy-950/75 text-white border border-white/15 opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-150"
+                                    class="liquid-glass-control pointer-events-none top-3 right-3 inline-flex h-10 w-10 items-center justify-center rounded-full text-white opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-200"
                                 >
-                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/>
                                     </svg>
                                 </span>
@@ -270,15 +270,17 @@
                         @endforeach
                     </div>
                 @else
-                    <x-empty-state
-                        icon="photo"
-                        title="Belum ada foto pada album ini"
-                        description="Foto dokumentasi untuk kegiatan ini sedang dalam proses kurasi dan akan segera ditambahkan."
-                    >
-                        <x-button variant="outline" :href="route('gallery.index')">
-                            Jelajahi Album Lainnya
-                        </x-button>
-                    </x-empty-state>
+                    <div class="liquid-glass-empty ios-bevel-ring rounded-3xl">
+                        <x-empty-state
+                            icon="photo"
+                            title="Belum ada foto pada album ini"
+                            description="Foto dokumentasi untuk kegiatan ini sedang dalam proses kurasi dan akan segera ditambahkan."
+                        >
+                            <x-button variant="outline" :href="route('gallery.index')">
+                                Jelajahi Album Lainnya
+                            </x-button>
+                        </x-empty-state>
+                    </div>
                 @endif
             </div>
         </section>
@@ -289,7 +291,7 @@
         @if ($relatedAlbums->isNotEmpty())
             <section
                 aria-labelledby="heading-album-terkait"
-                class="bg-surface border-t border-hairline py-14 sm:py-16 lg:py-20"
+                class="public-band-clear py-14 sm:py-16 lg:py-20"
             >
                 <div class="editorial-wrap">
                     <x-section-header
@@ -334,48 +336,50 @@
                 aria-modal="true"
                 :aria-label="dialogLabel"
                 data-surface="dark"
-                class="fixed inset-0 z-50 flex flex-col bg-navy-950 text-white"
+                class="fixed inset-0 z-50 flex flex-col bg-navy-950/88 backdrop-blur-2xl backdrop-saturate-[160%] text-white"
             >
-                {{-- Top Bar Lightbox: Counter, Judul Album, Salin Tautan Foto & Tutup (X) --}}
-                <div class="shrink-0 flex items-center justify-between gap-3 px-4 sm:px-6 py-3 border-b border-white/10 bg-navy-950">
-                    <div class="min-w-0 flex items-center gap-3">
-                        <span
-                            class="inline-flex items-center justify-center rounded-md border border-white/15 bg-navy-900 px-3 py-1.5 text-[14px] font-medium text-white tabular-nums shrink-0"
-                            x-text="counterText"
-                        ></span>
-                        <p class="hidden md:block font-editorial text-[17px] text-white/85 truncate">
-                            {{ $album->title }}
-                        </p>
-                    </div>
+                {{-- Top Bar Lightbox (Floating Dark iOS 26/27 Liquid Glass Bar) --}}
+                <div class="shrink-0 px-3 sm:px-6 pt-3 sm:pt-4">
+                    <div class="liquid-glass-dark-bar mx-auto max-w-6xl flex items-center justify-between gap-3 rounded-full px-3 sm:px-4 py-2">
+                        <div class="min-w-0 flex items-center gap-3">
+                            <span
+                                class="liquid-glass-dark-pill inline-flex items-center justify-center rounded-full px-3.5 py-1.5 text-[13.5px] font-medium text-white tabular-nums shrink-0"
+                                x-text="counterText"
+                            ></span>
+                            <p class="hidden md:block font-editorial text-[16px] text-white/90 truncate">
+                                {{ $album->title }}
+                            </p>
+                        </div>
 
-                    <div class="flex items-center gap-2 shrink-0">
-                        <button
-                            type="button"
-                            @click="copyActivePhotoLink()"
-                            :aria-label="photoCopied ? 'Tautan foto telah disalin' : 'Salin tautan langsung foto ini'"
-                            class="btn-editorial inline-flex items-center justify-center gap-2 min-h-[44px] px-3.5 sm:px-4 rounded-md border border-white/20 bg-navy-900 text-white text-[14px] font-medium hover:bg-navy-800 hover:border-white/35 cursor-pointer"
-                        >
-                            <svg x-show="!photoCopied" class="h-4 w-4 shrink-0 text-gold-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M10 13a5 5 0 007.07 0l2.83-2.83a5 5 0 00-7.07-7.07L11 4.93"/>
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M14 11a5 5 0 00-7.07 0l-2.83 2.83a5 5 0 007.07 7.07L13 19.07"/>
-                            </svg>
-                            <svg x-show="photoCopied" x-cloak class="h-4 w-4 shrink-0 text-gold-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
-                            </svg>
-                            <span class="hidden sm:inline" x-text="photoCopied ? 'Tautan Disalin' : 'Salin Tautan Foto'">Salin Tautan Foto</span>
-                        </button>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <button
+                                type="button"
+                                @click="copyActivePhotoLink()"
+                                :aria-label="photoCopied ? 'Tautan foto telah disalin' : 'Salin tautan langsung foto ini'"
+                                class="liquid-glass-dark-pill inline-flex items-center justify-center gap-2 min-h-[40px] px-3.5 sm:px-4 rounded-full text-white text-[13.5px] font-medium cursor-pointer"
+                            >
+                                <svg x-show="!photoCopied" class="h-4 w-4 shrink-0 text-gold-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 13a5 5 0 007.07 0l2.83-2.83a5 5 0 00-7.07-7.07L11 4.93"/>
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M14 11a5 5 0 00-7.07 0l-2.83 2.83a5 5 0 007.07 7.07L13 19.07"/>
+                                </svg>
+                                <svg x-show="photoCopied" x-cloak class="h-4 w-4 shrink-0 text-gold-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                                </svg>
+                                <span class="hidden sm:inline" x-text="photoCopied ? 'Tautan Disalin' : 'Salin Tautan Foto'">Salin Tautan Foto</span>
+                            </button>
 
-                        <button
-                            x-ref="closeButton"
-                            type="button"
-                            @click="close()"
-                            aria-label="Tutup tampilan foto"
-                            class="btn-editorial inline-flex h-11 w-11 items-center justify-center rounded-md border border-white/20 bg-navy-900 text-white hover:bg-navy-800 hover:border-white/35 cursor-pointer"
-                        >
-                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18"/>
-                            </svg>
-                        </button>
+                            <button
+                                x-ref="closeButton"
+                                type="button"
+                                @click="close()"
+                                aria-label="Tutup tampilan foto"
+                                class="liquid-glass-dark-pill inline-flex h-10 w-10 items-center justify-center rounded-full text-white cursor-pointer"
+                            >
+                                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18"/>
+                                </svg>
+                            </button>
+                        </div>
                     </div>
                 </div>
 
@@ -388,15 +392,15 @@
                     @touchcancel="resetSwipe()"
                     class="relative flex-1 min-h-0 flex items-center justify-center px-3 sm:px-20 py-4 overflow-hidden select-none"
                 >
-                    {{-- Tombol Sebelumnya (Desktop & Tablet >= 640px, hanya dirender bila foto > 1) --}}
+                    {{-- Tombol Sebelumnya (iOS Liquid Glass Droplet, >= 640px) --}}
                     @if ($photosCount > 1)
                         <button
                             type="button"
                             @click="prev()"
                             aria-label="Foto sebelumnya"
-                            class="btn-editorial hidden sm:inline-flex absolute left-4 lg:left-6 top-1/2 -translate-y-1/2 z-10 h-12 w-12 items-center justify-center rounded-full border border-white/20 bg-navy-900/90 text-white hover:bg-navy-800 hover:border-white/40 cursor-pointer"
+                            class="liquid-glass-control ios-liquid-droplet ios-bevel-ring hidden sm:inline-flex left-4 lg:left-6 top-1/2 -translate-y-1/2 z-10 h-12 w-12 items-center justify-center rounded-full text-white cursor-pointer"
                         >
-                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 18l-6-6 6-6"/>
                             </svg>
                         </button>
@@ -421,13 +425,13 @@
                         x-show="imageError"
                         x-cloak
                         role="alert"
-                        class="rounded-lg border border-white/15 bg-navy-900/90 px-6 py-6 text-center max-w-sm space-y-3"
+                        class="liquid-glass-dark-bar rounded-3xl px-6 py-6 text-center max-w-sm space-y-3"
                     >
                         <p class="text-[15px] text-white/90">Foto gagal dimuat. Periksa koneksi jaringan Anda lalu coba lagi.</p>
                         <button
                             type="button"
                             @click="retryLoad()"
-                            class="btn-editorial inline-flex items-center justify-center min-h-[44px] px-4 rounded-md border border-gold-light/60 bg-navy-800 text-white text-[14px] font-medium hover:bg-navy-700 cursor-pointer"
+                            class="liquid-glass-dark-pill inline-flex items-center justify-center min-h-[44px] px-5 rounded-full text-white text-[14px] font-medium cursor-pointer"
                         >
                             Muat Ulang Foto
                         </button>
@@ -443,29 +447,29 @@
                             x-on:error="onImageError()"
                             :style="swipeStyle"
                             :class="imageLoading || imageError ? 'opacity-0' : 'opacity-100'"
-                            class="max-h-[calc(100dvh-214px)] sm:max-h-[calc(100dvh-186px)] max-w-full w-auto h-auto object-contain rounded-sm shadow-2xl transition-opacity duration-150"
+                            class="max-h-[calc(100dvh-220px)] sm:max-h-[calc(100dvh-196px)] max-w-full w-auto h-auto object-contain rounded-2xl ring-1 ring-white/15 shadow-2xl transition-opacity duration-150"
                             draggable="false"
                         >
                     </template>
 
-                    {{-- Tombol Berikutnya (Desktop & Tablet >= 640px, hanya dirender bila foto > 1) --}}
+                    {{-- Tombol Berikutnya (iOS Liquid Glass Droplet, >= 640px) --}}
                     @if ($photosCount > 1)
                         <button
                             type="button"
                             @click="next()"
                             aria-label="Foto berikutnya"
-                            class="btn-editorial hidden sm:inline-flex absolute right-4 lg:right-6 top-1/2 -translate-y-1/2 z-10 h-12 w-12 items-center justify-center rounded-full border border-white/20 bg-navy-900/90 text-white hover:bg-navy-800 hover:border-white/40 cursor-pointer"
+                            class="liquid-glass-control ios-liquid-droplet ios-bevel-ring hidden sm:inline-flex right-4 lg:right-6 top-1/2 -translate-y-1/2 z-10 h-12 w-12 items-center justify-center rounded-full text-white cursor-pointer"
                         >
-                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/>
                             </svg>
                         </button>
                     @endif
                 </div>
 
-                {{-- Footer Bar Lightbox: Caption Foto (FR-03) & Navigasi Sentuh Mobile --}}
-                <div class="shrink-0 border-t border-white/10 bg-navy-950 px-4 sm:px-6 py-3.5">
-                    <div class="mx-auto max-w-3xl text-center">
+                {{-- Footer Bar Lightbox: Caption Glass Capsule & Navigasi Sentuh Mobile --}}
+                <div class="shrink-0 px-3 sm:px-6 pb-3 sm:pb-4">
+                    <div class="liquid-glass-dark-bar mx-auto max-w-3xl rounded-3xl px-5 py-3 text-center">
                         <p
                             x-show="activePhoto && activePhoto.caption !== ''"
                             x-text="activePhoto?.caption || ''"
@@ -474,38 +478,38 @@
                         <p
                             x-show="activePhoto && activePhoto.caption === ''"
                             x-text="activePhoto?.alt || ''"
-                            class="text-[13px] sm:text-[14px] leading-relaxed text-white/70"
+                            class="text-[13px] sm:text-[14px] leading-relaxed text-white/75"
                         ></p>
+
+                        {{-- Kontrol Navigasi Ramah Mobile (< 640px, hanya dirender bila foto > 1) --}}
+                        @if ($photosCount > 1)
+                            <div class="mt-3 flex sm:hidden items-center justify-between gap-2.5">
+                                <button
+                                    type="button"
+                                    @click="prev()"
+                                    aria-label="Foto sebelumnya"
+                                    class="liquid-glass-dark-pill flex-1 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 rounded-full text-white text-[14px] font-medium cursor-pointer"
+                                >
+                                    <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 18l-6-6 6-6"/>
+                                    </svg>
+                                    <span>Sebelumnya</span>
+                                </button>
+
+                                <button
+                                    type="button"
+                                    @click="next()"
+                                    aria-label="Foto berikutnya"
+                                    class="liquid-glass-dark-pill flex-1 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 rounded-full text-white text-[14px] font-medium cursor-pointer"
+                                >
+                                    <span>Berikutnya</span>
+                                    <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        @endif
                     </div>
-
-                    {{-- Kontrol Navigasi Ramah Mobile (< 640px, hanya dirender bila foto > 1) --}}
-                    @if ($photosCount > 1)
-                        <div class="mt-3 flex sm:hidden items-center justify-between gap-3">
-                            <button
-                                type="button"
-                                @click="prev()"
-                                aria-label="Foto sebelumnya"
-                                class="btn-editorial flex-1 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 rounded-md border border-white/20 bg-navy-900 text-white text-[14px] font-medium hover:bg-navy-800 cursor-pointer"
-                            >
-                                <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 18l-6-6 6-6"/>
-                                </svg>
-                                <span>Sebelumnya</span>
-                            </button>
-
-                            <button
-                                type="button"
-                                @click="next()"
-                                aria-label="Foto berikutnya"
-                                class="btn-editorial flex-1 inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 rounded-md border border-white/20 bg-navy-900 text-white text-[14px] font-medium hover:bg-navy-800 cursor-pointer"
-                            >
-                                <span>Berikutnya</span>
-                                <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/>
-                                </svg>
-                            </button>
-                        </div>
-                    @endif
                 </div>
             </div>
         @endif
