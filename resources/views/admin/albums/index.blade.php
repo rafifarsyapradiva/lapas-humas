@@ -1,7 +1,6 @@
 @extends('layouts.admin')
 
 @section('page_title', 'Album & Foto')
-@section('page_subtitle', 'Kelola album dokumentasi, urutan foto, dan status publikasi.')
 
 @section('header_actions')
     <x-button

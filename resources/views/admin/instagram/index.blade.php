@@ -1,7 +1,6 @@
 @extends('layouts.admin')
 
 @section('page_title', 'Highlight Instagram')
-@section('page_subtitle', 'Kurasi postingan pilihan untuk ditampilkan di portal dokumentasi.')
 
 @section('header_actions')
     <x-button
@@ -98,82 +97,6 @@
             </x-alert>
         @endif
 
-        {{-- Account Strip (Compact Professional Instagram Header) --}}
-        <div class="admin-stat-tile px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-            <div class="flex items-center gap-3.5 min-w-0">
-                <span class="shrink-0 inline-flex h-11 w-11 items-center justify-center rounded-full bg-white ring-2 ring-navy-900/10 p-1 shadow-xs">
-                    <img
-                        src="{{ site_logo_url() }}"
-                        alt="Logo {{ $instagramHandle }}"
-                        class="h-full w-full object-contain rounded-full"
-                    >
-                </span>
-                <div class="min-w-0">
-                    <div class="flex items-center gap-2">
-                        <p class="text-[14.5px] font-semibold text-navy-950 truncate leading-tight">
-                            {{ $instagramHandle }}
-                        </p>
-                        <span class="inline-flex items-center rounded-full bg-navy-50 px-2 py-0.5 text-[11px] font-medium text-navy-800 ring-1 ring-inset ring-navy-900/10">
-                            Resmi
-                        </span>
-                    </div>
-                    <p class="mt-0.5 text-[12.5px] text-slate-500 leading-snug">
-                        <span class="font-semibold text-navy-900 tabular-nums">{{ number_format($highlights->total(), 0, ',', '.') }}</span>
-                        highlight sesuai filter &middot; Thumbnail disimpan lokal (WebP 4:5)
-                    </p>
-                </div>
-            </div>
-
-            <div class="flex items-center gap-2.5 self-start sm:self-center shrink-0">
-                <a
-                    href="{{ $instagramProfileUrl }}"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    class="admin-glass-pill-btn inline-flex items-center gap-1.5 min-h-[34px] px-3 text-[12.5px] font-medium text-navy-900"
-                >
-                    <svg class="h-3.5 w-3.5 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
-                        <rect x="3" y="3" width="18" height="18" rx="5"/>
-                        <circle cx="12" cy="12" r="4"/>
-                        <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
-                    </svg>
-                    <span>Buka Akun</span>
-                </a>
-
-                {{-- View Mode Switcher: Table vs Grid Preview --}}
-                <div class="admin-segmented" role="group" aria-label="Pilih tampilan daftar highlight">
-                    <button
-                        type="button"
-                        @click="setView('table')"
-                        :aria-pressed="(viewMode === 'table').toString()"
-                        :class="viewMode === 'table' ? 'is-active' : ''"
-                        class="admin-filter-tab gap-1.5 cursor-pointer"
-                        title="Tampilan Tabel"
-                    >
-                        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                            <path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/>
-                        </svg>
-                        <span class="hidden md:inline">Tabel</span>
-                    </button>
-                    <button
-                        type="button"
-                        @click="setView('grid')"
-                        :aria-pressed="(viewMode === 'grid').toString()"
-                        :class="viewMode === 'grid' ? 'is-active' : ''"
-                        class="admin-filter-tab gap-1.5 cursor-pointer"
-                        title="Tampilan Grid Instagram"
-                    >
-                        <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                            <rect x="3" y="3" width="7" height="7" rx="1"/>
-                            <rect x="14" y="3" width="7" height="7" rx="1"/>
-                            <rect x="3" y="14" width="7" height="7" rx="1"/>
-                            <rect x="14" y="14" width="7" height="7" rx="1"/>
-                        </svg>
-                        <span class="hidden md:inline">Grid</span>
-                    </button>
-                </div>
-            </div>
-        </div>
-
         {{-- Daftar Highlight + Filter --}}
         <section aria-labelledby="heading-instagram-list" class="admin-card overflow-hidden">
             <div class="px-5 py-4 sm:px-6 border-b border-navy-900/[0.06] flex flex-col gap-4">
@@ -185,22 +108,67 @@
                         <span class="inline-flex items-center rounded-full bg-navy-900/[0.06] px-2.5 py-0.5 text-[12px] font-semibold text-navy-900 tabular-nums">
                             {{ number_format($highlights->total(), 0, ',', '.') }}
                         </span>
+                        <a
+                            href="{{ $instagramProfileUrl }}"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="hidden sm:inline-flex items-center gap-1 text-[12.5px] text-slate-500 hover:text-navy-900 transition-colors"
+                        >
+                            <span>{{ $instagramHandle }}</span>
+                            <svg class="h-3 w-3 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M9 7h8v8"/>
+                            </svg>
+                        </a>
                     </div>
 
-                    <nav aria-label="Filter cepat status highlight Instagram" class="admin-segmented overflow-x-auto max-w-full self-start md:self-auto">
-                        @foreach ($statusTabs as $tab)
-                            @php
-                                $isActiveTab = $filters['status'] === $tab['value'];
-                            @endphp
-                            <a
-                                href="{{ $buildTabUrl($tab['value']) }}"
-                                @if ($isActiveTab) aria-current="true" @endif
-                                class="admin-filter-tab {{ $isActiveTab ? 'is-active' : '' }}"
+                    <div class="flex flex-wrap items-center gap-2.5 self-start md:self-auto">
+                        <nav aria-label="Filter cepat status highlight Instagram" class="admin-segmented overflow-x-auto max-w-full">
+                            @foreach ($statusTabs as $tab)
+                                @php
+                                    $isActiveTab = $filters['status'] === $tab['value'];
+                                @endphp
+                                <a
+                                    href="{{ $buildTabUrl($tab['value']) }}"
+                                    @if ($isActiveTab) aria-current="true" @endif
+                                    class="admin-filter-tab {{ $isActiveTab ? 'is-active' : '' }}"
+                                >
+                                    {{ $tab['label'] }}
+                                </a>
+                            @endforeach
+                        </nav>
+
+                        <div class="admin-segmented" role="group" aria-label="Pilih tampilan daftar highlight">
+                            <button
+                                type="button"
+                                @click="setView('table')"
+                                :aria-pressed="(viewMode === 'table').toString()"
+                                :class="viewMode === 'table' ? 'is-active' : ''"
+                                class="admin-filter-tab px-2 cursor-pointer"
+                                title="Tampilan Tabel"
                             >
-                                {{ $tab['label'] }}
-                            </a>
-                        @endforeach
-                    </nav>
+                                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/>
+                                </svg>
+                                <span class="sr-only">Tabel</span>
+                            </button>
+                            <button
+                                type="button"
+                                @click="setView('grid')"
+                                :aria-pressed="(viewMode === 'grid').toString()"
+                                :class="viewMode === 'grid' ? 'is-active' : ''"
+                                class="admin-filter-tab px-2 cursor-pointer"
+                                title="Tampilan Grid"
+                            >
+                                <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                                    <rect x="3" y="3" width="7" height="7" rx="1"/>
+                                    <rect x="14" y="3" width="7" height="7" rx="1"/>
+                                    <rect x="3" y="14" width="7" height="7" rx="1"/>
+                                    <rect x="14" y="14" width="7" height="7" rx="1"/>
+                                </svg>
+                                <span class="sr-only">Grid</span>
+                            </button>
+                        </div>
+                    </div>
                 </div>
 
                 <form method="GET" action="{{ route('admin.instagram.index') }}" class="flex flex-col lg:flex-row lg:items-center gap-2.5">

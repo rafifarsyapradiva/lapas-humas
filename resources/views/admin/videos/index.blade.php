@@ -1,7 +1,6 @@
 @extends('layouts.admin')
 
 @section('page_title', 'Galeri Video')
-@section('page_subtitle', 'Kelola video karya dan dokumentasi dari YouTube, Vimeo, Instagram, atau MP4 lokal.')
 
 @section('header_actions')
     <x-button

@@ -154,9 +154,6 @@
                         <span>Galeri Foto</span>
                         <span class="inline-flex items-center rounded-full bg-navy-900/[0.06] px-2.5 py-0.5 text-[12px] font-semibold text-navy-900 tabular-nums" x-text="photos.length">{{ count($initialPhotos) }}</span>
                     </h2>
-                    <p class="mt-0.5 text-[13px] text-slate-600">
-                        Unggah banyak foto sekaligus. Otomatis dikonversi ke WebP tanpa metadata EXIF.
-                    </p>
                 </div>
             </div>
 
@@ -559,7 +556,7 @@
                                                 <button
                                                     type="button"
                                                     @click="openEditModal(photo)"
-                                                    class="admin-action-link border border-navy-900/10 bg-white"
+                                                    class="admin-action-link"
                                                 >
                                                     Edit
                                                 </button>
@@ -567,7 +564,7 @@
                                                     type="button"
                                                     @click="confirmDeleteSingle(photo)"
                                                     :aria-label="'Hapus foto #' + (index + 1)"
-                                                    class="admin-action-link-danger border border-red-200/70 bg-red-50/60"
+                                                    class="admin-action-link-danger"
                                                 >
                                                     Hapus
                                                 </button>
@@ -616,7 +613,7 @@
                 x-transition:leave-start="opacity-100"
                 x-transition:leave-end="opacity-0"
                 @click.self="closeEditModal()"
-                class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy-950/60"
+                class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-xs"
             >
                 <div
                     x-ref="editDialog"
@@ -651,7 +648,7 @@
                             <img :src="editModal.thumbUrl" alt="" class="h-full w-full object-cover">
                         </div>
                         <p class="text-[13px] text-slate-600 leading-snug">
-                            Disimpan langsung ke database tanpa mengunggah ulang file.
+                            Perubahan tersimpan tanpa unggah ulang.
                         </p>
                     </div>
 
@@ -754,7 +751,7 @@
                 x-transition:leave-start="opacity-100"
                 x-transition:leave-end="opacity-0"
                 @click.self="closeDeleteModal()"
-                class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy-950/60"
+                class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-xs"
             >
                 <div
                     x-ref="deleteDialog"

@@ -35,7 +35,7 @@
 
 @if ($errors->any())
     <x-alert type="error" class="mb-5 rounded-[14px]">
-        Penyimpanan highlight Instagram belum berhasil. Mohon periksa pesan validasi pada kolom yang ditandai di bawah ini.
+        Periksa kembali kolom yang ditandai sebelum menyimpan.
     </x-alert>
 @endif
 
@@ -48,6 +48,7 @@
         'status' => $initialStatus,
         'cleared' => $initialCleared,
     ]))"
+    @ig-preview-image.window="$refs.previewImgWrap.dataset.src = $event.detail"
     class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start"
 >
     @csrf
@@ -55,42 +56,23 @@
         @method('PUT')
     @endif
 
-    {{-- Kolom Kiri: Form Editor --}}
+    {{-- Kolom Kiri: Form --}}
     <div
-        class="xl:col-span-8 space-y-5"
+        class="xl:col-span-8 admin-card p-5 sm:p-6 space-y-6"
         x-data="{
-            previewCaption: @js($initialCaption),
-            previewType: @js($initialPostType),
-            previewDate: @js($initialPostedAt),
+            caption: @js($initialCaption),
+            postType: @js($initialPostType),
+            postedAt: @js($initialPostedAt),
             previewUrl: @js($isEdit ? ($highlight->thumbnail_url ?? '') : ''),
-            typeLabel() {
-                const map = { post: 'Post', carousel: 'Carousel', reels: 'Reels' };
-                return map[this.previewType] || 'Post';
-            },
-            formatDateId() {
-                if (!this.previewDate) return 'Tanggal belum diisi';
-                const parts = this.previewDate.split('-');
-                if (parts.length !== 3) return this.previewDate;
-                const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-                const m = parseInt(parts[1], 10) - 1;
-                return `${parseInt(parts[2], 10)} ${months[m] || parts[1]} ${parts[0]}`;
-            }
         }"
-        @ig-preview-image.window="previewUrl = $event.detail"
-        @ig-preview-caption.window="previewCaption = $event.detail"
-        @ig-preview-type.window="previewType = $event.detail"
-        @ig-preview-date.window="previewDate = $event.detail"
+        x-effect="$dispatch('ig-sync', { caption, postType, postedAt, previewUrl })"
+        @ig-thumb.window="previewUrl = $event.detail"
     >
-        {{-- Card 1: Detail Postingan --}}
-        <section aria-labelledby="heading-ig-metadata" class="admin-card p-5 sm:p-6 space-y-5">
-            <div class="pb-4 border-b border-navy-900/[0.06]">
-                <h2 id="heading-ig-metadata" class="text-[15.5px] font-semibold text-navy-950 tracking-tight">
-                    Detail Postingan Instagram
-                </h2>
-                <p class="mt-0.5 text-[13px] text-slate-500 leading-relaxed">
-                    Tempel tautan langsung dari akun resmi <span class="font-medium text-navy-900">{{ $instagramHandle }}</span>.
-                </p>
-            </div>
+        {{-- Bagian 1: Postingan --}}
+        <section aria-labelledby="heading-ig-metadata" class="space-y-4">
+            <h2 id="heading-ig-metadata" class="text-[15px] font-semibold text-navy-950 tracking-tight">
+                Postingan
+            </h2>
 
             <div class="space-y-2">
                 <x-form-input
@@ -101,25 +83,24 @@
                     x-model="postUrl"
                     placeholder="https://www.instagram.com/p/KodePostingan/"
                     maxlength="500"
-                    hint="Format didukung: /p/..., /reel/..., /reels/..., atau /tv/... dari domain instagram.com."
                     :required="true"
                 />
 
-                <div x-show="urlState !== 'empty'" x-cloak class="flex items-center gap-2 text-[12.5px]" aria-live="polite">
+                <div x-show="urlState !== 'empty'" x-cloak class="text-[12.5px]" aria-live="polite">
                     <span
                         x-show="urlState === 'valid'"
-                        class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 ring-1 ring-inset ring-emerald-600/20 px-2.5 py-0.5 font-medium text-emerald-800"
+                        class="inline-flex items-center gap-1.5 text-emerald-800 font-medium"
                     >
                         <span class="h-1.5 w-1.5 rounded-full bg-emerald-500" aria-hidden="true"></span>
-                        <span>Domain Instagram valid</span>
+                        URL Instagram valid
                     </span>
 
                     <span
                         x-show="urlState === 'invalid'"
-                        class="inline-flex items-center gap-1.5 rounded-full bg-red-50 ring-1 ring-inset ring-red-600/20 px-2.5 py-0.5 font-medium text-red-700"
+                        class="inline-flex items-center gap-1.5 text-red-700 font-medium"
                     >
                         <span class="h-1.5 w-1.5 rounded-full bg-red-500" aria-hidden="true"></span>
-                        <span>Gunakan tautan postingan instagram.com (/p/ atau /reel/)</span>
+                        Gunakan tautan instagram.com (/p/ atau /reel/)
                     </span>
                 </div>
             </div>
@@ -130,7 +111,7 @@
                     label="Tipe Konten"
                     :options="$postTypeOptions"
                     :selected="$initialPostType"
-                    @change="$dispatch('ig-preview-type', $event.target.value)"
+                    x-model="postType"
                     :required="true"
                 />
 
@@ -139,8 +120,7 @@
                     type="date"
                     label="Tanggal Posting"
                     :value="$initialPostedAt"
-                    @input="$dispatch('ig-preview-date', $event.target.value)"
-                    hint="Opsional — tampil di kartu."
+                    x-model="postedAt"
                 />
 
                 <x-form-input
@@ -150,7 +130,6 @@
                     :value="$initialSortOrder"
                     min="0"
                     max="99999"
-                    hint="Angka kecil tampil duluan."
                     :required="true"
                 />
             </div>
@@ -158,150 +137,109 @@
             <div class="space-y-1.5">
                 <div class="flex items-center justify-between gap-2">
                     <label for="caption" class="block text-[14px] font-medium text-ink-900">
-                        Cuplikan Caption Ringkas
+                        Caption Ringkas
                     </label>
-                    <span class="text-[12px] text-slate-500 tabular-nums" x-text="`${previewCaption.length} / 2200`"></span>
+                    <span class="text-[12px] text-slate-400 tabular-nums" x-text="`${caption.length}/2200`"></span>
                 </div>
 
                 <textarea
                     id="caption"
                     name="caption"
-                    rows="4"
+                    rows="3"
                     maxlength="2200"
-                    placeholder="Ringkasan singkat isi unggahan untuk ditampilkan di bawah thumbnail..."
-                    @input="$dispatch('ig-preview-caption', $event.target.value)"
-                    @if ($errors->has('caption')) aria-invalid="true" aria-describedby="caption-hint caption-error" @else aria-describedby="caption-hint" @endif
+                    x-model="caption"
+                    placeholder="Ringkasan singkat isi unggahan..."
+                    @if ($errors->has('caption')) aria-invalid="true" aria-describedby="caption-error" @endif
                     class="editorial-field px-3.5 py-2.5 text-base sm:text-[15px] leading-relaxed placeholder:text-ink-muted/70"
                 >{{ $initialCaption }}</textarea>
 
-                <p id="caption-hint" class="text-[12.5px] text-slate-500 leading-snug">
-                    Opsional — 1–2 kalimat singkat agar kartu 4:5 tetap rapi.
-                </p>
-
                 @error('caption')
-                    <p id="caption-error" role="alert" class="flex items-start gap-1.5 text-[13px] font-medium text-danger leading-snug">
-                        <svg class="h-4 w-4 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                            <circle cx="12" cy="12" r="9"/>
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v5m0 3h.01"/>
-                        </svg>
-                        <span>{{ $message }}</span>
+                    <p id="caption-error" role="alert" class="text-[13px] font-medium text-danger leading-snug">
+                        {{ $message }}
                     </p>
                 @enderror
             </div>
         </section>
 
-        {{-- Card 2: Thumbnail Lokal WebP --}}
+        {{-- Bagian 2: Thumbnail --}}
         <section
             aria-labelledby="heading-ig-thumbnail"
-            class="admin-card p-5 sm:p-6 space-y-4"
+            class="pt-5 border-t border-navy-900/[0.07] space-y-3"
             x-data="editorialImageField(@js([
                 'initialUrl' => $isEdit ? ($highlight->thumbnail_url ?? '') : '',
                 'maxUploadKb' => $maxUploadKb ?? 10240,
             ]))"
-            x-effect="$dispatch('ig-preview-image', activePreviewUrl)"
+            x-effect="$dispatch('ig-thumb', activePreviewUrl)"
         >
-            <div class="pb-4 border-b border-navy-900/[0.06]">
-                <h2 id="heading-ig-thumbnail" class="text-[15.5px] font-semibold text-navy-950 tracking-tight">
-                    Thumbnail Lokal (WebP)
-                </h2>
-                <p class="mt-0.5 text-[13px] text-slate-500 leading-relaxed">
-                    Disimpan lokal dalam format WebP tanpa metadata EXIF agar cepat dan tidak bergantung CDN Instagram.
+            <h2 id="heading-ig-thumbnail" class="text-[15px] font-semibold text-navy-950 tracking-tight">
+                Thumbnail
+            </h2>
+
+            <div class="admin-upload-zone p-4">
+                <label for="thumbnail" class="block text-[13.5px] font-medium text-navy-950 mb-2 cursor-pointer">
+                    <span>{{ $isEdit ? 'Ganti gambar (opsional)' : 'Pilih gambar' }}</span>
+                    @if (! $isEdit)
+                        <span class="text-danger ml-0.5" aria-hidden="true">*</span>
+                    @endif
+                </label>
+
+                <input
+                    x-ref="fileInput"
+                    id="thumbnail"
+                    name="thumbnail"
+                    type="file"
+                    accept=".jpg,.jpeg,.png,.webp,.heic,.heif,image/jpeg,image/png,image/webp,image/heic,image/heif"
+                    @change="onFileChange($event)"
+                    :disabled="converting"
+                    @if (! $isEdit) required aria-required="true" @endif
+                    @if ($errors->has('thumbnail')) aria-invalid="true" aria-describedby="thumbnail-hint thumbnail-error" @else aria-describedby="thumbnail-hint" @endif
+                    class="block w-full text-[13px] text-slate-700 file:mr-3 file:min-h-[34px] file:rounded-lg file:border file:border-navy-900/12 file:bg-white file:px-3 file:py-1 file:text-[12.5px] file:font-medium file:text-navy-900 hover:file:bg-slate-50 file:cursor-pointer cursor-pointer"
+                >
+
+                <p id="thumbnail-hint" class="mt-2 text-[12px] text-slate-500">
+                    JPG, PNG, WebP, atau HEIC (maks. {{ $maxMb }} MB). Rasio ideal 4:5 atau 1:1.
                 </p>
             </div>
 
-            <div class="admin-upload-zone p-4 sm:p-5">
-                <div class="flex flex-col sm:flex-row sm:items-center gap-4">
-                    <div class="shrink-0 inline-flex h-12 w-12 items-center justify-center rounded-xl bg-navy-50 text-navy-800">
-                        <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0l-4 4m4-4l4 4"/>
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2"/>
-                        </svg>
-                    </div>
-
-                    <div class="flex-1 min-w-0 space-y-1.5">
-                        <label for="thumbnail" class="block text-[14px] font-semibold text-navy-950 cursor-pointer">
-                            <span>{{ $isEdit ? 'Ganti Thumbnail (Opsional)' : 'Unggah Thumbnail Lokal' }}</span>
-                            @if (! $isEdit)
-                                <span class="text-danger ml-0.5" aria-hidden="true">*</span>
-                                <span class="sr-only">(wajib diisi)</span>
-                            @endif
-                        </label>
-
-                        <input
-                            x-ref="fileInput"
-                            id="thumbnail"
-                            name="thumbnail"
-                            type="file"
-                            accept=".jpg,.jpeg,.png,.webp,.heic,.heif,image/jpeg,image/png,image/webp,image/heic,image/heif"
-                            @change="onFileChange($event)"
-                            :disabled="converting"
-                            @if (! $isEdit) required aria-required="true" @endif
-                            @if ($errors->has('thumbnail')) aria-invalid="true" aria-describedby="thumbnail-hint thumbnail-error" @else aria-describedby="thumbnail-hint" @endif
-                            class="block w-full text-[13px] text-slate-700 file:mr-3 file:min-h-[34px] file:rounded-lg file:border file:border-navy-900/12 file:bg-white file:px-3 file:py-1 file:text-[12.5px] file:font-semibold file:text-navy-900 hover:file:bg-navy-50 file:cursor-pointer cursor-pointer"
-                        >
-
-                        <p id="thumbnail-hint" class="text-[12px] text-slate-500 leading-snug">
-                            JPG, PNG, WebP, atau HEIC (maks. {{ $maxMb }} MB). Rasio ideal 4:5 atau 1:1.
-                            @if ($isEdit)
-                                Kosongkan untuk mempertahankan gambar saat ini.
-                            @endif
-                        </p>
-                    </div>
-                </div>
+            <div x-show="converting" x-cloak role="status" class="text-[13px] font-medium text-navy-900">
+                Mengonversi foto HEIC (<strong x-text="fileName"></strong>)...
             </div>
 
-            <div x-show="converting" x-cloak role="status" class="flex items-center gap-2 rounded-[10px] border border-navy-900/10 bg-navy-50/80 px-3.5 py-2.5 text-[13px] font-medium text-navy-900">
-                <svg class="h-4 w-4 shrink-0 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                    <circle cx="12" cy="12" r="9" class="opacity-25"/>
-                    <path stroke-linecap="round" d="M21 12a9 9 0 00-9-9"/>
-                </svg>
-                <span>Mengonversi foto HEIC (<strong x-text="fileName"></strong>)...</span>
-            </div>
-
-            <div x-show="!converting && fileName !== ''" x-cloak class="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-teal/25 bg-teal-soft/65 px-3.5 py-2.5 text-[13px] text-teal-dark">
+            <div x-show="!converting && fileName !== ''" x-cloak class="flex flex-wrap items-center justify-between gap-2 text-[13px] text-teal-dark">
                 <span class="truncate">
-                    Berkas dipilih: <strong x-text="fileName"></strong> (<span x-text="fileSizeText"></span>)
+                    Dipilih: <strong x-text="fileName"></strong> (<span x-text="fileSizeText"></span>)
                 </span>
                 <button
                     type="button"
                     @click="clearSelection()"
-                    class="text-[12.5px] font-semibold text-navy-900 underline underline-offset-2 hover:text-danger cursor-pointer"
+                    class="text-[12.5px] font-medium text-navy-900 underline underline-offset-2 hover:text-danger cursor-pointer"
                 >
-                    Batalkan pilihan
+                    Batalkan
                 </button>
             </div>
 
             <p x-show="clientError !== ''" x-cloak role="alert" class="text-[13px] font-medium text-danger" x-text="clientError"></p>
 
             @error('thumbnail')
-                <p id="thumbnail-error" role="alert" class="flex items-start gap-1.5 text-[13px] font-medium text-danger leading-snug">
-                    <svg class="h-4 w-4 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                        <circle cx="12" cy="12" r="9"/>
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v5m0 3h.01"/>
-                    </svg>
-                    <span>{{ $message }}</span>
+                <p id="thumbnail-error" role="alert" class="text-[13px] font-medium text-danger leading-snug">
+                    {{ $message }}
                 </p>
             @enderror
         </section>
 
-        {{-- Card 3: Status & Izin Publikasi --}}
-        <section aria-labelledby="heading-ig-publication" class="admin-card p-5 sm:p-6 space-y-5">
-            <div class="pb-4 border-b border-navy-900/[0.06]">
-                <h2 id="heading-ig-publication" class="text-[15.5px] font-semibold text-navy-950 tracking-tight">
-                    Status &amp; Izin Publikasi
-                </h2>
-                <p class="mt-0.5 text-[13px] text-slate-500 leading-relaxed">
-                    Status <strong class="text-navy-900">Publik</strong> memerlukan konfirmasi izin tayang terlebih dahulu.
-                </p>
-            </div>
+        {{-- Bagian 3: Publikasi --}}
+        <section aria-labelledby="heading-ig-publication" class="pt-5 border-t border-navy-900/[0.07] space-y-4">
+            <h2 id="heading-ig-publication" class="text-[15px] font-semibold text-navy-950 tracking-tight">
+                Publikasi
+            </h2>
 
             <div class="max-w-xs">
                 <x-form-select
                     name="status"
-                    label="Status Publikasi"
+                    label="Status"
                     :options="[
-                        PublishStatus::Draft->value => 'Draft (Disembunyikan dari Publik)',
-                        PublishStatus::Published->value => 'Publik (Tampil di Website)',
+                        PublishStatus::Draft->value => 'Draft',
+                        PublishStatus::Published->value => 'Publik',
                     ]"
                     :selected="$initialStatus"
                     x-model="status"
@@ -310,8 +248,8 @@
             </div>
 
             <div
-                :class="needsClearanceWarning ? 'border-red-300/80 bg-red-50/75' : (cleared ? 'border-teal/35 bg-teal-soft/70' : 'border-navy-900/10 bg-white/55')"
-                class="rounded-[12px] border p-4 transition-colors duration-150"
+                :class="needsClearanceWarning ? 'border-red-300 bg-red-50/70' : (cleared ? 'border-teal/35 bg-teal-soft/60' : 'border-navy-900/10 bg-white/60')"
+                class="rounded-[10px] border p-3.5 transition-colors duration-150"
             >
                 <input type="hidden" name="is_cleared_for_public" value="0">
 
@@ -323,161 +261,101 @@
                         value="1"
                         x-model="cleared"
                         @checked($initialCleared)
-                        @if ($errors->has('is_cleared_for_public')) aria-invalid="true" aria-describedby="clearance-hint clearance-error" @else aria-describedby="clearance-hint" @endif
-                        class="mt-0.5 h-4.5 w-4.5 shrink-0 rounded border-slate-300 text-navy focus:ring-navy/30 cursor-pointer"
+                        @if ($errors->has('is_cleared_for_public')) aria-invalid="true" aria-describedby="clearance-error" @endif
+                        class="mt-0.5 h-4 w-4 shrink-0 rounded border-slate-300 text-navy focus:ring-navy/30 cursor-pointer"
                     >
-                    <span class="space-y-1">
-                        <span class="block text-[13.5px] font-semibold text-navy-950 leading-snug">
+                    <span class="space-y-0.5">
+                        <span class="block text-[13.5px] font-medium text-navy-950 leading-snug">
                             Izin publikasi sudah diverifikasi
                         </span>
-                        <span id="clearance-hint" class="block text-[13px] text-slate-600 leading-relaxed">
-                            Unggahan dan thumbnail bebas detail keamanan sensitif serta menghormati privasi WBP.
+                        <span class="block text-[12.5px] text-slate-600 leading-relaxed">
+                            Konten bebas detail sensitif dan menjaga privasi WBP.
                         </span>
                     </span>
                 </label>
 
-                <div
-                    x-show="needsClearanceWarning"
-                    x-cloak
-                    role="alert"
-                    class="mt-3 pt-3 border-t border-red-200/80 flex items-start gap-2 text-[13px] font-medium text-danger"
-                >
-                    <svg class="h-4 w-4 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.3 4.3L2.8 17.2A1.8 1.8 0 004.4 20h15.2a1.8 1.8 0 001.6-2.8L13.7 4.3a1.9 1.9 0 00-3.4 0z"/>
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9.5v4m0 3h.01"/>
-                    </svg>
-                    <span>
-                        Highlight Instagram tidak dapat disimpan dengan status <strong>Publik</strong> sebelum kotak konfirmasi izin publikasi dicentang.
-                    </span>
-                </div>
+                <p x-show="needsClearanceWarning" x-cloak role="alert" class="mt-2.5 pt-2.5 border-t border-red-200/80 text-[12.5px] font-medium text-danger">
+                    Centang izin publikasi sebelum menyimpan dengan status Publik.
+                </p>
 
                 @error('is_cleared_for_public')
-                    <p id="clearance-error" role="alert" class="mt-3 pt-3 border-t border-red-200/80 flex items-start gap-2 text-[13px] font-medium text-danger">
-                        <svg class="h-4 w-4 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                            <circle cx="12" cy="12" r="9"/>
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v5m0 3h.01"/>
-                        </svg>
-                        <span>{{ $message }}</span>
+                    <p id="clearance-error" role="alert" class="mt-2.5 pt-2.5 border-t border-red-200/80 text-[12.5px] font-medium text-danger">
+                        {{ $message }}
                     </p>
                 @enderror
             </div>
-
-            <div class="pt-4 border-t border-navy-900/[0.06] flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2">
-                <x-button variant="secondary" :href="route('admin.instagram.index')">
-                    Batal
-                </x-button>
-
-                <x-button type="submit" variant="primary">
-                    {{ $submitLabel }}
-                </x-button>
-            </div>
         </section>
+
+        {{-- Aksi Form --}}
+        <div class="pt-4 border-t border-navy-900/[0.07] flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2">
+            <x-button variant="secondary" :href="route('admin.instagram.index')">
+                Batal
+            </x-button>
+
+            <x-button type="submit" variant="primary">
+                {{ $submitLabel }}
+            </x-button>
+        </div>
     </div>
 
-    {{-- Kolom Kanan: Pratinjau Langsung Kartu Instagram Profesional --}}
+    {{-- Kolom Kanan: Pratinjau Kartu 4:5 --}}
     <aside
-        aria-label="Pratinjau langsung kartu Instagram"
-        class="xl:col-span-4 xl:sticky xl:top-24 space-y-3"
+        aria-label="Pratinjau kartu"
+        class="xl:col-span-4 xl:sticky xl:top-24"
         x-data="{
-            previewCaption: @js($initialCaption),
-            previewType: @js($initialPostType),
-            previewDate: @js($initialPostedAt),
+            caption: @js($initialCaption),
+            postType: @js($initialPostType),
+            postedAt: @js($initialPostedAt),
             previewUrl: @js($isEdit ? ($highlight->thumbnail_url ?? '') : ''),
             typeLabel() {
-                const map = { post: 'Post', carousel: 'Carousel', reels: 'Reels' };
-                return map[this.previewType] || 'Post';
+                return { post: 'Post', carousel: 'Carousel', reels: 'Reels' }[this.postType] || 'Post';
             },
-            formatDateId() {
-                if (!this.previewDate) return 'Tanggal posting';
-                const parts = this.previewDate.split('-');
-                if (parts.length !== 3) return this.previewDate;
+            formatDate() {
+                if (!this.postedAt) return '';
+                const parts = this.postedAt.split('-');
+                if (parts.length !== 3) return this.postedAt;
                 const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-                const m = parseInt(parts[1], 10) - 1;
-                return `${parseInt(parts[2], 10)} ${months[m] || parts[1]} ${parts[0]}`;
+                return `${parseInt(parts[2], 10)} ${months[parseInt(parts[1], 10) - 1] || parts[1]} ${parts[0]}`;
             }
         }"
-        @ig-preview-image.window="previewUrl = $event.detail"
-        @ig-preview-caption.window="previewCaption = $event.detail"
-        @ig-preview-type.window="previewType = $event.detail"
-        @ig-preview-date.window="previewDate = $event.detail"
+        @ig-sync.window="caption = $event.detail.caption; postType = $event.detail.postType; postedAt = $event.detail.postedAt; previewUrl = $event.detail.previewUrl"
     >
-        <div class="flex items-center justify-between px-1">
-            <h3 class="text-[13px] font-semibold uppercase tracking-wider text-slate-500">
-                Pratinjau Kartu Publik
-            </h3>
-            <span class="text-[11.5px] font-medium text-slate-400">Rasio 4:5</span>
-        </div>
-
-        <article class="admin-ig-preview">
-            {{-- Header ala Instagram Profesional --}}
-            <div class="px-4 py-3 flex items-center justify-between gap-2 border-b border-navy-900/[0.06]">
-                <div class="flex items-center gap-2.5 min-w-0">
-                    <span class="shrink-0 inline-flex h-8 w-8 items-center justify-center rounded-full bg-white ring-1 ring-navy-900/12 p-0.5">
-                        <img
-                            src="{{ site_logo_url() }}"
-                            alt=""
-                            class="h-full w-full object-contain rounded-full"
-                        >
-                    </span>
-                    <div class="min-w-0">
-                        <p class="text-[13px] font-semibold text-navy-950 truncate leading-tight">
-                            {{ $instagramHandle }}
-                        </p>
-                        <p class="text-[11px] text-slate-500 leading-tight mt-0.5" x-text="formatDateId()"></p>
-                    </div>
-                </div>
-
+        <article class="admin-ig-preview" x-ref="previewImgWrap">
+            <div class="px-3.5 py-2.5 flex items-center justify-between gap-2 border-b border-navy-900/[0.06]">
+                <span class="text-[12.5px] font-semibold text-navy-950 truncate">
+                    {{ $instagramHandle }}
+                </span>
                 <span
-                    class="inline-flex items-center rounded-full bg-navy-50 px-2.5 py-0.5 text-[11px] font-semibold text-navy-900 ring-1 ring-inset ring-navy-900/10"
+                    class="inline-flex items-center rounded-full bg-navy-50 px-2 py-0.5 text-[11px] font-medium text-navy-800"
                     x-text="typeLabel()"
                 ></span>
             </div>
 
-            {{-- Media 4:5 --}}
             <div class="aspect-instagram w-full bg-slate-100 flex items-center justify-center overflow-hidden">
                 <template x-if="previewUrl !== ''">
                     <img
                         :src="previewUrl"
-                        alt="Pratinjau thumbnail highlight Instagram"
+                        alt="Pratinjau thumbnail"
                         class="h-full w-full object-cover"
                     >
                 </template>
                 <template x-if="previewUrl === ''">
-                    <div class="p-6 text-center text-slate-400 space-y-2">
-                        <svg class="mx-auto h-10 w-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+                    <div class="p-6 text-center text-slate-400">
+                        <svg class="mx-auto h-8 w-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
                             <rect x="3" y="3" width="18" height="18" rx="5"/>
                             <circle cx="12" cy="12" r="4"/>
-                            <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
                         </svg>
-                        <p class="text-[12.5px] font-medium">Thumbnail 4:5 akan tampil di sini</p>
                     </div>
                 </template>
             </div>
 
-            {{-- Footer Caption + Status --}}
-            <div class="p-4 space-y-3">
-                <p class="text-[13px] text-slate-700 leading-relaxed line-clamp-3 min-h-[2.6rem]" x-text="previewCaption.trim() !== '' ? previewCaption : 'Cuplikan caption akan muncul di sini saat Anda mengetik...'"></p>
+            <div class="p-3.5 space-y-2">
+                <p class="text-[13px] text-slate-700 leading-relaxed line-clamp-3" x-show="caption.trim() !== ''" x-text="caption"></p>
+                <p class="text-[13px] text-slate-400" x-show="caption.trim() === ''">Tanpa caption</p>
 
-                <div class="pt-3 border-t border-navy-900/[0.06] flex items-center justify-between gap-2 text-[12px]">
-                    <span
-                        class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-medium ring-1 ring-inset"
-                        :class="status === 'published'
-                            ? 'bg-emerald-50 text-emerald-800 ring-emerald-600/20'
-                            : 'bg-amber-50 text-amber-900 ring-amber-600/20'"
-                    >
-                        <span
-                            class="h-1.5 w-1.5 rounded-full"
-                            :class="status === 'published' ? 'bg-emerald-500' : 'bg-amber-500'"
-                        ></span>
-                        <span x-text="status === 'published' ? 'Publik' : 'Draft'"></span>
-                    </span>
-
-                    <span
-                        class="inline-flex items-center gap-1 font-medium"
-                        :class="cleared ? 'text-teal-dark' : 'text-red-700'"
-                    >
-                        <span x-text="cleared ? 'Izin Terverifikasi' : 'Belum Izin'"></span>
-                    </span>
+                <div class="flex items-center justify-between gap-2 text-[11.5px] text-slate-500 pt-1">
+                    <span x-text="formatDate()"></span>
+                    <span x-text="status === 'published' ? (cleared ? 'Publik' : 'Belum izin') : 'Draft'"></span>
                 </div>
             </div>
         </article>

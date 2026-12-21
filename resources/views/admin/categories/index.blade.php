@@ -1,7 +1,6 @@
 @extends('layouts.admin')
 
 @section('page_title', 'Kategori Kegiatan')
-@section('page_subtitle', 'Atur kategori untuk mengelompokkan album dokumentasi di halaman publik.')
 
 @section('header_actions')
     <x-button variant="primary" size="sm" :href="route('admin.categories.create')">
