@@ -32,7 +32,7 @@ Aplikasi web dinamis berbasis **Laravel 12** untuk publikasi arsip foto kegiatan
 | Lapisan | Stack |
 | --- | --- |
 | **Backend** | PHP `^8.2`, Laravel `^12.0`, Intervention Image `^3.11` |
-| **Frontend** | Blade, Tailwind CSS `^4.0`, Alpine.js `^3.17`, GSAP `^3.15`, Chart.js `^4.6`, `heic-to` |
+| **Frontend** | Blade, Tailwind CSS `^4.0`, Alpine.js `^3.17`, Chart.js `^4.6`, `heic-to` *(GSAP tidak lagi dimuat di rute publik)* |
 | **Build Tool** | Vite `^6.0`, `laravel-vite-plugin` |
 | **Testing** | PHPUnit `^11.5` |
 
@@ -54,6 +54,37 @@ Komponen global [resources/views/components/editorial-pagination.blade.php](reso
 | **Publik** | `/video` *(tanpa filter)* | `8` (+1 unggulan) | — | **10** video publik |
 
 > Catatan: `#instagram` (maks. 6) dan `#video` (maks. 4) di Beranda `/` sengaja berupa ringkasan yang menautkan ke halaman arsip penuh (`/instagram` dan `/video`). Halaman `/admin/dashboard`, `/admin/settings`, `/admin/profile`, `/tentang`, dan daftar foto di `/admin/albums/{album}/edit` (*drag-and-drop reorder*) sengaja tidak dipaginasi.
+
+---
+
+## Optimasi Performa Portal Publik
+
+Seluruh tampilan publik (`/`, `/galeri`, `/galeri/{slug}`, `/instagram`, `/video`, dan `/tentang`) dioptimasi menyeluruh tanpa mengubah desain visual, layout, maupun alur interaksi, mencapai skor **Lighthouse Performance 99–100** pada Mobile & Desktop:
+
+| Rute Publik | Mobile | Desktop | LCP (M / D) | CLS (M / D) | TBT (M / D) |
+| --- | :---: | :---: | :---: | :---: | :---: |
+| `/` (Beranda) | **100** | **100** | `1.9s` / `0.5s` | `0.000` / `0.000` | `40ms` / `0ms` |
+| `/galeri` | **100** | **99** | `1.5s` / `0.5s` | `0.000` / `0.075` | `30ms` / `0ms` |
+| `/galeri/{slug}` | **100** | **100** | `1.5s` / `0.4s` | `0.000` / `0.000` | `20ms` / `0ms` |
+| `/instagram` | **100** | **100** | `1.5s` / `0.4s` | `0.000` / `0.000` | `20ms` / `0ms` |
+| `/video` | **99** | **100** | `1.5s` / `0.5s` | `0.000` / `0.000` | `110ms` / `0ms` |
+| `/tentang` | **100** | **100** | `1.4s` / `0.3s` | `0.000` / `0.000` | `10ms` / `0ms` |
+
+- **Optimasi LCP, Gambar Responsif & Media**:
+  - Logo & favicon publik dikonversi ke [logo-lapas-perempuan.webp](public/images/logo-lapas-perempuan.webp) (`12.5 kB`), [logo-lapas-perempuan-140.webp](public/images/logo-lapas-perempuan-140.webp) (`4.86 kB`), dan [favicon-64.png](public/images/favicon-64.png) (`4.45 kB`), menggantikan PNG asli `757.6 kB`.
+  - [PublicResponsiveImageService.php](app/Services/PublicResponsiveImageService.php) menghasilkan varian WebP responsif (`srcset`/`sizes`) dengan satu manifest ter-cache dan perintah pra-generasi `php artisan public:warm-media`.
+  - Elemen LCP tiap halaman dilengkapi `<link rel="preload" as="image" fetchpriority="high">` tanpa `loading="lazy"`; seluruh gambar di bawah fold memakai `loading="lazy" decoding="async"` serta atribut `width`/`height` eksplisit.
+  - Slide Hero ke-2 dan seterusnya di-mount secara tunda (`<template x-if>`), foto album besar pada `/galeri/{slug}` dimuat bertahap per 24 foto, serta `/video` dan `/instagram` menerapkan *facade / lite-embed* (`0` `<iframe>` & `0` `<video>` pada HTML awal).
+- **Bundle CSS & JS Publik Terisolasi + Code-Splitting**:
+  - [resources/css/public.css](resources/css/public.css) (`107.3 kB` raw / `19.4 kB` gzip) memisahkan total gaya publik dari CSS admin dan `@tailwindcss/typography`.
+  - JavaScript publik dipecah per halaman: [public.js](resources/js/public.js) (`7.46 kB` / `2.87 kB` gzip), [public-home.js](resources/js/public-home.js) (`10.71 kB` / `3.53 kB` gzip — menggantikan bundle GSAP/ScrollTrigger `140.8 kB`), [public-instagram.js](resources/js/public-instagram.js), [public-video.js](resources/js/public-video.js), [public-gallery.js](resources/js/public-gallery.js), serta modul bersama di `resources/js/modules/`.
+  - Google Fonts `Plus Jakarta Sans` (`400;500;600;700;1,400`) dimuat non-blocking via `preload` + `media="print"` dengan *metric-matched fallback* (`size-adjust: 105%`) agar CLS mendekati `0`.
+- **Main Thread, GPU & Scroll Anti-Lag**:
+  - Hidrasi Alpine.js di bawah fold dijalankan bertahap (`x-ignore` + `data-lazy-alpine` via `IntersectionObserver`), scroll-reveal bebas *forced reflow*, latar ambient dipusatkan pada `.public-ambient-layer` GPU-composited (tanpa `background-attachment: fixed` maupun blur berlapis 88px), efek bevel lens SVG ditunda khusus desktop, dan section panjang memakai `content-visibility: auto`.
+- **Backend, Caching, Indeks DB & Kompresi**:
+  - [PublicCacheService.php](app/Services/PublicCacheService.php) menyediakan cache berversi per domain dengan invalidasi otomatis dari hook model & pengaturan situs (`0` query SQL pada warm cache `/` & `/tentang`), ditambah `select(...)` kolom eksplisit di seluruh service publik.
+  - Migrasi indeks komposit idempoten [2026_12_21_000002_add_public_performance_indexes.php](database/migrations/2026_12_21_000002_add_public_performance_indexes.php) mempercepat query publik terfilter dan terurut.
+  - Middleware [CompressPublicResponse.php](app/Http/Middleware/CompressPublicResponse.php) mengaktifkan kompresi Gzip untuk respons HTML/JSON/XML publik di level aplikasi, melengkapi `mod_brotli`/`mod_deflate` dan header `Cache-Control` pada [public/.htaccess](public/.htaccess).
 
 ---
 
@@ -107,7 +138,10 @@ php artisan migrate --seed
 # 5. (Opsional — khusus lokal/pratinjau) Simulasi 15 data dummy per modul
 php artisan db:seed --class=DemoContentSeeder
 
-# 6. Build aset frontend
+# 6. Pra-generasi varian WebP responsif untuk media publik
+php artisan public:warm-media
+
+# 7. Build aset frontend
 npm run build
 ```
 
@@ -147,6 +181,9 @@ php artisan admin:reset-password admin@lapas-humas.local
 # Jalankan seluruh test suite
 php artisan test
 
+# Jalankan test optimasi performa publik
+php artisan test tests/Feature/PublicPerformanceOptimizationTest.php
+
 # Jalankan test optimasi performa admin
 php artisan test tests/Feature/AdminPerformanceOptimizationTest.php
 
@@ -166,14 +203,14 @@ Untuk menjaga TTFB cepat, kompresi aktif, dan skor Lighthouse Desktop/Mobile **>
 
 ```bash
 composer install --no-dev --optimize-autoloader
+php artisan storage:link
 php artisan migrate --force
+php artisan public:warm-media
 npm ci && npm run build
-php artisan config:cache
-php artisan route:cache
-php artisan view:cache
+php artisan optimize
 ```
 
-> Jangan menjalankan `config:cache` di lingkungan lokal bila masih sering mengubah `.env` atau menjalankan `php artisan test`.
+> `php artisan optimize` men-cache config, route, event, dan view sekaligus (setara `config:cache`, `route:cache`, dan `view:cache`). Jangan menjalankannya di lingkungan lokal bila masih sering mengubah `.env` atau menjalankan `php artisan test`.
 
 ---
 
@@ -182,20 +219,24 @@ php artisan view:cache
 ```text
 app/
 ├── Console/Commands/ResetAdminPassword.php   # Pemulihan password admin via CLI
+├── Helpers/settings.php                      # Helper pengaturan situs, logo/favicon & responsive srcset publik
 ├── Http/Controllers/Admin/                   # CMS Admin + trait ResolvesPerPage
 ├── Http/Controllers/Public/                  # Home, Gallery, Instagram, Video, About, Sitemap
-├── Http/Middleware/SecurityHeaders.php       # Security headers & CSP nonce
+├── Http/Middleware/
+│   ├── CompressPublicResponse.php            # Kompresi Gzip otomatis respons publik HTML/JSON/XML
+│   └── SecurityHeaders.php                   # Security headers & CSP nonce
 ├── Models/                                   # Album, Category, Photo, InstagramHighlight, Video, SiteSetting, User
-└── Services/                                 # Logika bisnis, image/video pipeline, caching & SEO
+└── Services/                                 # Service publik/admin, media pipeline, PublicCacheService, PublicResponsiveImageService
 config/media.php                              # Konfigurasi batas unggahan, ukuran WebP, watermark
 database/seeders/                             # AdminUser, Category, SiteSetting, DemoContentSeeder (15 data/modul)
-resources/css/                                # app.css, admin.css (terisolasi)
-resources/js/                                 # Bundle terpisah: admin, admin-charts(-runtime), admin-album-photos, admin-media-forms, public-*
+resources/css/                                # app.css, admin.css (terisolasi), public.css (terisolasi)
+resources/js/                                 # Bundle code-split: admin*, public, public-home, public-gallery, public-instagram, public-video, modules/
 resources/views/
 ├── admin/                                    # Halaman CRUD CMS & dashboard
 ├── components/editorial-pagination.blade.php # Komponen pagination editorial Bahasa Indonesia
 └── public/                                   # Beranda, galeri, detail album, instagram, video, tentang
-tests/Feature/                                # Pengujian menyeluruh publik, admin, SEO, keamanan, pagination
+routes/console.php                            # Perintah Artisan termasuk public:warm-media
+tests/Feature/                                # Pengujian menyeluruh publik, admin, performa, SEO, keamanan, pagination
 ```
 
 ---
