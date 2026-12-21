@@ -36,14 +36,14 @@ window.Chart = Chart;
 // Palet formal institusional (navy / emas / teal / slate, tanpa warna ungu/lavender).
 const THEME = {
     navy: '#0F243E',
-    navySoft: 'rgba(15, 36, 62, 0.12)',
+    navySoft: 'rgba(15, 36, 62, 0.09)',
     navy700: '#1E436E',
     gold: '#B89146',
     goldLight: '#C6A15B',
     teal: '#2A6F77',
-    slate: '#526071',
+    slate: '#64748B',
     ink: '#1E293B',
-    grid: '#E4E0D8',
+    grid: 'rgba(15, 36, 62, 0.09)',
     surface: '#FFFFFF',
     fontFamily: "'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, sans-serif",
 };
@@ -78,10 +78,13 @@ function applyToggleButtonState(buttons, activeAttr, activeValue) {
     buttons.forEach((button) => {
         const isActive = button.getAttribute(activeAttr) === String(activeValue);
         button.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-        button.classList.toggle('bg-navy', isActive);
-        button.classList.toggle('text-white', isActive);
-        button.classList.toggle('text-ink-700', !isActive);
-        button.classList.toggle('hover:text-navy-900', !isActive);
+        button.classList.toggle('bg-white/95', isActive);
+        button.classList.toggle('text-navy-950', isActive);
+        button.classList.toggle('font-semibold', isActive);
+        button.classList.toggle('shadow-xs', isActive);
+        button.classList.toggle('text-slate-600', !isActive);
+        button.classList.toggle('font-medium', !isActive);
+        button.classList.toggle('hover:text-navy-950', !isActive);
     });
 }
 
@@ -97,8 +100,8 @@ function buildCategoryBarConfig(data, reducedMotion) {
                     yAxisID: 'yAlbums',
                     backgroundColor: THEME.navy,
                     hoverBackgroundColor: THEME.navy700,
-                    borderRadius: 4,
-                    maxBarThickness: 28,
+                    borderRadius: 6,
+                    maxBarThickness: 26,
                 },
                 {
                     label: 'Total Foto',
@@ -106,8 +109,8 @@ function buildCategoryBarConfig(data, reducedMotion) {
                     yAxisID: 'yPhotos',
                     backgroundColor: THEME.gold,
                     hoverBackgroundColor: THEME.goldLight,
-                    borderRadius: 4,
-                    maxBarThickness: 28,
+                    borderRadius: 6,
+                    maxBarThickness: 26,
                 },
             ],
         },
@@ -131,8 +134,8 @@ function buildCategoryBarConfig(data, reducedMotion) {
                     backgroundColor: THEME.navy,
                     titleColor: THEME.surface,
                     bodyColor: THEME.surface,
-                    padding: 10,
-                    cornerRadius: 6,
+                    padding: 12,
+                    cornerRadius: 8,
                     titleFont: { family: THEME.fontFamily, size: 13, weight: '600' },
                     bodyFont: { family: THEME.fontFamily, size: 12 },
                 },
@@ -391,8 +394,8 @@ function buildEngagementBarConfig(data, mode, reducedMotion) {
                     data: values,
                     backgroundColor: types.map((t) => resolveEngagementColor(t, false)),
                     hoverBackgroundColor: types.map((t) => resolveEngagementColor(t, true)),
-                    borderRadius: 4,
-                    maxBarThickness: 26,
+                    borderRadius: 6,
+                    maxBarThickness: 24,
                 },
             ],
         },

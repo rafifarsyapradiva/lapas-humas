@@ -14,8 +14,8 @@
     $paddingClasses = $isCompact ? 'px-5 py-8' : 'px-6 py-12 sm:px-10 sm:py-14';
 @endphp
 
-<div {{ $attributes->merge(['class' => "rounded-lg border border-dashed border-border-strong bg-surface text-center {$paddingClasses}"]) }}>
-    <div class="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-full bg-warm-stone text-navy-800 border border-hairline" aria-hidden="true">
+<div {{ $attributes->merge(['class' => "rounded-xl border border-dashed border-slate-300/90 bg-slate-50/70 text-center {$paddingClasses}"]) }}>
+    <div class="mx-auto inline-flex h-11 w-11 items-center justify-center rounded-xl bg-white text-navy-800 border border-slate-200/90 shadow-xs" aria-hidden="true">
         @if ($icon instanceof \Illuminate\View\ComponentSlot)
             {{ $icon }}
         @else
