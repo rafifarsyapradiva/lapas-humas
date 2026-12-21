@@ -42,8 +42,8 @@
 @endphp
 
 @if ($errors->any())
-    <x-alert type="error" class="rounded-[18px] backdrop-blur-md">
-        Penyimpanan video belum berhasil. Periksa kembali kolom yang ditandai sebelum menyimpan.
+    <x-alert type="error" class="rounded-[14px]">
+        Periksa kembali kolom yang ditandai sebelum menyimpan.
     </x-alert>
 @endif
 
@@ -67,9 +67,9 @@
         @method('PUT')
     @endif
 
-    {{-- Kolom Kiri: Form Utama Liquid Glass --}}
+    {{-- Kolom Kiri: Form --}}
     <div
-        class="xl:col-span-8 admin-lg-card p-5 sm:p-7 space-y-6"
+        class="xl:col-span-8 admin-card p-5 sm:p-6 space-y-6"
         x-data="{
             categoryLabel: @js($initialCategoryLabel),
             duration: @js($initialDuration),
@@ -99,7 +99,7 @@
     >
         {{-- Bagian 1: Informasi Video --}}
         <section aria-labelledby="heading-video-metadata" class="space-y-4">
-            <h2 id="heading-video-metadata" class="text-[15.5px] font-semibold text-navy-950 tracking-tight">
+            <h2 id="heading-video-metadata" class="text-[15px] font-semibold text-navy-950 tracking-tight">
                 Informasi Video
             </h2>
 
@@ -109,7 +109,7 @@
                 :value="$initialTitle"
                 x-model="source"
                 @input="onSourceInput()"
-                placeholder="Contoh: Profil Pembinaan Kemandirian Lapas Perempuan Semarang"
+                placeholder="Contoh: Profil Pembinaan Kemandirian"
                 maxlength="200"
                 :required="true"
             />
@@ -117,14 +117,14 @@
             <div class="space-y-1.5">
                 <div class="flex items-center justify-between gap-2">
                     <label for="slug" class="block text-[14px] font-medium text-ink-900">
-                        Slug Video
+                        Slug
                     </label>
                     <button
                         type="button"
                         @click="regenerate()"
                         class="text-[12.5px] font-medium text-navy-700 hover:text-navy-950 underline underline-offset-2 cursor-pointer"
                     >
-                        Buat otomatis dari judul
+                        Buat otomatis
                     </button>
                 </div>
 
@@ -141,7 +141,7 @@
                     class="editorial-field px-3.5 py-2.5 text-[14px] placeholder:text-slate-400"
                 >
 
-                <p id="slug-hint" class="text-[12px] text-slate-600 leading-snug">
+                <p id="slug-hint" class="text-[12px] text-slate-500">
                     Kosongkan agar dibuat otomatis dari judul.
                 </p>
 
@@ -160,7 +160,7 @@
                         :value="$initialCategoryLabel"
                         x-model="categoryLabel"
                         list="video-category-suggestions"
-                        placeholder="Dokumenter / Profil"
+                        placeholder="Dokumenter"
                         maxlength="80"
                     />
                     <datalist id="video-category-suggestions">
@@ -177,7 +177,6 @@
                     x-model="duration"
                     placeholder="04:32"
                     maxlength="20"
-                    hint="Format MM:SS atau JJ:MM:DD."
                 />
 
                 <x-form-input
@@ -197,26 +196,25 @@
                 label="Peran Kreator"
                 :value="$initialCreatorRole"
                 x-model="creatorRole"
-                placeholder="Contoh: Videografer · Editor · Colorist"
+                placeholder="Videografer · Editor"
                 maxlength="150"
-                hint="Opsional — ditampilkan sebagai kredit pada kartu video."
             />
 
             <x-form-textarea
                 name="synopsis"
-                label="Sinopsis Singkat"
+                label="Sinopsis"
                 :value="$initialSynopsis"
                 x-model="synopsis"
                 :rows="3"
                 maxlength="5000"
-                placeholder="Ringkasan singkat isi video atau pesan utama..."
+                placeholder="Ringkasan singkat isi video..."
             />
         </section>
 
-        {{-- Bagian 2: Sumber Video & File Lokal --}}
-        <section aria-labelledby="heading-video-embed" class="pt-5 border-t admin-lg-divider space-y-4">
-            <h2 id="heading-video-embed" class="text-[15.5px] font-semibold text-navy-950 tracking-tight">
-                Sumber Video &amp; File Lokal
+        {{-- Bagian 2: Sumber Video --}}
+        <section aria-labelledby="heading-video-embed" class="pt-5 border-t border-navy-900/[0.07] space-y-4">
+            <h2 id="heading-video-embed" class="text-[15px] font-semibold text-navy-950 tracking-tight">
+                Sumber Video
             </h2>
 
             <div class="space-y-3">
@@ -226,50 +224,45 @@
                     label="URL Video YouTube / Vimeo / Instagram"
                     :value="$initialEmbedUrl"
                     x-model="embedUrl"
-                    placeholder="https://www.youtube.com/watch?v=... atau https://www.instagram.com/reel/..."
+                    placeholder="https://www.youtube.com/watch?v=..."
                     maxlength="500"
-                    hint="Opsional jika mengunggah file MP4/WebM lokal di bawah."
+                    hint="Opsional jika mengunggah file MP4/WebM di bawah."
                     :required="false"
                 />
 
-                {{-- Status & Pratinjau URL Embed Ternormalisasi --}}
-                <div x-show="embedInfo.state === 'valid'" x-cloak class="rounded-[16px] border border-teal/25 bg-teal-soft/65 backdrop-blur-md p-4 space-y-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]" aria-live="polite">
+                <div x-show="embedInfo.state === 'valid'" x-cloak class="rounded-[10px] border border-teal/25 bg-teal-soft/60 p-3.5 space-y-2.5" aria-live="polite">
                     <div class="flex flex-wrap items-center justify-between gap-2">
-                        <span class="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-teal-dark">
+                        <span class="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-teal-dark">
                             <span class="h-1.5 w-1.5 rounded-full bg-teal" aria-hidden="true"></span>
-                            <span>URL valid (<span x-text="embedInfo.providerLabel"></span>)</span>
+                            URL valid (<span x-text="embedInfo.providerLabel"></span>)
                         </span>
 
-                        <div class="flex flex-wrap items-center gap-2">
+                        <div class="flex items-center gap-2">
                             <template x-if="embedInfo.provider === 'instagram' && embedInfo.externalUrl">
                                 <a
                                     :href="embedInfo.externalUrl"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    class="admin-lg-action min-h-[30px]"
+                                    class="text-[12.5px] font-medium text-navy-900 underline underline-offset-2"
                                 >
-                                    <span>Buka Instagram</span>
-                                    <svg class="h-3 w-3 ml-1 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M9 7h8v8"/>
-                                    </svg>
+                                    Buka Instagram
                                 </a>
                             </template>
 
                             <button
                                 type="button"
                                 @click="previewPlaying ? stopPreview() : playPreview()"
-                                class="admin-lg-action min-h-[30px]"
+                                class="text-[12.5px] font-medium text-navy-900 underline underline-offset-2 cursor-pointer"
                             >
                                 <span x-text="previewPlaying ? 'Tutup Pratinjau' : 'Pratinjau Embed'"></span>
                             </button>
                         </div>
                     </div>
 
-                    <code class="block text-[11.5px] text-navy-900 bg-white/80 border border-white/80 rounded-[10px] px-3 py-1.5 break-all shadow-[inset_0_1px_0_rgba(255,255,255,0.95)]" x-text="embedInfo.embedUrl"></code>
+                    <code class="block text-[11.5px] text-navy-900 bg-white border border-navy-900/10 rounded-lg px-2.5 py-1.5 break-all" x-text="embedInfo.embedUrl"></code>
 
-                    {{-- Facade Iframe Preview --}}
                     <template x-if="previewPlaying && embedInfo.embedUrl && embedInfo.provider !== 'instagram'">
-                        <div class="aspect-video-stage w-full rounded-[12px] overflow-hidden border border-white/40 bg-slate-950 shadow-lg">
+                        <div class="aspect-video-stage w-full rounded-lg overflow-hidden border border-navy-900/10 bg-slate-950">
                             <iframe
                                 :src="embedInfo.embedUrl"
                                 title="Pratinjau pemutar video"
@@ -282,20 +275,20 @@
                         </div>
                     </template>
 
-                    <div x-show="previewPlaying && embedInfo.provider === 'instagram'" x-cloak class="rounded-[12px] bg-slate-950 p-4 space-y-3">
-                        <div x-ref="instagramPreviewHost" class="mx-auto w-full max-w-[350px] rounded-[8px] overflow-hidden bg-white shadow-lg"></div>
+                    <div x-show="previewPlaying && embedInfo.provider === 'instagram'" x-cloak class="rounded-lg bg-slate-950 p-4 space-y-2.5">
+                        <div x-ref="instagramPreviewHost" class="mx-auto w-full max-w-[350px] rounded-lg overflow-hidden bg-white"></div>
                         <p class="text-[12px] text-white/75 text-center">
                             Jika embed Instagram dibatasi, unggah file MP4/WebM di bawah.
                         </p>
                     </div>
                 </div>
 
-                <div x-show="embedInfo.state === 'invalid'" x-cloak role="alert" class="rounded-[12px] border border-red-200/80 bg-red-50/80 backdrop-blur-md px-3.5 py-2.5 text-[12.5px] font-medium text-danger">
-                    URL harus berasal dari domain resmi YouTube, Vimeo, atau Instagram.
+                <div x-show="embedInfo.state === 'invalid'" x-cloak role="alert" class="rounded-[10px] border border-red-200 bg-red-50/75 px-3.5 py-2.5 text-[12.5px] font-medium text-danger">
+                    URL harus berasal dari YouTube, Vimeo, atau Instagram.
                 </div>
             </div>
 
-            {{-- File Video Lokal MP4/WebM --}}
+            {{-- File Video Lokal --}}
             <div
                 class="space-y-3"
                 x-data="editorialVideoFileField(@js([
@@ -305,7 +298,7 @@
                 ]))"
                 x-effect="$dispatch('video-local', activeVideoUrl !== '')"
             >
-                <div class="admin-lg-upload p-4">
+                <div class="admin-upload-zone p-4">
                     <label for="video_file" class="block text-[13.5px] font-medium text-navy-950 mb-2 cursor-pointer">
                         {{ $existingVideoFileUrl !== '' ? 'Ganti File Video Lokal (MP4/WebM)' : 'File Video Lokal (MP4/WebM)' }}
                     </label>
@@ -318,11 +311,11 @@
                         accept=".mp4,.webm,video/mp4,video/webm"
                         @change="onFileChange($event)"
                         @if ($errors->has('video_file')) aria-invalid="true" aria-describedby="video-file-hint video-file-error" @else aria-describedby="video-file-hint" @endif
-                        class="block w-full text-[13px] text-slate-700 file:mr-3 file:min-h-[34px] file:rounded-full file:border file:border-white/90 file:bg-white/85 file:px-3.5 file:py-1 file:text-[12.5px] file:font-medium file:text-navy-900 file:shadow-[0_2px_6px_-2px_rgba(15,36,62,0.16)] hover:file:bg-white file:cursor-pointer cursor-pointer"
+                        class="block w-full text-[13px] text-slate-700 file:mr-3 file:min-h-[34px] file:rounded-lg file:border file:border-navy-900/12 file:bg-white file:px-3 file:py-1 file:text-[12.5px] file:font-medium file:text-navy-900 hover:file:bg-slate-50 file:cursor-pointer cursor-pointer"
                     >
 
-                    <p id="video-file-hint" class="mt-2 text-[12px] text-slate-600">
-                        MP4 atau WebM (maks. {{ $maxVideoMb }} MB). Mendukung rasio 9:16, 4:5, 1:1, dan 16:9.
+                    <p id="video-file-hint" class="mt-2 text-[12px] text-slate-500">
+                        MP4 atau WebM (maks. {{ $maxVideoMb }} MB).
                     </p>
                 </div>
 
@@ -340,13 +333,13 @@
                 </div>
 
                 <template x-if="activeVideoUrl !== ''">
-                    <div class="rounded-[14px] overflow-hidden border border-white/50 bg-slate-950 p-2 shadow-[0_12px_28px_-16px_rgba(10,25,43,0.45)]">
+                    <div class="rounded-[10px] overflow-hidden border border-navy-900/10 bg-slate-950 p-2">
                         <video
                             :src="activeVideoUrl"
                             controls
                             playsinline
                             preload="metadata"
-                            class="mx-auto max-h-[320px] w-full object-contain bg-black rounded-[10px]"
+                            class="mx-auto max-h-[320px] w-full object-contain bg-black rounded"
                         ></video>
                     </div>
                 </template>
@@ -377,10 +370,10 @@
             </div>
         </section>
 
-        {{-- Bagian 3: Thumbnail Kustom (Opsional) --}}
+        {{-- Bagian 3: Thumbnail --}}
         <section
             aria-labelledby="heading-video-thumbnail"
-            class="pt-5 border-t admin-lg-divider space-y-3"
+            class="pt-5 border-t border-navy-900/[0.07] space-y-3"
             x-data="editorialImageField(@js([
                 'initialUrl' => $existingCustomThumbUrl,
                 'maxUploadKb' => $maxUploadKb ?? 10240,
@@ -389,20 +382,20 @@
             x-effect="$dispatch('video-thumb', activePreviewUrl)"
         >
             <div class="flex flex-wrap items-center justify-between gap-2">
-                <h2 id="heading-video-thumbnail" class="text-[15.5px] font-semibold text-navy-950 tracking-tight">
-                    Thumbnail Kustom <span class="text-slate-500 font-normal">(Opsional)</span>
+                <h2 id="heading-video-thumbnail" class="text-[15px] font-semibold text-navy-950 tracking-tight">
+                    Thumbnail <span class="text-slate-400 font-normal">(Opsional)</span>
                 </h2>
                 <span
                     x-show="activePreviewUrl !== '' && aspectLabel !== ''"
                     x-cloak
-                    class="text-[11px] font-medium text-navy-900 bg-white/75 ring-1 ring-inset ring-navy-900/[0.08] rounded-full px-2.5 py-0.5 tabular-nums shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]"
+                    class="text-[11.5px] text-slate-500 tabular-nums"
                     x-text="aspectLabel"
                 ></span>
             </div>
 
-            <div class="admin-lg-upload p-4">
+            <div class="admin-upload-zone p-4">
                 <label for="thumbnail" class="block text-[13.5px] font-medium text-navy-950 mb-2 cursor-pointer">
-                    {{ $existingCustomThumbUrl !== '' ? 'Ganti Thumbnail Kustom' : 'Pilih Gambar Thumbnail' }}
+                    {{ $existingCustomThumbUrl !== '' ? 'Ganti gambar (opsional)' : 'Pilih gambar' }}
                 </label>
 
                 <input
@@ -414,18 +407,17 @@
                     @change="onFileChange($event)"
                     :disabled="converting"
                     @if ($errors->has('thumbnail')) aria-invalid="true" aria-describedby="video-thumb-hint video-thumb-error" @else aria-describedby="video-thumb-hint" @endif
-                    class="block w-full text-[13px] text-slate-700 file:mr-3 file:min-h-[34px] file:rounded-full file:border file:border-white/90 file:bg-white/85 file:px-3.5 file:py-1 file:text-[12.5px] file:font-medium file:text-navy-900 file:shadow-[0_2px_6px_-2px_rgba(15,36,62,0.16)] hover:file:bg-white file:cursor-pointer cursor-pointer"
+                    class="block w-full text-[13px] text-slate-700 file:mr-3 file:min-h-[34px] file:rounded-lg file:border file:border-navy-900/12 file:bg-white file:px-3 file:py-1 file:text-[12.5px] file:font-medium file:text-navy-900 hover:file:bg-slate-50 file:cursor-pointer cursor-pointer"
                 >
 
-                <p id="video-thumb-hint" class="mt-2 text-[12px] text-slate-600">
-                    JPG, PNG, WebP, atau HEIC (maks. {{ $maxMb }} MB). YouTube otomatis memakai thumbnail bawaan jika dikosongkan.
+                <p id="video-thumb-hint" class="mt-2 text-[12px] text-slate-500">
+                    JPG, PNG, WebP, atau HEIC (maks. {{ $maxMb }} MB). YouTube memakai thumbnail otomatis jika kosong.
                 </p>
             </div>
 
-            {{-- Hidden img probe so aspectLabel stays accurate --}}
             <img
                 x-show="false"
-                :src="activePreviewUrl"
+                :src="activePreviewUrl || null"
                 @load="onPreviewLoad($event)"
                 alt=""
                 aria-hidden="true"
@@ -434,9 +426,9 @@
             <div
                 x-show="embedInfo.provider === 'instagram' && activePreviewUrl === ''"
                 x-cloak
-                class="rounded-[12px] border border-gold/35 bg-gold-soft/75 backdrop-blur-md px-3.5 py-2.5 text-[12.5px] text-navy-900 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]"
+                class="rounded-[10px] border border-gold/35 bg-gold-soft/65 px-3.5 py-2.5 text-[12.5px] text-navy-900"
             >
-                Instagram tidak menyediakan thumbnail otomatis. Unggah poster atau tangkapan layar video.
+                Instagram tidak menyediakan thumbnail otomatis. Unggah poster atau tangkapan layar.
             </div>
 
             <div x-show="converting" x-cloak role="status" class="text-[13px] font-medium text-navy-900">
@@ -481,16 +473,15 @@
             @enderror
         </section>
 
-        {{-- Bagian 4: Publikasi & Video Unggulan --}}
-        <section aria-labelledby="heading-video-publication" class="pt-5 border-t admin-lg-divider space-y-4">
-            <h2 id="heading-video-publication" class="text-[15.5px] font-semibold text-navy-950 tracking-tight">
+        {{-- Bagian 4: Publikasi --}}
+        <section aria-labelledby="heading-video-publication" class="pt-5 border-t border-navy-900/[0.07] space-y-4">
+            <h2 id="heading-video-publication" class="text-[15px] font-semibold text-navy-950 tracking-tight">
                 Publikasi
             </h2>
 
-            {{-- Toggle Video Unggulan --}}
             <div
-                :class="isFeatured ? 'border-gold/50 bg-gold-soft/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]' : 'admin-lg-inset'"
-                class="rounded-[14px] border p-4 transition-colors duration-150"
+                :class="isFeatured ? 'border-gold/50 bg-gold-soft/65' : 'border-navy-900/10 bg-white/60'"
+                class="rounded-[10px] border p-3.5 transition-colors duration-150"
             >
                 <input type="hidden" name="is_featured" value="0">
 
@@ -509,7 +500,7 @@
                             Tandai sebagai Video Unggulan
                         </span>
                         <span class="block text-[12.5px] text-slate-600 leading-relaxed">
-                            Tampil utama di bagian atas Galeri Video publik.
+                            Tampil utama di bagian atas Galeri Video.
                             @if ($currentFeatured)
                                 <span class="text-gold-dark font-medium">
                                     Saat ini: "{{ $currentFeatured->title }}".
@@ -534,10 +525,9 @@
                 />
             </div>
 
-            {{-- Kotak Checklist Izin Publikasi Wajib (FR-13) --}}
             <div
-                :class="needsClearanceWarning ? 'border-red-300/80 bg-red-50/80' : (cleared ? 'border-teal/35 bg-teal-soft/70' : 'admin-lg-inset')"
-                class="rounded-[14px] border p-4 transition-colors duration-150 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]"
+                :class="needsClearanceWarning ? 'border-red-300 bg-red-50/70' : (cleared ? 'border-teal/35 bg-teal-soft/60' : 'border-navy-900/10 bg-white/60')"
+                class="rounded-[10px] border p-3.5 transition-colors duration-150"
             >
                 <input type="hidden" name="is_cleared_for_public" value="0">
 
@@ -557,7 +547,7 @@
                             Izin publikasi sudah diverifikasi
                         </span>
                         <span class="block text-[12.5px] text-slate-600 leading-relaxed">
-                            Video bebas detail keamanan sensitif dan tidak melanggar privasi WBP.
+                            Konten bebas detail sensitif dan menjaga privasi WBP.
                         </span>
                     </span>
                 </label>
@@ -575,20 +565,20 @@
         </section>
 
         {{-- Aksi Form --}}
-        <div class="pt-4 border-t admin-lg-divider flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2.5">
-            <a href="{{ route('admin.videos.index') }}" class="admin-lg-btn-glass min-h-[42px] px-5 text-[14px]">
+        <div class="pt-4 border-t border-navy-900/[0.07] flex flex-col-reverse sm:flex-row sm:items-center sm:justify-end gap-2">
+            <x-button variant="secondary" :href="route('admin.videos.index')">
                 Batal
-            </a>
+            </x-button>
 
-            <button type="submit" class="admin-lg-btn-primary min-h-[42px] px-6 text-[14px]">
+            <x-button type="submit" variant="primary">
                 {{ $submitLabel }}
-            </button>
+            </x-button>
         </div>
     </div>
 
-    {{-- Kolom Kanan: Pratinjau Kartu Video Liquid Glass 16:9 --}}
+    {{-- Kolom Kanan: Pratinjau Kartu 16:9 --}}
     <aside
-        aria-label="Pratinjau kartu video"
+        aria-label="Pratinjau kartu"
         class="xl:col-span-4 xl:sticky xl:top-24"
         x-data="{
             title: @js($initialTitle),
@@ -607,6 +597,13 @@
             get activeThumb() {
                 return this.thumbPreviewUrl || this.fallbackThumbUrl || '';
             },
+            get sourceText() {
+                if (!this.providerLabel) return 'Belum ada sumber';
+                if (this.hasLocalFile && this.providerLabel !== 'Video Lokal') {
+                    return `${this.providerLabel} · MP4 Lokal`;
+                }
+                return this.providerLabel;
+            },
         }"
         @video-sync.window="
             title = $event.detail.title;
@@ -624,116 +621,48 @@
             cleared = $event.detail.cleared;
         "
     >
-        <article class="admin-lg-media-card">
-            <div class="px-4 py-3 flex items-center justify-between gap-2 border-b admin-lg-divider">
-                <span class="text-[12px] font-semibold text-navy-950">
-                    Pratinjau Kartu
-                </span>
-                <span
-                    class="inline-flex items-center rounded-full bg-white/75 ring-1 ring-inset ring-navy-900/[0.08] px-2.5 py-0.5 text-[11px] font-medium text-navy-900 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]"
-                    x-text="providerLabel || 'Belum ada sumber'"
-                ></span>
+        <article class="admin-ig-preview">
+            <div class="px-3.5 py-2.5 flex items-center justify-between gap-2 border-b border-navy-900/[0.06] text-[12px]">
+                <span class="font-medium text-navy-950 truncate" x-text="sourceText"></span>
+                <span class="text-slate-500 tabular-nums shrink-0" x-show="sortOrder !== ''" x-text="'#' + sortOrder"></span>
             </div>
 
-            <div class="relative aspect-video-stage w-full flex items-center justify-center overflow-hidden" :class="activeThumb !== '' ? 'bg-slate-950' : 'bg-white/45'">
+            <div class="relative aspect-video-stage w-full flex items-center justify-center overflow-hidden" :class="activeThumb !== '' ? 'bg-slate-900' : 'bg-slate-100'">
                 <template x-if="activeThumb !== ''">
                     <img
                         :src="activeThumb"
-                        alt="Pratinjau thumbnail video"
+                        alt="Pratinjau thumbnail"
                         class="h-full w-full object-contain"
                     >
                 </template>
                 <template x-if="activeThumb === ''">
                     <div class="p-6 text-center text-slate-400">
-                        <svg class="mx-auto h-8 w-8 mb-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+                        <svg class="mx-auto h-8 w-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
                             <rect x="3" y="5" width="18" height="14" rx="2"/>
                             <path stroke-linecap="round" stroke-linejoin="round" d="M10 9.5l5 2.5-5 2.5v-5z"/>
                         </svg>
-                        <span class="block text-[11.5px]">Belum ada thumbnail</span>
                     </div>
                 </template>
-
-                {{-- Liquid Glass Play Lens Overlay --}}
-                <span class="pointer-events-none absolute inset-0 flex items-center justify-center" x-show="activeThumb !== ''" x-cloak>
-                    <span class="liquid-glass-play inline-flex h-12 w-12 items-center justify-center rounded-full">
-                        <svg class="h-4.5 w-4.5 ml-0.5" viewBox="0 0 24 24" fill="currentColor">
-                            <path d="M8 5.5v13l11-6.5L8 5.5z"/>
-                        </svg>
-                    </span>
-                </span>
-
-                <span
-                    x-show="isFeatured"
-                    x-cloak
-                    class="absolute top-2.5 left-2.5 inline-flex items-center gap-1 rounded-full bg-gold-soft/90 px-2.5 py-0.5 text-[11px] font-semibold text-gold-dark ring-1 ring-inset ring-white/70 shadow-sm backdrop-blur-md"
-                >
-                    <span class="h-1.5 w-1.5 rounded-full bg-gold" aria-hidden="true"></span>
-                    Unggulan
-                </span>
-
-                <span
-                    x-show="sortOrder !== ''"
-                    x-cloak
-                    class="liquid-glass-capsule absolute top-2.5 right-2.5 inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold text-white tabular-nums"
-                    x-text="'#' + sortOrder"
-                ></span>
 
                 <span
                     x-show="duration.trim() !== ''"
                     x-cloak
-                    class="liquid-glass-capsule absolute bottom-2.5 right-2.5 inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold text-white tabular-nums"
+                    class="absolute bottom-2 right-2 rounded bg-slate-950/80 px-1.5 py-0.5 text-[11px] font-medium text-white tabular-nums"
                     x-text="duration"
                 ></span>
             </div>
 
-            <div class="p-4 space-y-2">
-                <div class="flex flex-wrap items-center gap-1.5">
-                    <span
-                        x-show="categoryLabel.trim() !== ''"
-                        x-cloak
-                        class="inline-flex items-center rounded-full bg-white/75 ring-1 ring-inset ring-navy-900/[0.08] px-2.5 py-0.5 text-[11px] font-medium text-slate-700"
-                        x-text="categoryLabel"
-                    ></span>
-                    <span
-                        x-show="hasLocalFile && providerLabel !== 'Video Lokal'"
-                        x-cloak
-                        class="inline-flex items-center rounded-full bg-teal-soft/90 ring-1 ring-inset ring-teal/20 px-2 py-0.5 text-[11px] font-medium text-teal-dark"
-                    >
-                        MP4 Lokal
-                    </span>
-                </div>
+            <div class="p-3.5 space-y-1.5">
+                <p class="text-[14px] font-semibold text-navy-950 leading-snug line-clamp-2" x-show="title.trim() !== ''" x-text="title"></p>
+                <p class="text-[14px] text-slate-400" x-show="title.trim() === ''">Tanpa judul</p>
 
-                <h3
-                    class="text-[14px] font-semibold text-navy-950 leading-snug line-clamp-2"
-                    x-show="title.trim() !== ''"
-                    x-text="title"
-                ></h3>
-                <p
-                    class="text-[14px] font-medium text-slate-400"
-                    x-show="title.trim() === ''"
-                >
-                    Judul video akan tampil di sini
-                </p>
+                <p class="text-[12px] text-slate-500 truncate" x-show="isFeatured || categoryLabel.trim() !== '' || creatorRole.trim() !== ''" x-text="[isFeatured ? 'Unggulan' : '', categoryLabel.trim(), creatorRole.trim()].filter(Boolean).join(' · ')"></p>
 
-                <p
-                    class="text-[12px] text-slate-600 truncate"
-                    x-show="creatorRole.trim() !== ''"
-                    x-text="creatorRole"
-                ></p>
+                <p class="text-[12.5px] text-slate-600 leading-relaxed line-clamp-2" x-show="synopsis.trim() !== ''" x-text="synopsis"></p>
 
-                <p
-                    class="text-[12.5px] text-slate-600 leading-relaxed line-clamp-2"
-                    x-show="synopsis.trim() !== ''"
-                    x-text="synopsis"
-                ></p>
-
-                <div class="flex items-center justify-between gap-2 text-[11.5px] pt-2.5 border-t admin-lg-divider">
-                    <span class="text-slate-500">Status</span>
-                    <span
-                        class="font-semibold"
-                        :class="status === 'published' ? (cleared ? 'text-emerald-700' : 'text-red-700') : 'text-amber-700'"
-                        x-text="status === 'published' ? (cleared ? 'Publik · Izin OK' : 'Belum izin tayang') : 'Draft'"
-                    ></span>
+                <div class="flex items-center justify-between gap-2 text-[11.5px] text-slate-500 pt-2 border-t border-navy-900/[0.06]">
+                    <span>Status</span>
+                    <span x-text="status === 'published' ? (cleared ? 'Publik' : 'Belum izin') : 'Draft'"></span>
                 </div>
             </div>
         </article>
