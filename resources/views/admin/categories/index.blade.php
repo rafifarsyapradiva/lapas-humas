@@ -4,10 +4,7 @@
 
 @section('header_actions')
     <x-button variant="primary" size="sm" :href="route('admin.categories.create')">
-        <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/>
-        </svg>
-        <span>Tambah Kategori</span>
+        Tambah Kategori
     </x-button>
 @endsection
 
@@ -38,17 +35,6 @@
         @keydown.escape.window="if (blockedModal.open) closeBlockedModal()"
         class="space-y-5"
     >
-        {{-- Ringkasan Singkat Halaman --}}
-        <section class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-            <p class="text-[13.5px] text-slate-600 leading-relaxed">
-                Kelola daftar kategori yang menjadi tab filter galeri dokumentasi pada halaman publik.
-            </p>
-            <span class="admin-glass-capsule self-start sm:self-center tabular-nums">
-                <span class="h-1.5 w-1.5 rounded-full bg-teal" aria-hidden="true"></span>
-                <span>{{ number_format($categories->total(), 0, ',', '.') }} kategori terdaftar</span>
-            </span>
-        </section>
-
         {{-- Inline Flash Notifications --}}
         @if (is_string(session('success')) && trim((string) session('success')) !== '')
             <x-alert type="success" :dismissible="true" class="rounded-[14px]">
@@ -68,37 +54,32 @@
             </x-alert>
         @endif
 
-        {{-- Panel Pencarian & Filter --}}
-        <section aria-label="Pencarian kategori" class="admin-card p-4 sm:p-5">
-            <form method="GET" action="{{ route('admin.categories.index') }}" class="flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
-                <div class="flex-1 min-w-0">
-                    <label for="category-search" class="block text-[12px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
-                        Cari Kategori
-                    </label>
-                    <div class="relative">
-                        <svg class="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
-                            <circle cx="11" cy="11" r="7"/>
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M20 20l-3.5-3.5"/>
-                        </svg>
-                        <input
-                            id="category-search"
-                            name="search"
-                            type="search"
-                            value="{{ $search }}"
-                            placeholder="Nama kategori, slug, atau deskripsi..."
-                            class="editorial-field pl-10 pr-3.5 py-2.5 text-[14px] placeholder:text-slate-400"
-                        >
-                    </div>
+        {{-- Daftar Kategori + Pencarian --}}
+        <section aria-labelledby="heading-category-list" class="admin-card overflow-hidden">
+            <div class="px-5 py-4 sm:px-6 border-b border-navy-900/[0.06] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                <div class="min-w-0">
+                    <h2 id="heading-category-list" class="text-[15px] font-semibold text-navy-950 tracking-tight">
+                        Daftar Kategori
+                        <span class="ml-1.5 font-normal text-slate-500 tabular-nums">{{ number_format($categories->total(), 0, ',', '.') }}</span>
+                    </h2>
                 </div>
 
-                <div class="sm:w-40 shrink-0">
-                    <label for="category-per-page" class="block text-[12px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
-                        Tampilkan
-                    </label>
+                <form method="GET" action="{{ route('admin.categories.index') }}" class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
+                    <input
+                        id="category-search"
+                        name="search"
+                        type="search"
+                        value="{{ $search }}"
+                        aria-label="Cari kategori"
+                        placeholder="Cari nama atau slug..."
+                        class="editorial-field sm:w-64 min-h-[38px] px-3 py-1.5 text-[13.5px] placeholder:text-slate-400"
+                    >
+
                     <select
                         id="category-per-page"
                         name="per_page"
-                        class="editorial-field px-3.5 py-2.5 pr-10 text-[14px] tabular-nums"
+                        aria-label="Jumlah baris per halaman"
+                        class="editorial-field sm:w-32 min-h-[38px] px-3 py-1.5 pr-8 text-[13.5px] tabular-nums"
                     >
                         @foreach ($perPageOptions as $option)
                             <option value="{{ $option }}" @selected($perPage === $option)>
@@ -106,44 +87,19 @@
                             </option>
                         @endforeach
                     </select>
-                </div>
 
-                <div class="flex items-center gap-2 shrink-0">
-                    <x-button type="submit" variant="primary" size="md">
-                        Terapkan
-                    </x-button>
-
-                    @if ($hasActiveFilters)
-                        <x-button variant="secondary" size="md" :href="route('admin.categories.index')">
-                            Reset
+                    <div class="flex items-center gap-2">
+                        <x-button type="submit" variant="secondary" size="sm" class="min-h-[38px]">
+                            Filter
                         </x-button>
-                    @endif
-                </div>
-            </form>
-        </section>
 
-        {{-- Tabel Daftar Kategori --}}
-        <section aria-labelledby="heading-category-list" class="admin-card overflow-hidden">
-            <div class="px-5 py-4 sm:px-6 border-b border-navy-900/[0.07] flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div>
-                    <h2 id="heading-category-list" class="text-[15.5px] font-semibold text-navy-950 tracking-tight">
-                        Daftar Kategori Kegiatan
-                    </h2>
-                    <p class="mt-0.5 text-[12.5px] text-slate-500">
-                        @if ($categories->isNotEmpty())
-                            Menampilkan {{ $categories->firstItem() }}–{{ $categories->lastItem() }} dari {{ $categories->total() }} kategori, diurutkan berdasarkan urutan tampil.
-                        @elseif ($categories->total() > 0 && $categories->currentPage() > $categories->lastPage())
-                            Halaman {{ $categories->currentPage() }} melebihi batas halaman (total {{ $categories->lastPage() }} halaman, {{ $categories->total() }} kategori).
-                        @else
-                            Belum ada kategori yang cocok dengan kriteria pencarian saat ini.
+                        @if ($hasActiveFilters)
+                            <x-button variant="ghost" size="sm" :href="route('admin.categories.index')" class="min-h-[38px]">
+                                Reset
+                            </x-button>
                         @endif
-                    </p>
-                </div>
-                @if ($categories->hasPages() && $categories->isNotEmpty())
-                    <span class="inline-flex items-center self-start sm:self-center rounded-full border border-navy-900/10 bg-white/75 px-3 py-1 text-[12px] font-medium text-navy-900 tabular-nums whitespace-nowrap">
-                        Hal. {{ $categories->currentPage() }} / {{ $categories->lastPage() }}
-                    </span>
-                @endif
+                    </div>
+                </form>
             </div>
 
             @if ($categories->isNotEmpty())
@@ -151,75 +107,58 @@
                     <table class="admin-table">
                         <thead>
                             <tr>
-                                <th scope="col" class="pl-5 pr-3 sm:pl-6 w-20 text-center">Urutan</th>
-                                <th scope="col" class="px-3">Nama Kategori</th>
-                                <th scope="col" class="px-3">Slug URL</th>
-                                <th scope="col" class="px-3 w-36">Album Terkait</th>
-                                <th scope="col" class="pl-3 pr-5 sm:pr-6 text-right w-44">Aksi</th>
+                                <th scope="col" class="pl-5 pr-3 sm:pl-6 w-16 text-center">No</th>
+                                <th scope="col" class="px-3">Nama</th>
+                                <th scope="col" class="px-3">Slug</th>
+                                <th scope="col" class="px-3 w-28">Album</th>
+                                <th scope="col" class="pl-3 pr-5 sm:pr-6 text-right w-36">Aksi</th>
                             </tr>
                         </thead>
-                        <tbody class="text-[14px]">
+                        <tbody class="text-[13.5px]">
                             @foreach ($categories as $category)
                                 <tr>
-                                    <td class="pl-5 pr-3 sm:pl-6 text-center">
-                                        <span class="admin-glass-squircle">
-                                            {{ $category->sort_order }}
-                                        </span>
+                                    <td class="pl-5 pr-3 sm:pl-6 text-center text-slate-500 tabular-nums">
+                                        {{ $category->sort_order }}
                                     </td>
 
-                                    <td class="px-3 min-w-[230px]">
+                                    <td class="px-3 min-w-[240px]">
                                         <a
                                             href="{{ route('admin.categories.edit', $category) }}"
-                                            class="block text-[14.5px] font-semibold text-navy-950 hover:text-navy-700 leading-snug transition-colors"
+                                            class="font-medium text-navy-950 hover:text-navy-700 leading-snug transition-colors"
                                         >
                                             {{ $category->name }}
                                         </a>
                                         @if (is_string($category->description) && trim($category->description) !== '')
-                                            <p class="mt-0.5 text-[12.5px] text-slate-500 leading-relaxed line-clamp-1 max-w-[420px]">
+                                            <p class="mt-0.5 text-[12.5px] text-slate-500 line-clamp-1 max-w-[440px]">
                                                 {{ $category->description }}
-                                            </p>
-                                        @else
-                                            <p class="mt-0.5 text-[12px] text-slate-400 italic">
-                                                Belum ada deskripsi
                                             </p>
                                         @endif
                                     </td>
 
-                                    <td class="px-3 whitespace-nowrap">
-                                        <code class="admin-glass-chip tracking-tight">
-                                            {{ $category->slug }}
-                                        </code>
+                                    <td class="px-3 whitespace-nowrap text-[13px] text-slate-500">
+                                        {{ $category->slug }}
                                     </td>
 
-                                    <td class="px-3 whitespace-nowrap">
+                                    <td class="px-3 whitespace-nowrap tabular-nums">
                                         @if ($category->albums_count > 0)
                                             <a
                                                 href="{{ route('admin.albums.index', ['category_id' => $category->id]) }}"
-                                                class="inline-flex items-center gap-1.5 rounded-full border border-teal-border bg-teal-soft px-2.5 py-1 text-[12.5px] font-medium text-teal-dark hover:bg-[#e1f1f2] transition-colors duration-150 tabular-nums"
-                                                title="Lihat album dalam kategori {{ $category->name }}"
+                                                class="font-medium text-navy-800 hover:text-navy-950 hover:underline underline-offset-2"
                                             >
-                                                <span>{{ $category->albums_count }} album</span>
-                                                <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/>
-                                                </svg>
+                                                {{ $category->albums_count }} album
                                             </a>
                                         @else
-                                            <span class="inline-flex items-center rounded-full border border-navy-900/[0.07] bg-navy-900/[0.03] px-2.5 py-1 text-[12.5px] text-slate-500 tabular-nums">
-                                                0 album
-                                            </span>
+                                            <span class="text-slate-400">0</span>
                                         @endif
                                     </td>
 
                                     <td class="pl-3 pr-5 sm:pr-6 text-right whitespace-nowrap">
-                                        <div class="inline-flex items-center justify-end gap-1.5">
+                                        <div class="inline-flex items-center justify-end gap-1">
                                             <a
                                                 href="{{ route('admin.categories.edit', $category) }}"
-                                                class="admin-action-btn"
+                                                class="admin-action-link"
                                             >
-                                                <svg class="h-3.5 w-3.5 shrink-0 text-slate-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
-                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/>
-                                                </svg>
-                                                <span>Edit</span>
+                                                Edit
                                             </a>
 
                                             @if ($category->albums_count > 0)
@@ -231,13 +170,9 @@
                                                         albumsUrl: @js(route('admin.albums.index', ['category_id' => $category->id])),
                                                     })"
                                                     aria-label="Hapus kategori {{ $category->name }} (sedang dipakai {{ $category->albums_count }} album)"
-                                                    class="admin-action-locked"
+                                                    class="admin-action-link-muted"
                                                 >
-                                                    <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
-                                                        <rect x="5" y="11" width="14" height="10" rx="2"/>
-                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 11V7a4 4 0 018 0v4"/>
-                                                    </svg>
-                                                    <span>Hapus</span>
+                                                    Hapus
                                                 </button>
                                             @else
                                                 <button
@@ -246,17 +181,14 @@
                                                         name: 'delete-category',
                                                         action: @js(route('admin.categories.destroy', $category)),
                                                         method: 'DELETE',
-                                                        title: 'Hapus Kategori Kegiatan?',
-                                                        message: @js('Kategori "' . $category->name . '" akan dihapus secara permanen. Tindakan ini tidak dapat dibatalkan.'),
-                                                        confirmText: 'Ya, Hapus Kategori',
+                                                        title: 'Hapus Kategori?',
+                                                        message: @js('Kategori "' . $category->name . '" akan dihapus secara permanen.'),
+                                                        confirmText: 'Hapus',
                                                     })"
                                                     aria-label="Hapus kategori {{ $category->name }}"
-                                                    class="admin-action-danger"
+                                                    class="admin-action-link-danger"
                                                 >
-                                                    <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3"/>
-                                                    </svg>
-                                                    <span>Hapus</span>
+                                                    Hapus
                                                 </button>
                                             @endif
                                         </div>
@@ -268,7 +200,7 @@
                 </div>
 
                 @if ($categories->hasPages())
-                    <div class="px-5 py-4 sm:px-6 border-t border-navy-900/[0.07] bg-white/30">
+                    <div class="px-5 py-3.5 sm:px-6 border-t border-navy-900/[0.06]">
                         {{ $categories->links('components.editorial-pagination', [
                             'itemLabel' => 'kategori',
                             'ariaLabel' => 'Navigasi halaman daftar kategori admin',
@@ -280,32 +212,29 @@
                 <div class="p-6">
                     @if ($categories->total() > 0 && $categories->currentPage() > $categories->lastPage())
                         <x-empty-state
-                            icon="search"
                             title="Halaman tidak ditemukan"
-                            :description="'Halaman ' . $categories->currentPage() . ' melebihi total halaman yang tersedia (' . $categories->lastPage() . ' halaman untuk ' . $categories->total() . ' kategori).'"
+                            :description="'Total tersedia ' . $categories->lastPage() . ' halaman.'"
                         >
                             <x-button variant="primary" size="sm" :href="$categories->url($categories->lastPage())">
-                                Kembali ke Halaman Terakhir
+                                Ke Halaman Terakhir
                             </x-button>
                         </x-empty-state>
                     @elseif ($search !== '')
                         <x-empty-state
-                            icon="search"
                             title="Kategori tidak ditemukan"
-                            :description="'Tidak ada kategori yang cocok dengan kata kunci &quot;' . $search . '&quot;.'"
+                            :description="'Tidak ada hasil untuk &quot;' . $search . '&quot;.'"
                         >
                             <x-button variant="secondary" size="sm" :href="route('admin.categories.index')">
-                                Tampilkan Semua Kategori
+                                Reset Pencarian
                             </x-button>
                         </x-empty-state>
                     @else
                         <x-empty-state
-                            icon="folder"
-                            title="Belum ada kategori kegiatan"
-                            description="Tambahkan kategori seperti Pembinaan, Kunjungan, atau Hari Besar agar album dokumentasi dapat dikelompokkan rapi."
+                            title="Belum ada kategori"
+                            description="Tambahkan kategori untuk mengelompokkan album dokumentasi."
                         >
                             <x-button variant="primary" size="sm" :href="route('admin.categories.create')">
-                                + Tambah Kategori Pertama
+                                Tambah Kategori
                             </x-button>
                         </x-empty-state>
                     @endif
@@ -313,7 +242,7 @@
             @endif
         </section>
 
-        {{-- Modal Peringatan Kategori Terpakai (Non-Destruktif) --}}
+        {{-- Modal Peringatan Kategori Terpakai --}}
         <div
             x-show="blockedModal.open"
             x-cloak
@@ -333,23 +262,15 @@
                 aria-describedby="blocked-category-desc"
                 class="admin-modal-panel w-full max-w-md p-6"
             >
-                <div class="flex items-start gap-4">
-                    <span class="shrink-0 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-amber-200/80 bg-amber-50 text-warning" aria-hidden="true">
-                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M10.3 4.3L2.8 17.2A1.8 1.8 0 004.4 20h15.2a1.8 1.8 0 001.6-2.8L13.7 4.3a1.9 1.9 0 00-3.4 0z"/>
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9.5v4m0 3h.01"/>
-                        </svg>
-                    </span>
-                    <div class="min-w-0 flex-1">
-                        <h3 id="blocked-category-title" class="text-[17px] font-semibold text-navy-950 leading-snug tracking-tight">
-                            Kategori Masih Digunakan
-                        </h3>
-                        <p id="blocked-category-desc" class="mt-1.5 text-[13.5px] text-slate-600 leading-relaxed">
-                            Kategori <strong class="text-navy-950" x-text="blockedModal.name"></strong> tidak dapat dihapus karena masih digunakan oleh
-                            <strong class="text-navy-950" x-text="blockedModal.albumsCount"></strong> album dokumentasi.
-                            Pindahkan seluruh album terkait ke kategori lain terlebih dahulu sebelum menghapus kategori ini.
-                        </p>
-                    </div>
+                <div class="space-y-1.5">
+                    <h3 id="blocked-category-title" class="text-[17px] font-semibold text-navy-950 leading-snug tracking-tight">
+                        Kategori Masih Digunakan
+                    </h3>
+                    <p id="blocked-category-desc" class="text-[13.5px] text-slate-600 leading-relaxed">
+                        <strong class="text-navy-950" x-text="blockedModal.name"></strong> masih dipakai oleh
+                        <strong class="text-navy-950" x-text="blockedModal.albumsCount"></strong> album.
+                        Pindahkan album terkait ke kategori lain sebelum menghapusnya.
+                    </p>
                 </div>
 
                 <div class="mt-6 flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
@@ -359,14 +280,14 @@
                         @click="closeBlockedModal()"
                         class="btn-editorial inline-flex items-center justify-center min-h-[40px] px-4 rounded-[10px] border border-navy-900/12 bg-white text-navy-900 text-[14px] font-medium hover:bg-slate-50 cursor-pointer"
                     >
-                        Mengerti
+                        Tutup
                     </button>
 
                     <a
                         :href="blockedModal.albumsUrl"
                         class="btn-editorial inline-flex items-center justify-center min-h-[40px] px-4 rounded-[10px] border border-navy bg-navy text-white text-[14px] font-medium hover:bg-navy-800"
                     >
-                        Lihat Album Terkait
+                        Lihat Album
                     </a>
                 </div>
             </div>

@@ -72,30 +72,13 @@
             x-transition:leave-end="opacity-0 translate-y-1 scale-[0.98]"
             class="admin-modal-panel w-full max-w-md p-6"
         >
-            <div class="flex items-start gap-4">
-                <span
-                    :class="variant === 'danger' ? 'bg-red-50 text-danger border-red-200/80' : 'bg-navy-50 text-navy-900 border-navy-100'"
-                    class="shrink-0 inline-flex h-10 w-10 items-center justify-center rounded-xl border"
-                    aria-hidden="true"
-                >
-                    <svg x-show="variant === 'danger'" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85">
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.3 4.3L2.8 17.2A1.8 1.8 0 004.4 20h15.2a1.8 1.8 0 001.6-2.8L13.7 4.3a1.9 1.9 0 00-3.4 0z"/>
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9.5v4m0 3h.01"/>
-                    </svg>
-                    <svg x-show="variant !== 'danger'" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85">
-                        <circle cx="12" cy="12" r="9"/>
-                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 11v5m0-8h.01"/>
-                    </svg>
-                </span>
-
-                <div class="min-w-0 flex-1">
-                    <h2 id="{{ $titleId }}" x-text="title" class="text-[17px] font-semibold text-navy-950 leading-snug tracking-tight">
-                        {{ $title }}
-                    </h2>
-                    <p id="{{ $descId }}" x-text="message" class="mt-1.5 text-[13.5px] text-slate-600 leading-relaxed">
-                        {{ $message }}
-                    </p>
-                </div>
+            <div class="space-y-1.5">
+                <h2 id="{{ $titleId }}" x-text="title" class="text-[17px] font-semibold text-navy-950 leading-snug tracking-tight">
+                    {{ $title }}
+                </h2>
+                <p id="{{ $descId }}" x-text="message" class="text-[13.5px] text-slate-600 leading-relaxed">
+                    {{ $message }}
+                </p>
             </div>
 
             <div class="mt-6 flex flex-col-reverse sm:flex-row sm:justify-end gap-2">

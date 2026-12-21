@@ -10,13 +10,13 @@
         ? 'flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3'
         : 'flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-8 border-t border-hairline';
     $btnHeight = $isCompact ? 'min-h-[36px]' : 'min-h-[44px]';
-    $btnRadius = $isCompact ? 'rounded-full' : 'rounded-md';
+    $btnRadius = $isCompact ? 'rounded-[9px]' : 'rounded-md';
     $btnSize = $isCompact ? 'min-w-[36px] text-[13px]' : 'min-w-[44px] text-[14px]';
     $idleSurface = $isCompact
-        ? 'border-white/90 bg-white/70 text-navy-900 shadow-[0_0_0_0.75px_rgba(15,36,62,0.09),inset_0_1px_1px_rgba(255,255,255,0.95)] hover:bg-white/95 hover:shadow-[0_0_0_0.75px_rgba(15,36,62,0.18),inset_0_1.5px_1px_rgba(255,255,255,1)]'
+        ? 'border-navy-900/10 bg-white/65 text-navy-900 hover:bg-white hover:border-navy-900/20'
         : 'border-hairline bg-surface text-navy-900 hover:bg-navy-50 hover:border-navy';
     $disabledSurface = $isCompact
-        ? 'border-white/50 bg-navy-900/[0.03] text-slate-400'
+        ? 'border-navy-900/[0.06] bg-transparent text-slate-400'
         : 'border-hairline bg-warm-stone text-ink-muted/65';
 @endphp
 

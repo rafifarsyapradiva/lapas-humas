@@ -4,16 +4,12 @@
 
 @section('header_actions')
     <x-button variant="outline" size="sm" :href="route('admin.instagram.index')">
-        &larr; Daftar Highlight IG
+        Kembali
     </x-button>
 @endsection
 
 @section('content')
-    <div class="max-w-5xl space-y-5">
-        <p class="text-[13.5px] text-slate-600">
-            Tambahkan tautan postingan resmi @lapasperempuansemarang dan unggah thumbnail WebP lokal.
-        </p>
-
+    <div class="max-w-5xl">
         @include('admin.instagram._form', [
             'action' => route('admin.instagram.store'),
             'submitLabel' => 'Simpan Highlight',

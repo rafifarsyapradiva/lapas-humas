@@ -5,7 +5,7 @@
 
 @section('header_actions')
     <x-button variant="outline" size="sm" :href="route('admin.albums.index')">
-        &larr; Daftar Album
+        Kembali
     </x-button>
 
     <a
@@ -141,19 +141,16 @@
             aria-labelledby="heading-kelola-foto"
             class="pt-8 border-t border-navy-900/[0.07] space-y-6"
         >
-            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
                 <div>
-                    <h2 id="heading-kelola-foto" class="font-editorial text-2xl font-medium text-navy-900">
-                        Multi-Upload &amp; Galeri Foto Album
+                    <h2 id="heading-kelola-foto" class="text-[17px] font-semibold text-navy-950 tracking-tight">
+                        Galeri Foto
+                        <span class="ml-1.5 font-normal text-slate-500 tabular-nums" x-text="photos.length">{{ count($initialPhotos) }}</span>
                     </h2>
-                    <p class="mt-1 text-[14px] text-ink-muted">
-                        Unggah banyak foto sekaligus (optimal untuk 15–30 foto). Sistem otomatis mengonversi ke WebP (thumbnail &le; 720px &amp; lightbox &le; 1500px) dan membersihkan seluruh metadata EXIF.
+                    <p class="mt-0.5 text-[13px] text-slate-600">
+                        Unggah banyak foto sekaligus. Otomatis dikonversi ke WebP tanpa metadata EXIF.
                     </p>
                 </div>
-
-                <span class="inline-flex items-center self-start sm:self-auto rounded-full border border-hairline bg-surface px-3 py-1 text-[13px] font-medium text-navy-900 tabular-nums">
-                    <span x-text="photos.length">{{ count($initialPhotos) }}</span>&nbsp;foto tersimpan
-                </span>
             </div>
 
             {{-- Region ARIA Live untuk pembaca layar & umpan balik status --}}
@@ -183,20 +180,13 @@
                         class="sr-only"
                     >
 
-                    <div class="mx-auto inline-flex h-12 w-12 items-center justify-center rounded-full border border-hairline bg-surface text-navy-900" aria-hidden="true">
-                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 16V6m0 0l-4 4m4-4l4 4"/>
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2"/>
-                        </svg>
-                    </div>
-
-                    <p class="mt-3.5 text-[16px] font-medium text-navy-900">
-                        <span x-show="!isDraggingFiles">Tarik &amp; lepas foto dokumentasi di sini</span>
-                        <span x-show="isDraggingFiles" x-cloak>Lepaskan file foto untuk menambahkan ke antrean unggah</span>
+                    <p class="text-[15px] font-medium text-navy-950">
+                        <span x-show="!isDraggingFiles">Tarik &amp; lepas foto di sini</span>
+                        <span x-show="isDraggingFiles" x-cloak>Lepaskan file untuk mengunggah</span>
                     </p>
 
-                    <p class="mt-1 text-[14px] text-ink-muted">
-                        Format didukung: <strong>JPG, JPEG, PNG, WebP, HEIC</strong> &middot; Maksimal <strong x-text="maxUploadMb + ' MB'">10 MB</strong> per foto &middot; Otomatis hapus GPS/EXIF.
+                    <p class="mt-1 text-[13px] text-slate-500">
+                        JPG, PNG, WebP, HEIC &middot; Maks. <span x-text="maxUploadMb + ' MB'">10 MB</span> per foto
                     </p>
 
                     <div class="mt-5 flex flex-wrap items-center justify-center gap-3">
@@ -767,17 +757,9 @@
                     aria-describedby="delete-photo-modal-desc"
                     class="admin-modal-panel w-full max-w-md p-6"
                 >
-                    <div class="flex items-start gap-4">
-                        <span class="shrink-0 inline-flex h-11 w-11 items-center justify-center rounded-full border border-danger-border bg-danger-soft text-danger" aria-hidden="true">
-                            <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M10.3 4.3L2.8 17.2A1.8 1.8 0 004.4 20h15.2a1.8 1.8 0 001.6-2.8L13.7 4.3a1.9 1.9 0 00-3.4 0z"/>
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 9.5v4m0 3h.01"/>
-                            </svg>
-                        </span>
-                        <div class="min-w-0 flex-1">
-                            <h3 id="delete-photo-modal-title" class="text-[15.5px] font-semibold text-navy-950 tracking-tight leading-snug" x-text="deleteModal.title"></h3>
-                            <p id="delete-photo-modal-desc" class="mt-2 text-[14px] text-ink-muted leading-relaxed" x-text="deleteModal.message"></p>
-                        </div>
+                    <div class="space-y-1.5">
+                        <h3 id="delete-photo-modal-title" class="text-[17px] font-semibold text-navy-950 tracking-tight leading-snug" x-text="deleteModal.title"></h3>
+                        <p id="delete-photo-modal-desc" class="text-[13.5px] text-slate-600 leading-relaxed" x-text="deleteModal.message"></p>
                     </div>
 
                     <div class="mt-6 flex flex-col-reverse sm:flex-row sm:justify-end gap-2.5">
