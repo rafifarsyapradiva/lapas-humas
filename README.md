@@ -18,7 +18,7 @@ Aplikasi web dinamis berbasis **Laravel 12** untuk publikasi arsip foto kegiatan
 
 ### Panel Admin CMS (`/admin`)
 - **Autentikasi & Akun**: login aman dengan *rate limiting* (`throttle:25,1`), tanpa registrasi publik, manajemen profil & ganti password di `/admin/profile`, serta pemulihan darurat via CLI `php artisan admin:reset-password`.
-- **Dashboard (`/admin/dashboard`)**: ringkasan metrik konten & interaksi, grafik **Chart.js** (distribusi kategori, tren publikasi 12 bulan, perbandingan interaksi), daftar **Top 5** album terpopuler, **5** album terbaru, dan **6** item perlu perhatian (*Draft* / belum izin tayang).
+- **Dashboard (`/admin/dashboard`)**: ringkasan metrik konten & interaksi (di-cache otomatis dengan invalidasi saat mutasi), grafik **Chart.js** lazy-loaded bertahap (distribusi kategori, tren publikasi 12 bulan, perbandingan interaksi), daftar **Top 5** album terpopuler, **5** album terbaru, dan **6** item perlu perhatian (*Draft* / belum izin tayang).
 - **CRUD Kategori (`/admin/categories`)**: pengurutan `sort_order`, slug otomatis unik, proteksi penghapusan bila masih dipakai album, pencarian, dan pagination.
 - **CRUD Album & Manajemen Foto (`/admin/albums`)**: multi-upload foto, konversi **WebP** lokal (ukuran `thumb` & `large`) + pembersihan metadata EXIF, dukungan input **HEIC/HEIF** (`heic-to` di browser + validasi server), *drag-and-drop reorder*, hapus massal, pemilihan sampul, dan watermark teks opsional.
 - **CRUD Highlight Instagram (`/admin/instagram`)**: validasi URL domain resmi Instagram, thumbnail WebP lokal, checklist izin publikasi, dan urutan tampil.
@@ -54,6 +54,22 @@ Komponen global [resources/views/components/editorial-pagination.blade.php](reso
 | **Publik** | `/video` *(tanpa filter)* | `8` (+1 unggulan) | — | **10** video publik |
 
 > Catatan: `#instagram` (maks. 6) dan `#video` (maks. 4) di Beranda `/` sengaja berupa ringkasan yang menautkan ke halaman arsip penuh (`/instagram` dan `/video`). Halaman `/admin/dashboard`, `/admin/settings`, `/admin/profile`, `/tentang`, dan daftar foto di `/admin/albums/{album}/edit` (*drag-and-drop reorder*) sengaja tidak dipaginasi.
+
+---
+
+## Optimasi Performa Panel Admin
+
+Panel Admin diisolasi penuh dari aset halaman publik agar responsif tanpa lag di desktop maupun mobile:
+
+- **Bundle CSS & JS Terisolasi**: [resources/css/admin.css](resources/css/admin.css) (`95.6 kB` raw / `16.4 kB` gzip / `13.2 kB` brotli) dan [resources/js/admin.js](resources/js/admin.js) (`4.95 kB` entry) dimuat khusus halaman admin tanpa membawa aset publik maupun `@tailwindcss/typography`.
+- **Pemuatan Skrip Kondisional**:
+  - `admin-charts.js` + dynamic import [admin-charts-runtime.js](resources/js/admin-charts-runtime.js) (dimuat via `IntersectionObserver` + `requestIdleCallback` bertahap) hanya di `/admin/dashboard`.
+  - `admin-album-photos.js` hanya di `/admin/albums/{album}/edit`.
+  - `admin-media-forms.js` hanya di form Instagram, Video, dan Settings (`heic-to` dimuat dinamis hanya saat file HEIC dipilih).
+- **Font, Logo & Media Ringan**: Google Fonts `Plus Jakarta Sans` (`400;500;600;700`) non-blocking dengan metric-matched fallback font; logo & favicon admin dikompresi menjadi [logo-lapas-perempuan-admin.webp](public/images/logo-lapas-perempuan-admin.webp) (`4.4 kB`) dan [favicon-admin.png](public/images/favicon-admin.png) (`4.5 kB`). Seluruh thumbnail memiliki `width`, `height`, `loading="lazy"`, dan `decoding="async"`; grid view non-aktif pada Instagram/Video di-render malas (`<template x-if>`).
+- **Efisiensi Main Thread & GPU**: background ambient dipusatkan pada satu layer GPU-composited (tanpa `background-attachment: fixed`), intensitas `backdrop-filter` diperingan di mobile (`< 1024px`), progress bar memakai `transform: scaleX(...)`, state preview form disatukan tanpa event `window` per keystroke, dan section bawah memakai `content-visibility: auto`.
+- **Backend, Query, Caching & Index**: `select()` kolom eksplisit di seluruh list admin, cache `AdminDashboardService` + `Category::cachedOptions()` + `Video::cachedCategoryLabels()` dengan invalidasi otomatis lintas admin & publik (`PublicCacheService`, `PublicLandingService::clearStatsCache()`, `SitemapController::clearCache()`), reorder foto *batched* 1 SQL `UPDATE ... CASE`, `SiteSettingService::setMany()` ter-batch, serta migrasi index komposit `2026_12_21_000001_add_admin_performance_indexes.php`.
+- **Kompresi & Cache HTTP**: [public/.htaccess](public/.htaccess) mengonfigurasi `mod_brotli`, `mod_deflate`, `mod_expires`, `Vary: Accept-Encoding`, serta `Cache-Control: public, max-age=31536000, immutable` untuk aset Vite.
 
 ---
 
@@ -131,9 +147,33 @@ php artisan admin:reset-password admin@lapas-humas.local
 # Jalankan seluruh test suite
 php artisan test
 
+# Jalankan test optimasi performa admin
+php artisan test tests/Feature/AdminPerformanceOptimizationTest.php
+
 # Jalankan test pagination saja
 php artisan test --filter=PaginationContextTest
 ```
+
+---
+
+## Checklist Deploy Produksi
+
+Untuk menjaga TTFB cepat, kompresi aktif, dan skor Lighthouse Desktop/Mobile **> 90**:
+
+1. **Konfigurasi PHP**: aktifkan **OPcache** (`opcache.enable=1`) dan nonaktifkan **Xdebug**.
+2. **Konfigurasi Apache / Web Server**: aktifkan `mod_brotli` (atau `mod_deflate`), `mod_expires`, dan `mod_headers` agar aturan pada [public/.htaccess](public/.htaccess) berjalan.
+3. **Migrasi, Build & Cache Laravel** (jalankan di server produksi, bukan di lokal pengembangan):
+
+```bash
+composer install --no-dev --optimize-autoloader
+php artisan migrate --force
+npm ci && npm run build
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+```
+
+> Jangan menjalankan `config:cache` di lingkungan lokal bila masih sering mengubah `.env` atau menjalankan `php artisan test`.
 
 ---
 
@@ -149,7 +189,8 @@ app/
 └── Services/                                 # Logika bisnis, image/video pipeline, caching & SEO
 config/media.php                              # Konfigurasi batas unggahan, ukuran WebP, watermark
 database/seeders/                             # AdminUser, Category, SiteSetting, DemoContentSeeder (15 data/modul)
-resources/js/                                 # Bundle terpisah: public-landing, public-gallery, admin-*
+resources/css/                                # app.css, admin.css (terisolasi)
+resources/js/                                 # Bundle terpisah: admin, admin-charts(-runtime), admin-album-photos, admin-media-forms, public-*
 resources/views/
 ├── admin/                                    # Halaman CRUD CMS & dashboard
 ├── components/editorial-pagination.blade.php # Komponen pagination editorial Bahasa Indonesia
