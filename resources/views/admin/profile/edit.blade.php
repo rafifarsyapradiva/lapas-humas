@@ -32,7 +32,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div class="flex items-center gap-4 min-w-0">
                     <span
-                        class="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-navy-900 text-white font-semibold text-base"
+                        class="inline-flex h-13 w-13 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-navy-700 to-navy-950 text-white font-semibold text-base shadow-[inset_0_1.5px_1px_rgba(255,255,255,0.4),0_8px_18px_-8px_rgba(15,36,62,0.48)] ring-2 ring-white/85"
                         aria-hidden="true"
                     >
                         {{ $initials }}
@@ -178,7 +178,7 @@
             <p class="text-[13.5px] text-slate-600">
                 Lupa kata sandi tanpa SMTP? Jalankan perintah reset melalui terminal server.
             </p>
-            <code class="shrink-0 self-start sm:self-center rounded-[8px] border border-navy-900/10 bg-navy-50 px-3 py-1.5 text-[12.5px] font-medium text-navy-900 select-all">
+            <code class="shrink-0 self-start sm:self-center rounded-full border border-white/90 bg-white/75 px-3.5 py-1.5 text-[12.5px] font-medium text-navy-900 shadow-[0_0_0_1px_rgba(15,36,62,0.08),inset_0_1px_0_#fff] select-all">
                 php artisan admin:reset-password
             </code>
         </section>

@@ -173,8 +173,8 @@
 
             {{-- Kotak Checklist Izin Publikasi Wajib --}}
             <div
-                :class="needsClearanceWarning ? 'border-red-300/80 bg-red-50/75' : (cleared ? 'border-teal/35 bg-teal-soft/70' : 'border-navy-900/10 bg-white/55')"
-                class="rounded-[12px] border p-4 transition-colors duration-150"
+                :class="needsClearanceWarning ? 'border-red-300/80 bg-red-50/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)]' : (cleared ? 'border-teal/35 bg-teal-soft/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]' : 'border-navy-900/10 bg-white/55 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]')"
+                class="rounded-[16px] border p-4 transition-colors duration-150"
             >
                 <input type="hidden" name="is_cleared_for_public" value="0">
 

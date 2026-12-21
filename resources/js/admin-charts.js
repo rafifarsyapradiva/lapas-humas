@@ -78,13 +78,7 @@ function applyToggleButtonState(buttons, activeAttr, activeValue) {
     buttons.forEach((button) => {
         const isActive = button.getAttribute(activeAttr) === String(activeValue);
         button.setAttribute('aria-pressed', isActive ? 'true' : 'false');
-        button.classList.toggle('bg-white/95', isActive);
-        button.classList.toggle('text-navy-950', isActive);
-        button.classList.toggle('font-semibold', isActive);
-        button.classList.toggle('shadow-xs', isActive);
-        button.classList.toggle('text-slate-600', !isActive);
-        button.classList.toggle('font-medium', !isActive);
-        button.classList.toggle('hover:text-navy-950', !isActive);
+        button.classList.toggle('is-active', isActive);
     });
 }
 
@@ -98,18 +92,20 @@ function buildCategoryBarConfig(data, reducedMotion) {
                     label: 'Total Album',
                     data: data.albums,
                     yAxisID: 'yAlbums',
-                    backgroundColor: THEME.navy,
+                    backgroundColor: 'rgba(15, 36, 62, 0.88)',
                     hoverBackgroundColor: THEME.navy700,
-                    borderRadius: 6,
+                    borderRadius: 8,
+                    borderSkipped: false,
                     maxBarThickness: 26,
                 },
                 {
                     label: 'Total Foto',
                     data: data.photos,
                     yAxisID: 'yPhotos',
-                    backgroundColor: THEME.gold,
+                    backgroundColor: 'rgba(184, 145, 70, 0.88)',
                     hoverBackgroundColor: THEME.goldLight,
-                    borderRadius: 6,
+                    borderRadius: 8,
+                    borderSkipped: false,
                     maxBarThickness: 26,
                 },
             ],
@@ -131,11 +127,11 @@ function buildCategoryBarConfig(data, reducedMotion) {
                     },
                 },
                 tooltip: {
-                    backgroundColor: THEME.navy,
+                    backgroundColor: 'rgba(10, 25, 43, 0.90)',
                     titleColor: THEME.surface,
                     bodyColor: THEME.surface,
                     padding: 12,
-                    cornerRadius: 8,
+                    cornerRadius: 12,
                     titleFont: { family: THEME.fontFamily, size: 13, weight: '600' },
                     bodyFont: { family: THEME.fontFamily, size: 12 },
                 },
@@ -225,11 +221,11 @@ function buildCategoryDoughnutConfig(data, reducedMotion) {
                     },
                 },
                 tooltip: {
-                    backgroundColor: THEME.navy,
+                    backgroundColor: 'rgba(10, 25, 43, 0.90)',
                     titleColor: THEME.surface,
                     bodyColor: THEME.surface,
                     padding: 10,
-                    cornerRadius: 6,
+                    cornerRadius: 12,
                     callbacks: {
                         label(ctx) {
                             const index = ctx.dataIndex;
@@ -264,14 +260,23 @@ function buildMonthlyTrendConfig(data, rangeMonths, reducedMotion) {
                     label: 'Album',
                     data: albums,
                     borderColor: THEME.navy,
-                    backgroundColor: THEME.navySoft,
+                    backgroundColor(context) {
+                        const { ctx, chartArea } = context.chart;
+                        if (!chartArea) {
+                            return THEME.navySoft;
+                        }
+                        const gradient = ctx.createLinearGradient(0, chartArea.top, 0, chartArea.bottom);
+                        gradient.addColorStop(0, 'rgba(15, 36, 62, 0.16)');
+                        gradient.addColorStop(1, 'rgba(15, 36, 62, 0.01)');
+                        return gradient;
+                    },
                     pointBackgroundColor: THEME.navy,
                     pointBorderColor: THEME.surface,
                     pointBorderWidth: 2,
                     pointRadius: 4,
                     pointHoverRadius: 6,
                     borderWidth: 2.25,
-                    tension: 0.3,
+                    tension: 0.34,
                     fill: true,
                 },
                 {
@@ -321,11 +326,11 @@ function buildMonthlyTrendConfig(data, rangeMonths, reducedMotion) {
                     },
                 },
                 tooltip: {
-                    backgroundColor: THEME.navy,
+                    backgroundColor: 'rgba(10, 25, 43, 0.90)',
                     titleColor: THEME.surface,
                     bodyColor: THEME.surface,
                     padding: 10,
-                    cornerRadius: 6,
+                    cornerRadius: 12,
                     titleFont: { family: THEME.fontFamily, size: 13, weight: '600' },
                     bodyFont: { family: THEME.fontFamily, size: 12 },
                     callbacks: {
@@ -407,11 +412,11 @@ function buildEngagementBarConfig(data, mode, reducedMotion) {
             plugins: {
                 legend: { display: false },
                 tooltip: {
-                    backgroundColor: THEME.navy,
+                    backgroundColor: 'rgba(10, 25, 43, 0.90)',
                     titleColor: THEME.surface,
                     bodyColor: THEME.surface,
                     padding: 10,
-                    cornerRadius: 6,
+                    cornerRadius: 12,
                     titleFont: { family: THEME.fontFamily, size: 13, weight: '600' },
                     bodyFont: { family: THEME.fontFamily, size: 12 },
                     callbacks: {

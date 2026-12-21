@@ -230,7 +230,7 @@
                     :required="false"
                 />
 
-                <div x-show="embedInfo.state === 'valid'" x-cloak class="rounded-[10px] border border-teal/25 bg-teal-soft/60 p-3.5 space-y-2.5" aria-live="polite">
+                <div x-show="embedInfo.state === 'valid'" x-cloak class="rounded-[16px] border border-teal/28 bg-teal-soft/65 p-4 space-y-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]" aria-live="polite">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <span class="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-teal-dark">
                             <span class="h-1.5 w-1.5 rounded-full bg-teal" aria-hidden="true"></span>
@@ -283,7 +283,7 @@
                     </div>
                 </div>
 
-                <div x-show="embedInfo.state === 'invalid'" x-cloak role="alert" class="rounded-[10px] border border-red-200 bg-red-50/75 px-3.5 py-2.5 text-[12.5px] font-medium text-danger">
+                <div x-show="embedInfo.state === 'invalid'" x-cloak role="alert" class="rounded-[14px] border border-red-200/85 bg-red-50/75 px-3.5 py-2.5 text-[12.5px] font-medium text-danger">
                     URL harus berasal dari YouTube, Vimeo, atau Instagram.
                 </div>
             </div>
@@ -311,7 +311,7 @@
                         accept=".mp4,.webm,video/mp4,video/webm"
                         @change="onFileChange($event)"
                         @if ($errors->has('video_file')) aria-invalid="true" aria-describedby="video-file-hint video-file-error" @else aria-describedby="video-file-hint" @endif
-                        class="block w-full text-[13px] text-slate-700 file:mr-3 file:min-h-[34px] file:rounded-lg file:border file:border-navy-900/12 file:bg-white file:px-3 file:py-1 file:text-[12.5px] file:font-medium file:text-navy-900 hover:file:bg-slate-50 file:cursor-pointer cursor-pointer"
+                        class="block w-full text-[13px] text-slate-700 file:mr-3 file:min-h-[34px] file:rounded-full file:border file:border-white/90 file:bg-white/85 file:px-3.5 file:py-1 file:text-[12.5px] file:font-medium file:text-navy-900 file:shadow-[0_0_0_1px_rgba(15,36,62,0.08)] hover:file:bg-white file:cursor-pointer cursor-pointer"
                     >
 
                     <p id="video-file-hint" class="mt-2 text-[12px] text-slate-500">
@@ -333,7 +333,7 @@
                 </div>
 
                 <template x-if="activeVideoUrl !== ''">
-                    <div class="rounded-[10px] overflow-hidden border border-navy-900/10 bg-slate-950 p-2">
+                    <div class="rounded-[14px] overflow-hidden border border-navy-900/10 bg-slate-950 p-2">
                         <video
                             :src="activeVideoUrl"
                             controls
@@ -407,7 +407,7 @@
                     @change="onFileChange($event)"
                     :disabled="converting"
                     @if ($errors->has('thumbnail')) aria-invalid="true" aria-describedby="video-thumb-hint video-thumb-error" @else aria-describedby="video-thumb-hint" @endif
-                    class="block w-full text-[13px] text-slate-700 file:mr-3 file:min-h-[34px] file:rounded-lg file:border file:border-navy-900/12 file:bg-white file:px-3 file:py-1 file:text-[12.5px] file:font-medium file:text-navy-900 hover:file:bg-slate-50 file:cursor-pointer cursor-pointer"
+                    class="block w-full text-[13px] text-slate-700 file:mr-3 file:min-h-[34px] file:rounded-full file:border file:border-white/90 file:bg-white/85 file:px-3.5 file:py-1 file:text-[12.5px] file:font-medium file:text-navy-900 file:shadow-[0_0_0_1px_rgba(15,36,62,0.08)] hover:file:bg-white file:cursor-pointer cursor-pointer"
                 >
 
                 <p id="video-thumb-hint" class="mt-2 text-[12px] text-slate-500">
@@ -426,7 +426,7 @@
             <div
                 x-show="embedInfo.provider === 'instagram' && activePreviewUrl === ''"
                 x-cloak
-                class="rounded-[10px] border border-gold/35 bg-gold-soft/65 px-3.5 py-2.5 text-[12.5px] text-navy-900"
+                class="rounded-[14px] border border-gold/35 bg-gold-soft/70 px-3.5 py-2.5 text-[12.5px] text-navy-900 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]"
             >
                 Instagram tidak menyediakan thumbnail otomatis. Unggah poster atau tangkapan layar.
             </div>
@@ -480,8 +480,8 @@
             </h2>
 
             <div
-                :class="isFeatured ? 'border-gold/50 bg-gold-soft/65' : 'border-navy-900/10 bg-white/60'"
-                class="rounded-[10px] border p-3.5 transition-colors duration-150"
+                :class="isFeatured ? 'border-gold/45 bg-gold-soft/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]' : 'border-navy-900/10 bg-white/55 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]'"
+                class="rounded-[16px] border p-4 transition-colors duration-150"
             >
                 <input type="hidden" name="is_featured" value="0">
 
@@ -526,8 +526,8 @@
             </div>
 
             <div
-                :class="needsClearanceWarning ? 'border-red-300 bg-red-50/70' : (cleared ? 'border-teal/35 bg-teal-soft/60' : 'border-navy-900/10 bg-white/60')"
-                class="rounded-[10px] border p-3.5 transition-colors duration-150"
+                :class="needsClearanceWarning ? 'border-red-300/85 bg-red-50/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)]' : (cleared ? 'border-teal/35 bg-teal-soft/70 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]' : 'border-navy-900/10 bg-white/55 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]')"
+                class="rounded-[16px] border p-4 transition-colors duration-150"
             >
                 <input type="hidden" name="is_cleared_for_public" value="0">
 
@@ -647,7 +647,7 @@
                 <span
                     x-show="duration.trim() !== ''"
                     x-cloak
-                    class="absolute bottom-2 right-2 rounded bg-slate-950/80 px-1.5 py-0.5 text-[11px] font-medium text-white tabular-nums"
+                    class="absolute bottom-2 right-2 rounded-full bg-slate-950/68 backdrop-blur-md border border-white/20 px-2 py-0.5 text-[11px] font-medium text-white tabular-nums"
                     x-text="duration"
                 ></span>
             </div>

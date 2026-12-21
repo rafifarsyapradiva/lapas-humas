@@ -22,37 +22,37 @@
     $statusMeta = match ($rawStatus) {
         'published', 'publik' => [
             'label' => 'Publik',
-            'classes' => 'bg-emerald-50 text-emerald-800 ring-1 ring-inset ring-emerald-600/20',
+            'classes' => 'bg-emerald-50/85 text-emerald-800 ring-1 ring-inset ring-emerald-600/20 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]',
             'dot' => 'bg-emerald-500',
         ],
         'draft' => [
             'label' => 'Draft',
-            'classes' => 'bg-amber-50 text-amber-900 ring-1 ring-inset ring-amber-600/20',
+            'classes' => 'bg-amber-50/85 text-amber-900 ring-1 ring-inset ring-amber-600/22 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]',
             'dot' => 'bg-amber-500',
         ],
         'featured', 'unggulan' => [
             'label' => 'Unggulan',
-            'classes' => 'bg-gold-soft text-gold-dark ring-1 ring-inset ring-gold/30',
+            'classes' => 'bg-gold-soft/90 text-gold-dark ring-1 ring-inset ring-gold/30 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]',
             'dot' => 'bg-gold',
         ],
         'post' => [
             'label' => 'Post',
-            'classes' => 'bg-navy-50 text-navy-900 ring-1 ring-inset ring-navy-900/10',
+            'classes' => 'bg-navy-50/85 text-navy-900 ring-1 ring-inset ring-navy-900/12 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]',
             'dot' => null,
         ],
         'carousel' => [
             'label' => 'Carousel',
-            'classes' => 'bg-teal-soft text-teal-dark ring-1 ring-inset ring-teal/20',
+            'classes' => 'bg-teal-soft/90 text-teal-dark ring-1 ring-inset ring-teal/22 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]',
             'dot' => null,
         ],
         'reels' => [
             'label' => 'Reels',
-            'classes' => 'bg-gold-soft text-gold-dark ring-1 ring-inset ring-gold/25',
+            'classes' => 'bg-gold-soft/90 text-gold-dark ring-1 ring-inset ring-gold/28 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]',
             'dot' => null,
         ],
         default => $rawStatus !== null ? [
             'label' => ucfirst($rawStatus),
-            'classes' => 'bg-slate-100 text-slate-700 ring-1 ring-inset ring-slate-500/15',
+            'classes' => 'bg-white/75 text-slate-700 ring-1 ring-inset ring-slate-500/15 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]',
             'dot' => null,
         ] : null,
     };

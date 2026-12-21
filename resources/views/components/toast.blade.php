@@ -43,7 +43,7 @@
             @mouseleave="resume(toast.id)"
             @focusin="pause(toast.id)"
             @focusout="resume(toast.id)"
-            class="pointer-events-auto rounded-xl border border-white/80 bg-white/88 backdrop-blur-xl px-4 py-3.5 shadow-[0_10px_30px_-12px_rgba(15,36,62,0.22),0_0_0_1px_rgba(15,36,62,0.06)] text-ink-900"
+            class="pointer-events-auto rounded-[18px] border border-white/88 bg-white/80 backdrop-blur-2xl backdrop-saturate-[180%] px-4 py-3.5 shadow-[0_14px_34px_-14px_rgba(15,36,62,0.26),0_0_0_1px_rgba(15,36,62,0.06),inset_0_1.5px_1px_rgba(255,255,255,0.96)] text-ink-900"
         >
             <div class="flex items-start justify-between gap-3">
                 <div class="min-w-0 flex-1 text-[13.5px] leading-snug">

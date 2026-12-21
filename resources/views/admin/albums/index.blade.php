@@ -112,7 +112,7 @@
                             value="{{ $filters['search'] }}"
                             aria-label="Cari album"
                             placeholder="Cari judul, slug, atau fotografer..."
-                            class="editorial-field min-h-[38px] pl-9 pr-3 py-1.5 text-[13.5px] placeholder:text-slate-400"
+                            class="editorial-field !rounded-full min-h-[38px] pl-9 pr-4 py-1.5 text-[13.5px] placeholder:text-slate-400"
                         >
                     </div>
 
@@ -121,7 +121,7 @@
                             id="album-category-filter"
                             name="category_id"
                             aria-label="Filter kategori"
-                            class="editorial-field sm:w-[190px] min-h-[38px] px-3 py-1.5 pr-8 text-[13.5px]"
+                            class="editorial-field !rounded-full sm:w-[196px] min-h-[38px] px-3.5 py-1.5 pr-8 text-[13.5px]"
                         >
                             <option value="">Semua Kategori</option>
                             @foreach ($categories as $category)
@@ -138,7 +138,7 @@
                             id="album-per-page"
                             name="per_page"
                             aria-label="Jumlah baris per halaman"
-                            class="editorial-field w-[120px] shrink-0 min-h-[38px] px-3 py-1.5 pr-8 text-[13.5px] tabular-nums"
+                            class="editorial-field !rounded-full w-[126px] shrink-0 min-h-[38px] px-3.5 py-1.5 pr-8 text-[13.5px] tabular-nums"
                         >
                             @foreach ($perPageOptions as $option)
                                 <option value="{{ $option }}" @selected($filters['per_page'] === $option)>

@@ -163,7 +163,7 @@
                             value="{{ $filters['search'] }}"
                             aria-label="Cari video"
                             placeholder="Cari judul, kategori, atau kreator..."
-                            class="editorial-field min-h-[38px] pl-9 pr-3 py-1.5 text-[13.5px] placeholder:text-slate-400"
+                            class="editorial-field !rounded-full min-h-[38px] pl-9 pr-4 py-1.5 text-[13.5px] placeholder:text-slate-400"
                         >
                     </div>
 
@@ -172,7 +172,7 @@
                             id="video-category-filter"
                             name="category_label"
                             aria-label="Filter kategori video"
-                            class="editorial-field sm:w-[180px] min-h-[38px] px-3 py-1.5 pr-8 text-[13.5px]"
+                            class="editorial-field !rounded-full sm:w-[186px] min-h-[38px] px-3.5 py-1.5 pr-8 text-[13.5px]"
                         >
                             <option value="">Semua Kategori</option>
                             @foreach ($categoryLabels as $label)
@@ -189,7 +189,7 @@
                             id="video-per-page"
                             name="per_page"
                             aria-label="Jumlah baris per halaman"
-                            class="editorial-field w-[120px] shrink-0 min-h-[38px] px-3 py-1.5 pr-8 text-[13.5px] tabular-nums"
+                            class="editorial-field !rounded-full w-[126px] shrink-0 min-h-[38px] px-3.5 py-1.5 pr-8 text-[13.5px] tabular-nums"
                         >
                             @foreach ($perPageOptions as $option)
                                 <option value="{{ $option }}" @selected($filters['per_page'] === $option)>
@@ -366,7 +366,7 @@
                                     @endif
 
                                     @if ($video->duration)
-                                        <span class="absolute bottom-2 right-2 rounded bg-slate-950/80 px-1.5 py-0.5 text-[11px] font-medium text-white tabular-nums">
+                                        <span class="absolute bottom-2 right-2 rounded-full bg-slate-950/68 backdrop-blur-md border border-white/20 px-2 py-0.5 text-[11px] font-medium text-white tabular-nums">
                                             {{ $video->duration }}
                                         </span>
                                     @endif

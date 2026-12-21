@@ -192,7 +192,7 @@
                     :disabled="converting"
                     @if (! $isEdit) required aria-required="true" @endif
                     @if ($errors->has('thumbnail')) aria-invalid="true" aria-describedby="thumbnail-hint thumbnail-error" @else aria-describedby="thumbnail-hint" @endif
-                    class="block w-full text-[13px] text-slate-700 file:mr-3 file:min-h-[34px] file:rounded-lg file:border file:border-navy-900/12 file:bg-white file:px-3 file:py-1 file:text-[12.5px] file:font-medium file:text-navy-900 hover:file:bg-slate-50 file:cursor-pointer cursor-pointer"
+                    class="block w-full text-[13px] text-slate-700 file:mr-3 file:min-h-[34px] file:rounded-full file:border file:border-white/90 file:bg-white/85 file:px-3.5 file:py-1 file:text-[12.5px] file:font-medium file:text-navy-900 file:shadow-[0_0_0_1px_rgba(15,36,62,0.08)] hover:file:bg-white file:cursor-pointer cursor-pointer"
                 >
 
                 <p id="thumbnail-hint" class="mt-2 text-[12px] text-slate-500">
@@ -247,8 +247,8 @@
             </div>
 
             <div
-                :class="needsClearanceWarning ? 'border-red-300 bg-red-50/70' : (cleared ? 'border-teal/35 bg-teal-soft/60' : 'border-navy-900/10 bg-white/60')"
-                class="rounded-[10px] border p-3.5 transition-colors duration-150"
+                :class="needsClearanceWarning ? 'border-red-300/85 bg-red-50/75 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)]' : (cleared ? 'border-teal/35 bg-teal-soft/70 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]' : 'border-navy-900/10 bg-white/55 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]')"
+                class="rounded-[16px] border p-4 transition-colors duration-150"
             >
                 <input type="hidden" name="is_cleared_for_public" value="0">
 

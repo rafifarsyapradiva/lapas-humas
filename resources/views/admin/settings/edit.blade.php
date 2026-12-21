@@ -150,8 +150,8 @@
             @method('PUT')
             <input type="hidden" name="active_tab" :value="activeTab">
 
-            {{-- Navigasi Tab --}}
-            <div class="admin-card p-1.5 overflow-x-auto editorial-pill-scroll">
+            {{-- Navigasi Tab (Floating Liquid Glass Capsule Track) --}}
+            <div class="admin-tab-track p-1.5 overflow-x-auto editorial-pill-scroll">
                 <div
                     role="tablist"
                     aria-label="Kategori Pengaturan Situs"
@@ -173,9 +173,9 @@
                             @click="selectTab('{{ $tab['id'] }}')"
                             @keydown="handleTabKeydown($event, {{ $index }})"
                             :class="activeTab === '{{ $tab['id'] }}'
-                                ? 'bg-navy text-white'
-                                : 'text-slate-600 hover:bg-navy-900/[0.05] hover:text-navy-950'"
-                            class="inline-flex items-center gap-2 min-h-[40px] px-4 py-1.5 rounded-[12px] text-[13.5px] font-medium whitespace-nowrap transition-colors duration-150 cursor-pointer"
+                                ? 'admin-tab-pill-active'
+                                : 'text-slate-600 hover:bg-white/65 hover:text-navy-950'"
+                            class="inline-flex items-center gap-2 min-h-[40px] px-4.5 py-1.5 rounded-full text-[13.5px] font-medium whitespace-nowrap transition-all duration-150 cursor-pointer"
                         >
                             <span>{{ $tab['label'] }}</span>
 
@@ -435,9 +435,9 @@
                                 <label
                                     for="stats-mode-auto"
                                     :class="statsMode === 'auto'
-                                        ? 'border-navy-700 bg-navy-50/70'
-                                        : 'border-navy-900/10 bg-white/70 hover:bg-white'"
-                                    class="flex items-start gap-3 rounded-[12px] border p-4 cursor-pointer transition-colors"
+                                        ? 'border-navy-700/60 bg-white/90 shadow-[0_0_0_2px_rgba(30,67,110,0.12),inset_0_1px_0_#fff]'
+                                        : 'border-navy-900/10 bg-white/55 hover:bg-white/80'"
+                                    class="flex items-start gap-3 rounded-[16px] border p-4 cursor-pointer transition-all"
                                 >
                                     <input
                                         id="stats-mode-auto"
@@ -457,9 +457,9 @@
                                 <label
                                     for="stats-mode-manual"
                                     :class="statsMode === 'manual'
-                                        ? 'border-navy-700 bg-navy-50/70'
-                                        : 'border-navy-900/10 bg-white/70 hover:bg-white'"
-                                    class="flex items-start gap-3 rounded-[12px] border p-4 cursor-pointer transition-colors"
+                                        ? 'border-navy-700/60 bg-white/90 shadow-[0_0_0_2px_rgba(30,67,110,0.12),inset_0_1px_0_#fff]'
+                                        : 'border-navy-900/10 bg-white/55 hover:bg-white/80'"
+                                    class="flex items-start gap-3 rounded-[16px] border p-4 cursor-pointer transition-all"
                                 >
                                     <input
                                         id="stats-mode-manual"
@@ -846,8 +846,8 @@
 
                     <div class="lg:col-span-8 admin-card p-5 sm:p-6 space-y-5">
                         <div
-                            :class="watermarkEnabled ? 'border-teal-border bg-teal-soft/55' : 'border-navy-900/10 bg-white/70'"
-                            class="rounded-[12px] border p-4 transition-colors"
+                            :class="watermarkEnabled ? 'border-teal-border bg-teal-soft/65 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]' : 'border-navy-900/10 bg-white/55 shadow-[inset_0_1px_0_rgba(255,255,255,0.85)]'"
+                            class="rounded-[16px] border p-4 transition-colors"
                         >
                             <input type="hidden" name="watermark_enabled" value="0">
                             <label for="watermark_enabled" class="flex items-start gap-3 cursor-pointer">
@@ -880,8 +880,8 @@
                 </div>
             </section>
 
-            {{-- Bilah Simpan --}}
-            <div class="sticky bottom-3 z-10 admin-glass-topbar px-5 py-3.5 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            {{-- Bilah Simpan Mengambang (Floating Liquid Glass Capsule) --}}
+            <div class="sticky bottom-3 z-10 admin-glass-topbar admin-glass-topbar-bar px-5 py-3.5 sm:px-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <p class="text-[13px] text-slate-600">
                     Menyimpan seluruh tab sekaligus dan menyegarkan cache.
                 </p>

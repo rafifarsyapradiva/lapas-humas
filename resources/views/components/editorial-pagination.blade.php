@@ -9,14 +9,14 @@
     $wrapperClasses = $isCompact
         ? 'flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3'
         : 'flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-8 border-t border-hairline';
-    $btnHeight = $isCompact ? 'min-h-[36px]' : 'min-h-[44px]';
-    $btnRadius = $isCompact ? 'rounded-[9px]' : 'rounded-md';
-    $btnSize = $isCompact ? 'min-w-[36px] text-[13px]' : 'min-w-[44px] text-[14px]';
+    $btnHeight = $isCompact ? 'min-h-[34px]' : 'min-h-[44px]';
+    $btnRadius = $isCompact ? 'rounded-full' : 'rounded-md';
+    $btnSize = $isCompact ? 'min-w-[34px] text-[13px]' : 'min-w-[44px] text-[14px]';
     $idleSurface = $isCompact
-        ? 'border-navy-900/10 bg-white/70 text-navy-900 hover:bg-white hover:border-navy-900/18'
+        ? 'border-white/90 bg-white/68 text-navy-900 shadow-[0_0_0_1px_rgba(15,36,62,0.08),inset_0_1px_0_rgba(255,255,255,0.95)] hover:bg-white hover:border-white'
         : 'border-hairline bg-surface text-navy-900 hover:bg-navy-50 hover:border-navy';
     $disabledSurface = $isCompact
-        ? 'border-navy-900/[0.06] bg-transparent text-slate-400'
+        ? 'border-navy-900/[0.06] bg-white/25 text-slate-400'
         : 'border-hairline bg-warm-stone text-ink-muted/65';
 @endphp
 

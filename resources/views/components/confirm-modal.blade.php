@@ -54,7 +54,7 @@
         x-transition:leave="transition ease-in duration-120"
         x-transition:leave-start="opacity-100"
         x-transition:leave-end="opacity-0"
-        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-xs"
+        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/38 backdrop-blur-md"
         @click.self="closeModal()"
     >
         <div
@@ -86,7 +86,7 @@
                     x-ref="cancelButton"
                     type="button"
                     @click="closeModal()"
-                    class="btn-editorial inline-flex items-center justify-center min-h-[40px] px-4 rounded-[10px] border border-navy-900/12 bg-white text-navy-900 text-[14px] font-medium hover:bg-slate-50 cursor-pointer"
+                    class="admin-glass-pill-btn btn-editorial inline-flex items-center justify-center min-h-[40px] px-4.5 text-navy-900 text-[14px] font-medium cursor-pointer"
                 >
                     <span x-text="cancelText">{{ $cancelText }}</span>
                 </button>
@@ -99,8 +99,8 @@
                         type="submit"
                         :disabled="submitting || !action"
                         :aria-busy="submitting.toString()"
-                        :class="variant === 'danger' ? 'bg-danger border-danger hover:bg-danger-dark hover:border-danger-dark' : 'bg-navy border-navy hover:bg-navy-800 hover:border-navy-800'"
-                        class="btn-editorial inline-flex items-center justify-center min-h-[40px] px-4 rounded-[10px] border text-white text-[14px] font-medium disabled:opacity-55 disabled:cursor-not-allowed cursor-pointer"
+                        :class="variant === 'danger' ? 'bg-danger border-danger hover:bg-danger-dark hover:border-danger-dark shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_8px_18px_-8px_rgba(185,28,28,0.45)]' : 'bg-navy border-navy hover:bg-navy-800 hover:border-navy-800'"
+                        class="btn-editorial inline-flex items-center justify-center min-h-[40px] px-4.5 rounded-full border text-white text-[14px] font-medium disabled:opacity-55 disabled:cursor-not-allowed cursor-pointer"
                     >
                         <span x-text="submitting ? 'Memproses...' : confirmText">{{ $confirmText }}</span>
                     </button>

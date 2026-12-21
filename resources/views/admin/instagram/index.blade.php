@@ -185,7 +185,7 @@
                             value="{{ $filters['search'] }}"
                             aria-label="Cari postingan Instagram"
                             placeholder="Cari caption atau URL postingan..."
-                            class="editorial-field min-h-[38px] pl-9 pr-3 py-1.5 text-[13.5px] placeholder:text-slate-400"
+                            class="editorial-field !rounded-full min-h-[38px] pl-9 pr-4 py-1.5 text-[13.5px] placeholder:text-slate-400"
                         >
                     </div>
 
@@ -194,7 +194,7 @@
                             id="instagram-type-filter"
                             name="post_type"
                             aria-label="Filter tipe konten"
-                            class="editorial-field sm:w-[155px] min-h-[38px] px-3 py-1.5 pr-8 text-[13.5px]"
+                            class="editorial-field !rounded-full sm:w-[160px] min-h-[38px] px-3.5 py-1.5 pr-8 text-[13.5px]"
                         >
                             <option value="">Semua Tipe</option>
                             @foreach ($postTypes as $type)
@@ -211,7 +211,7 @@
                             id="instagram-per-page"
                             name="per_page"
                             aria-label="Jumlah baris per halaman"
-                            class="editorial-field w-[120px] shrink-0 min-h-[38px] px-3 py-1.5 pr-8 text-[13.5px] tabular-nums"
+                            class="editorial-field !rounded-full w-[126px] shrink-0 min-h-[38px] px-3.5 py-1.5 pr-8 text-[13.5px] tabular-nums"
                         >
                             @foreach ($perPageOptions as $option)
                                 <option value="{{ $option }}" @selected($filters['per_page'] === $option)>

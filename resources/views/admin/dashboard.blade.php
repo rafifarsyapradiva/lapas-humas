@@ -39,7 +39,7 @@
                         :variant="$action['variant']"
                         size="sm"
                         :href="$action['href']"
-                        class="rounded-[10px] {{ $action['variant'] === 'primary' ? 'bg-navy text-white border-navy hover:bg-navy-800' : 'admin-glass-pill-btn text-navy-900 border-navy-900/10' }}"
+                        class="{{ $action['variant'] === 'primary' ? 'admin-btn-primary' : 'admin-glass-pill-btn text-navy-900 border-0' }}"
                     >
                         {{ $action['label'] }}
                     </x-button>
@@ -149,7 +149,7 @@
                                 type="button"
                                 data-trend-range="6"
                                 aria-pressed="false"
-                                class="min-h-[30px] px-3 rounded-[7px] text-[12px] font-medium text-slate-600 hover:text-navy-950 transition-colors duration-150 cursor-pointer"
+                                class="admin-filter-tab cursor-pointer"
                             >
                                 6 Bulan
                             </button>
@@ -157,7 +157,7 @@
                                 type="button"
                                 data-trend-range="12"
                                 aria-pressed="true"
-                                class="min-h-[30px] px-3 rounded-[7px] text-[12px] font-semibold bg-white/95 text-navy-950 shadow-xs transition-colors duration-150 cursor-pointer"
+                                class="admin-filter-tab is-active cursor-pointer"
                             >
                                 12 Bulan
                             </button>
@@ -223,7 +223,7 @@
                                 type="button"
                                 data-category-chart-mode="bar"
                                 aria-pressed="true"
-                                class="min-h-[30px] px-2.5 rounded-[7px] text-[12px] font-semibold bg-white/95 text-navy-950 shadow-xs transition-colors duration-150 cursor-pointer"
+                                class="admin-filter-tab is-active cursor-pointer"
                             >
                                 Batang
                             </button>
@@ -231,7 +231,7 @@
                                 type="button"
                                 data-category-chart-mode="doughnut"
                                 aria-pressed="false"
-                                class="min-h-[30px] px-2.5 rounded-[7px] text-[12px] font-medium text-slate-600 hover:text-navy-950 transition-colors duration-150 cursor-pointer"
+                                class="admin-filter-tab cursor-pointer"
                             >
                                 Proporsi
                             </button>
@@ -300,7 +300,7 @@
                                 type="button"
                                 data-engagement-mode="comparison"
                                 aria-pressed="true"
-                                class="min-h-[30px] px-3 rounded-[7px] text-[12px] font-semibold bg-white/95 text-navy-950 shadow-xs transition-colors duration-150 cursor-pointer"
+                                class="admin-filter-tab is-active cursor-pointer"
                             >
                                 Perbandingan
                             </button>
@@ -308,7 +308,7 @@
                                 type="button"
                                 data-engagement-mode="instagram"
                                 aria-pressed="false"
-                                class="min-h-[30px] px-3 rounded-[7px] text-[12px] font-medium text-slate-600 hover:text-navy-950 transition-colors duration-150 cursor-pointer"
+                                class="admin-filter-tab cursor-pointer"
                             >
                                 Klik Instagram
                             </button>
@@ -396,7 +396,7 @@
                             <li class="px-5 py-3.5 sm:px-6 hover:bg-white/40 transition-colors duration-150">
                                 <div class="flex items-start justify-between gap-3">
                                     <div class="flex items-start gap-3 min-w-0 flex-1">
-                                        <span class="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-md text-[12px] font-semibold tabular-nums mt-0.5 {{ $rankIndex === 0 ? 'bg-gold/18 text-gold-dark' : 'bg-navy-900/[0.06] text-slate-600' }}">
+                                        <span class="inline-flex h-6.5 w-6.5 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold tabular-nums mt-0.5 {{ $rankIndex === 0 ? 'bg-gold/20 text-gold-dark ring-1 ring-inset ring-gold/30' : 'bg-navy-900/[0.06] text-slate-600 ring-1 ring-inset ring-navy-900/[0.06]' }}">
                                             {{ $rankIndex + 1 }}
                                         </span>
                                         <div class="min-w-0 flex-1">
@@ -418,9 +418,9 @@
                                 </div>
 
                                 <div class="mt-2.5 pl-9 flex items-center gap-3">
-                                    <div class="h-1 flex-1 rounded-full bg-navy-900/[0.07] overflow-hidden" aria-hidden="true">
+                                    <div class="h-1.5 flex-1 rounded-full bg-navy-900/[0.07] overflow-hidden" aria-hidden="true">
                                         <div
-                                            class="h-full rounded-full {{ $rankIndex === 0 ? 'bg-gold' : 'bg-navy-700/65' }}"
+                                            class="h-full rounded-full {{ $rankIndex === 0 ? 'bg-gold' : 'bg-navy-700/70' }}"
                                             style="width: {{ $viewPercent }}%"
                                         ></div>
                                     </div>

@@ -19,7 +19,7 @@
 >
     <div class="flex flex-col sm:flex-row items-start gap-4">
         <div class="w-full sm:w-40 shrink-0">
-            <div class="relative {{ $aspectClass }} w-full rounded-[10px] overflow-hidden border border-navy-900/10 {{ $previewContainerClass }} flex items-center justify-center">
+            <div class="relative {{ $aspectClass }} w-full rounded-[12px] overflow-hidden border border-white/80 shadow-[0_0_0_1px_rgba(15,36,62,0.08)] {{ $previewContainerClass }} flex items-center justify-center">
                 <template x-if="activePreviewUrl !== ''">
                     <img
                         :src="activePreviewUrl"
@@ -42,7 +42,7 @@
                     x-show="activePreviewUrl !== '' && aspectLabel !== ''"
                     x-cloak
                     x-text="aspectLabel"
-                    class="absolute bottom-1.5 right-1.5 rounded bg-navy-950/75 px-1.5 py-0.5 text-[10px] font-medium text-white tabular-nums"
+                    class="absolute bottom-1.5 right-1.5 rounded-full bg-navy-950/72 backdrop-blur-md border border-white/20 px-2 py-0.5 text-[10px] font-medium text-white tabular-nums"
                 ></span>
             </div>
         </div>
@@ -72,7 +72,7 @@
                     @change="onFileChange($event)"
                     :disabled="converting"
                     @if ($errors->has($name)) aria-invalid="true" aria-describedby="{{ $inputId }}-hint {{ $inputId }}-error" @else aria-describedby="{{ $inputId }}-hint" @endif
-                    class="block w-full text-[13px] text-slate-600 file:mr-3 file:min-h-[34px] file:rounded-[8px] file:border file:border-navy-900/12 file:bg-white file:px-3 file:py-1 file:text-[13px] file:font-medium file:text-navy-900 hover:file:bg-slate-50 file:cursor-pointer cursor-pointer focus:outline-none"
+                    class="block w-full text-[13px] text-slate-600 file:mr-3 file:min-h-[34px] file:rounded-full file:border file:border-white/90 file:bg-white/85 file:px-3.5 file:py-1 file:text-[13px] file:font-medium file:text-navy-900 file:shadow-[0_0_0_1px_rgba(15,36,62,0.08)] hover:file:bg-white file:cursor-pointer cursor-pointer focus:outline-none"
                 >
             </div>
 
@@ -88,7 +88,7 @@
                 <span>Mengonversi HEIC (<strong x-text="fileName"></strong>)...</span>
             </div>
 
-            <div x-show="!converting && fileName !== ''" x-cloak class="flex flex-wrap items-center justify-between gap-2 rounded-[8px] bg-teal-soft/70 px-3 py-1.5 text-[12.5px] text-teal-dark">
+            <div x-show="!converting && fileName !== ''" x-cloak class="flex flex-wrap items-center justify-between gap-2 rounded-[10px] bg-teal-soft/75 ring-1 ring-inset ring-teal/20 px-3 py-1.5 text-[12.5px] text-teal-dark">
                 <span class="truncate">
                     <strong x-text="fileName"></strong> (<span x-text="fileSizeText"></span>)
                 </span>

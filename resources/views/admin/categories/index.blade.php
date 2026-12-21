@@ -79,7 +79,7 @@
                             value="{{ $search }}"
                             aria-label="Cari kategori"
                             placeholder="Cari nama atau slug..."
-                            class="editorial-field min-h-[38px] pl-9 pr-3 py-1.5 text-[13.5px] placeholder:text-slate-400"
+                            class="editorial-field !rounded-full min-h-[38px] pl-9 pr-4 py-1.5 text-[13.5px] placeholder:text-slate-400"
                         >
                     </div>
 
@@ -87,7 +87,7 @@
                         id="category-per-page"
                         name="per_page"
                         aria-label="Jumlah baris per halaman"
-                        class="editorial-field sm:w-[120px] min-h-[38px] px-3 py-1.5 pr-8 text-[13.5px] tabular-nums"
+                        class="editorial-field !rounded-full sm:w-[126px] min-h-[38px] px-3.5 py-1.5 pr-8 text-[13.5px] tabular-nums"
                     >
                         @foreach ($perPageOptions as $option)
                             <option value="{{ $option }}" @selected($perPage === $option)>
@@ -261,7 +261,7 @@
             x-transition:leave-start="opacity-100"
             x-transition:leave-end="opacity-0"
             @click.self="closeBlockedModal()"
-            class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/45 backdrop-blur-xs"
+            class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/38 backdrop-blur-md"
         >
             <div
                 role="dialog"
@@ -286,14 +286,14 @@
                         x-ref="blockedCloseButton"
                         type="button"
                         @click="closeBlockedModal()"
-                        class="btn-editorial inline-flex items-center justify-center min-h-[40px] px-4 rounded-[10px] border border-navy-900/12 bg-white text-navy-900 text-[14px] font-medium hover:bg-slate-50 cursor-pointer"
+                        class="admin-glass-pill-btn btn-editorial inline-flex items-center justify-center min-h-[40px] px-4.5 text-navy-900 text-[14px] font-medium cursor-pointer"
                     >
                         Tutup
                     </button>
 
                     <a
                         :href="blockedModal.albumsUrl"
-                        class="btn-editorial inline-flex items-center justify-center min-h-[40px] px-4 rounded-[10px] border border-navy bg-navy text-white text-[14px] font-medium hover:bg-navy-800"
+                        class="admin-btn-primary btn-editorial inline-flex items-center justify-center min-h-[40px] px-4.5 text-[14px] font-medium"
                     >
                         Lihat Album
                     </a>

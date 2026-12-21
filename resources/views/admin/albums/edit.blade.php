@@ -124,7 +124,7 @@
                             message: 'Album \u201C' + @js($album->title) + '\u201D beserta seluruh ' + photoCount + ' foto akan dihapus permanen.',
                             confirmText: 'Ya, Hapus Album',
                         })"
-                        class="btn-editorial inline-flex items-center justify-center min-h-[36px] px-3.5 py-1.5 rounded-[10px] border border-red-200/90 bg-red-50/75 text-[13.5px] font-medium text-danger hover:bg-danger hover:text-white hover:border-danger transition-colors duration-150 cursor-pointer"
+                        class="btn-editorial inline-flex items-center justify-center min-h-[36px] px-4 py-1.5 rounded-full border border-red-200/90 bg-red-50/78 text-[13.5px] font-medium text-danger shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] hover:bg-danger hover:text-white hover:border-danger transition-colors duration-150 cursor-pointer"
                     >
                         Hapus Album
                     </button>
@@ -172,8 +172,8 @@
                     @drop="onDropzoneDrop($event)"
                     :class="isDraggingFiles
                         ? 'border-navy bg-navy-50/85 ring-2 ring-navy/20'
-                        : 'border-navy-900/15 bg-white/50 hover:border-navy/45 hover:bg-white/75'"
-                    class="rounded-[14px] border-2 border-dashed px-6 py-8 sm:py-10 text-center transition-colors duration-150"
+                        : 'border-navy-900/16 bg-white/48 hover:border-navy/45 hover:bg-white/75'"
+                    class="rounded-[20px] border-2 border-dashed px-6 py-8 sm:py-10 text-center transition-colors duration-150"
                 >
                     <input
                         x-ref="fileInput"
@@ -201,7 +201,7 @@
                             type="button"
                             @click="openFilePicker()"
                             :disabled="uploading"
-                            class="btn-editorial inline-flex items-center justify-center min-h-[40px] px-4.5 py-2 rounded-[10px] border border-navy bg-navy text-white text-[14px] font-medium hover:bg-navy-800 disabled:opacity-55 disabled:cursor-not-allowed cursor-pointer"
+                            class="admin-btn-primary btn-editorial inline-flex items-center justify-center min-h-[40px] px-5 py-2 text-[14px] font-medium disabled:opacity-55 disabled:cursor-not-allowed cursor-pointer"
                         >
                             Pilih Foto dari Perangkat
                         </button>
@@ -278,7 +278,7 @@
                                 @click="startUpload(false)"
                                 :disabled="uploading || convertingQueueCount > 0"
                                 :aria-busy="(uploading || convertingQueueCount > 0).toString()"
-                                class="btn-editorial inline-flex items-center justify-center min-h-[38px] px-4 py-1.5 rounded-[10px] border border-navy bg-navy text-white text-[13.5px] font-medium hover:bg-navy-800 disabled:opacity-55 disabled:cursor-not-allowed cursor-pointer"
+                                class="admin-btn-primary btn-editorial inline-flex items-center justify-center min-h-[38px] px-4.5 py-1.5 text-[13.5px] font-medium disabled:opacity-55 disabled:cursor-not-allowed cursor-pointer"
                             >
                                 <span x-show="!uploading && convertingQueueCount === 0" x-text="'Unggah ' + readyQueueCount + ' Foto'"></span>
                                 <span x-show="!uploading && convertingQueueCount > 0" x-cloak x-text="'Menyiapkan HEIC (' + convertingQueueCount + ')...'"></span>
@@ -289,7 +289,7 @@
                                 x-show="failedQueueCount > 0 && !uploading"
                                 type="button"
                                 @click="startUpload(true)"
-                                class="btn-editorial inline-flex items-center justify-center min-h-[38px] px-4 py-1.5 rounded-[10px] border border-amber-300 bg-amber-50 text-amber-900 text-[13.5px] font-medium hover:bg-amber-100 cursor-pointer"
+                                class="btn-editorial inline-flex items-center justify-center min-h-[38px] px-4 py-1.5 rounded-full border border-amber-300 bg-amber-50/85 text-amber-900 text-[13.5px] font-medium hover:bg-amber-100 cursor-pointer"
                             >
                                 <span x-text="'Coba Ulang (' + failedQueueCount + ')'"></span>
                             </button>
@@ -298,14 +298,14 @@
                                 type="button"
                                 @click="clearQueue()"
                                 :disabled="uploading"
-                                class="btn-editorial inline-flex items-center justify-center min-h-[38px] px-3.5 py-1.5 rounded-[10px] border border-navy-900/12 bg-white text-navy-900 text-[13.5px] font-medium hover:bg-slate-50 disabled:opacity-55 cursor-pointer"
+                                class="admin-glass-pill-btn btn-editorial inline-flex items-center justify-center min-h-[38px] px-4 py-1.5 text-navy-900 text-[13.5px] font-medium disabled:opacity-55 cursor-pointer"
                             >
                                 Bersihkan
                             </button>
                         </div>
                     </div>
 
-                    <ul class="divide-y divide-navy-900/[0.06] rounded-[12px] border border-navy-900/[0.08] bg-white/75 max-h-[320px] overflow-y-auto">
+                    <ul class="divide-y divide-navy-900/[0.06] rounded-[16px] border border-white/85 bg-white/62 shadow-[0_0_0_1px_rgba(15,36,62,0.06),inset_0_1px_0_#fff] max-h-[320px] overflow-y-auto">
                         <template x-for="item in queue" :key="item.uid">
                             <li class="px-3.5 py-2.5 flex items-center justify-between gap-3">
                                 <div class="flex items-center gap-3 min-w-0 flex-1">
@@ -342,25 +342,25 @@
                                 <div class="flex items-center gap-2 shrink-0">
                                     <span
                                         x-show="item.status === 'converting'"
-                                        class="inline-flex items-center rounded-[6px] bg-navy-900/[0.07] px-2 py-0.5 text-[11.5px] font-medium text-navy-900"
+                                        class="inline-flex items-center rounded-full bg-navy-900/[0.07] px-2.5 py-0.5 text-[11.5px] font-medium text-navy-900"
                                     >
                                         Konversi HEIC...
                                     </span>
                                     <span
                                         x-show="item.status === 'ready'"
-                                        class="inline-flex items-center rounded-[6px] bg-slate-500/10 px-2 py-0.5 text-[11.5px] font-medium text-slate-700"
+                                        class="inline-flex items-center rounded-full bg-slate-500/10 px-2.5 py-0.5 text-[11.5px] font-medium text-slate-700"
                                     >
                                         Siap
                                     </span>
                                     <span
                                         x-show="item.status === 'uploading'"
-                                        class="inline-flex items-center rounded-[6px] bg-navy-900/[0.07] px-2 py-0.5 text-[11.5px] font-medium text-navy-900"
+                                        class="inline-flex items-center rounded-full bg-navy-900/[0.07] px-2.5 py-0.5 text-[11.5px] font-medium text-navy-900"
                                     >
                                         Mengonversi...
                                     </span>
                                     <span
                                         x-show="item.status === 'error' || item.status === 'invalid'"
-                                        class="inline-flex items-center rounded-[6px] bg-red-600/10 px-2 py-0.5 text-[11.5px] font-medium text-red-700"
+                                        class="inline-flex items-center rounded-full bg-red-600/10 px-2.5 py-0.5 text-[11.5px] font-medium text-red-700"
                                     >
                                         Gagal
                                     </span>
@@ -370,7 +370,7 @@
                                         @click="removeQueueItem(item.uid)"
                                         :disabled="uploading"
                                         :aria-label="'Hapus ' + item.name + ' dari antrean'"
-                                        class="inline-flex h-8 w-8 items-center justify-center rounded-[8px] text-slate-400 hover:text-danger hover:bg-red-50 disabled:opacity-40 cursor-pointer"
+                                        class="inline-flex h-8 w-8 items-center justify-center rounded-full text-slate-400 hover:text-danger hover:bg-red-50 disabled:opacity-40 cursor-pointer"
                                     >
                                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18"/>
@@ -426,7 +426,7 @@
                             x-cloak
                             type="button"
                             @click="confirmBulkDelete()"
-                            class="btn-editorial inline-flex items-center justify-center min-h-[36px] px-3.5 py-1.5 rounded-[10px] border border-danger bg-danger text-white text-[13.5px] font-medium hover:bg-danger-dark cursor-pointer"
+                            class="btn-editorial inline-flex items-center justify-center min-h-[36px] px-4 py-1.5 rounded-full border border-danger bg-danger text-white text-[13.5px] font-medium shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_6px_14px_-6px_rgba(185,28,28,0.4)] hover:bg-danger-dark cursor-pointer"
                         >
                             <span x-text="'Hapus Terpilih (' + selectedIds.length + ')'"></span>
                         </button>
@@ -480,12 +480,12 @@
                                     <div class="absolute top-2.5 right-2.5 flex items-center gap-1.5">
                                         <span
                                             x-show="photo.is_cover"
-                                            class="inline-flex items-center gap-1 rounded-[6px] bg-navy-950/90 text-gold-light border border-gold/40 px-2 py-0.5 text-[11px] font-semibold shadow-sm"
+                                            class="inline-flex items-center gap-1 rounded-full bg-navy-950/82 backdrop-blur-md text-gold-light border border-white/25 px-2.5 py-0.5 text-[11px] font-semibold shadow-sm"
                                         >
                                             Sampul
                                         </span>
                                         <span
-                                            class="inline-flex items-center rounded-[6px] bg-navy-950/75 text-white px-1.5 py-0.5 text-[11px] font-medium tabular-nums"
+                                            class="inline-flex items-center rounded-full bg-navy-950/68 backdrop-blur-md border border-white/20 text-white px-2 py-0.5 text-[11px] font-medium tabular-nums"
                                             x-text="'#' + (index + 1)"
                                         ></span>
                                     </div>
@@ -532,7 +532,7 @@
                                                     :disabled="index === 0 || reordering"
                                                     :aria-label="'Pindahkan foto #' + (index + 1) + ' lebih awal'"
                                                     title="Pindahkan lebih awal"
-                                                    class="inline-flex h-8 w-8 items-center justify-center rounded-[8px] border border-navy-900/10 bg-white text-navy-900 hover:bg-slate-50 disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
+                                                    class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-navy-900/10 bg-white/85 text-navy-900 hover:bg-white disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
                                                 >
                                                     <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 18l-6-6 6-6"/>
@@ -544,7 +544,7 @@
                                                     :disabled="index === photos.length - 1 || reordering"
                                                     :aria-label="'Pindahkan foto #' + (index + 1) + ' lebih akhir'"
                                                     title="Pindahkan lebih akhir"
-                                                    class="inline-flex h-8 w-8 items-center justify-center rounded-[8px] border border-navy-900/10 bg-white text-navy-900 hover:bg-slate-50 disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
+                                                    class="inline-flex h-8 w-8 items-center justify-center rounded-full border border-navy-900/10 bg-white/85 text-navy-900 hover:bg-white disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer"
                                                 >
                                                     <svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 6l6 6-6 6"/>
@@ -576,9 +576,9 @@
                                             @click="setAsCover(photo)"
                                             :disabled="photo.is_cover || busyPhotoId === photo.id"
                                             :class="photo.is_cover
-                                                ? 'border-teal/30 bg-teal-soft text-teal-dark cursor-default'
-                                                : 'border-navy-900/10 bg-slate-50/80 text-navy-900 hover:border-navy/30 hover:bg-navy-50 cursor-pointer'"
-                                            class="w-full inline-flex items-center justify-center min-h-[34px] px-3 rounded-[9px] border text-[12.5px] font-medium transition-colors duration-150 disabled:opacity-90"
+                                                ? 'border-teal/30 bg-teal-soft/90 text-teal-dark cursor-default'
+                                                : 'border-navy-900/10 bg-white/75 text-navy-900 hover:border-navy/30 hover:bg-white cursor-pointer'"
+                                            class="w-full inline-flex items-center justify-center min-h-[34px] px-3 rounded-full border text-[12.5px] font-medium transition-colors duration-150 disabled:opacity-90"
                                         >
                                             <span x-show="photo.is_cover">Sampul Aktif</span>
                                             <span x-show="!photo.is_cover && busyPhotoId !== photo.id">Jadikan Sampul</span>
@@ -613,7 +613,7 @@
                 x-transition:leave-start="opacity-100"
                 x-transition:leave-end="opacity-0"
                 @click.self="closeEditModal()"
-                class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy-950/60"
+                class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/38 backdrop-blur-md"
             >
                 <div
                     x-ref="editDialog"
@@ -635,7 +635,7 @@
                             type="button"
                             @click="closeEditModal()"
                             aria-label="Tutup modal edit foto"
-                            class="inline-flex h-9 w-9 items-center justify-center rounded-[8px] text-slate-400 hover:text-navy-950 hover:bg-slate-100 cursor-pointer"
+                            class="inline-flex h-9 w-9 items-center justify-center rounded-full text-slate-400 hover:text-navy-950 hover:bg-navy-900/[0.06] cursor-pointer"
                         >
                             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18"/>
@@ -723,7 +723,7 @@
                                 type="button"
                                 @click="closeEditModal()"
                                 :disabled="editModal.saving"
-                                class="btn-editorial inline-flex items-center justify-center min-h-[40px] px-4 rounded-[10px] border border-navy-900/12 bg-white text-navy-900 text-[14px] font-medium hover:bg-slate-50 cursor-pointer"
+                                class="admin-glass-pill-btn btn-editorial inline-flex items-center justify-center min-h-[40px] px-4.5 text-navy-900 text-[14px] font-medium cursor-pointer"
                             >
                                 Batal
                             </button>
@@ -731,7 +731,7 @@
                                 type="submit"
                                 :disabled="editModal.saving"
                                 :aria-busy="editModal.saving.toString()"
-                                class="btn-editorial inline-flex items-center justify-center min-h-[40px] px-4 rounded-[10px] border border-navy bg-navy text-white text-[14px] font-medium hover:bg-navy-800 disabled:opacity-55 cursor-pointer"
+                                class="admin-btn-primary btn-editorial inline-flex items-center justify-center min-h-[40px] px-4.5 text-[14px] font-medium disabled:opacity-55 cursor-pointer"
                             >
                                 <span x-text="editModal.saving ? 'Menyimpan...' : 'Simpan Perubahan'"></span>
                             </button>
@@ -751,7 +751,7 @@
                 x-transition:leave-start="opacity-100"
                 x-transition:leave-end="opacity-0"
                 @click.self="closeDeleteModal()"
-                class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-navy-950/60"
+                class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/38 backdrop-blur-md"
             >
                 <div
                     x-ref="deleteDialog"
@@ -772,7 +772,7 @@
                             type="button"
                             @click="closeDeleteModal()"
                             :disabled="deleteModal.deleting"
-                            class="btn-editorial inline-flex items-center justify-center min-h-[40px] px-4 rounded-[10px] border border-navy-900/12 bg-white text-navy-900 text-[14px] font-medium hover:bg-slate-50 cursor-pointer"
+                            class="admin-glass-pill-btn btn-editorial inline-flex items-center justify-center min-h-[40px] px-4.5 text-navy-900 text-[14px] font-medium cursor-pointer"
                         >
                             Batal
                         </button>
@@ -782,7 +782,7 @@
                             @click="executeDelete()"
                             :disabled="deleteModal.deleting"
                             :aria-busy="deleteModal.deleting.toString()"
-                            class="btn-editorial inline-flex items-center justify-center min-h-[40px] px-4 rounded-[10px] border border-danger bg-danger text-white text-[14px] font-medium hover:bg-danger-dark disabled:opacity-55 cursor-pointer"
+                            class="btn-editorial inline-flex items-center justify-center min-h-[40px] px-4.5 rounded-full border border-danger bg-danger text-white text-[14px] font-medium shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_8px_18px_-8px_rgba(185,28,28,0.45)] hover:bg-danger-dark disabled:opacity-55 cursor-pointer"
                         >
                             <span x-text="deleteModal.deleting ? 'Menghapus...' : deleteModal.confirmText"></span>
                         </button>
