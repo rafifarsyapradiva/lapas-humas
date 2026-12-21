@@ -118,6 +118,13 @@
 <body class="admin-canvas-bg relative min-h-screen overflow-x-hidden text-ink-900 antialiased selection:bg-navy selection:text-white">
     <a href="#admin-main-content" class="skip-link">Lewati ke konten utama</a>
 
+    {{-- Ambient Optical Light Orbs for iOS 26/27 Liquid Glass Refraction --}}
+    <div class="pointer-events-none fixed inset-0 overflow-hidden -z-10" aria-hidden="true">
+        <div class="admin-liquid-orb admin-liquid-orb--navy"></div>
+        <div class="admin-liquid-orb admin-liquid-orb--teal"></div>
+        <div class="admin-liquid-orb admin-liquid-orb--gold"></div>
+    </div>
+
     <div
         x-data="editorialAdminShell"
         @keydown.escape.window="close(true)"
@@ -144,7 +151,7 @@
             id="admin-sidebar"
             data-surface="dark"
             :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
-            class="admin-glass-sidebar fixed inset-y-0 left-0 z-50 w-[256px] lg:inset-y-3 lg:left-3 lg:rounded-[20px] text-white flex flex-col overflow-hidden transition-transform duration-200 ease-out lg:z-30"
+            class="admin-glass-sidebar fixed inset-y-0 left-0 z-50 w-[256px] lg:inset-y-3 lg:left-3 lg:rounded-[24px] text-white flex flex-col overflow-hidden transition-transform duration-200 ease-out lg:z-30"
         >
             {{-- Sidebar Header --}}
             <div class="h-16 px-4 flex items-center justify-between gap-2.5 border-b border-white/10 shrink-0">
@@ -302,7 +309,7 @@
         <div class="flex-1 min-w-0 flex flex-col lg:pl-[280px]">
             {{-- Floating Liquid Glass Topbar --}}
             <div class="sticky top-3 z-20 px-4 sm:px-6 lg:px-8 pt-3">
-                <header class="admin-glass-topbar h-[60px] rounded-[16px] overflow-hidden">
+                <header class="admin-glass-topbar h-[62px] rounded-[22px] overflow-hidden">
                     <div class="h-full px-4 sm:px-5 flex items-center justify-between gap-4">
                         <div class="flex items-center gap-3 min-w-0">
                             <button

@@ -1,6 +1,7 @@
 @extends('layouts.admin')
 
 @section('page_title', 'Album & Foto')
+@section('page_subtitle', 'Kelola album dokumentasi, urutan foto, dan status publikasi.')
 
 @section('header_actions')
     <x-button
@@ -180,7 +181,7 @@
                                         <div class="flex items-center gap-3.5">
                                             <a
                                                 href="{{ route('admin.albums.edit', $album) }}"
-                                                class="admin-thumb shrink-0 flex items-center justify-center w-[72px] aspect-editorial-card"
+                                                class="admin-thumb shrink-0 flex items-center justify-center w-[76px] aspect-editorial-card group"
                                                 tabindex="-1"
                                                 aria-hidden="true"
                                             >
@@ -189,7 +190,7 @@
                                                         src="{{ $album->cover_url }}"
                                                         alt=""
                                                         loading="lazy"
-                                                        class="h-full w-full object-cover"
+                                                        class="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
                                                     >
                                                 @else
                                                     <svg class="h-5 w-5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">

@@ -1,6 +1,7 @@
 @extends('layouts.admin')
 
 @section('page_title', 'Galeri Video')
+@section('page_subtitle', 'Kelola video karya dan dokumentasi dari YouTube, Vimeo, Instagram, atau MP4 lokal.')
 
 @section('header_actions')
     <x-button
@@ -163,7 +164,7 @@
                     <table class="admin-table">
                         <thead>
                             <tr>
-                                <th scope="col" class="pl-5 pr-3 sm:pl-6 w-14 text-center">No</th>
+                                <th scope="col" class="pl-5 pr-3 sm:pl-6 w-20 text-center">Urutan</th>
                                 <th scope="col" class="px-3">Video</th>
                                 <th scope="col" class="px-3">Kategori</th>
                                 <th scope="col" class="px-3">Durasi</th>
@@ -174,15 +175,17 @@
                         <tbody class="text-[13.5px]">
                             @foreach ($videos as $video)
                                 <tr>
-                                    <td class="pl-5 pr-3 sm:pl-6 text-center text-slate-500 tabular-nums">
-                                        {{ $video->sort_order }}
+                                    <td class="pl-5 pr-3 sm:pl-6 text-center">
+                                        <span class="inline-flex h-7 min-w-[28px] items-center justify-center rounded-md bg-navy-900/[0.045] px-1.5 text-[12.5px] font-semibold text-slate-600 tabular-nums">
+                                            {{ $video->sort_order }}
+                                        </span>
                                     </td>
 
-                                    <td class="px-3 min-w-[300px]">
+                                    <td class="px-3 min-w-[280px]">
                                         <div class="flex items-center gap-3.5">
                                             <a
                                                 href="{{ route('admin.videos.edit', $video) }}"
-                                                class="admin-thumb shrink-0 flex items-center justify-center w-20 aspect-video-stage {{ $video->thumbnail_url ? 'bg-navy-950' : '' }}"
+                                                class="admin-thumb shrink-0 flex items-center justify-center w-24 aspect-video-stage group {{ $video->thumbnail_url ? 'bg-slate-900' : '' }}"
                                                 tabindex="-1"
                                                 aria-hidden="true"
                                             >
@@ -191,7 +194,7 @@
                                                         src="{{ $video->thumbnail_url }}"
                                                         alt=""
                                                         loading="lazy"
-                                                        class="h-full w-full object-contain"
+                                                        class="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
                                                     >
                                                 @else
                                                     <svg class="h-5 w-5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
@@ -216,7 +219,7 @@
                                                 </div>
 
                                                 <p class="text-[12px] text-slate-500 truncate max-w-[340px]">
-                                                    {{ $video->provider_label ?? $video->slug }}@if ($video->has_local_video && $video->provider_label !== 'Video Lokal') &middot; MP4 Lokal@endif @if (is_string($video->creator_role) && trim($video->creator_role) !== '') &middot; {{ $video->creator_role }}@endif
+                                                    {{ $video->provider_label ?? $video->slug }}@if ($video->has_local_video && $video->provider_label !== 'Video Lokal') &middot; MP4 Lokal @endif @if (is_string($video->creator_role) && trim($video->creator_role) !== '') &middot; {{ $video->creator_role }} @endif
                                                 </p>
                                             </div>
                                         </div>

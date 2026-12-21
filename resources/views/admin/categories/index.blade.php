@@ -1,6 +1,7 @@
 @extends('layouts.admin')
 
 @section('page_title', 'Kategori Kegiatan')
+@section('page_subtitle', 'Atur kategori untuk mengelompokkan album dokumentasi di halaman publik.')
 
 @section('header_actions')
     <x-button variant="primary" size="sm" :href="route('admin.categories.create')">
@@ -115,7 +116,7 @@
                     <table class="admin-table">
                         <thead>
                             <tr>
-                                <th scope="col" class="pl-5 pr-3 sm:pl-6 w-16 text-center">No</th>
+                                <th scope="col" class="pl-5 pr-3 sm:pl-6 w-20 text-center">Urutan</th>
                                 <th scope="col" class="px-3">Nama</th>
                                 <th scope="col" class="px-3">Slug</th>
                                 <th scope="col" class="px-3 w-28">Album</th>
@@ -125,8 +126,10 @@
                         <tbody class="text-[13.5px]">
                             @foreach ($categories as $category)
                                 <tr>
-                                    <td class="pl-5 pr-3 sm:pl-6 text-center text-slate-500 tabular-nums">
-                                        {{ $category->sort_order }}
+                                    <td class="pl-5 pr-3 sm:pl-6 text-center">
+                                        <span class="inline-flex h-7 min-w-[28px] items-center justify-center rounded-md bg-navy-900/[0.045] px-1.5 text-[12.5px] font-semibold text-slate-600 tabular-nums">
+                                            {{ $category->sort_order }}
+                                        </span>
                                     </td>
 
                                     <td class="px-3 min-w-[240px]">

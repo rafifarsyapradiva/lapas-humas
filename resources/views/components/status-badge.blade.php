@@ -22,31 +22,38 @@
     $statusMeta = match ($rawStatus) {
         'published', 'publik' => [
             'label' => 'Publik',
-            'classes' => 'bg-emerald-600/10 text-emerald-800',
+            'classes' => 'bg-emerald-50 text-emerald-800 ring-1 ring-inset ring-emerald-600/20',
+            'dot' => 'bg-emerald-500',
         ],
         'draft' => [
             'label' => 'Draft',
-            'classes' => 'bg-amber-600/10 text-amber-900',
+            'classes' => 'bg-amber-50 text-amber-900 ring-1 ring-inset ring-amber-600/20',
+            'dot' => 'bg-amber-500',
         ],
         'featured', 'unggulan' => [
             'label' => 'Unggulan',
-            'classes' => 'bg-gold/15 text-gold-dark',
+            'classes' => 'bg-gold-soft text-gold-dark ring-1 ring-inset ring-gold/30',
+            'dot' => 'bg-gold',
         ],
         'post' => [
             'label' => 'Post',
-            'classes' => 'bg-navy-900/[0.07] text-navy-900',
+            'classes' => 'bg-navy-50 text-navy-900 ring-1 ring-inset ring-navy-900/10',
+            'dot' => null,
         ],
         'carousel' => [
             'label' => 'Carousel',
-            'classes' => 'bg-teal/10 text-teal-dark',
+            'classes' => 'bg-teal-soft text-teal-dark ring-1 ring-inset ring-teal/20',
+            'dot' => null,
         ],
         'reels' => [
             'label' => 'Reels',
-            'classes' => 'bg-gold/15 text-gold-dark',
+            'classes' => 'bg-gold-soft text-gold-dark ring-1 ring-inset ring-gold/25',
+            'dot' => null,
         ],
         default => $rawStatus !== null ? [
             'label' => ucfirst($rawStatus),
-            'classes' => 'bg-slate-500/10 text-slate-700',
+            'classes' => 'bg-slate-100 text-slate-700 ring-1 ring-inset ring-slate-500/15',
+            'dot' => null,
         ] : null,
     };
 
@@ -65,19 +72,29 @@
 
 <span {{ $attributes->except('stacked')->merge(['class' => $wrapperLayout]) }}>
     @if ($statusMeta !== null || $customLabel !== '')
-        <span class="inline-flex items-center rounded-[6px] font-medium leading-tight whitespace-nowrap {{ $sizeClasses }} {{ $statusMeta['classes'] ?? 'bg-slate-500/10 text-slate-700' }}">
-            {{ $customLabel !== '' ? $customLabel : $statusMeta['label'] }}
+        <span class="inline-flex items-center gap-1.5 rounded-full font-medium leading-tight whitespace-nowrap {{ $sizeClasses }} {{ $statusMeta['classes'] ?? 'bg-slate-100 text-slate-700 ring-1 ring-inset ring-slate-500/15' }}">
+            @if (! empty($statusMeta['dot']))
+                <span class="h-1.5 w-1.5 rounded-full shrink-0 {{ $statusMeta['dot'] }}" aria-hidden="true"></span>
+            @endif
+            <span>{{ $customLabel !== '' ? $customLabel : $statusMeta['label'] }}</span>
         </span>
     @endif
 
     @if ($hasCleared)
         @if ($isCleared)
-            <span class="inline-flex items-center rounded-[6px] font-medium leading-tight whitespace-nowrap {{ $sizeClasses }} bg-teal/10 text-teal-dark">
-                Izin Terverifikasi
+            <span class="inline-flex items-center gap-1 text-[11.5px] font-medium leading-tight whitespace-nowrap text-teal-dark {{ $isStacked ? 'pl-0.5' : 'px-2 py-0.5 rounded-full bg-teal-soft ring-1 ring-inset ring-teal/20' }}">
+                <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                </svg>
+                <span>Izin Terverifikasi</span>
             </span>
         @else
-            <span class="inline-flex items-center rounded-[6px] font-medium leading-tight whitespace-nowrap {{ $sizeClasses }} bg-red-600/10 text-red-700">
-                Belum Izin Tayang
+            <span class="inline-flex items-center gap-1 text-[11.5px] font-medium leading-tight whitespace-nowrap text-red-700 {{ $isStacked ? 'pl-0.5' : 'px-2 py-0.5 rounded-full bg-red-50 ring-1 ring-inset ring-red-600/20' }}">
+                <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4m0 4h.01"/>
+                </svg>
+                <span>Belum Izin Tayang</span>
             </span>
         @endif
     @endif
