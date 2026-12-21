@@ -1,7 +1,6 @@
 @extends('layouts.admin')
 
 @section('page_title', 'Galeri Video')
-@section('page_subtitle', 'Kelola karya video, video unggulan, dan status izin publikasi.')
 
 @section('header_actions')
     <x-button
@@ -15,10 +14,7 @@
     </x-button>
 
     <x-button variant="primary" size="sm" :href="route('admin.videos.create')">
-        <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/>
-        </svg>
-        <span>Tambah Video</span>
+        Tambah Video
     </x-button>
 @endsection
 
@@ -226,14 +222,8 @@
                                         </div>
                                     </td>
 
-                                    <td class="px-3 whitespace-nowrap">
-                                        @if (is_string($video->category_label) && trim($video->category_label) !== '')
-                                            <span class="inline-flex items-center rounded-[6px] bg-navy-900/[0.045] px-2 py-0.5 text-[12.5px] font-medium text-slate-700">
-                                                {{ $video->category_label }}
-                                            </span>
-                                        @else
-                                            <span class="text-slate-400">-</span>
-                                        @endif
+                                    <td class="px-3 whitespace-nowrap text-slate-700">
+                                        {{ is_string($video->category_label) && trim($video->category_label) !== '' ? $video->category_label : '-' }}
                                     </td>
 
                                     <td class="px-3 whitespace-nowrap text-slate-600 tabular-nums">

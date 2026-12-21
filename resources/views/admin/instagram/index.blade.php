@@ -1,7 +1,6 @@
 @extends('layouts.admin')
 
 @section('page_title', 'Highlight Instagram')
-@section('page_subtitle', 'Kurasi unggahan pilihan dan thumbnail lokal dari akun resmi Instagram.')
 
 @section('header_actions')
     <x-button
@@ -15,10 +14,7 @@
     </x-button>
 
     <x-button variant="primary" size="sm" :href="route('admin.instagram.create')">
-        <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/>
-        </svg>
-        <span>Tambah Highlight</span>
+        Tambah Highlight
     </x-button>
 @endsection
 

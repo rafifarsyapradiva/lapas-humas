@@ -118,19 +118,11 @@
 <body class="admin-canvas-bg relative min-h-screen overflow-x-hidden text-ink-900 antialiased selection:bg-navy selection:text-white">
     <a href="#admin-main-content" class="skip-link">Lewati ke konten utama</a>
 
-    {{-- Ambient Refractive Orbs (iOS 26/27 Liquid Glass Depth) --}}
-    <div class="admin-ambient-orbs" aria-hidden="true">
-        <span class="admin-orb admin-orb--sky"></span>
-        <span class="admin-orb admin-orb--navy"></span>
-        <span class="admin-orb admin-orb--teal"></span>
-        <span class="admin-orb admin-orb--gold"></span>
-    </div>
-
     <div
         x-data="editorialAdminShell"
         @keydown.escape.window="close(true)"
         @resize.window="handleResize()"
-        class="relative z-10 min-h-screen flex"
+        class="relative min-h-screen flex"
     >
         {{-- Mobile / Tablet Backdrop --}}
         <div
@@ -152,7 +144,7 @@
             id="admin-sidebar"
             data-surface="dark"
             :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'"
-            class="admin-glass-sidebar fixed inset-y-0 left-0 z-50 w-[256px] lg:inset-y-3 lg:left-3 lg:rounded-[24px] text-white flex flex-col overflow-hidden transition-transform duration-200 ease-out lg:z-30"
+            class="admin-glass-sidebar fixed inset-y-0 left-0 z-50 w-[256px] lg:inset-y-3 lg:left-3 lg:rounded-[20px] text-white flex flex-col overflow-hidden transition-transform duration-200 ease-out lg:z-30"
         >
             {{-- Sidebar Header --}}
             <div class="h-16 px-4 flex items-center justify-between gap-2.5 border-b border-white/10 shrink-0">

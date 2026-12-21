@@ -59,8 +59,8 @@
             <h2 id="heading-ig-metadata" class="text-[15.5px] font-semibold text-navy-950 tracking-tight">
                 Detail Postingan Instagram
             </h2>
-            <p class="text-[14px] text-ink-muted leading-relaxed">
-                Tempel tautan langsung dari akun resmi <span class="font-medium text-ink-900">@lapasperempuansemarang</span>. Sistem hanya menerima domain resmi <code class="font-mono text-[12px]">instagram.com</code> atau <code class="font-mono text-[12px]">www.instagram.com</code>.
+            <p class="text-[13.5px] text-slate-600 leading-relaxed">
+                Tempel tautan langsung dari akun resmi <span class="font-medium text-navy-900">@lapasperempuansemarang</span> (<code class="text-[12px]">instagram.com</code>).
             </p>
         </div>
 
@@ -81,18 +81,18 @@
                 <div x-show="urlState !== 'empty'" x-cloak class="flex items-center gap-2 text-[13px]" aria-live="polite">
                     <span
                         x-show="urlState === 'valid'"
-                        class="inline-flex items-center gap-1.5 rounded-full border border-success-border bg-success-soft px-2.5 py-0.5 font-medium text-success"
+                        class="inline-flex items-center gap-1.5 rounded-[6px] bg-emerald-600/10 px-2.5 py-0.5 text-[12px] font-medium text-emerald-800"
                     >
-                        <span class="h-1.5 w-1.5 rounded-full bg-success" aria-hidden="true"></span>
-                        <span>Domain Instagram terverifikasi</span>
+                        <span class="h-1.5 w-1.5 rounded-full bg-emerald-600" aria-hidden="true"></span>
+                        <span>Domain Instagram valid</span>
                     </span>
 
                     <span
                         x-show="urlState === 'invalid'"
-                        class="inline-flex items-center gap-1.5 rounded-full border border-danger-border bg-danger-soft px-2.5 py-0.5 font-medium text-danger"
+                        class="inline-flex items-center gap-1.5 rounded-[6px] bg-red-600/10 px-2.5 py-0.5 text-[12px] font-medium text-red-700"
                     >
-                        <span class="h-1.5 w-1.5 rounded-full bg-danger" aria-hidden="true"></span>
-                        <span>Gunakan tautan postingan langsung dari instagram.com (/p/ atau /reel/)</span>
+                        <span class="h-1.5 w-1.5 rounded-full bg-red-600" aria-hidden="true"></span>
+                        <span>Gunakan tautan postingan instagram.com (/p/ atau /reel/)</span>
                     </span>
                 </div>
             </div>
@@ -133,7 +133,7 @@
                 :rows="4"
                 maxlength="2200"
                 placeholder="Ringkasan singkat isi unggahan untuk ditampilkan di bawah thumbnail..."
-                hint="Opsional — disarankan 1–2 kalimat padat agar serasi dengan kartu feed 4:5."
+                hint="Opsional — 1–2 kalimat singkat untuk kartu 4:5."
             />
         </div>
     </section>
@@ -145,7 +145,7 @@
                 Thumbnail Lokal (WebP)
             </h2>
             <p class="text-[13.5px] text-slate-600 leading-relaxed">
-                Menyimpan thumbnail di server lokal menjamin grid Instagram tetap cepat dan tidak pernah blank meski kebijakan API pihak ketiga berubah. Foto otomatis dikonversi ke WebP dan metadata EXIF dihapus.
+                Disimpan lokal dalam format WebP tanpa metadata EXIF agar tetap cepat dan tidak bergantung pada CDN Instagram.
             </p>
         </div>
 
@@ -169,7 +169,7 @@
                             >
                         </template>
                         <template x-if="activePreviewUrl === ''">
-                            <div class="p-3 text-center text-ink-muted/75">
+                            <div class="p-3 text-center text-slate-400">
                                 <svg class="mx-auto h-7 w-7 mb-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
                                     <rect x="3" y="3" width="18" height="18" rx="5"/>
                                     <circle cx="12" cy="12" r="4"/>
@@ -184,7 +184,7 @@
                 {{-- Input Unggah File --}}
                 <div class="flex-1 min-w-0 w-full space-y-3">
                     <div>
-                        <label for="thumbnail" class="block text-[14px] font-medium text-ink-900 mb-1.5">
+                        <label for="thumbnail" class="block text-[14px] font-medium text-navy-950 mb-1.5">
                             <span>{{ $isEdit ? 'Ganti Thumbnail (Opsional)' : 'Unggah Thumbnail Lokal' }}</span>
                             @if (! $isEdit)
                                 <span class="text-danger ml-0.5" aria-hidden="true">*</span>
@@ -205,15 +205,15 @@
                             class="block w-full text-[13.5px] text-slate-700 file:mr-3 file:min-h-[38px] file:rounded-[8px] file:border file:border-navy-900/12 file:bg-slate-100 file:px-3.5 file:py-1.5 file:text-[13.5px] file:font-medium file:text-navy-900 hover:file:bg-slate-200/80 file:cursor-pointer cursor-pointer rounded-[10px] border border-navy-900/10 bg-white/75 p-1.5"
                         >
 
-                        <p id="thumbnail-hint" class="mt-2 text-[13px] text-ink-muted leading-snug">
-                            Format JPG, PNG, WebP, atau HEIC (maks. {{ $maxMb }} MB). Rekomendasi rasio 4:5 (potret) atau 1:1.
+                        <p id="thumbnail-hint" class="mt-2 text-[12.5px] text-slate-500 leading-snug">
+                            JPG, PNG, WebP, atau HEIC (maks. {{ $maxMb }} MB). Rasio ideal 4:5 atau 1:1.
                             @if ($isEdit)
-                                Biarkan kosong untuk mempertahankan thumbnail saat ini; mengunggah file baru otomatis menghapus file lama.
+                                Kosongkan untuk mempertahankan gambar saat ini.
                             @endif
                         </p>
                     </div>
 
-                    <div x-show="converting" x-cloak role="status" class="flex items-center gap-2 rounded-md border border-navy-100 bg-navy-50 px-3 py-2 text-[13px] font-medium text-navy-900">
+                    <div x-show="converting" x-cloak role="status" class="flex items-center gap-2 rounded-[10px] border border-navy-900/10 bg-navy-50/80 px-3 py-2 text-[13px] font-medium text-navy-900">
                         <svg class="h-4 w-4 shrink-0 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                             <circle cx="12" cy="12" r="9" class="opacity-25"/>
                             <path stroke-linecap="round" d="M21 12a9 9 0 00-9-9"/>
@@ -221,7 +221,7 @@
                         <span>Mengonversi foto HEIC (<strong x-text="fileName"></strong>)...</span>
                     </div>
 
-                    <div x-show="!converting && fileName !== ''" x-cloak class="flex flex-wrap items-center justify-between gap-2 rounded-md border border-teal-border bg-teal-soft/60 px-3 py-2 text-[13px] text-teal-dark">
+                    <div x-show="!converting && fileName !== ''" x-cloak class="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-teal/25 bg-teal-soft/65 px-3 py-2 text-[13px] text-teal-dark">
                         <span class="truncate">
                             Berkas dipilih: <strong x-text="fileName"></strong> (<span x-text="fileSizeText"></span>)
                         </span>
@@ -256,8 +256,8 @@
             <h2 id="heading-ig-publication" class="text-[15.5px] font-semibold text-navy-950 tracking-tight">
                 Status &amp; Izin Publikasi
             </h2>
-            <p class="text-[14px] text-ink-muted leading-relaxed">
-                Highlight hanya muncul di landing page publik apabila berstatus <strong>Publik</strong> dan telah dicentang konfirmasi izin publikasinya.
+            <p class="text-[13.5px] text-slate-600 leading-relaxed">
+                Status <strong class="text-navy-900">Publik</strong> memerlukan konfirmasi izin tayang terlebih dahulu.
             </p>
         </div>
 
@@ -295,10 +295,10 @@
                     >
                     <span class="space-y-1">
                         <span class="block text-[13.5px] font-semibold text-navy-950 leading-snug">
-                            Konfirmasi Checklist Izin Publikasi (Wajib untuk Status Publik)
+                            Izin publikasi sudah diverifikasi
                         </span>
                         <span id="clearance-hint" class="block text-[13px] text-slate-600 leading-relaxed">
-                            Saya memastikan unggahan Instagram dan thumbnail ini telah memperoleh izin publikasi serta menghormati privasi WBP dan keamanan fasilitas pemasyarakatan.
+                            Unggahan dan thumbnail bebas detail keamanan sensitif serta menghormati privasi WBP.
                         </span>
                     </span>
                 </label>

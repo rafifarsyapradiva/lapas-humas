@@ -121,10 +121,10 @@
                             action: @js(route('admin.albums.destroy', $album)),
                             method: 'DELETE',
                             title: 'Hapus Album Ini?',
-                            message: 'Album \u201C' + @js($album->title) + '\u201D beserta seluruh ' + photoCount + ' foto WebP di storage akan dihapus permanen dan tidak dapat dikembalikan.',
+                            message: 'Album \u201C' + @js($album->title) + '\u201D beserta seluruh ' + photoCount + ' foto akan dihapus permanen.',
                             confirmText: 'Ya, Hapus Album',
                         })"
-                        class="btn-editorial inline-flex items-center justify-center min-h-[36px] px-4 py-1.5 rounded-full border border-red-200/80 bg-red-50/70 backdrop-blur-md text-[13.5px] font-medium text-danger hover:bg-danger hover:text-white hover:border-danger transition-colors duration-150 cursor-pointer"
+                        class="btn-editorial inline-flex items-center justify-center min-h-[36px] px-3.5 py-1.5 rounded-[10px] border border-red-200/90 bg-red-50/75 text-[13.5px] font-medium text-danger hover:bg-danger hover:text-white hover:border-danger transition-colors duration-150 cursor-pointer"
                     >
                         Hapus Album
                     </button>
@@ -187,12 +187,6 @@
                         class="sr-only"
                     >
 
-                    <div class="mx-auto mb-3 inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-navy-900/[0.06] text-navy-800">
-                        <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0l-4 4m4-4l4 4M4 16.5v1.5A2 2 0 006 20h12a2 2 0 002-2v-1.5"/>
-                        </svg>
-                    </div>
-
                     <p class="text-[15px] font-semibold text-navy-950">
                         <span x-show="!isDraggingFiles">Tarik &amp; lepas foto di sini</span>
                         <span x-show="isDraggingFiles" x-cloak>Lepaskan file untuk mengunggah</span>
@@ -207,7 +201,7 @@
                             type="button"
                             @click="openFilePicker()"
                             :disabled="uploading"
-                            class="ios-liquid-cta btn-editorial inline-flex items-center justify-center min-h-[40px] px-5 py-2 rounded-full text-white text-[14px] font-medium disabled:opacity-55 disabled:cursor-not-allowed cursor-pointer"
+                            class="btn-editorial inline-flex items-center justify-center min-h-[40px] px-4.5 py-2 rounded-[10px] border border-navy bg-navy text-white text-[14px] font-medium hover:bg-navy-800 disabled:opacity-55 disabled:cursor-not-allowed cursor-pointer"
                         >
                             Pilih Foto dari Perangkat
                         </button>
@@ -220,10 +214,10 @@
                         method="POST"
                         action="{{ route('admin.albums.photos.store', $album) }}"
                         enctype="multipart/form-data"
-                        class="rounded-md border border-hairline bg-warm-paper p-4 space-y-3"
+                        class="rounded-[12px] border border-navy-900/10 bg-white/70 p-4 space-y-3"
                     >
                         @csrf
-                        <label for="noscript-photos" class="block text-[14px] font-medium text-ink-900">
+                        <label for="noscript-photos" class="block text-[14px] font-medium text-navy-950">
                             Unggah Foto (Mode Standar tanpa JavaScript)
                         </label>
                         <input
@@ -252,7 +246,7 @@
                                 <span>Selesai memproses <strong class="tabular-nums" x-text="uploadCompleted + ' / ' + uploadTotal"></strong> foto.</span>
                             </template>
                         </span>
-                        <span class="font-mono text-[12px] text-ink-muted tabular-nums" x-text="uploadPercent + '%'"></span>
+                        <span class="text-[12px] font-medium text-slate-500 tabular-nums" x-text="uploadPercent + '%'"></span>
                     </div>
 
                     <div
@@ -261,7 +255,7 @@
                         aria-valuemin="0"
                         aria-valuemax="100"
                         :aria-valuenow="uploadPercent"
-                        class="h-2.5 w-full overflow-hidden rounded-full bg-warm-stone border border-hairline"
+                        class="h-2 w-full overflow-hidden rounded-full bg-navy-900/[0.08]"
                     >
                         <div
                             class="h-full bg-navy transition-[width] duration-200 ease-out"
@@ -315,7 +309,7 @@
                         <template x-for="item in queue" :key="item.uid">
                             <li class="px-3.5 py-2.5 flex items-center justify-between gap-3">
                                 <div class="flex items-center gap-3 min-w-0 flex-1">
-                                    <div class="h-11 w-14 shrink-0 rounded overflow-hidden border border-hairline bg-warm-stone flex items-center justify-center">
+                                    <div class="admin-thumb h-11 w-14 shrink-0 flex items-center justify-center">
                                         <template x-if="item.previewUrl">
                                             <img :src="item.previewUrl" alt="" class="h-full w-full object-cover">
                                         </template>
@@ -334,8 +328,8 @@
                                     </div>
 
                                     <div class="min-w-0 flex-1">
-                                        <p class="text-[14px] font-medium text-ink-900 truncate" x-text="item.name"></p>
-                                        <p class="text-[12px] text-ink-muted tabular-nums" x-text="item.sizeLabel"></p>
+                                        <p class="text-[13.5px] font-medium text-navy-950 truncate" x-text="item.name"></p>
+                                        <p class="text-[12px] text-slate-500 tabular-nums" x-text="item.sizeLabel"></p>
                                         <p
                                             x-show="item.error"
                                             role="alert"
@@ -348,25 +342,25 @@
                                 <div class="flex items-center gap-2 shrink-0">
                                     <span
                                         x-show="item.status === 'converting'"
-                                        class="inline-flex items-center rounded-full border border-navy-100 bg-navy-50 px-2.5 py-0.5 text-[12px] font-medium text-navy-900"
+                                        class="inline-flex items-center rounded-[6px] bg-navy-900/[0.07] px-2 py-0.5 text-[11.5px] font-medium text-navy-900"
                                     >
                                         Konversi HEIC...
                                     </span>
                                     <span
                                         x-show="item.status === 'ready'"
-                                        class="inline-flex items-center rounded-full border border-hairline bg-surface px-2.5 py-0.5 text-[12px] font-medium text-ink-700"
+                                        class="inline-flex items-center rounded-[6px] bg-slate-500/10 px-2 py-0.5 text-[11.5px] font-medium text-slate-700"
                                     >
                                         Siap
                                     </span>
                                     <span
                                         x-show="item.status === 'uploading'"
-                                        class="inline-flex items-center rounded-full border border-navy-100 bg-navy-50 px-2.5 py-0.5 text-[12px] font-medium text-navy-900"
+                                        class="inline-flex items-center rounded-[6px] bg-navy-900/[0.07] px-2 py-0.5 text-[11.5px] font-medium text-navy-900"
                                     >
                                         Mengonversi...
                                     </span>
                                     <span
                                         x-show="item.status === 'error' || item.status === 'invalid'"
-                                        class="inline-flex items-center rounded-full border border-danger-border bg-danger-soft px-2.5 py-0.5 text-[12px] font-medium text-danger"
+                                        class="inline-flex items-center rounded-[6px] bg-red-600/10 px-2 py-0.5 text-[11.5px] font-medium text-red-700"
                                     >
                                         Gagal
                                     </span>
@@ -376,7 +370,7 @@
                                         @click="removeQueueItem(item.uid)"
                                         :disabled="uploading"
                                         :aria-label="'Hapus ' + item.name + ' dari antrean'"
-                                        class="inline-flex h-8 w-8 items-center justify-center rounded-md text-ink-muted hover:text-danger hover:bg-danger-soft disabled:opacity-40 cursor-pointer"
+                                        class="inline-flex h-8 w-8 items-center justify-center rounded-[8px] text-slate-400 hover:text-danger hover:bg-red-50 disabled:opacity-40 cursor-pointer"
                                     >
                                         <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                             <path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18"/>
@@ -526,7 +520,7 @@
                                                 x-show="!photo.alt_text"
                                                 class="text-slate-400"
                                             >
-                                                Alt text fallback judul album
+                                                Alt text otomatis dari judul album
                                             </span>
                                         </div>
                                     </div>
@@ -636,15 +630,15 @@
                             <h3 id="edit-photo-modal-title" class="text-[15.5px] font-semibold text-navy-950 tracking-tight">
                                 Edit Metadata Foto
                             </h3>
-                            <p class="mt-0.5 text-[13px] text-ink-muted">
-                                Lengkapi keterangan foto dan teks alternatif (alt text) untuk aksesibilitas pembaca layar.
+                            <p class="mt-0.5 text-[13px] text-slate-500">
+                                Atur keterangan, alt text, dan urutan tampil foto.
                             </p>
                         </div>
                         <button
                             type="button"
                             @click="closeEditModal()"
                             aria-label="Tutup modal edit foto"
-                            class="inline-flex h-9 w-9 items-center justify-center rounded-md text-ink-muted hover:text-ink-900 hover:bg-warm-stone cursor-pointer"
+                            class="inline-flex h-9 w-9 items-center justify-center rounded-[8px] text-slate-400 hover:text-navy-950 hover:bg-slate-100 cursor-pointer"
                         >
                             <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18"/>
@@ -657,13 +651,13 @@
                             <img :src="editModal.thumbUrl" alt="" class="h-full w-full object-cover">
                         </div>
                         <p class="text-[13px] text-slate-600 leading-snug">
-                            Perubahan caption dan alt text langsung tersimpan ke database tanpa mengunggah ulang file WebP.
+                            Disimpan langsung ke database tanpa mengunggah ulang file.
                         </p>
                     </div>
 
                     <form @submit.prevent="savePhotoEdit()" class="space-y-4">
                         <div class="space-y-1.5">
-                            <label for="edit-photo-caption" class="block text-[14px] font-medium text-ink-900">
+                            <label for="edit-photo-caption" class="block text-[14px] font-medium text-navy-950">
                                 Caption Singkat
                             </label>
                             <textarea
@@ -684,8 +678,8 @@
                         </div>
 
                         <div class="space-y-1.5">
-                            <label for="edit-photo-alt" class="block text-[14px] font-medium text-ink-900">
-                                Teks Alternatif (<code class="font-mono text-[12px]">alt_text</code>)
+                            <label for="edit-photo-alt" class="block text-[14px] font-medium text-navy-950">
+                                Teks Alternatif
                             </label>
                             <input
                                 id="edit-photo-alt"
@@ -693,10 +687,10 @@
                                 x-model="editModal.alt_text"
                                 maxlength="255"
                                 placeholder="Deskripsikan isi visual foto secara ringkas dan objektif."
-                                class="editorial-field px-3.5 py-2.5 text-[15px]"
+                                class="editorial-field px-3.5 py-2.5 text-[14.5px]"
                             >
-                            <p class="text-[12px] text-ink-muted">
-                                Membantu aksesibilitas dan SEO. Jika dikosongkan, sistem menggunakan caption atau judul album.
+                            <p class="text-[12px] text-slate-500">
+                                Jika dikosongkan, memakai caption atau judul album.
                             </p>
                             <p
                                 x-show="editModal.errors.alt_text"
@@ -707,7 +701,7 @@
                         </div>
 
                         <div class="max-w-[180px] space-y-1.5">
-                            <label for="edit-photo-sort" class="block text-[14px] font-medium text-ink-900">
+                            <label for="edit-photo-sort" class="block text-[14px] font-medium text-navy-950">
                                 Urutan Tampil
                             </label>
                             <input

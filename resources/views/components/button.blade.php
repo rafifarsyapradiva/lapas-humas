@@ -13,20 +13,20 @@
 
 @php
     $variantClasses = match ($variant) {
-        'secondary' => 'bg-white/65 text-navy-900 border-white/85 backdrop-blur-md shadow-[0_0_0_0.75px_rgba(15,36,62,0.09),inset_0_1.5px_1px_rgba(255,255,255,0.96),0_6px_14px_-8px_rgba(15,36,62,0.18)] hover:bg-white/90',
-        'outline' => 'bg-white/48 text-navy-900 border-white/80 backdrop-blur-md shadow-[0_0_0_0.75px_rgba(15,36,62,0.11),inset_0_1.25px_1px_rgba(255,255,255,0.92),0_4px_12px_-6px_rgba(15,36,62,0.14)] hover:bg-white/82',
-        'danger' => 'bg-danger text-white border-white/25 shadow-[inset_0_1.25px_1px_rgba(255,255,255,0.35),0_8px_18px_-8px_rgba(185,28,28,0.48)] hover:bg-danger-dark',
-        'ghost' => 'bg-transparent text-slate-700 border-transparent hover:bg-white/55 hover:text-navy-950',
-        default => 'ios-liquid-cta text-white',
+        'secondary' => 'bg-white/75 text-navy-900 border-navy-900/10 hover:bg-white hover:border-navy-900/18',
+        'outline' => 'bg-white/55 text-navy-900 border-navy-900/14 hover:bg-white hover:border-navy-900/22',
+        'danger' => 'bg-danger text-white border-danger hover:bg-danger-dark hover:border-danger-dark',
+        'ghost' => 'bg-transparent text-slate-700 border-transparent hover:bg-navy-900/[0.05] hover:text-navy-950',
+        default => 'bg-navy text-white border-navy hover:bg-navy-800 hover:border-navy-800',
     };
 
     $sizeClasses = match ($size) {
-        'sm' => 'min-h-[36px] px-4 py-1.5 text-[13.5px] gap-1.5',
+        'sm' => 'min-h-[36px] px-3.5 py-1.5 text-[13.5px] gap-1.5',
         'lg' => 'min-h-[46px] px-6 py-2.5 text-[15px] gap-2.5',
-        default => 'min-h-[42px] px-5 py-2 text-[14px] gap-2',
+        default => 'min-h-[42px] px-4.5 py-2 text-[14px] gap-2',
     };
 
-    $baseClasses = 'btn-editorial inline-flex items-center justify-center rounded-full border font-medium leading-snug whitespace-nowrap select-none cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed disabled:pointer-events-none';
+    $baseClasses = 'btn-editorial inline-flex items-center justify-center rounded-[10px] border font-medium leading-snug whitespace-nowrap select-none cursor-pointer disabled:opacity-55 disabled:cursor-not-allowed disabled:pointer-events-none';
     $classes = trim("{$baseClasses} {$variantClasses} {$sizeClasses}");
     $isLoading = filter_var($loading, FILTER_VALIDATE_BOOLEAN);
 @endphp

@@ -1,14 +1,10 @@
 @extends('layouts.admin')
 
 @section('page_title', 'Kategori Kegiatan')
-@section('page_subtitle', 'Atur kelompok kegiatan yang dipakai sebagai filter di galeri publik.')
 
 @section('header_actions')
     <x-button variant="primary" size="sm" :href="route('admin.categories.create')">
-        <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/>
-        </svg>
-        <span>Tambah Kategori</span>
+        Tambah Kategori
     </x-button>
 @endsection
 

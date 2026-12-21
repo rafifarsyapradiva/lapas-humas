@@ -53,7 +53,7 @@
                 Informasi Album Acara
             </h2>
             <p class="text-[13.5px] text-slate-600 leading-relaxed">
-                Lengkapi judul kegiatan, kategori, tanggal pelaksanaan, kredit fotografer, dan ringkasan acara agar arsip mudah dicari publik dan mitra.
+                Judul, kategori, tanggal, dan ringkasan kegiatan.
             </p>
         </div>
 
@@ -97,7 +97,7 @@
                 >
 
                 <p id="slug-hint" class="text-[12.5px] text-slate-500 leading-snug">
-                    Digunakan pada tautan publik <code class="font-medium text-navy-800">/galeri/{slug}</code>. Kosongkan agar dibuat otomatis secara unik.
+                    Tautan publik <code class="font-medium text-navy-800">/galeri/{slug}</code>. Kosongkan agar dibuat otomatis.
                 </p>
 
                 @error('slug')
@@ -158,7 +158,7 @@
                 Status &amp; Izin Publikasi
             </h2>
             <p class="text-[13.5px] text-slate-600 leading-relaxed">
-                Sesuai etika publikasi pemasyarakatan, album hanya dapat berstatus <strong class="text-navy-900">Publik</strong> setelah memperoleh konfirmasi izin tayang dan bebas detail keamanan sensitif.
+                Status <strong class="text-navy-900">Publik</strong> memerlukan konfirmasi izin tayang terlebih dahulu.
             </p>
         </div>
 
@@ -197,10 +197,10 @@
                     >
                     <span class="space-y-1">
                         <span class="block text-[13.5px] font-semibold text-navy-950 leading-snug">
-                            Konfirmasi Checklist Izin Publikasi (Wajib untuk Status Publik)
+                            Izin publikasi sudah diverifikasi
                         </span>
                         <span id="clearance-hint" class="block text-[13px] text-slate-600 leading-relaxed">
-                            Saya memastikan dokumentasi ini telah memperoleh izin publikasi dan tidak menampilkan detail keamanan sensitif atau privasi WBP tanpa persetujuan.
+                            Foto bebas detail keamanan sensitif dan tidak melanggar privasi WBP.
                         </span>
                     </span>
                 </label>

@@ -22,31 +22,31 @@
     $statusMeta = match ($rawStatus) {
         'published', 'publik' => [
             'label' => 'Publik',
-            'classes' => 'bg-emerald-500/14 text-emerald-900 ring-1 ring-inset ring-emerald-600/15',
+            'classes' => 'bg-emerald-600/10 text-emerald-800',
         ],
         'draft' => [
             'label' => 'Draft',
-            'classes' => 'bg-amber-500/14 text-amber-900 ring-1 ring-inset ring-amber-600/15',
+            'classes' => 'bg-amber-600/10 text-amber-900',
         ],
         'featured', 'unggulan' => [
             'label' => 'Unggulan',
-            'classes' => 'bg-gold/18 text-gold-dark ring-1 ring-inset ring-gold/25',
+            'classes' => 'bg-gold/15 text-gold-dark',
         ],
         'post' => [
             'label' => 'Post',
-            'classes' => 'bg-navy-900/[0.08] text-navy-900 ring-1 ring-inset ring-navy-900/10',
+            'classes' => 'bg-navy-900/[0.07] text-navy-900',
         ],
         'carousel' => [
             'label' => 'Carousel',
-            'classes' => 'bg-teal/12 text-teal-dark ring-1 ring-inset ring-teal/18',
+            'classes' => 'bg-teal/10 text-teal-dark',
         ],
         'reels' => [
             'label' => 'Reels',
-            'classes' => 'bg-gold/18 text-gold-dark ring-1 ring-inset ring-gold/25',
+            'classes' => 'bg-gold/15 text-gold-dark',
         ],
         default => $rawStatus !== null ? [
             'label' => ucfirst($rawStatus),
-            'classes' => 'bg-slate-500/12 text-slate-700 ring-1 ring-inset ring-slate-500/15',
+            'classes' => 'bg-slate-500/10 text-slate-700',
         ] : null,
     };
 
@@ -54,8 +54,8 @@
     $isCleared = $hasCleared ? filter_var($cleared, FILTER_VALIDATE_BOOLEAN) : false;
 
     $sizeClasses = $size === 'sm'
-        ? 'px-2.5 py-0.5 text-[11.5px]'
-        : 'px-3 py-0.5 text-[12.5px]';
+        ? 'px-2 py-0.5 text-[11.5px]'
+        : 'px-2.5 py-0.5 text-[12.5px]';
 
     $isStacked = filter_var($attributes->get('stacked', false), FILTER_VALIDATE_BOOLEAN);
     $wrapperLayout = $isStacked ? 'inline-flex flex-col items-start gap-1' : 'inline-flex flex-wrap items-center gap-1.5';
@@ -65,18 +65,18 @@
 
 <span {{ $attributes->except('stacked')->merge(['class' => $wrapperLayout]) }}>
     @if ($statusMeta !== null || $customLabel !== '')
-        <span class="inline-flex items-center rounded-full font-medium leading-tight whitespace-nowrap backdrop-blur-xs shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] {{ $sizeClasses }} {{ $statusMeta['classes'] ?? 'bg-slate-500/12 text-slate-700' }}">
+        <span class="inline-flex items-center rounded-[6px] font-medium leading-tight whitespace-nowrap {{ $sizeClasses }} {{ $statusMeta['classes'] ?? 'bg-slate-500/10 text-slate-700' }}">
             {{ $customLabel !== '' ? $customLabel : $statusMeta['label'] }}
         </span>
     @endif
 
     @if ($hasCleared)
         @if ($isCleared)
-            <span class="inline-flex items-center rounded-full font-medium leading-tight whitespace-nowrap backdrop-blur-xs shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] {{ $sizeClasses }} bg-teal/12 text-teal-dark ring-1 ring-inset ring-teal/18">
+            <span class="inline-flex items-center rounded-[6px] font-medium leading-tight whitespace-nowrap {{ $sizeClasses }} bg-teal/10 text-teal-dark">
                 Izin Terverifikasi
             </span>
         @else
-            <span class="inline-flex items-center rounded-full font-medium leading-tight whitespace-nowrap backdrop-blur-xs shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] {{ $sizeClasses }} bg-red-500/12 text-red-800 ring-1 ring-inset ring-red-600/18">
+            <span class="inline-flex items-center rounded-[6px] font-medium leading-tight whitespace-nowrap {{ $sizeClasses }} bg-red-600/10 text-red-700">
                 Belum Izin Tayang
             </span>
         @endif

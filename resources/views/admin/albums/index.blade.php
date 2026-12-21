@@ -1,7 +1,6 @@
 @extends('layouts.admin')
 
 @section('page_title', 'Album & Foto')
-@section('page_subtitle', 'Kelola arsip album kegiatan, sampul, dan status izin publikasi.')
 
 @section('header_actions')
     <x-button
@@ -15,10 +14,7 @@
     </x-button>
 
     <x-button variant="primary" size="sm" :href="route('admin.albums.create')">
-        <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14"/>
-        </svg>
-        <span>Buat Album</span>
+        Buat Album
     </x-button>
 @endsection
 
@@ -218,14 +214,8 @@
                                         </div>
                                     </td>
 
-                                    <td class="px-3 whitespace-nowrap">
-                                        @if ($album->category?->name)
-                                            <span class="inline-flex items-center rounded-[6px] bg-navy-900/[0.045] px-2 py-0.5 text-[12.5px] font-medium text-slate-700">
-                                                {{ $album->category->name }}
-                                            </span>
-                                        @else
-                                            <span class="text-slate-400">-</span>
-                                        @endif
+                                    <td class="px-3 whitespace-nowrap text-slate-700">
+                                        {{ $album->category?->name ?? '-' }}
                                     </td>
 
                                     <td class="px-3 whitespace-nowrap text-slate-600 tabular-nums">
@@ -235,14 +225,9 @@
                                     <td class="px-3 whitespace-nowrap tabular-nums">
                                         <a
                                             href="{{ route('admin.albums.edit', $album) }}#kelola-foto"
-                                            class="inline-flex items-center gap-1.5 font-medium text-navy-900 hover:text-teal-dark transition-colors"
+                                            class="font-medium text-navy-900 hover:underline underline-offset-2"
                                         >
-                                            <svg class="h-3.5 w-3.5 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                                                <rect x="3" y="5" width="18" height="14" rx="2"/>
-                                                <circle cx="8.5" cy="10" r="1.5"/>
-                                                <path stroke-linecap="round" stroke-linejoin="round" d="M21 16l-5-5-4.5 4.5-2.5-2.5L3 19"/>
-                                            </svg>
-                                            <span>{{ $album->photos_count }}</span>
+                                            {{ $album->photos_count }} foto
                                         </a>
                                     </td>
 

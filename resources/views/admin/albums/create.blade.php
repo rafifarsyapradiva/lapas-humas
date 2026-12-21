@@ -1,7 +1,6 @@
 @extends('layouts.admin')
 
 @section('page_title', 'Buat Album Dokumentasi')
-@section('page_subtitle', 'Lengkapi informasi dasar album sebelum mengunggah foto kegiatan.')
 
 @section('header_actions')
     <x-button variant="outline" size="sm" :href="route('admin.albums.index')">

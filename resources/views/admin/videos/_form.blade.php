@@ -73,8 +73,8 @@
             <h2 id="heading-video-metadata" class="text-[15.5px] font-semibold text-navy-950 tracking-tight">
                 Informasi Video Karya
             </h2>
-            <p class="text-[14px] text-ink-muted leading-relaxed">
-                Lengkapi judul, kategori jenis video, durasi, peran kreator, dan sinopsis singkat agar pengunjung memahami konteks karya audio-visual.
+            <p class="text-[13.5px] text-slate-600 leading-relaxed">
+                Judul, kategori, durasi, kredit, dan sinopsis video.
             </p>
         </div>
 
@@ -92,7 +92,7 @@
 
             <div class="space-y-1.5">
                 <div class="flex items-center justify-between gap-2">
-                    <label for="slug" class="block text-[14px] font-medium text-ink-900">
+                    <label for="slug" class="block text-[14px] font-medium text-navy-950">
                         Slug Video
                     </label>
                     <button
@@ -114,11 +114,11 @@
                     maxlength="191"
                     placeholder="profil-pembinaan-kemandirian"
                     @if ($errors->has('slug')) aria-invalid="true" aria-describedby="slug-hint slug-error" @else aria-describedby="slug-hint" @endif
-                    class="editorial-field font-mono px-3.5 py-2.5 text-[14px] placeholder:text-ink-muted/70"
+                    class="editorial-field px-3.5 py-2.5 text-[14px] placeholder:text-slate-400"
                 >
 
-                <p id="slug-hint" class="text-[13px] text-ink-muted leading-snug">
-                    Kosongkan agar dibuat otomatis secara unik dari judul video.
+                <p id="slug-hint" class="text-[12.5px] text-slate-500 leading-snug">
+                    Kosongkan agar dibuat otomatis dari judul.
                 </p>
 
                 @error('slug')
@@ -198,8 +198,8 @@
             <h2 id="heading-video-embed" class="text-[15.5px] font-semibold text-navy-950 tracking-tight">
                 Sumber Video &amp; File Lokal
             </h2>
-            <p class="text-[14px] text-ink-muted leading-relaxed">
-                Tempel tautan dari <strong>YouTube</strong>, <strong>Vimeo</strong>, atau <strong>Instagram</strong> (<code class="font-mono text-[12px]">/reel/...</code>, <code class="font-mono text-[12px]">/p/...</code>, <code class="font-mono text-[12px]">/tv/...</code>), <strong>dan/atau</strong> unggah file video <strong>MP4/WebM</strong> lokal. Untuk Reels Instagram, unggah file MP4-nya agar video <strong>100% langsung bisa diputar</strong> di website tanpa terhalang kebijakan embed Meta.
+            <p class="text-[13.5px] text-slate-600 leading-relaxed">
+                Gunakan tautan YouTube, Vimeo, atau Instagram, dan/atau unggah file MP4/WebM lokal agar video dapat diputar langsung.
             </p>
         </div>
 
@@ -217,13 +217,13 @@
                 />
 
                 {{-- Status & Pratinjau URL Embed Ternormalisasi --}}
-                <div x-show="embedInfo.state === 'valid'" x-cloak class="rounded-md border border-teal-border bg-teal-soft/55 p-4 space-y-3" aria-live="polite">
+                <div x-show="embedInfo.state === 'valid'" x-cloak class="rounded-[12px] border border-teal/25 bg-teal-soft/65 p-4 space-y-3" aria-live="polite">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <span class="inline-flex items-center gap-1.5 text-[13px] font-semibold text-teal-dark">
                             <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
                             </svg>
-                            <span>Whitelist Terverifikasi (<span x-text="embedInfo.providerLabel"></span>)</span>
+                            <span>URL valid (<span x-text="embedInfo.providerLabel"></span>)</span>
                         </span>
 
                         <div class="flex flex-wrap items-center gap-2">
@@ -232,7 +232,7 @@
                                     :href="embedInfo.externalUrl"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    class="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-md border border-hairline bg-surface text-[13px] font-medium text-navy-900 hover:bg-warm-stone transition-colors duration-150"
+                                    class="inline-flex items-center gap-1.5 min-h-[34px] px-3 rounded-[8px] border border-navy-900/12 bg-white text-[13px] font-medium text-navy-900 hover:bg-slate-50 transition-colors duration-150"
                                 >
                                     <span>Buka di Instagram</span>
                                     <svg class="h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
@@ -244,21 +244,21 @@
                             <button
                                 type="button"
                                 @click="previewPlaying ? stopPreview() : playPreview()"
-                                class="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-md border border-navy-100 bg-surface text-[13px] font-medium text-navy-900 hover:bg-navy-50 transition-colors duration-150 cursor-pointer"
+                                class="inline-flex items-center gap-1.5 min-h-[34px] px-3 rounded-[8px] border border-navy-900/12 bg-white text-[13px] font-medium text-navy-900 hover:bg-slate-50 transition-colors duration-150 cursor-pointer"
                             >
                                 <span x-text="previewPlaying ? 'Tutup Pratinjau Embed' : 'Pratinjau Embed'"></span>
                             </button>
                         </div>
                     </div>
 
-                    <div class="text-[12px] text-ink-700">
-                        <span class="block text-ink-muted mb-1">URL Embed Bersih yang Disimpan:</span>
-                        <code class="block font-mono text-[12px] text-navy-900 bg-surface border border-hairline rounded px-2.5 py-1.5 break-all" x-text="embedInfo.embedUrl"></code>
+                    <div class="text-[12px] text-slate-600">
+                        <span class="block text-slate-500 mb-1">URL Embed:</span>
+                        <code class="block text-[12px] text-navy-900 bg-white border border-navy-900/10 rounded-[8px] px-2.5 py-1.5 break-all" x-text="embedInfo.embedUrl"></code>
                     </div>
 
                     {{-- Facade Iframe Preview (hanya dimuat saat admin mengklik Pratinjau Embed) --}}
                     <template x-if="previewPlaying && embedInfo.embedUrl && embedInfo.provider !== 'instagram'">
-                        <div class="aspect-video-stage w-full rounded-md overflow-hidden border border-hairline bg-navy-950">
+                        <div class="aspect-video-stage w-full rounded-[10px] overflow-hidden border border-navy-900/10 bg-navy-950">
                             <iframe
                                 :src="embedInfo.embedUrl"
                                 title="Pratinjau pemutar video"
@@ -271,20 +271,20 @@
                         </div>
                     </template>
 
-                    <div x-show="previewPlaying && embedInfo.provider === 'instagram'" x-cloak class="rounded-md bg-navy-950 p-4 space-y-3">
-                        <div x-ref="instagramPreviewHost" class="mx-auto w-full max-w-[350px] rounded-md overflow-hidden bg-white shadow-lg"></div>
+                    <div x-show="previewPlaying && embedInfo.provider === 'instagram'" x-cloak class="rounded-[10px] bg-navy-950 p-4 space-y-3">
+                        <div x-ref="instagramPreviewHost" class="mx-auto w-full max-w-[350px] rounded-[8px] overflow-hidden bg-white shadow-lg"></div>
                         <p class="text-[12px] text-white/75 text-center">
-                            Pratinjau menggunakan <code>embed.js</code> resmi Instagram. Jika Meta membatasi pemutaran inline, unggah file <strong>MP4/WebM</strong> di bawah agar video selalu bisa diputar langsung di website.
+                            Jika embed Instagram dibatasi, unggah file MP4/WebM di bawah.
                         </p>
                     </div>
                 </div>
 
-                <div x-show="embedInfo.state === 'invalid'" x-cloak role="alert" class="rounded-md border border-danger-border bg-danger-soft/65 p-3.5 text-[13px] font-medium text-danger">
-                    URL ini belum memenuhi whitelist YouTube / Vimeo / Instagram. Pastikan tautan berasal dari domain resmi YouTube, Vimeo, atau unggahan/Reels Instagram tanpa skrip atau karakter ilegal.
+                <div x-show="embedInfo.state === 'invalid'" x-cloak role="alert" class="rounded-[10px] border border-red-200 bg-red-50/80 p-3.5 text-[13px] font-medium text-danger">
+                    URL harus berasal dari domain resmi YouTube, Vimeo, atau Instagram.
                 </div>
             </div>
 
-            {{-- Sub-bagian: Unggah File Video Lokal MP4/WebM (Opsional, 100% pasti diputar di web) --}}
+            {{-- Sub-bagian: Unggah File Video Lokal MP4/WebM --}}
             <div
                 class="pt-5 border-t border-navy-900/[0.07] space-y-3.5"
                 x-data="editorialVideoFileField(@js([
@@ -294,11 +294,11 @@
                 ]))"
             >
                 <div class="flex flex-wrap items-center justify-between gap-2">
-                    <label for="video_file" class="block text-[14px] font-medium text-ink-900">
-                        {{ $existingVideoFileUrl !== '' ? 'Ganti File Video Lokal MP4 / WebM (Opsional)' : 'Unggah File Video Lokal MP4 / WebM (Disarankan untuk Instagram Reels)' }}
+                    <label for="video_file" class="block text-[14px] font-medium text-navy-950">
+                        {{ $existingVideoFileUrl !== '' ? 'Ganti File Video Lokal (MP4/WebM)' : 'File Video Lokal (MP4/WebM)' }}
                     </label>
-                    <span class="inline-flex items-center rounded-full border border-teal-border bg-teal-soft px-2.5 py-0.5 text-[11px] font-medium text-teal-dark">
-                        Putar Langsung di Web
+                    <span class="inline-flex items-center rounded-[6px] bg-teal/10 px-2 py-0.5 text-[11.5px] font-medium text-teal-dark">
+                        Putar Langsung
                     </span>
                 </div>
 
@@ -313,11 +313,11 @@
                     class="block w-full text-[13.5px] text-slate-700 file:mr-3 file:min-h-[38px] file:rounded-[8px] file:border file:border-navy-900/12 file:bg-slate-100 file:px-3.5 file:py-1.5 file:text-[13.5px] file:font-medium file:text-navy-900 hover:file:bg-slate-200/80 file:cursor-pointer cursor-pointer rounded-[10px] border border-navy-900/10 bg-white/75 p-1.5"
                 >
 
-                <p id="video-file-hint" class="text-[13px] text-ink-muted leading-snug">
-                    Format MP4 atau WebM (maks. {{ $maxVideoMb }} MB). Jika diisi, pengunjung dapat langsung memutar video di landing page &amp; galeri dalam rasio aslinya (9:16, 4:5, 1:1, 16:9) tanpa terhalang overlay Instagram, sembari tetap menyediakan tombol "Buka Langsung di Instagram".
+                <p id="video-file-hint" class="text-[12.5px] text-slate-500 leading-snug">
+                    Format MP4 atau WebM (maks. {{ $maxVideoMb }} MB). Mendukung rasio 9:16, 4:5, 1:1, dan 16:9.
                 </p>
 
-                <div x-show="fileName !== ''" x-cloak class="flex flex-wrap items-center justify-between gap-2 rounded-md border border-teal-border bg-teal-soft/60 px-3 py-2 text-[13px] text-teal-dark">
+                <div x-show="fileName !== ''" x-cloak class="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-teal/25 bg-teal-soft/65 px-3 py-2 text-[13px] text-teal-dark">
                     <span class="truncate">
                         Berkas video dipilih: <strong x-text="fileName"></strong> (<span x-text="fileSizeText"></span>)
                     </span>
@@ -331,7 +331,7 @@
                 </div>
 
                 <template x-if="activeVideoUrl !== ''">
-                    <div class="rounded-md overflow-hidden border border-hairline bg-black p-2">
+                    <div class="rounded-[10px] overflow-hidden border border-navy-900/10 bg-black p-2">
                         <video
                             :src="activeVideoUrl"
                             controls
@@ -353,7 +353,7 @@
                                 value="1"
                                 x-model="markedForRemoval"
                                 @checked($initialRemoveVideoFile)
-                                class="h-4 w-4 rounded border-danger-border text-danger focus:ring-danger/30 cursor-pointer"
+                                class="h-4 w-4 rounded border-red-300 text-danger focus:ring-danger/30 cursor-pointer"
                             >
                             <span>Hapus file video lokal saat disimpan (kembali menggunakan embed URL)</span>
                         </label>
@@ -381,8 +381,8 @@
             <h2 id="heading-video-thumbnail" class="text-[15.5px] font-semibold text-navy-950 tracking-tight">
                 Thumbnail Kustom (Opsional)
             </h2>
-            <p class="text-[14px] text-ink-muted leading-relaxed">
-                Unggah poster/thumbnail lokal (WebP bebas EXIF) dalam <strong>semua rasio aspek</strong> (16:9, 4:3, 1:1, 4:5, 9:16/Reels, atau bebas) tanpa terpotong. Untuk YouTube, jika dikosongkan sistem otomatis menampilkan thumbnail fallback YouTube.
+            <p class="text-[13.5px] text-slate-600 leading-relaxed">
+                Unggah poster lokal (WebP) untuk semua rasio aspek tanpa terpotong. YouTube menggunakan thumbnail otomatis jika dikosongkan.
             </p>
         </div>
 
@@ -398,25 +398,25 @@
                 {{-- Pratinjau Utuh Semua Rasio Aspek (Tanpa Crop) --}}
                 <div class="w-full sm:w-56 shrink-0">
                     <div class="flex flex-wrap items-center justify-between gap-1.5 mb-2">
-                        <p class="text-[13px] font-medium text-ink-muted">Pratinjau Thumbnail</p>
+                        <p class="text-[12.5px] font-medium text-slate-500">Pratinjau Thumbnail</p>
                         <span
                             x-show="activePreviewUrl !== '' && aspectLabel !== ''"
                             x-cloak
-                            class="text-[11px] font-medium font-mono text-navy-800 bg-navy-50 border border-navy-100 rounded px-1.5 py-0.5 tabular-nums"
+                            class="text-[11px] font-medium text-navy-800 bg-navy-50 border border-navy-100 rounded-[5px] px-1.5 py-0.5 tabular-nums"
                             x-text="aspectLabel"
                         ></span>
                         <span
                             x-show="activePreviewUrl === '' && embedInfo.fallbackThumbnailUrl !== ''"
                             x-cloak
-                            class="text-[11px] font-medium text-navy-800 bg-navy-50 border border-navy-100 rounded px-1.5 py-0.5"
+                            class="text-[11px] font-medium text-navy-800 bg-navy-50 border border-navy-100 rounded-[5px] px-1.5 py-0.5"
                         >
-                            Fallback YouTube
+                            Otomatis YouTube
                         </span>
                     </div>
 
                     <div
-                        :class="(activePreviewUrl !== '' || embedInfo.fallbackThumbnailUrl !== '') ? 'bg-navy-950' : 'bg-warm-stone'"
-                        class="min-h-[140px] max-h-[280px] w-full rounded-md overflow-hidden border border-hairline flex items-center justify-center"
+                        :class="(activePreviewUrl !== '' || embedInfo.fallbackThumbnailUrl !== '') ? 'bg-navy-950' : 'bg-slate-100'"
+                        class="min-h-[140px] max-h-[280px] w-full rounded-[10px] overflow-hidden border border-navy-900/10 flex items-center justify-center"
                     >
                         <template x-if="activePreviewUrl !== ''">
                             <img
@@ -434,7 +434,7 @@
                             >
                         </template>
                         <template x-if="activePreviewUrl === '' && embedInfo.fallbackThumbnailUrl === ''">
-                            <div class="p-4 text-center text-ink-muted/75">
+                            <div class="p-4 text-center text-slate-400">
                                 <svg class="mx-auto h-7 w-7 mb-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
                                     <rect x="3" y="5" width="18" height="14" rx="2"/>
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M10 9.5l5 2.5-5 2.5v-5z"/>
@@ -448,7 +448,7 @@
                 {{-- Kontrol File & Opsi Hapus --}}
                 <div class="flex-1 min-w-0 w-full space-y-3">
                     <div>
-                        <label for="thumbnail" class="block text-[14px] font-medium text-ink-900 mb-1.5">
+                        <label for="thumbnail" class="block text-[14px] font-medium text-navy-950 mb-1.5">
                             {{ $existingCustomThumbUrl !== '' ? 'Ganti Thumbnail Kustom (Opsional)' : 'Unggah Thumbnail Kustom (Opsional)' }}
                         </label>
 
@@ -464,20 +464,20 @@
                             class="block w-full text-[13.5px] text-slate-700 file:mr-3 file:min-h-[38px] file:rounded-[8px] file:border file:border-navy-900/12 file:bg-slate-100 file:px-3.5 file:py-1.5 file:text-[13.5px] file:font-medium file:text-navy-900 hover:file:bg-slate-200/80 file:cursor-pointer cursor-pointer rounded-[10px] border border-navy-900/10 bg-white/75 p-1.5"
                         >
 
-                        <p id="video-thumb-hint" class="mt-2 text-[13px] text-ink-muted leading-snug">
-                            Format JPG, PNG, WebP, atau HEIC (maks. {{ $maxMb }} MB). Mendukung semua rasio aspek (16:9, 4:3, 1:1, 4:5, 9:16/Reels) — otomatis dikonversi ke WebP bebas EXIF maks. 1280×1600 px tanpa crop.
+                        <p id="video-thumb-hint" class="mt-2 text-[12.5px] text-slate-500 leading-snug">
+                            JPG, PNG, WebP, atau HEIC (maks. {{ $maxMb }} MB). Semua rasio aspek didukung tanpa crop.
                         </p>
                     </div>
 
                     <div
                         x-show="embedInfo.provider === 'instagram' && activePreviewUrl === ''"
                         x-cloak
-                        class="rounded-md border border-gold/45 bg-gold-soft/55 px-3.5 py-2.5 text-[13px] text-navy-900 leading-relaxed"
+                        class="rounded-[10px] border border-gold/40 bg-gold-soft/65 px-3.5 py-2.5 text-[13px] text-navy-900 leading-relaxed"
                     >
-                        <strong>Saran untuk Instagram:</strong> Instagram tidak menyediakan thumbnail otomatis permanen. Unggah poster/tangkapan layar video (rasio 9:16, 4:5, 1:1, atau 16:9) agar kartu video tampil jelas di galeri publik.
+                        Instagram tidak menyediakan thumbnail otomatis. Unggah poster atau tangkapan layar video.
                     </div>
 
-                    <div x-show="converting" x-cloak role="status" class="flex items-center gap-2 rounded-md border border-navy-100 bg-navy-50 px-3 py-2 text-[13px] font-medium text-navy-900">
+                    <div x-show="converting" x-cloak role="status" class="flex items-center gap-2 rounded-[10px] border border-navy-900/10 bg-navy-50/80 px-3 py-2 text-[13px] font-medium text-navy-900">
                         <svg class="h-4 w-4 shrink-0 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                             <circle cx="12" cy="12" r="9" class="opacity-25"/>
                             <path stroke-linecap="round" d="M21 12a9 9 0 00-9-9"/>
@@ -485,7 +485,7 @@
                         <span>Mengonversi foto HEIC (<strong x-text="fileName"></strong>)...</span>
                     </div>
 
-                    <div x-show="!converting && fileName !== ''" x-cloak class="flex flex-wrap items-center justify-between gap-2 rounded-md border border-teal-border bg-teal-soft/60 px-3 py-2 text-[13px] text-teal-dark">
+                    <div x-show="!converting && fileName !== ''" x-cloak class="flex flex-wrap items-center justify-between gap-2 rounded-[10px] border border-teal/25 bg-teal-soft/65 px-3 py-2 text-[13px] text-teal-dark">
                         <span class="truncate">
                             Berkas dipilih: <strong x-text="fileName"></strong> (<span x-text="fileSizeText"></span>)
                         </span>
@@ -509,7 +509,7 @@
                                     value="1"
                                     x-model="markedForRemoval"
                                     @checked($initialRemoveThumbnail)
-                                    class="h-4 w-4 rounded border-danger-border text-danger focus:ring-danger/30 cursor-pointer"
+                                    class="h-4 w-4 rounded border-red-300 text-danger focus:ring-danger/30 cursor-pointer"
                                 >
                                 <span>Hapus thumbnail kustom saat disimpan (gunakan fallback YouTube jika tersedia)</span>
                             </label>
@@ -538,8 +538,8 @@
             <h2 id="heading-video-publication" class="text-[15.5px] font-semibold text-navy-950 tracking-tight">
                 Video Unggulan &amp; Izin Publikasi
             </h2>
-            <p class="text-[14px] text-ink-muted leading-relaxed">
-                Hanya <strong>1 video aktif</strong> yang dapat menjadi Video Unggulan utama di bagian atas galeri. Status <strong>Publik</strong> mewajibkan verifikasi checklist izin publikasi.
+            <p class="text-[13.5px] text-slate-600 leading-relaxed">
+                Hanya satu video yang dapat menjadi unggulan utama. Status <strong class="text-navy-900">Publik</strong> memerlukan izin tayang.
             </p>
         </div>
 
@@ -611,10 +611,10 @@
                     >
                     <span class="space-y-1">
                         <span class="block text-[13.5px] font-semibold text-navy-950 leading-snug">
-                            Konfirmasi Checklist Izin Publikasi (Wajib untuk Status Publik)
+                            Izin publikasi sudah diverifikasi
                         </span>
                         <span id="clearance-hint" class="block text-[13px] text-slate-600 leading-relaxed">
-                            Saya memastikan karya video ini telah memperoleh izin publikasi resmi dan bebas dari detail pengamanan sensitif maupun pelanggaran privasi WBP.
+                            Video bebas detail keamanan sensitif dan tidak melanggar privasi WBP.
                         </span>
                     </span>
                 </label>

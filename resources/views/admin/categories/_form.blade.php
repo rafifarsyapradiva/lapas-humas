@@ -55,7 +55,7 @@
 
             <div class="space-y-1.5">
                 <div class="flex items-center justify-between gap-2">
-                    <label for="slug" class="block text-[14px] font-medium text-ink-900">
+                    <label for="slug" class="block text-[14px] font-medium text-navy-950">
                         Slug URL
                     </label>
                     <button
