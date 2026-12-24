@@ -316,21 +316,12 @@ export function registerVideoPlayer() {
                     }
                 };
 
-                const track = this.$refs.videoTabTrack;
-                if (track instanceof HTMLElement && 'IntersectionObserver' in window) {
-                    this._pillViewportObserver = new IntersectionObserver(
-                        (entries) => {
-                            if (entries.some((entry) => entry.isIntersecting)) {
-                                this._pillViewportObserver?.disconnect();
-                                this._pillViewportObserver = null;
-                                activatePill();
-                            }
-                        },
-                        { rootMargin: '220px 0px' }
-                    );
-                    this._pillViewportObserver.observe(track);
-                } else if (track instanceof HTMLElement) {
+                if (this.$refs.videoTabTrack instanceof HTMLElement) {
                     this.$nextTick(activatePill);
+
+                    if (document.fonts && typeof document.fonts.ready?.then === 'function') {
+                        document.fonts.ready.then(() => this.syncPill(false));
+                    }
                 }
             },
 

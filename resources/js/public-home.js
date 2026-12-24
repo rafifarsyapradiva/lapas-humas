@@ -255,23 +255,10 @@ function registerHomeComponents() {
                     }
                 };
 
-                // Hindari forced layout pada section content-visibility:auto saat initial load;
-                // ukur posisi pill hanya saat tab track mendekati viewport.
-                const track = this.$refs.albumTabTrack;
-                if (track instanceof HTMLElement && 'IntersectionObserver' in window) {
-                    this._pillViewportObserver = new IntersectionObserver(
-                        (entries) => {
-                            if (entries.some((entry) => entry.isIntersecting)) {
-                                this._pillViewportObserver?.disconnect();
-                                this._pillViewportObserver = null;
-                                activatePill();
-                            }
-                        },
-                        { rootMargin: '220px 0px' }
-                    );
-                    this._pillViewportObserver.observe(track);
-                } else {
-                    this.$nextTick(activatePill);
+                this.$nextTick(activatePill);
+
+                if (document.fonts && typeof document.fonts.ready?.then === 'function') {
+                    document.fonts.ready.then(() => this.syncPill(false));
                 }
             },
 

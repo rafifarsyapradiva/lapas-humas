@@ -28,7 +28,7 @@ class PublicLandingService
 
     public const INSTAGRAM_LIMIT = 6;
 
-    public const VIDEOS_LIMIT = 4;
+    public const VIDEOS_LIMIT = 6;
 
     /**
      * Key teks esensial yang wajib punya fallback ke default seeder bila nilainya kosong.

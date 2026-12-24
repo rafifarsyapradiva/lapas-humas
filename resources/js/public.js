@@ -302,8 +302,8 @@ function initScrollReveals() {
             });
         },
         {
-            rootMargin: '0px 0px -24px 0px',
-            threshold: 0.04,
+            rootMargin: '0px 0px -16px 0px',
+            threshold: 0.01,
         }
     );
 
@@ -479,12 +479,23 @@ function initLazyAlpineTrees() {
         return;
     }
 
+    const cleanups = new Map();
+
     const hydrate = (el) => {
         if (!el || !el.hasAttribute('data-lazy-alpine')) {
             return;
         }
         el.removeAttribute('data-lazy-alpine');
         el.removeAttribute('x-ignore');
+        delete el._x_ignore;
+        delete el._x_ignoreSelf;
+
+        const cleanup = cleanups.get(el);
+        if (cleanup) {
+            cleanup();
+            cleanups.delete(el);
+        }
+
         if (window.Alpine && typeof window.Alpine.initTree === 'function') {
             window.Alpine.initTree(el);
         }
@@ -509,13 +520,17 @@ function initLazyAlpineTrees() {
     );
 
     targets.forEach((el) => {
-        observer.observe(el);
         const onInteract = () => {
             observer.unobserve(el);
             hydrate(el);
         };
         el.addEventListener('pointerdown', onInteract, { once: true, capture: true, passive: true });
         el.addEventListener('focusin', onInteract, { once: true, capture: true, passive: true });
+        cleanups.set(el, () => {
+            el.removeEventListener('pointerdown', onInteract, { capture: true });
+            el.removeEventListener('focusin', onInteract, { capture: true });
+        });
+        observer.observe(el);
     });
 }
 

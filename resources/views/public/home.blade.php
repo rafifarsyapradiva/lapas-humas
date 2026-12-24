@@ -28,12 +28,8 @@
         ];
     }
 
-    $videoFilterTabs = array_merge(
-        ['all'],
-        array_column($video['categories'], 'label')
-    );
-
     $aboutPreviewParagraphs = $about['summary_paragraphs'] ?? $about['paragraphs'];
+    $hasAboutRightColumn = $about['image_url'] !== null || $about['publication_notice'] !== '';
 @endphp
 
 @if (is_string($lcpHeroUrl) && $lcpHeroUrl !== '')
@@ -285,7 +281,7 @@
     <section
         id="foto-acara"
         aria-labelledby="heading-foto-acara"
-        class="public-band-mist public-cv-auto py-16 sm:py-20 lg:py-24"
+        class="public-band-mist py-16 sm:py-20 lg:py-24"
     >
         <div class="editorial-wrap">
             <div data-gsap-header data-gsap-managed>
@@ -370,18 +366,18 @@
                                         x-ref="albumTab_{{ $category->slug }}"
                                         role="tab"
                                         aria-controls="album-grid-panel"
-                                        :aria-selected="(activeCategory === '{{ $category->slug }}').toString()"
-                                        :tabindex="activeCategory === '{{ $category->slug }}' ? 0 : -1"
-                                        @click="selectCategory('{{ $category->slug }}')"
+                                        :aria-selected="(activeCategory === @js($category->slug)).toString()"
+                                        :tabindex="activeCategory === @js($category->slug) ? 0 : -1"
+                                        @click="selectCategory(@js($category->slug))"
                                         @keydown="handleTabKeydown($event, {{ $catIndex + 1 }})"
-                                        :class="activeCategory === '{{ $category->slug }}'
+                                        :class="activeCategory === @js($category->slug)
                                             ? (pillReady ? 'text-white border-transparent' : 'bg-navy text-white border-navy')
                                             : 'bg-transparent text-ink-700 border-transparent hover:text-navy-900'"
                                         class="relative z-10 inline-flex items-center gap-2 min-h-[44px] px-4 py-2 rounded-full border text-[14px] font-medium whitespace-nowrap cursor-pointer transition-colors duration-200"
                                     >
                                         <span>{{ $category->name }}</span>
                                         <span
-                                            :class="activeCategory === '{{ $category->slug }}' ? 'bg-white/20 text-white' : 'bg-navy-900/6 text-ink-muted'"
+                                            :class="activeCategory === @js($category->slug) ? 'bg-white/20 text-white' : 'bg-navy-900/6 text-ink-muted'"
                                             class="inline-flex min-w-[22px] items-center justify-center rounded-full px-1.5 py-0.5 text-[12px] tabular-nums transition-colors duration-200"
                                         >
                                             {{ (int) $category->published_albums_count }}
@@ -394,7 +390,13 @@
 
                     <p class="sr-only" aria-live="polite" x-text="statusMessage"></p>
 
-                    <div id="album-grid-panel" x-ref="albumGridPanel" role="tabpanel" class="mt-6 sm:mt-8 scroll-mt-24">
+                    <div
+                        id="album-grid-panel"
+                        x-ref="albumGridPanel"
+                        role="tabpanel"
+                        :aria-labelledby="activeCategory === 'all' ? 'album-tab-all' : 'album-tab-' + activeCategory"
+                        class="mt-6 sm:mt-8 scroll-mt-24"
+                    >
                         {{-- Grid SSR Default (Tab "Semua" Halaman 1) memakai komponen reusable album-card --}}
                         <div
                             x-show="isShowingInitialGrid"
@@ -864,9 +866,9 @@
                         @foreach ($showcaseVideos as $videoIdx => $showcaseVideo)
                             <div
                                 data-gsap-video-col
-                                class="w-[72vw] max-w-[245px] sm:w-[255px] sm:max-w-none shrink-0 snap-start md:w-auto md:shrink"
+                                class="flex w-[72vw] max-w-[245px] sm:w-[255px] sm:max-w-none shrink-0 snap-start md:w-auto md:shrink"
                             >
-                                <div data-gsap-curtain data-gsap-managed>
+                                <div data-gsap-curtain data-gsap-managed class="w-full h-full">
                                     <x-public.featured-video
                                         :video="$showcaseVideo"
                                         heading-level="h3"
@@ -1010,7 +1012,7 @@
         <div class="editorial-wrap">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
                 {{-- Kolom Narasi Ringkas, Kredit Pengelola & CTA Halaman Tentang --}}
-                <div data-gsap-header data-gsap-managed class="lg:col-span-7 space-y-5">
+                <div data-gsap-header data-gsap-managed class="{{ $hasAboutRightColumn ? 'lg:col-span-7' : 'lg:col-span-12' }} space-y-5">
                     <h2
                         id="heading-tentang"
                         class="font-editorial text-[clamp(1.625rem,1.8vw+1rem,2.5rem)] leading-[1.16] font-bold text-navy-900"
@@ -1055,30 +1057,32 @@
                 </div>
 
                 {{-- Kolom Kanan: Foto Tentang (jika diunggah) atau Kotak Catatan Resmi Etika Publikasi --}}
-                <div data-gsap-curtain data-gsap-managed class="lg:col-span-5">
-                    @if ($about['image_url'] !== null)
-                        <div data-gsap-parallax class="liquid-glass-media-frame ios-bevel-ring aspect-editorial-card rounded-[24px] bg-warm-stone">
-                            <img
-                                src="{{ $about['image_url'] }}"
-                                @if ($aboutImgSrcset !== null)
-                                    srcset="{{ $aboutImgSrcset }}"
-                                    sizes="(min-width: 1024px) 480px, 94vw"
-                                @endif
-                                alt="{{ $about['title'] }}"
-                                width="1200"
-                                height="900"
-                                loading="lazy"
-                                decoding="async"
-                                class="h-full w-full object-cover"
-                            >
-                        </div>
-                    @elseif ($about['publication_notice'] !== '')
-                        <x-public.publication-notice
-                            :notice="$about['publication_notice']"
-                            heading-id="heading-catatan-publikasi"
-                        />
-                    @endif
-                </div>
+                @if ($hasAboutRightColumn)
+                    <div data-gsap-curtain data-gsap-managed class="lg:col-span-5">
+                        @if ($about['image_url'] !== null)
+                            <div data-gsap-parallax class="liquid-glass-media-frame ios-bevel-ring aspect-editorial-card rounded-[24px] bg-warm-stone">
+                                <img
+                                    src="{{ $about['image_url'] }}"
+                                    @if ($aboutImgSrcset !== null)
+                                        srcset="{{ $aboutImgSrcset }}"
+                                        sizes="(min-width: 1024px) 480px, 94vw"
+                                    @endif
+                                    alt="{{ $about['title'] }}"
+                                    width="1200"
+                                    height="900"
+                                    loading="lazy"
+                                    decoding="async"
+                                    class="h-full w-full object-cover"
+                                >
+                            </div>
+                        @elseif ($about['publication_notice'] !== '')
+                            <x-public.publication-notice
+                                :notice="$about['publication_notice']"
+                                heading-id="heading-catatan-publikasi"
+                            />
+                        @endif
+                    </div>
+                @endif
             </div>
         </div>
     </section>
