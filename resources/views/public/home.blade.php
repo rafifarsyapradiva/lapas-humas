@@ -318,7 +318,7 @@
                 >
                     {{-- Bar Filter Kategori Dinamis (WAI-ARIA Tablist + Sliding Liquid Glass Pill) --}}
                     @if ($gallery['categories']->isNotEmpty())
-                        <div class="editorial-pill-scroll overflow-x-auto pb-1 -mx-1 px-1">
+                        <div class="editorial-pill-scroll overflow-x-auto pt-1.5 pb-2.5 -mt-1.5 -mb-2.5 -mx-1.5 px-1.5">
                             <div
                                 x-ref="albumTabTrack"
                                 role="tablist"
@@ -903,13 +903,13 @@
                         @editorial-video-modal-close.window="closeModal()"
                         @keydown.window="handleModalKeydown($event)"
                     >
-                        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                        <div class="space-y-4 sm:space-y-5">
                             <h3 class="font-editorial text-[22px] sm:text-[26px] leading-[1.2] font-bold text-navy-900">
                                 Video Terbaru Lainnya
                             </h3>
 
                             @if (count($remainingCategories) > 1)
-                                <div class="editorial-pill-scroll overflow-x-auto pb-1 -mx-1 px-1">
+                                <div class="editorial-pill-scroll overflow-x-auto pt-1.5 pb-2.5 -mt-1.5 -mb-2.5 -mx-1.5 px-1.5">
                                     <div
                                         x-ref="videoTabTrack"
                                         role="tablist"
@@ -976,7 +976,7 @@
                             @endif
                         </div>
 
-                        <div class="public-cv-auto mt-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7">
+                        <div class="public-cv-auto mt-6 sm:mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7">
                             @foreach ($remainingVideos as $item)
                                 <x-public.video-card
                                     :video="$item"

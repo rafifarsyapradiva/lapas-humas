@@ -2495,7 +2495,6 @@ html.supports-svg-backdrop .liquid-glass-play.ios-liquid-droplet {
     }
 
     .liquid-glass-control,
-    .liquid-glass-pill,
     .liquid-glass-card,
     .liquid-glass-field,
     .liquid-glass-dark-pill,
@@ -2512,6 +2511,19 @@ html.supports-svg-backdrop .liquid-glass-play.ios-liquid-droplet {
     .admin-action-link-danger,
     .admin-action-link-muted {
         transition: none !important;
+        transform: none !important;
+    }
+
+    .liquid-glass-pill,
+    .liquid-glass-pill::after {
+        transition: none !important;
+    }
+
+    .liquid-glass-pill.is-sliding {
+        filter: none !important;
+    }
+
+    .liquid-glass-pill.is-sliding::after {
         transform: none !important;
     }
 

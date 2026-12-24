@@ -526,9 +526,11 @@ function initLazyAlpineTrees() {
         };
         el.addEventListener('pointerdown', onInteract, { once: true, capture: true, passive: true });
         el.addEventListener('focusin', onInteract, { once: true, capture: true, passive: true });
+        el.addEventListener('click', onInteract, { once: true, capture: true, passive: true });
         cleanups.set(el, () => {
             el.removeEventListener('pointerdown', onInteract, { capture: true });
             el.removeEventListener('focusin', onInteract, { capture: true });
+            el.removeEventListener('click', onInteract, { capture: true });
         });
         observer.observe(el);
     });
