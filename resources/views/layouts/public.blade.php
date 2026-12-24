@@ -396,7 +396,7 @@
                                 href="{{ $item['href'] }}"
                                 @click="close(false)"
                                 @if ($item['active']) aria-current="page" @endif
-                                class="flex items-center justify-between min-h-[48px] px-4 rounded-2xl text-[15.5px] font-medium transition-all duration-200 {{ $item['active'] ? 'bg-white/80 text-navy-900 shadow-[0_0_0_0.75px_rgba(255,255,255,0.95),0_4px_14px_-6px_rgba(15,36,62,0.18)]' : 'text-ink-700 hover:bg-white/50 hover:text-navy-900' }}"
+                                class="flex items-center justify-between min-h-[48px] px-4 rounded-2xl text-[15.5px] font-medium transition-colors duration-200 {{ $item['active'] ? 'bg-white/80 text-navy-900 shadow-[0_0_0_0.75px_rgba(255,255,255,0.95),0_4px_14px_-6px_rgba(15,36,62,0.18)]' : 'text-ink-700 hover:bg-white/50 hover:text-navy-900' }}"
                             >
                                 <span>{{ $item['label'] }}</span>
                                 @if ($item['active'])
@@ -448,7 +448,7 @@
                 {{-- Column 1: Site Identity & Status Disclaimer --}}
                 <div class="md:col-span-12 lg:col-span-5 space-y-4">
                     <div class="flex items-center gap-3.5">
-                        <span class="shrink-0 inline-flex items-center justify-center rounded-2xl bg-white/92 backdrop-blur-md px-3.5 py-2.5 ring-1 ring-white/70 shadow-[0_8px_22px_-8px_rgba(2,8,18,0.55),inset_0_1px_0_rgba(255,255,255,1)]">
+                        <span class="shrink-0 inline-flex items-center justify-center rounded-2xl bg-white/95 px-3.5 py-2.5 ring-1 ring-white/70 shadow-[0_8px_22px_-8px_rgba(2,8,18,0.55),inset_0_1px_0_rgba(255,255,255,1)]">
                             <img
                                 src="{{ $publicLogoUrl }}"
                                 @if ($publicLogoSrcset !== null)

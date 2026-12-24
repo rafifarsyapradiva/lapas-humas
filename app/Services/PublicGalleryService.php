@@ -9,6 +9,8 @@ use App\Models\Category;
 use App\Models\Photo;
 use App\Services\Concerns\ResolvesPublicSettings;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Str;
 
 class PublicGalleryService
@@ -88,37 +90,73 @@ class PublicGalleryService
             ->with('category:id,name,slug')
             ->withCount('photos');
 
-        if ($isUnknownCategory) {
-            // Kategori yang tidak dikenal di URL harus menampilkan hasil kosong secara eksplisit.
-            $albumsQuery->whereRaw('1 = 0');
+        $isDefaultUnfiltered = ! $isUnknownCategory
+            && $activeCategory === null
+            && $keyword === ''
+            && $sort === 'terbaru';
+
+        if ($isDefaultUnfiltered) {
+            $currentPage = Paginator::resolveCurrentPage('page');
+            /** @var array{items: \Illuminate\Support\Collection<int, Album>, total: int} $cachedPage */
+            $cachedPage = PublicCacheService::remember(
+                PublicCacheService::DOMAIN_GALLERY,
+                'archive_default.p'.min($currentPage, 500),
+                static function () use ($albumsQuery, $currentPage): array {
+                    $total = (clone $albumsQuery)->count();
+                    $items = $total > 0
+                        ? $albumsQuery->ordered()->forPage($currentPage, self::PER_PAGE)->get()
+                        : collect();
+
+                    return [
+                        'items' => $items,
+                        'total' => $total,
+                    ];
+                }
+            );
+
+            $albums = (new LengthAwarePaginator(
+                $cachedPage['items'],
+                $cachedPage['total'],
+                self::PER_PAGE,
+                $currentPage,
+                [
+                    'path' => Paginator::resolveCurrentPath(),
+                    'pageName' => 'page',
+                ]
+            ))->withQueryString();
         } else {
-            if ($activeCategory !== null) {
-                $albumsQuery->where('category_id', $activeCategory->id);
-            }
-
-            if ($keyword !== '') {
-                // Gunakan ESCAPE '!' (ANSI SQL) agar escape wildcard % dan _ konsisten di MySQL & SQLite.
-                $pattern = '%'.$this->escapeLikeKeyword($keyword).'%';
-
-                $albumsQuery->where(static function (Builder $subQuery) use ($pattern): void {
-                    $subQuery
-                        ->whereRaw("title LIKE ? ESCAPE '!'", [$pattern])
-                        ->orWhereRaw("description LIKE ? ESCAPE '!'", [$pattern]);
-                });
-            }
-
-            if ($sort === 'terlama') {
-                $albumsQuery
-                    ->orderBy('event_date')
-                    ->orderBy('id');
+            if ($isUnknownCategory) {
+                // Kategori yang tidak dikenal di URL harus menampilkan hasil kosong secara eksplisit.
+                $albumsQuery->whereRaw('1 = 0');
             } else {
-                $albumsQuery->ordered();
-            }
-        }
+                if ($activeCategory !== null) {
+                    $albumsQuery->where('category_id', $activeCategory->id);
+                }
 
-        $albums = $albumsQuery
-            ->paginate(self::PER_PAGE)
-            ->withQueryString();
+                if ($keyword !== '') {
+                    // Gunakan ESCAPE '!' (ANSI SQL) agar escape wildcard % dan _ konsisten di MySQL & SQLite.
+                    $pattern = '%'.$this->escapeLikeKeyword($keyword).'%';
+
+                    $albumsQuery->where(static function (Builder $subQuery) use ($pattern): void {
+                        $subQuery
+                            ->whereRaw("title LIKE ? ESCAPE '!'", [$pattern])
+                            ->orWhereRaw("description LIKE ? ESCAPE '!'", [$pattern]);
+                    });
+                }
+
+                if ($sort === 'terlama') {
+                    $albumsQuery
+                        ->orderBy('event_date')
+                        ->orderBy('id');
+                } else {
+                    $albumsQuery->ordered();
+                }
+            }
+
+            $albums = $albumsQuery
+                ->paginate(self::PER_PAGE)
+                ->withQueryString();
+        }
 
         $siteName = $settings['site_name'];
         $seoTitle = $this->buildArchiveSeoTitle($siteName, $activeCategory, $keyword);

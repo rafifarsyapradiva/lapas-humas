@@ -13,7 +13,6 @@ export default defineConfig({
                 'resources/js/admin.js',
                 'resources/js/public.js',
                 'resources/js/public-home.js',
-                'resources/js/public-landing.js',
                 'resources/js/public-gallery.js',
                 'resources/js/public-instagram.js',
                 'resources/js/public-video.js',

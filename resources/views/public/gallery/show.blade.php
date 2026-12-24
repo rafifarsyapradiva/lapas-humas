@@ -108,7 +108,7 @@
                         @if ($categorySlug !== '')
                             <a
                                 href="{{ route('gallery.index', ['kategori' => $categorySlug]) }}"
-                                class="liquid-glass-pill-idle inline-flex items-center rounded-full px-3.5 py-1 text-[13px] font-medium text-navy-800 transition-all duration-150"
+                                class="liquid-glass-pill-idle inline-flex items-center rounded-full px-3.5 py-1 text-[13px] font-medium text-navy-800 transition-colors duration-150"
                             >
                                 {{ $categoryName }}
                             </a>
@@ -183,7 +183,7 @@
                     <button
                         type="button"
                         @click="copyAlbumLink()"
-                        class="liquid-glass-pill-active inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2 rounded-full text-white text-[15px] font-medium hover:brightness-110 transition-all duration-200 cursor-pointer w-full sm:w-auto"
+                        class="liquid-glass-pill-active inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2 rounded-full text-white text-[15px] font-medium hover:brightness-110 transition-[filter,transform] duration-200 cursor-pointer w-full sm:w-auto"
                     >
                         <svg x-show="!albumCopied" class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M10 13a5 5 0 007.07 0l2.83-2.83a5 5 0 00-7.07-7.07L11 4.93"/>
@@ -199,7 +199,7 @@
                         href="{{ $whatsappShareUrl }}"
                         target="_blank"
                         rel="noopener noreferrer"
-                        class="liquid-glass-pill-idle inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2 rounded-full text-navy-900 text-[15px] font-medium transition-all duration-200 w-full sm:w-auto"
+                        class="liquid-glass-pill-idle inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2 rounded-full text-navy-900 text-[15px] font-medium transition-[background-color,box-shadow] duration-200 w-full sm:w-auto"
                     >
                         <svg class="h-4 w-4 shrink-0 text-teal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/>
@@ -383,7 +383,7 @@
                 aria-modal="true"
                 :aria-label="dialogLabel"
                 data-surface="dark"
-                class="fixed inset-0 z-50 flex flex-col bg-navy-950/88 backdrop-blur-2xl backdrop-saturate-[160%] text-white"
+                class="fixed inset-0 z-50 flex flex-col bg-navy-950/90 backdrop-blur-md text-white"
             >
                 {{-- Top Bar Lightbox (Floating Dark iOS 26/27 Liquid Glass Bar) --}}
                 <div class="shrink-0 px-3 sm:px-6 pt-3 sm:pt-4">
@@ -495,6 +495,7 @@
                             :style="swipeStyle"
                             :class="imageLoading || imageError ? 'opacity-0' : 'opacity-100'"
                             class="max-h-[calc(100dvh-220px)] sm:max-h-[calc(100dvh-196px)] max-w-full w-auto h-auto object-contain rounded-2xl ring-1 ring-white/15 shadow-2xl transition-opacity duration-150"
+                            decoding="async"
                             draggable="false"
                         >
                     </template>

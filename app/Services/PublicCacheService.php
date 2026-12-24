@@ -35,7 +35,8 @@ final class PublicCacheService
     private static array $versionMemo = [];
 
     /**
-     * Ambil atau simpan data publik di cache dengan kunci terikat versi domain.
+     * Ambil atau simpan data publik di cache dengan kunci terikat versi domain
+     * menggunakan Laravel 12 stale-while-revalidate (Cache::flexible) untuk mencegah cache stampede.
      *
      * @template T
      *
@@ -47,7 +48,7 @@ final class PublicCacheService
         $version = self::version($domain);
         $cacheKey = self::DATA_PREFIX."{$domain}.v{$version}.{$suffix}";
 
-        return Cache::remember($cacheKey, $ttlSeconds, $callback);
+        return Cache::flexible($cacheKey, [$ttlSeconds, $ttlSeconds * 2], $callback);
     }
 
     /**

@@ -33,7 +33,7 @@
         class="liquid-glass-modal-light ios-bevel-ring w-full max-w-4xl max-h-[90svh] flex flex-col rounded-[28px] text-ink-900 overflow-hidden"
     >
         {{-- Modal Header (iOS 26/27 Liquid Glass) --}}
-        <div class="shrink-0 flex items-center justify-between gap-4 px-5 py-4 border-b border-navy-900/10 bg-white/45 backdrop-blur-md">
+        <div class="shrink-0 flex items-center justify-between gap-4 px-5 py-4 border-b border-navy-900/10 bg-white/55">
             <div class="min-w-0 flex items-center gap-3">
                 <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-navy text-white shadow-[0_6px_16px_-6px_rgba(15,36,62,0.5)] ring-1 ring-white/30" aria-hidden="true">
                     <svg class="h-4.5 w-4.5 text-gold-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -86,7 +86,7 @@
                         @click="switchMode('preview')"
                         :aria-pressed="(mode === 'preview').toString()"
                         :class="mode === 'preview' ? 'liquid-glass-pill-active text-white' : 'text-ink-700 hover:text-navy-900'"
-                        class="min-h-[38px] px-4 rounded-full text-[13px] font-medium transition-all duration-200 cursor-pointer"
+                        class="min-h-[38px] px-4 rounded-full text-[13px] font-medium transition-[background-color,color,box-shadow] duration-200 cursor-pointer"
                     >
                         Pratinjau Lokal
                     </button>
@@ -95,7 +95,7 @@
                         @click="switchMode('embed')"
                         :aria-pressed="(mode === 'embed').toString()"
                         :class="mode === 'embed' ? 'liquid-glass-pill-active text-white' : 'text-ink-700 hover:text-navy-900'"
-                        class="min-h-[38px] px-4 rounded-full text-[13px] font-medium transition-all duration-200 cursor-pointer"
+                        class="min-h-[38px] px-4 rounded-full text-[13px] font-medium transition-[background-color,color,box-shadow] duration-200 cursor-pointer"
                     >
                         Muat Embed Instagram
                     </button>
@@ -127,7 +127,7 @@
                     <div class="relative min-h-[440px] w-full rounded-2xl border border-white/75 bg-white/80 overflow-hidden shadow-[0_10px_26px_-14px_rgba(15,36,62,0.22)]">
                         <div
                             x-show="embedLoading"
-                            class="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2.5 bg-white/90 backdrop-blur-md p-6 text-center text-[14px] text-ink-muted"
+                            class="absolute inset-0 z-10 flex flex-col items-center justify-center gap-2.5 bg-white/95 p-6 text-center text-[14px] text-ink-muted"
                             role="status"
                             aria-live="polite"
                         >
@@ -149,7 +149,7 @@
 
                     <div
                         :class="embedFailed ? 'border-warning-border bg-warning-soft/90 text-warning' : 'border-white/75 bg-white/60 text-ink-muted'"
-                        class="rounded-2xl border backdrop-blur-md px-3.5 py-2.5 text-[13px] leading-relaxed"
+                        class="rounded-2xl border px-3.5 py-2.5 text-[13px] leading-relaxed"
                     >
                         <span x-show="!embedFailed">
                             Embed pihak ketiga dapat diblokir oleh fitur privasi browser atau ekstensi pemblokir pelacak. Gunakan tombol <strong>Buka Langsung di Instagram</strong> apabila pratinjau tidak muncul.
@@ -162,7 +162,7 @@
             </div>
 
             {{-- Kolom Kanan: Caption Lengkap & CTA Fallback Langsung ke Instagram --}}
-            <div class="lg:col-span-6 p-5 sm:p-6 flex flex-col justify-between gap-6 bg-white/35 backdrop-blur-md">
+            <div class="lg:col-span-6 p-5 sm:p-6 flex flex-col justify-between gap-6 bg-white/40">
                 <div class="space-y-4">
                     <div class="flex items-center justify-between gap-2 pb-3 border-b border-navy-900/10">
                         <span class="text-[13px] font-medium text-gold-dark">Keterangan Unggahan</span>

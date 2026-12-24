@@ -30,7 +30,7 @@
         :class="(!activeVideo?.video_file_url && activeVideo?.provider === 'instagram') ? 'max-w-lg' : 'max-w-4xl'"
         class="liquid-glass-modal-dark ios-bevel-ring w-full max-h-[90svh] flex flex-col rounded-[28px] text-white overflow-hidden"
     >
-        <div class="shrink-0 flex items-start justify-between gap-4 px-5 py-4 border-b border-white/12 bg-white/[0.04] backdrop-blur-md">
+        <div class="shrink-0 flex items-start justify-between gap-4 px-5 py-4 border-b border-white/12 bg-white/[0.05]">
             <div class="min-w-0">
                 <h3
                     id="video-modal-title"

@@ -7,6 +7,8 @@ namespace App\Services;
 use App\Models\Video;
 use App\Services\Concerns\ResolvesPublicSettings;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Str;
 
 class PublicVideoService
@@ -129,45 +131,79 @@ class PublicVideoService
             ->published()
             ->select($videoColumns);
 
-        if ($isUnknownCategory) {
-            $videosQuery->whereRaw('1 = 0');
+        if (! $hasActiveFilters && ! $isUnknownCategory) {
+            $featuredId = $featuredVideo?->id;
+            /** @var array{items: \Illuminate\Support\Collection<int, Video>, total: int} $cachedPage */
+            $cachedPage = PublicCacheService::remember(
+                PublicCacheService::DOMAIN_VIDEO,
+                'index_default.p'.min($currentPage, 500).'.f'.($featuredId ?? 0),
+                static function () use ($videosQuery, $featuredId, $currentPage): array {
+                    if ($featuredId !== null) {
+                        $videosQuery->whereKeyNot($featuredId);
+                    }
+                    $total = (clone $videosQuery)->count();
+                    $items = $total > 0
+                        ? $videosQuery->ordered()->forPage($currentPage, self::PER_PAGE)->get()
+                        : collect();
+
+                    return [
+                        'items' => $items,
+                        'total' => $total,
+                    ];
+                }
+            );
+
+            $videos = (new LengthAwarePaginator(
+                $cachedPage['items'],
+                $cachedPage['total'],
+                self::PER_PAGE,
+                $currentPage,
+                [
+                    'path' => Paginator::resolveCurrentPath(),
+                    'pageName' => 'page',
+                ]
+            ))->withQueryString();
         } else {
-            if ($featuredVideo !== null) {
-                // Kecualikan Video Unggulan dari grid "Video Lainnya" pada tampilan default agar tidak duplikat.
-                $videosQuery->whereKeyNot($featuredVideo->id);
-            }
-
-            if ($activeCategory !== null) {
-                $videosQuery->whereRaw('TRIM(category_label) = ?', [$activeCategory]);
-            }
-
-            if ($keyword !== '') {
-                $pattern = '%'.$this->escapeLikeKeyword($keyword).'%';
-
-                $videosQuery->where(static function (Builder $subQuery) use ($pattern): void {
-                    $subQuery
-                        ->whereRaw("title LIKE ? ESCAPE '!'", [$pattern])
-                        ->orWhereRaw("synopsis LIKE ? ESCAPE '!'", [$pattern])
-                        ->orWhereRaw("creator_role LIKE ? ESCAPE '!'", [$pattern]);
-                });
-            }
-
-            if ($sort === 'terbaru') {
-                $videosQuery
-                    ->orderByDesc('created_at')
-                    ->orderByDesc('id');
-            } elseif ($sort === 'terlama') {
-                $videosQuery
-                    ->orderBy('created_at')
-                    ->orderBy('id');
+            if ($isUnknownCategory) {
+                $videosQuery->whereRaw('1 = 0');
             } else {
-                $videosQuery->ordered();
-            }
-        }
+                if ($featuredVideo !== null) {
+                    // Kecualikan Video Unggulan dari grid "Video Lainnya" pada tampilan default agar tidak duplikat.
+                    $videosQuery->whereKeyNot($featuredVideo->id);
+                }
 
-        $videos = $videosQuery
-            ->paginate(self::PER_PAGE)
-            ->withQueryString();
+                if ($activeCategory !== null) {
+                    $videosQuery->where('category_label', $activeCategory);
+                }
+
+                if ($keyword !== '') {
+                    $pattern = '%'.$this->escapeLikeKeyword($keyword).'%';
+
+                    $videosQuery->where(static function (Builder $subQuery) use ($pattern): void {
+                        $subQuery
+                            ->whereRaw("title LIKE ? ESCAPE '!'", [$pattern])
+                            ->orWhereRaw("synopsis LIKE ? ESCAPE '!'", [$pattern])
+                            ->orWhereRaw("creator_role LIKE ? ESCAPE '!'", [$pattern]);
+                    });
+                }
+
+                if ($sort === 'terbaru') {
+                    $videosQuery
+                        ->orderByDesc('created_at')
+                        ->orderByDesc('id');
+                } elseif ($sort === 'terlama') {
+                    $videosQuery
+                        ->orderBy('created_at')
+                        ->orderBy('id');
+                } else {
+                    $videosQuery->ordered();
+                }
+            }
+
+            $videos = $videosQuery
+                ->paginate(self::PER_PAGE)
+                ->withQueryString();
+        }
 
         $videosJson = $videos->getCollection()
             ->map(fn (Video $video): array => $this->landingService->serializeVideoItem($video))

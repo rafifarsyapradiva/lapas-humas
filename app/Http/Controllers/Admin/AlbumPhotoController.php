@@ -92,7 +92,7 @@ class AlbumPhotoController extends Controller
     public function update(UpdatePhotoRequest $request, Photo $photo): JsonResponse|RedirectResponse
     {
         $updated = $this->albumPhotoService->updatePhoto($photo, $request->validated());
-        $updated->load('album');
+        $updated->load('album:id,cover_photo_path');
 
         $message = 'Keterangan dan teks alternatif foto berhasil diperbarui.';
 

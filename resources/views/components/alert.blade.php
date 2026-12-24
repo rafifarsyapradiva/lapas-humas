@@ -46,7 +46,7 @@
         x-transition:leave-end="opacity-0"
     @endif
     role="{{ $config['role'] }}"
-    {{ $attributes->merge(['class' => "rounded-[18px] px-4 py-3.5 backdrop-blur-xl {$config['box']}"]) }}
+    {{ $attributes->merge(['class' => "rounded-[18px] px-4 py-3.5 md:backdrop-blur-sm {$config['box']}"]) }}
 >
     <div class="flex items-start justify-between gap-3">
         <div class="min-w-0 flex-1 text-[13.5px] leading-relaxed">

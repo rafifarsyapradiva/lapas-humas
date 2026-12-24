@@ -7,6 +7,8 @@ namespace App\Services;
 use App\Enums\InstagramPostType;
 use App\Models\InstagramHighlight;
 use App\Services\Concerns\ResolvesPublicSettings;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 
@@ -89,37 +91,72 @@ class PublicInstagramService
             ->published()
             ->select(['id', 'post_url', 'post_type', 'caption', 'thumbnail_path', 'posted_at', 'sort_order']);
 
-        if ($isUnknownType) {
-            // Parameter tipe yang tidak valid pada URL menghasilkan koleksi kosong secara eksplisit.
-            $query->whereRaw('1 = 0');
+        $isDefaultUnfiltered = ! $isUnknownType
+            && $activeType === null
+            && $keyword === ''
+            && $sort === 'kurasi';
+
+        if ($isDefaultUnfiltered) {
+            $currentPage = Paginator::resolveCurrentPage('page');
+            /** @var array{items: \Illuminate\Support\Collection<int, InstagramHighlight>, total: int} $cachedPage */
+            $cachedPage = PublicCacheService::remember(
+                PublicCacheService::DOMAIN_INSTAGRAM,
+                'index_default.p'.min($currentPage, 500),
+                static function () use ($query, $totalPublished, $currentPage): array {
+                    $items = $totalPublished > 0
+                        ? $query->ordered()->forPage($currentPage, self::PER_PAGE)->get()
+                        : collect();
+
+                    return [
+                        'items' => $items,
+                        'total' => $totalPublished,
+                    ];
+                }
+            );
+
+            $highlights = (new LengthAwarePaginator(
+                $cachedPage['items'],
+                $cachedPage['total'],
+                self::PER_PAGE,
+                $currentPage,
+                [
+                    'path' => Paginator::resolveCurrentPath(),
+                    'pageName' => 'page',
+                ]
+            ))->withQueryString();
         } else {
-            if ($activeType !== null) {
-                $query->where('post_type', $activeType->value);
-            }
-
-            if ($keyword !== '') {
-                $pattern = '%'.$this->escapeLikeKeyword($keyword).'%';
-                $query->whereRaw("caption LIKE ? ESCAPE '!'", [$pattern]);
-            }
-
-            if ($sort === 'terbaru') {
-                $query
-                    ->orderByRaw('CASE WHEN posted_at IS NULL THEN 1 ELSE 0 END')
-                    ->orderByDesc('posted_at')
-                    ->orderByDesc('id');
-            } elseif ($sort === 'terlama') {
-                $query
-                    ->orderByRaw('CASE WHEN posted_at IS NULL THEN 1 ELSE 0 END')
-                    ->orderBy('posted_at')
-                    ->orderBy('id');
+            if ($isUnknownType) {
+                // Parameter tipe yang tidak valid pada URL menghasilkan koleksi kosong secara eksplisit.
+                $query->whereRaw('1 = 0');
             } else {
-                $query->ordered();
-            }
-        }
+                if ($activeType !== null) {
+                    $query->where('post_type', $activeType->value);
+                }
 
-        $highlights = $query
-            ->paginate(self::PER_PAGE)
-            ->withQueryString();
+                if ($keyword !== '') {
+                    $pattern = '%'.$this->escapeLikeKeyword($keyword).'%';
+                    $query->whereRaw("caption LIKE ? ESCAPE '!'", [$pattern]);
+                }
+
+                if ($sort === 'terbaru') {
+                    $query
+                        ->orderByRaw('CASE WHEN posted_at IS NULL THEN 1 ELSE 0 END')
+                        ->orderByDesc('posted_at')
+                        ->orderByDesc('id');
+                } elseif ($sort === 'terlama') {
+                    $query
+                        ->orderByRaw('CASE WHEN posted_at IS NULL THEN 1 ELSE 0 END')
+                        ->orderBy('posted_at')
+                        ->orderBy('id');
+                } else {
+                    $query->ordered();
+                }
+            }
+
+            $highlights = $query
+                ->paginate(self::PER_PAGE)
+                ->withQueryString();
+        }
 
         $handle = $settings['instagram_handle'];
         $instagramUrl = $settings['instagram_url'];

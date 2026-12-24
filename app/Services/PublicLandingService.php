@@ -552,9 +552,9 @@ class PublicLandingService
     private function getAutoStatsCounts(): array
     {
         /** @var array{albums: int, photos: int, videos: int} $counts */
-        $counts = Cache::remember(
+        $counts = Cache::flexible(
             self::STATS_CACHE_KEY,
-            self::STATS_CACHE_TTL_SECONDS,
+            [self::STATS_CACHE_TTL_SECONDS, self::STATS_CACHE_TTL_SECONDS * 2],
             static function (): array {
                 $published = PublishStatus::Published->value;
 

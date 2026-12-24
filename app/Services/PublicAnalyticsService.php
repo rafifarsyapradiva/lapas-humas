@@ -9,6 +9,8 @@ use App\Models\InstagramHighlight;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
+use function Illuminate\Support\defer;
+
 class PublicAnalyticsService
 {
     private const ALBUM_VIEW_SESSION_KEY = 'analytics.viewed_albums';
@@ -46,11 +48,14 @@ class PublicAnalyticsService
             return false;
         }
 
-        DB::table('albums')
-            ->where('id', $album->id)
-            ->increment('views_count');
+        $albumId = (int) $album->id;
+        defer(static function () use ($albumId): void {
+            DB::table('albums')
+                ->where('id', $albumId)
+                ->increment('views_count');
 
-        AdminDashboardService::clearCache();
+            AdminDashboardService::clearCache();
+        }, name: 'analytics.album-view');
 
         return true;
     }
@@ -68,11 +73,14 @@ class PublicAnalyticsService
             return false;
         }
 
-        DB::table('instagram_highlights')
-            ->where('id', $highlight->id)
-            ->increment('clicks_count');
+        $highlightId = (int) $highlight->id;
+        defer(static function () use ($highlightId): void {
+            DB::table('instagram_highlights')
+                ->where('id', $highlightId)
+                ->increment('clicks_count');
 
-        AdminDashboardService::clearCache();
+            AdminDashboardService::clearCache();
+        }, name: 'analytics.instagram-highlight-click');
 
         return true;
     }
@@ -90,7 +98,10 @@ class PublicAnalyticsService
             return false;
         }
 
-        $this->siteSettingService->increment('instagram_profile_clicks', 1, 'social');
+        $siteSettingService = $this->siteSettingService;
+        defer(static function () use ($siteSettingService): void {
+            $siteSettingService->increment('instagram_profile_clicks', 1, 'social');
+        }, name: 'analytics.instagram-profile-click');
 
         return true;
     }

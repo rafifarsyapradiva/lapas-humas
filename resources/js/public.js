@@ -437,8 +437,8 @@ function initCardSpecularTracking() {
 
     let rafId = null;
     let pendingTarget = null;
-    let pendingX = 0;
-    let pendingY = 0;
+    let pendingClientX = 0;
+    let pendingClientY = 0;
 
     document.addEventListener('pointermove', (event) => {
         const target = event.target instanceof Element
@@ -448,10 +448,9 @@ function initCardSpecularTracking() {
             return;
         }
 
-        const rect = target.getBoundingClientRect();
         pendingTarget = target;
-        pendingX = event.clientX - rect.left;
-        pendingY = event.clientY - rect.top;
+        pendingClientX = event.clientX;
+        pendingClientY = event.clientY;
 
         if (rafId !== null) {
             return;
@@ -459,8 +458,9 @@ function initCardSpecularTracking() {
 
         rafId = window.requestAnimationFrame(() => {
             if (pendingTarget && pendingTarget.isConnected) {
-                pendingTarget.style.setProperty('--mx', `${pendingX.toFixed(1)}px`);
-                pendingTarget.style.setProperty('--my', `${pendingY.toFixed(1)}px`);
+                const rect = pendingTarget.getBoundingClientRect();
+                pendingTarget.style.setProperty('--mx', `${(pendingClientX - rect.left).toFixed(1)}px`);
+                pendingTarget.style.setProperty('--my', `${(pendingClientY - rect.top).toFixed(1)}px`);
             }
             rafId = null;
         });

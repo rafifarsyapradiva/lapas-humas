@@ -34,9 +34,9 @@ class SitemapController extends Controller
     public function __invoke(): Response
     {
         /** @var string $xml */
-        $xml = Cache::remember(
+        $xml = Cache::flexible(
             self::CACHE_KEY,
-            self::CACHE_TTL_SECONDS,
+            [self::CACHE_TTL_SECONDS, self::CACHE_TTL_SECONDS * 2],
             fn (): string => $this->buildXml()
         );
 

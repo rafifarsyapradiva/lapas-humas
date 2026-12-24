@@ -257,7 +257,7 @@
                                                 href="{{ $buildCategoryUrl(null) }}"
                                                 data-async-filter
                                                 @if ($isAllActive) aria-current="page" @endif
-                                                class="inline-flex items-center gap-2 min-h-[40px] px-4 py-1.5 rounded-full text-[14px] font-medium whitespace-nowrap transition-all duration-200 {{ $isAllActive ? 'liquid-glass-pill-active text-white' : 'liquid-glass-pill-idle text-ink-700 hover:text-navy-900' }}"
+                                                class="inline-flex items-center gap-2 min-h-[40px] px-4 py-1.5 rounded-full text-[14px] font-medium whitespace-nowrap transition-[background-color,color,box-shadow] duration-200 {{ $isAllActive ? 'liquid-glass-pill-active text-white' : 'liquid-glass-pill-idle text-ink-700 hover:text-navy-900' }}"
                                             >
                                                 <span>Semua</span>
                                                 <span
@@ -277,7 +277,7 @@
                                                     href="{{ $buildCategoryUrl($categoryItem['label']) }}"
                                                     data-async-filter
                                                     @if ($isActive) aria-current="page" @endif
-                                                    class="inline-flex items-center gap-2 min-h-[40px] px-4 py-1.5 rounded-full text-[14px] font-medium whitespace-nowrap transition-all duration-200 {{ $isActive ? 'liquid-glass-pill-active text-white' : 'liquid-glass-pill-idle text-ink-700 hover:text-navy-900' }}"
+                                                    class="inline-flex items-center gap-2 min-h-[40px] px-4 py-1.5 rounded-full text-[14px] font-medium whitespace-nowrap transition-[background-color,color,box-shadow] duration-200 {{ $isActive ? 'liquid-glass-pill-active text-white' : 'liquid-glass-pill-idle text-ink-700 hover:text-navy-900' }}"
                                                 >
                                                     <span>{{ $categoryItem['label'] }}</span>
                                                     <span

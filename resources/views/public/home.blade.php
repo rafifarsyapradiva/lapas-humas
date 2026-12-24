@@ -219,7 +219,7 @@
                                                 aria-label="Tampilkan foto {{ $dotIndex + 1 }} dari {{ $heroImageCount }}"
                                                 :aria-selected="(current === {{ $dotIndex }}).toString()"
                                                 @click="goTo({{ $dotIndex }})"
-                                                class="relative h-1.5 overflow-hidden rounded-full transition-all duration-500 ease-out cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/90"
+                                                class="relative h-1.5 overflow-hidden rounded-full transition-[width,background-color] duration-500 ease-out cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/90"
                                                 :class="current === {{ $dotIndex }} ? 'w-9 bg-white/30' : 'w-2.5 bg-white/45 hover:bg-white/80'"
                                             >
                                                 <template x-if="current === {{ $dotIndex }}">
@@ -586,7 +586,7 @@
                                     type="button"
                                     @click="goToPage(pagination.current_page - 1)"
                                     :disabled="!pagination.has_prev || loading"
-                                    class="btn-editorial inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 rounded-full text-[14px] font-medium transition-all"
+                                    class="btn-editorial inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 rounded-full text-[14px] font-medium"
                                     :class="!pagination.has_prev || loading
                                         ? 'border border-navy-900/[0.06] bg-white/30 text-ink-muted/65 cursor-not-allowed'
                                         : 'liquid-glass-pill-idle text-navy-900 cursor-pointer'"
@@ -606,7 +606,7 @@
                                     type="button"
                                     @click="goToPage(pagination.current_page + 1)"
                                     :disabled="!pagination.has_more || loading"
-                                    class="btn-editorial inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 rounded-full text-[14px] font-medium transition-all"
+                                    class="btn-editorial inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 rounded-full text-[14px] font-medium"
                                     :class="!pagination.has_more || loading
                                         ? 'border border-navy-900/[0.06] bg-white/30 text-ink-muted/65 cursor-not-allowed'
                                         : 'liquid-glass-pill-idle text-navy-900 cursor-pointer'"
@@ -625,7 +625,7 @@
                                     @click="goToPage(pagination.current_page - 1)"
                                     :disabled="!pagination.has_prev || loading"
                                     aria-label="Halaman sebelumnya"
-                                    class="btn-editorial inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 rounded-full text-[14px] font-medium transition-all"
+                                    class="btn-editorial inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 rounded-full text-[14px] font-medium"
                                     :class="!pagination.has_prev || loading
                                         ? 'border border-navy-900/[0.06] bg-white/30 text-ink-muted/65 cursor-not-allowed'
                                         : 'liquid-glass-pill-idle text-navy-900 cursor-pointer'"
@@ -659,7 +659,7 @@
                                                 @click="goToPage(entry)"
                                                 :disabled="loading"
                                                 :aria-label="`Halaman ${entry}`"
-                                                class="liquid-glass-pill-idle btn-editorial inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-3 rounded-full text-ink-700 text-[14px] font-medium tabular-nums hover:text-navy-900 cursor-pointer transition-all disabled:opacity-60 disabled:cursor-not-allowed"
+                                                class="liquid-glass-pill-idle btn-editorial inline-flex items-center justify-center min-h-[44px] min-w-[44px] px-3 rounded-full text-ink-700 text-[14px] font-medium tabular-nums hover:text-navy-900 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
                                                 x-text="entry"
                                             ></button>
                                         </template>
@@ -671,7 +671,7 @@
                                     @click="goToPage(pagination.current_page + 1)"
                                     :disabled="!pagination.has_more || loading"
                                     aria-label="Halaman berikutnya"
-                                    class="btn-editorial inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 rounded-full text-[14px] font-medium transition-all"
+                                    class="btn-editorial inline-flex items-center justify-center gap-1.5 min-h-[44px] px-4 rounded-full text-[14px] font-medium"
                                     :class="!pagination.has_more || loading
                                         ? 'border border-navy-900/[0.06] bg-white/30 text-ink-muted/65 cursor-not-allowed'
                                         : 'liquid-glass-pill-idle text-navy-900 cursor-pointer'"
