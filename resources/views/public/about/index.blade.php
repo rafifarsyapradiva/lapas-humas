@@ -100,7 +100,7 @@
         <div class="editorial-wrap">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
                 {{-- Kolom Kiri: Narasi Lengkap & Kredit Pengelola --}}
-                <div class="lg:col-span-7 space-y-6">
+                <div data-reveal-item class="lg:col-span-7 space-y-6">
                     <h2 id="about-narrative-heading" class="sr-only">
                         Penjelasan Portal dan Etika Publikasi
                     </h2>
@@ -132,7 +132,7 @@
                 </div>
 
                 {{-- Kolom Kanan: Foto Tentang (jika diunggah) atau Kotak Catatan Resmi Etika Publikasi --}}
-                <div class="lg:col-span-5">
+                <div data-reveal-item style="--reveal-delay: 90ms" class="lg:col-span-5">
                     @if ($about['image_url'] !== null)
                         <div class="liquid-glass-media-frame ios-bevel-ring aspect-editorial-card rounded-[24px] bg-warm-stone">
                             <img
@@ -178,7 +178,7 @@
         <div class="editorial-wrap">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
                 {{-- Kolom Kiri: Kanal Resmi & Kontak Pengelola (iOS 26/27 Liquid Glass) --}}
-                <div class="lg:col-span-6 liquid-glass-panel ios-bevel-ring rounded-3xl p-6 sm:p-8 space-y-6">
+                <div data-reveal-item class="lg:col-span-6 liquid-glass-panel ios-bevel-ring rounded-3xl p-6 sm:p-8 space-y-6">
                     <div class="relative z-10 space-y-6">
                     <div class="space-y-2">
                         <p class="inline-flex items-center gap-2.5 text-[13px] font-medium text-gold-dark">
@@ -292,7 +292,7 @@
 
                 {{-- Kolom Kanan: Jelajahi Bagian Portal (/galeri, /instagram, /video) --}}
                 <div class="lg:col-span-6 space-y-4">
-                    <div class="space-y-1.5">
+                    <div data-reveal-item class="space-y-1.5">
                         <p class="inline-flex items-center gap-2.5 text-[13px] font-medium text-gold-dark">
                             <span class="w-5 h-px bg-gold shrink-0" aria-hidden="true"></span>
                             <span>Akses Cepat Arsip</span>
@@ -304,10 +304,11 @@
 
                     <div class="space-y-3.5">
                         @foreach ($exploreLinks as $link)
-                            <a
-                                href="{{ $link['href'] }}"
-                                class="editorial-card liquid-glass-card group flex items-center justify-between gap-4 rounded-2xl p-5 sm:p-6"
-                            >
+                            <div data-reveal-item style="--reveal-delay: {{ $loop->index * 70 }}ms">
+                                <a
+                                    href="{{ $link['href'] }}"
+                                    class="editorial-card liquid-glass-card group flex items-center justify-between gap-4 rounded-2xl p-5 sm:p-6"
+                                >
                                 <div class="min-w-0 space-y-1">
                                     <span class="block text-[12px] font-medium text-gold-dark">
                                         {{ $link['eyebrow'] }}
@@ -330,7 +331,8 @@
                                         <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6"/>
                                     </svg>
                                 </span>
-                            </a>
+                                </a>
+                            </div>
                         @endforeach
                     </div>
                 </div>

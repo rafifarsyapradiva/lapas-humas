@@ -400,9 +400,9 @@
                         {{-- Grid SSR Default (Tab "Semua" Halaman 1) memakai komponen reusable album-card --}}
                         <div
                             x-show="isShowingInitialGrid"
-                            x-transition:enter="transition ease-out duration-250"
-                            x-transition:enter-start="opacity-0 translate-y-2"
-                            x-transition:enter-end="opacity-100 translate-y-0"
+                            x-transition:enter="transition-[opacity,filter,transform] ease-out duration-350"
+                            x-transition:enter-start="opacity-0 blur-[6px] translate-y-2 scale-[0.99]"
+                            x-transition:enter-end="opacity-100 blur-0 translate-y-0 scale-100"
                             class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7"
                         >
                             @foreach ($gallery['albums'] as $albumIndex => $album)
@@ -488,9 +488,9 @@
                             {{-- Kartu Album Terfilter --}}
                             <div
                                 x-show="!loading && error === '' && items.length > 0"
-                                x-transition:enter="transition ease-out duration-250"
-                                x-transition:enter-start="opacity-0 translate-y-2"
-                                x-transition:enter-end="opacity-100 translate-y-0"
+                                x-transition:enter="transition-[opacity,filter,transform] ease-out duration-350"
+                                x-transition:enter-start="opacity-0 blur-[6px] translate-y-2 scale-[0.99]"
+                                x-transition:enter-end="opacity-100 blur-0 translate-y-0 scale-100"
                                 class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7"
                             >
                                 <template x-for="album in items" :key="album.id">
@@ -982,6 +982,8 @@
                                     :video="$item"
                                     heading-level="h4"
                                     :client-filter="true"
+                                    data-reveal-item
+                                    data-reveal-stagger
                                 />
                             @endforeach
                         </div>

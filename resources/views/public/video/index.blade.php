@@ -151,7 +151,7 @@
             aria-label="Video unggulan pilihan"
             class="public-band-warm py-10 sm:py-12 lg:py-14"
         >
-            <div class="editorial-wrap">
+            <div data-reveal-item class="editorial-wrap">
                 <x-public.featured-video :video="$featuredVideo" heading-level="h2" :priority="true" />
             </div>
         </section>
@@ -332,7 +332,7 @@
                     @keydown.window="handleModalKeydown($event)"
                     class="space-y-6"
                 >
-                    <div class="flex items-center justify-between gap-4">
+                    <div data-reveal-item class="flex items-center justify-between gap-4">
                         <h2 class="font-editorial text-[24px] sm:text-[28px] leading-[1.2] font-normal text-navy-900">
                             {{ $featuredVideo !== null ? 'Video Lainnya' : 'Daftar Karya Video' }}
                         </h2>
@@ -343,24 +343,29 @@
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7">
                         @foreach ($videos as $item)
-                            <x-public.video-card
-                                :video="$item"
-                                heading-level="h3"
-                                :client-filter="false"
-                                :priority="$featuredVideo === null && $loop->first"
-                            />
+                            <div data-reveal-item data-reveal-stagger class="flex">
+                                <x-public.video-card
+                                    :video="$item"
+                                    heading-level="h3"
+                                    :client-filter="false"
+                                    :priority="$featuredVideo === null && $loop->first"
+                                    class="w-full"
+                                />
+                            </div>
                         @endforeach
                     </div>
 
                     <x-public.video-modal />
 
-                    {{ $videos->links('components.editorial-pagination', [
-                        'itemLabel' => 'video',
-                        'ariaLabel' => 'Navigasi halaman galeri video',
-                    ]) }}
+                    <div data-reveal-item>
+                        {{ $videos->links('components.editorial-pagination', [
+                            'itemLabel' => 'video',
+                            'ariaLabel' => 'Navigasi halaman galeri video',
+                        ]) }}
+                    </div>
                 </div>
             @elseif ($videos->total() > 0 && $videos->currentPage() > $videos->lastPage())
-                <div class="liquid-glass-empty ios-bevel-ring rounded-3xl">
+                <div data-reveal-item class="liquid-glass-empty ios-bevel-ring rounded-3xl">
                     <x-empty-state
                         icon="search"
                         title="Halaman tidak ditemukan"
@@ -386,7 +391,7 @@
                         ? 'Tidak ada karya video terpublikasi yang sesuai dengan ' . implode(' dan ', $emptyParts) . '.'
                         : 'Tidak ada karya video yang sesuai dengan filter saat ini.';
                 @endphp
-                <div class="liquid-glass-empty ios-bevel-ring rounded-3xl">
+                <div data-reveal-item class="liquid-glass-empty ios-bevel-ring rounded-3xl">
                     <x-empty-state
                         icon="search"
                         title="Video tidak ditemukan"
@@ -398,11 +403,11 @@
                     </x-empty-state>
                 </div>
             @elseif ($featuredVideo !== null)
-                <div class="liquid-glass-panel ios-bevel-ring rounded-2xl px-6 py-5 text-[15px] text-ink-700">
+                <div data-reveal-item class="liquid-glass-panel ios-bevel-ring rounded-2xl px-6 py-5 text-[15px] text-ink-700">
                     <span class="relative z-10">Seluruh karya video yang terpublikasi saat ini telah ditampilkan pada bagian <strong class="text-navy-900">Video Unggulan</strong> di atas.</span>
                 </div>
             @else
-                <div class="liquid-glass-empty ios-bevel-ring rounded-3xl">
+                <div data-reveal-item class="liquid-glass-empty ios-bevel-ring rounded-3xl">
                     <x-empty-state
                         icon="video"
                         title="Belum ada karya video terpublikasi"

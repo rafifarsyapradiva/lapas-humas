@@ -266,29 +266,90 @@ Alpine.data('editorialStatCounter', (formattedValue = '') => ({
 }));
 
 /**
- * Pure GPU-composited Scroll Reveal via IntersectionObserver (replaces heavy GSAP ScrollTrigger).
+ * Blur-In Scroll Reveal via IntersectionObserver with post-transition settlement
+ * so Liquid Glass `backdrop-filter` and card hover states stay crisp after reveal.
  */
-function initScrollReveals() {
-    const items = Array.from(document.querySelectorAll(
-        '[data-reveal-item], [data-reveal-line], [data-gsap-header], [data-gsap-curtain], [data-gsap-sheen]'
-    ));
-    if (items.length === 0) {
+const REVEAL_SELECTOR = '[data-reveal-item], [data-reveal-line], [data-gsap-header], [data-gsap-curtain], [data-gsap-sheen]';
+
+function settleRevealedElement(el) {
+    if (el instanceof HTMLElement && !el.classList.contains('is-reveal-settled')) {
+        el.classList.add('is-reveal-settled');
+    }
+}
+
+function revealElement(el) {
+    if (!(el instanceof HTMLElement)) {
         return;
     }
 
-    const revealElement = (el) => {
-        if (el.hasAttribute('data-gsap-sheen')) {
-            el.classList.add('is-swept');
-        } else {
-            el.classList.add('is-revealed');
+    if (el.hasAttribute('data-gsap-sheen')) {
+        el.classList.add('is-swept');
+        return;
+    }
+
+    if (el.classList.contains('is-revealed')) {
+        return;
+    }
+
+    el.classList.add('is-revealed');
+
+    if (
+        el.hasAttribute('data-reveal-line')
+        || window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+        settleRevealedElement(el);
+        return;
+    }
+
+    let settled = false;
+    let fallbackTimer = null;
+
+    const finalize = () => {
+        if (settled) {
+            return;
+        }
+        settled = true;
+        if (fallbackTimer !== null) {
+            window.clearTimeout(fallbackTimer);
+        }
+        el.removeEventListener('transitionend', onTransitionEnd);
+        settleRevealedElement(el);
+    };
+
+    const onTransitionEnd = (event) => {
+        if (event.target === el && (event.propertyName === 'filter' || event.propertyName === 'opacity')) {
+            finalize();
         }
     };
 
-    if (
-        window.matchMedia('(prefers-reduced-motion: reduce)').matches
-        || !('IntersectionObserver' in window)
-    ) {
-        items.forEach(revealElement);
+    el.addEventListener('transitionend', onTransitionEnd);
+    fallbackTimer = window.setTimeout(finalize, 950);
+}
+
+function initScrollReveals() {
+    if (window.__editorialRevealInitialized) {
+        return;
+    }
+    window.__editorialRevealInitialized = true;
+
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+        const revealAll = (root = document) => {
+            const scope = root instanceof Element || root instanceof Document ? root : document;
+            scope.querySelectorAll(REVEAL_SELECTOR).forEach((el) => {
+                if (el.hasAttribute('data-gsap-sheen')) {
+                    el.classList.add('is-swept');
+                } else {
+                    el.classList.add('is-revealed', 'is-reveal-settled');
+                }
+            });
+        };
+
+        revealAll(document);
+        window.addEventListener('editorial:refresh-reveals', (event) => {
+            revealAll(event.detail?.root || document);
+        });
         return;
     }
 
@@ -307,9 +368,27 @@ function initScrollReveals() {
         }
     );
 
+    const observeTargets = (root = document, forceReobserve = false) => {
+        const scope = root instanceof Element || root instanceof Document ? root : document;
+        const targets = scope.querySelectorAll(REVEAL_SELECTOR);
+        targets.forEach((el) => {
+            if (el.classList.contains('is-revealed') || el.classList.contains('is-swept')) {
+                return;
+            }
+            if (forceReobserve) {
+                observer.unobserve(el);
+            }
+            observer.observe(el);
+        });
+    };
+
     // Zero synchronous getBoundingClientRect() calls: IntersectionObserver delivers
     // initial in-viewport intersections asynchronously without forcing layout reflow.
-    items.forEach((el) => observer.observe(el));
+    observeTargets(document, false);
+
+    window.addEventListener('editorial:refresh-reveals', (event) => {
+        observeTargets(event.detail?.root || document, true);
+    });
 }
 
 /**

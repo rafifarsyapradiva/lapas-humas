@@ -255,6 +255,8 @@
                                 type="button"
                                 id="trigger-foto-{{ $photo['id'] }}"
                                 data-photo-id="{{ $photo['id'] }}"
+                                data-reveal-item
+                                data-reveal-stagger
                                 @if ($photo['index'] >= 24)
                                     x-show="visibleCount > {{ $photo['index'] }}"
                                     x-cloak
@@ -341,24 +343,28 @@
                 class="public-band-clear public-cv-auto py-14 sm:py-16 lg:py-20"
             >
                 <div class="editorial-wrap">
-                    <x-section-header
-                        eyebrow="Dokumentasi Lainnya"
-                        title="Album Kegiatan Terkait"
-                        heading-id="heading-album-terkait"
-                    >
-                        <x-slot:actions>
-                            <x-button variant="outline" :href="route('gallery.index')">
-                                <span>Lihat Semua Arsip Foto</span>
-                                <svg class="editorial-arrow h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6"/>
-                                </svg>
-                            </x-button>
-                        </x-slot:actions>
-                    </x-section-header>
+                    <div data-reveal-item>
+                        <x-section-header
+                            eyebrow="Dokumentasi Lainnya"
+                            title="Album Kegiatan Terkait"
+                            heading-id="heading-album-terkait"
+                        >
+                            <x-slot:actions>
+                                <x-button variant="outline" :href="route('gallery.index')">
+                                    <span>Lihat Semua Arsip Foto</span>
+                                    <svg class="editorial-arrow h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6"/>
+                                    </svg>
+                                </x-button>
+                            </x-slot:actions>
+                        </x-section-header>
+                    </div>
 
                     <div class="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7">
                         @foreach ($relatedAlbums as $relatedAlbum)
-                            <x-public.album-card :album="$relatedAlbum" heading-level="h3" />
+                            <div data-reveal-item data-reveal-stagger class="flex">
+                                <x-public.album-card :album="$relatedAlbum" heading-level="h3" class="w-full" />
+                            </div>
                         @endforeach
                     </div>
                 </div>

@@ -296,14 +296,18 @@
             @if ($albums->isNotEmpty())
                 <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7">
                     @foreach ($albums as $album)
-                        <x-public.album-card :album="$album" heading-level="h2" :priority="$loop->first" />
+                        <div data-reveal-item data-reveal-stagger class="flex">
+                            <x-public.album-card :album="$album" heading-level="h2" :priority="$loop->first" class="w-full" />
+                        </div>
                     @endforeach
                 </div>
 
                 {{-- Pagination Editorial (mempertahankan query string kategori, q, urut) --}}
-                {{ $albums->links('components.editorial-pagination') }}
+                <div data-reveal-item>
+                    {{ $albums->links('components.editorial-pagination') }}
+                </div>
             @else
-                <div class="liquid-glass-empty ios-bevel-ring rounded-3xl">
+                <div data-reveal-item class="liquid-glass-empty ios-bevel-ring rounded-3xl">
                 @if ($albums->total() > 0 && $albums->currentPage() > $albums->lastPage())
                     <x-empty-state
                         icon="search"

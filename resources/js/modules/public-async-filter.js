@@ -275,6 +275,10 @@ async function applyAsyncFilter(targetUrl, { pushHistory = true, focusStrategy =
         restoreFocusAfterSwap(panel, focusStrategy, triggerHref);
 
         window.requestAnimationFrame(() => {
+            window.dispatchEvent(new CustomEvent('editorial:refresh-reveals', { detail: { root: results } }));
+            if (featuredChanged && featured instanceof HTMLElement) {
+                window.dispatchEvent(new CustomEvent('editorial:refresh-reveals', { detail: { root: featured } }));
+            }
             window.dispatchEvent(new Event('resize'));
         });
     } catch (error) {

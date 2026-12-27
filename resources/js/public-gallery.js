@@ -203,6 +203,9 @@ function registerPublicGalleryComponents() {
 
             showMorePhotos() {
                 this.visibleCount = Math.min(this.photos.length, this.visibleCount + 24);
+                this.$nextTick(() => {
+                    window.dispatchEvent(new CustomEvent('editorial:refresh-reveals'));
+                });
             },
 
             syncFromHash(isInitial = false) {

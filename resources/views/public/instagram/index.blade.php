@@ -330,23 +330,28 @@
                 >
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7">
                         @foreach ($highlights as $highlight)
-                            <x-public.instagram-card
-                                :highlight="$highlight"
-                                :handle="$instagram['handle']"
-                                :priority="$loop->first"
-                            />
+                            <div data-reveal-item data-reveal-stagger class="flex">
+                                <x-public.instagram-card
+                                    :highlight="$highlight"
+                                    :handle="$instagram['handle']"
+                                    :priority="$loop->first"
+                                    class="w-full"
+                                />
+                            </div>
                         @endforeach
                     </div>
 
                     <x-public.instagram-preview-modal :handle="$instagram['handle']" />
 
-                    {{ $highlights->links('components.editorial-pagination', [
-                        'itemLabel' => 'unggahan',
-                        'ariaLabel' => 'Navigasi halaman highlight Instagram',
-                    ]) }}
+                    <div data-reveal-item>
+                        {{ $highlights->links('components.editorial-pagination', [
+                            'itemLabel' => 'unggahan',
+                            'ariaLabel' => 'Navigasi halaman highlight Instagram',
+                        ]) }}
+                    </div>
                 </div>
             @else
-                <div class="liquid-glass-empty ios-bevel-ring rounded-3xl">
+                <div data-reveal-item class="liquid-glass-empty ios-bevel-ring rounded-3xl">
                 @if ($highlights->total() > 0 && $highlights->currentPage() > $highlights->lastPage())
                     <x-empty-state
                         icon="search"

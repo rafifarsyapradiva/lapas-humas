@@ -100,6 +100,10 @@
     --m-close: 120ms;
     --m-image: 600ms;
     --m-image-out: 400ms;
+    --reveal-blur: 10px;
+    --reveal-y: 12px;
+    --reveal-scale: 0.985;
+    --reveal-duration: 580ms;
 
     /* iOS 26/27 Liquid Glass Tokens */
     --glass-bg-clear: rgba(255, 255, 255, 0.32);
@@ -1376,7 +1380,14 @@
 }
 
 /* Instant-paint Hero Entrance (never hides LCP text at opacity: 0 waiting for JS)
-   & GPU-only Scroll Reveal (transform + opacity only, zero non-composited clip-path) */
+   & Blur-In Optical Focus-Pull Scroll Reveal */
+@media (max-width: 767px) {
+    :root {
+        --reveal-blur: 7px;
+        --reveal-y: 10px;
+    }
+}
+
 @media (prefers-reduced-motion: no-preference) {
     [data-enter] [data-enter-item] {
         animation: heroSlideUp 480ms var(--ease-enter) var(--enter-delay, 0ms) both;
@@ -1387,26 +1398,48 @@
         animation: heroAccentGrow 560ms var(--ease-enter) 80ms both;
     }
 
-    /* Scroll Reveal (one-time fade-up, GPU-composited transform + opacity only) */
+    /* Scroll Reveal (one-time Blur-In focus pull: opacity + blur + subtle lift/scale) */
     html.m-reveal [data-reveal-item]:not(.is-revealed),
     html.m-reveal [data-gsap-header]:not(.is-revealed),
     html.m-reveal [data-gsap-curtain]:not(.is-revealed) {
         opacity: 0;
-        transform: translate3d(0, 18px, 0);
+        filter: blur(var(--reveal-blur));
+        transform: translate3d(0, var(--reveal-y), 0) scale(var(--reveal-scale));
+        will-change: opacity, filter, transform;
     }
 
-    [data-reveal-item],
-    [data-gsap-header],
-    [data-gsap-curtain] {
+    [data-reveal-item]:not(.is-reveal-settled),
+    [data-gsap-header]:not(.is-reveal-settled),
+    [data-gsap-curtain]:not(.is-reveal-settled) {
         transition:
-            opacity 520ms var(--ease-enter) var(--reveal-delay, 0ms),
-            transform 520ms var(--ease-enter) var(--reveal-delay, 0ms);
+            opacity var(--reveal-duration) var(--ease-enter) var(--reveal-delay, 0ms),
+            filter var(--reveal-duration) var(--ease-enter) var(--reveal-delay, 0ms),
+            transform var(--reveal-duration) var(--ease-enter) var(--reveal-delay, 0ms);
     }
 
+    [data-reveal-item].is-revealed,
+    [data-gsap-header].is-revealed,
+    [data-gsap-curtain].is-revealed {
+        opacity: 1;
+        filter: blur(0px);
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    /* Clear filter/transform after transition settles so Liquid Glass backdrop-filter & card hover stay crisp */
+    [data-reveal-item].is-reveal-settled,
+    [data-gsap-header].is-reveal-settled,
+    [data-gsap-curtain].is-reveal-settled {
+        filter: none;
+        transform: none;
+        will-change: auto;
+    }
+
+    [data-reveal-stagger]:nth-child(3n+2),
     [data-gsap-curtain]:nth-child(3n+2) {
         --reveal-delay: 60ms;
     }
 
+    [data-reveal-stagger]:nth-child(3n+3),
     [data-gsap-curtain]:nth-child(3n+3) {
         --reveal-delay: 120ms;
     }
@@ -1613,7 +1646,10 @@
         animation: none !important;
         transition-property: color, background-color, border-color, opacity !important;
         transition-duration: 0ms !important;
+        filter: none !important;
+        opacity: 1 !important;
         transform: none !important;
+        will-change: auto !important;
     }
 
     .liquid-glass-control,
