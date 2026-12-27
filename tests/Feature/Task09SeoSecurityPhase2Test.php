@@ -201,7 +201,9 @@ class Task09SeoSecurityPhase2Test extends TestCase
         $response->assertSee('blockquote', false);
         $response->assertSee('instagram-media', false);
         $response->assertSee('Buka Langsung di Instagram');
-        $response->assertSee('Muat Embed Instagram');
+        $response->assertSee('Pratinjau');
+        $response->assertSee('Instagram');
+        $response->assertSee('Tampilan Instagram');
         $response->assertSee(route('go.instagram.highlight', ['highlight' => $highlight->id]), false);
         $response->assertSee(route('go.instagram.profile'), false);
 

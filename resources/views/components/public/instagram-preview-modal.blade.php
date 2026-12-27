@@ -6,6 +6,15 @@
     'handle' => '@lapasperempuansemarang',
 ])
 
+@php
+    $siteName = trim((string) site_setting('site_name', 'Portal Dokumentasi Lapas Perempuan Semarang'));
+    if ($siteName === '') {
+        $siteName = 'Portal Dokumentasi Lapas Perempuan Semarang';
+    }
+    $publicLogoUrl = public_logo_url();
+    $publicLogoSrcset = public_logo_srcset();
+@endphp
+
 <template x-teleport="body">
 <div
     x-show="modalOpen"
@@ -36,12 +45,19 @@
         {{-- Modal Header (iOS 26/27 Liquid Glass) --}}
         <div class="shrink-0 flex items-center justify-between gap-4 px-5 py-4 border-b border-navy-900/10 bg-white/55">
             <div class="min-w-0 flex items-center gap-3">
-                <span class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-navy text-white shadow-[0_6px_16px_-6px_rgba(15,36,62,0.5)] ring-1 ring-white/30" aria-hidden="true">
-                    <svg class="h-4.5 w-4.5 text-gold-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                        <rect x="3" y="3" width="18" height="18" rx="5"/>
-                        <circle cx="12" cy="12" r="4"/>
-                        <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
-                    </svg>
+                <span class="shrink-0 inline-flex items-center justify-center rounded-xl px-1 py-0.5">
+                    <img
+                        src="{{ $publicLogoUrl }}"
+                        @if ($publicLogoSrcset !== null)
+                            srcset="{{ $publicLogoSrcset }}"
+                            sizes="80px"
+                        @endif
+                        alt="Logo {{ $siteName }}"
+                        width="75"
+                        height="44"
+                        decoding="async"
+                        class="editorial-nav-logo h-10 sm:h-11 w-auto max-w-[140px] object-contain"
+                    >
                 </span>
                 <div class="min-w-0">
                     <h3 id="instagram-modal-title" class="font-editorial text-lg sm:text-xl font-medium text-navy-900 truncate">
@@ -89,7 +105,7 @@
                         :class="mode === 'preview' ? 'liquid-glass-pill-active text-white' : 'text-ink-700 hover:text-navy-900'"
                         class="min-h-[38px] px-4 rounded-full text-[13px] font-medium transition-[background-color,color,box-shadow] duration-200 cursor-pointer"
                     >
-                        Pratinjau Lokal
+                        Pratinjau
                     </button>
                     <button
                         type="button"
@@ -98,7 +114,7 @@
                         :class="mode === 'embed' ? 'liquid-glass-pill-active text-white' : 'text-ink-700 hover:text-navy-900'"
                         class="min-h-[38px] px-4 rounded-full text-[13px] font-medium transition-[background-color,color,box-shadow] duration-200 cursor-pointer"
                     >
-                        Muat Embed Instagram
+                        Instagram
                     </button>
                 </div>
 
@@ -156,7 +172,7 @@
                             Embed pihak ketiga dapat diblokir oleh fitur privasi browser atau ekstensi pemblokir pelacak. Gunakan tombol <strong>Buka Langsung di Instagram</strong> apabila pratinjau tidak muncul.
                         </span>
                         <span x-show="embedFailed" x-cloak>
-                            Embed Instagram tidak dapat dimuat di browser ini. Anda tetap dapat melihat unggahan lengkap melalui tombol <strong>Buka Langsung di Instagram</strong> atau kembali ke <strong>Pratinjau Lokal</strong>.
+                            Embed Instagram tidak dapat dimuat di browser ini. Anda tetap dapat melihat unggahan lengkap melalui tombol <strong>Buka Langsung di Instagram</strong> atau kembali ke <strong>Pratinjau</strong>.
                         </span>
                     </div>
                 </div>
@@ -208,7 +224,7 @@
                         @click="loadEmbed()"
                         class="liquid-glass-pill-idle btn-editorial inline-flex w-full items-center justify-center gap-2 min-h-[44px] px-4 py-2 rounded-full text-navy-900 text-[14px] font-medium cursor-pointer"
                     >
-                        <span>Tampilkan Embed Instagram di Modal</span>
+                        <span>Tampilan Instagram</span>
                     </button>
                 </div>
             </div>
