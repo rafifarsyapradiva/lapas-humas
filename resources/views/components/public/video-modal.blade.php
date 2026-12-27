@@ -21,7 +21,7 @@
     x-transition:leave="transition ease-in duration-150"
     x-transition:leave-start="opacity-100"
     x-transition:leave-end="opacity-0"
-    class="fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-5 lg:p-6 bg-navy-950/35 backdrop-blur-md"
+    class="fixed inset-0 z-[60] flex items-center justify-center p-2.5 sm:p-5 bg-navy-950/35 backdrop-blur-md"
     @click.self="closeModal()"
     role="dialog"
     aria-modal="true"
@@ -100,7 +100,7 @@
             </button>
         </div>
 
-        {{-- Body Modal: 2-Kolom Desktop untuk Video Portrait/Instagram, Scroll Halus di Mobile & Tablet --}}
+        {{-- Body Modal: 2-Kolom mulai Tablet/Desktop (>=768px), Scroll Halus di Mobile (<768px) --}}
         <div
             :class="isSplitLayout
                 ? 'editorial-modal-body--split flex-1 min-h-0 flex flex-col overflow-y-auto overscroll-contain editorial-modal-scroll'
@@ -109,7 +109,7 @@
             {{-- Panggung Pemutar Video --}}
             <div
                 :class="isSplitLayout
-                    ? 'shrink-0 lg:shrink lg:h-full lg:min-h-0 lg:col-span-6 bg-navy-900/[0.035] flex flex-col items-center justify-center p-3 sm:p-4 border-b lg:border-b-0 lg:border-r border-navy-900/10 overflow-hidden'
+                    ? 'shrink-0 md:shrink md:h-full md:min-h-0 md:col-span-6 bg-navy-900/[0.035] flex flex-col items-center justify-center p-3 sm:p-4 border-b md:border-b-0 md:border-r border-navy-900/10 overflow-hidden'
                     : 'editorial-modal-widescreen-stage aspect-video bg-navy-950 w-full shrink-0 relative overflow-hidden'"
             >
                 <div
@@ -126,11 +126,11 @@
             <div
                 x-show="isSplitLayout || captionData.paragraphs.length > 0 || captionData.mentions.length > 0 || captionData.hashtags.length > 0 || (activeVideo?.provider === 'instagram' && activeVideo?.external_url)"
                 :class="isSplitLayout
-                    ? 'shrink-0 lg:shrink lg:h-full lg:min-h-0 lg:col-span-6 flex flex-col justify-between bg-white/20'
+                    ? 'shrink-0 md:shrink md:h-full md:min-h-0 md:col-span-6 flex flex-col justify-between bg-white/20'
                     : 'shrink-0 flex flex-col border-t border-navy-900/10 bg-white/20'"
             >
                 <div
-                    :class="isSplitLayout ? 'p-4 sm:p-5 space-y-3.5 lg:flex-1 lg:min-h-0 lg:overflow-y-auto editorial-modal-scroll' : 'p-4 sm:p-5 space-y-3.5'"
+                    :class="isSplitLayout ? 'p-4 sm:p-5 space-y-3.5 md:flex-1 md:min-h-0 md:overflow-y-auto editorial-modal-scroll' : 'p-4 sm:p-5 space-y-3.5'"
                 >
                     <div class="flex items-center justify-between gap-2 pb-3 border-b border-navy-900/10">
                         <span class="text-[13px] font-medium tracking-wide text-gold-dark">

@@ -1316,45 +1316,42 @@
     /* Responsive Editorial Media Modal Sizing (Video & Berita) */
     .editorial-modal-dialog {
         width: 100%;
-        max-width: 560px;
-        max-height: 88dvh;
-        max-height: min(88dvh, calc(100dvh - 24px));
+        max-width: 480px;
+        max-height: 92dvh;
+        max-height: min(92dvh, calc(100dvh - 20px));
     }
 
     .editorial-modal-media-box {
         width: 100%;
-        height: clamp(200px, 36dvh, 320px);
+        height: clamp(280px, 52dvh, 460px);
     }
 
     .editorial-modal-embed-box {
         width: 100%;
         max-width: 350px;
-        height: clamp(240px, 40dvh, 360px);
+        height: clamp(320px, 54dvh, 480px);
     }
 
     .editorial-modal-widescreen-stage {
-        max-height: clamp(200px, 42dvh, 410px);
+        max-height: clamp(200px, 40dvh, 380px);
     }
 
-    @media (min-width: 640px) and (max-width: 1023px) {
-        .editorial-modal-media-box {
-            height: clamp(230px, 38dvh, 360px);
-        }
-
+    @media (max-height: 540px) and (max-width: 767px) {
+        .editorial-modal-media-box,
         .editorial-modal-embed-box {
-            height: clamp(270px, 42dvh, 400px);
+            height: 220px;
         }
     }
 
-    @media (min-width: 1024px) {
+    @media (min-width: 768px) {
         .editorial-modal-dialog {
-            max-width: 780px;
-            max-height: 86dvh;
+            max-width: min(860px, calc(100vw - 40px));
+            max-height: min(680px, calc(100dvh - 40px));
         }
 
         .editorial-modal-dialog--split {
-            max-width: 800px;
-            height: min(580px, 84dvh);
+            max-width: min(920px, calc(100vw - 40px));
+            height: min(660px, calc(100dvh - 40px));
         }
 
         .editorial-modal-body--split {
@@ -1368,20 +1365,14 @@
         .editorial-modal-embed-box {
             flex: 1 1 0%;
             min-height: 0;
-            height: auto;
-            max-height: none;
+            height: 100%;
+            max-height: 100%;
         }
     }
 
-    @media (max-height: 540px) {
+    @media (min-width: 768px) and (max-height: 600px) {
         .editorial-modal-dialog--split {
-            height: auto;
-            max-height: 92dvh;
-        }
-
-        .editorial-modal-media-box,
-        .editorial-modal-embed-box {
-            height: 185px;
+            height: calc(100dvh - 28px);
         }
     }
 

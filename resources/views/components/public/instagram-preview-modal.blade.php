@@ -30,7 +30,7 @@
     role="dialog"
     aria-modal="true"
     aria-labelledby="instagram-modal-title"
-    class="fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-5 lg:p-6 bg-navy-950/35 backdrop-blur-md"
+    class="fixed inset-0 z-[60] flex items-center justify-center p-2.5 sm:p-5 bg-navy-950/35 backdrop-blur-md"
 >
     <div
         x-ref="instagramDialog"
@@ -102,10 +102,10 @@
             </button>
         </div>
 
-        {{-- Modal Body (2 Kolom Desktop: Media di Kiri + Keterangan & Hashtag di Kanan, Scroll Halus di Mobile & Tablet) --}}
+        {{-- Modal Body (2 Kolom mulai Tablet/Desktop >=768px, Scroll Halus di Mobile <768px) --}}
         <div class="editorial-modal-body--split flex-1 min-h-0 flex flex-col overflow-y-auto overscroll-contain editorial-modal-scroll">
             {{-- Kolom Kiri: Stage Pratinjau Foto Lokal vs Embed Instagram On-Demand --}}
-            <div class="shrink-0 lg:shrink lg:h-full lg:min-h-0 lg:col-span-6 bg-navy-900/[0.035] flex flex-col items-center justify-center gap-2.5 sm:gap-3 p-3 sm:p-4 border-b lg:border-b-0 lg:border-r border-navy-900/10 overflow-hidden">
+            <div class="shrink-0 md:shrink md:h-full md:min-h-0 md:col-span-6 bg-navy-900/[0.035] flex flex-col items-center justify-center gap-2.5 sm:gap-3 p-3 sm:p-4 border-b md:border-b-0 md:border-r border-navy-900/10 overflow-hidden">
                 {{-- Mode 1: Pratinjau Foto Lokal WebP (Instan & Tidak Pernah Blank) --}}
                 <div
                     x-show="mode === 'preview'"
@@ -182,8 +182,8 @@
             </div>
 
             {{-- Kolom Kanan: Caption Lengkap, Hashtag Pil & CTA Fallback Langsung ke Instagram --}}
-            <div class="shrink-0 lg:shrink lg:h-full lg:min-h-0 lg:col-span-6 flex flex-col justify-between bg-white/20">
-                <div class="p-4 sm:p-5 space-y-3.5 lg:flex-1 lg:min-h-0 lg:overflow-y-auto editorial-modal-scroll">
+            <div class="shrink-0 md:shrink md:h-full md:min-h-0 md:col-span-6 flex flex-col justify-between bg-white/20">
+                <div class="p-4 sm:p-5 space-y-3.5 md:flex-1 md:min-h-0 md:overflow-y-auto editorial-modal-scroll">
                     <div class="flex items-center justify-between gap-2 pb-3 border-b border-navy-900/10">
                         <span class="text-[13px] font-medium tracking-wide text-gold-dark">
                             Keterangan Unggahan

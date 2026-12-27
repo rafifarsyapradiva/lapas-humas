@@ -242,7 +242,7 @@ export function registerVideoPlayer() {
                     );
                     if (videoEl) {
                         host.replaceChildren(videoEl);
-                        videoEl.play().catch(() => {});
+                        videoEl.play().catch(() => { });
                         return;
                     }
                 }
@@ -487,7 +487,7 @@ export function registerVideoPlayer() {
                                     }
                                 }, { once: true });
                                 host.replaceChildren(videoEl);
-                                videoEl.play().catch(() => {});
+                                videoEl.play().catch(() => { });
                             }
                         } else if (video.provider === 'instagram') {
                             mountOfficialInstagramEmbed(
