@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services;
 
+use App\Models\Category;
 use App\Models\Video;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
@@ -80,15 +81,20 @@ class VideoService
                     $this->clearOtherFeaturedVideos();
                 }
 
+                $resolvedCategory = $this->resolveAndSyncCategory(
+                    categoryId: isset($attributes['category_id']) ? (int) $attributes['category_id'] : null,
+                    categoryLabel: is_string($attributes['category_label'] ?? null) ? $attributes['category_label'] : null,
+                );
+
                 return Video::query()->create([
                     'title' => $attributes['title'],
                     'slug' => $attributes['slug'],
-                    'category_label' => $attributes['category_label'] ?? null,
+                    'category_id' => $resolvedCategory['category_id'],
+                    'category_label' => $resolvedCategory['category_label'],
                     'embed_url' => $normalizedEmbedUrl,
                     'video_path' => $videoPath,
                     'thumbnail_path' => $thumbnailPath,
-                    'duration' => $attributes['duration'] ?? null,
-                    'creator_role' => $attributes['creator_role'] ?? null,
+                    'video_date' => $attributes['video_date'] ?? now()->format('Y-m-d'),
                     'synopsis' => $attributes['synopsis'] ?? null,
                     'is_featured' => $isFeatured,
                     'status' => $attributes['status'],
@@ -179,13 +185,25 @@ class VideoService
                     $this->clearOtherFeaturedVideos((int) $locked->id);
                 }
 
+                $resolvedCategory = $this->resolveAndSyncCategory(
+                    categoryId: isset($attributes['category_id']) ? (int) $attributes['category_id'] : null,
+                    categoryLabel: is_string($attributes['category_label'] ?? null) ? $attributes['category_label'] : null,
+                    existingVideo: $locked,
+                    renameGlobally: (bool) ($attributes['rename_category_globally'] ?? false),
+                );
+
+                $resolvedDate = $attributes['video_date']
+                    ?? $locked->video_date?->format('Y-m-d')
+                    ?? $locked->created_at?->format('Y-m-d')
+                    ?? now()->format('Y-m-d');
+
                 $payload = [
                     'title' => $attributes['title'],
                     'slug' => $attributes['slug'],
-                    'category_label' => $attributes['category_label'] ?? null,
+                    'category_id' => $resolvedCategory['category_id'],
+                    'category_label' => $resolvedCategory['category_label'],
                     'embed_url' => $normalizedEmbedUrl,
-                    'duration' => $attributes['duration'] ?? null,
-                    'creator_role' => $attributes['creator_role'] ?? null,
+                    'video_date' => $resolvedDate,
                     'synopsis' => $attributes['synopsis'] ?? null,
                     'is_featured' => $isFeatured,
                     'status' => $attributes['status'],
@@ -249,6 +267,139 @@ class VideoService
         });
 
         $this->imageService->deleteFiles([$thumbnailPath, $videoPath]);
+    }
+
+    /**
+     * Sinkronkan kategori video dengan master `categories` ("Kategori Kegiatan"):
+     * - Menautkan nama kategori ke record `Category` (membuat baru bila input manual belum ada)
+     * - Bila `renameGlobally = true`, mengubah nama kategori lama sehingga seluruh video & kategori terkait terupdate.
+     *
+     * @return array{category_id: ?int, category_label: ?string}
+     */
+    private function resolveAndSyncCategory(
+        ?int $categoryId,
+        ?string $categoryLabel,
+        ?Video $existingVideo = null,
+        bool $renameGlobally = false
+    ): array {
+        $trimmedLabel = is_string($categoryLabel) ? trim($categoryLabel) : '';
+
+        if ($trimmedLabel === '' && $categoryId !== null) {
+            $category = Category::query()->find($categoryId);
+            if ($category !== null) {
+                return [
+                    'category_id' => (int) $category->id,
+                    'category_label' => $category->name,
+                ];
+            }
+        }
+
+        if ($trimmedLabel === '') {
+            return [
+                'category_id' => null,
+                'category_label' => null,
+            ];
+        }
+
+        $oldLabel = $existingVideo !== null ? trim((string) ($existingVideo->category_label ?? '')) : '';
+        $oldCategoryId = $existingVideo?->category_id;
+
+        if (
+            $renameGlobally
+            && $existingVideo !== null
+            && $oldLabel !== ''
+            && mb_strtolower($oldLabel) !== mb_strtolower($trimmedLabel)
+        ) {
+            return $this->renameCategoryAcrossVideos($oldCategoryId, $oldLabel, $trimmedLabel);
+        }
+
+        $category = $this->findOrCreateCategoryByName($trimmedLabel);
+
+        return [
+            'category_id' => (int) $category->id,
+            'category_label' => $category->name,
+        ];
+    }
+
+    /**
+     * @return array{category_id: int, category_label: string}
+     */
+    private function renameCategoryAcrossVideos(?int $oldCategoryId, string $oldLabel, string $newLabel): array
+    {
+        $existingTarget = Category::query()
+            ->whereRaw('LOWER(TRIM(name)) = ?', [mb_strtolower($newLabel)])
+            ->first();
+
+        $oldCategory = $oldCategoryId !== null
+            ? Category::query()->find($oldCategoryId)
+            : Category::query()->whereRaw('LOWER(TRIM(name)) = ?', [mb_strtolower($oldLabel)])->first();
+
+        if ($existingTarget !== null) {
+            $targetCategory = $existingTarget;
+        } elseif ($oldCategory !== null) {
+            $oldCategory->update(['name' => $newLabel]);
+            $targetCategory = $oldCategory->refresh();
+        } else {
+            $targetCategory = $this->findOrCreateCategoryByName($newLabel);
+        }
+
+        DB::table('videos')
+            ->where(function ($query) use ($oldCategoryId, $oldLabel): void {
+                if ($oldCategoryId !== null) {
+                    $query->where('category_id', $oldCategoryId);
+                }
+                $query->orWhereRaw('LOWER(TRIM(category_label)) = ?', [mb_strtolower($oldLabel)]);
+            })
+            ->update([
+                'category_id' => $targetCategory->id,
+                'category_label' => $targetCategory->name,
+                'updated_at' => now(),
+            ]);
+
+        Video::clearCategoryLabelsCache();
+        PublicCacheService::bump(
+            PublicCacheService::DOMAIN_LANDING,
+            PublicCacheService::DOMAIN_GALLERY,
+            PublicCacheService::DOMAIN_VIDEO
+        );
+
+        return [
+            'category_id' => (int) $targetCategory->id,
+            'category_label' => $targetCategory->name,
+        ];
+    }
+
+    private function findOrCreateCategoryByName(string $name): Category
+    {
+        $existing = Category::query()
+            ->whereRaw('LOWER(TRIM(name)) = ?', [mb_strtolower($name)])
+            ->first();
+
+        if ($existing !== null) {
+            return $existing;
+        }
+
+        $baseSlug = Str::slug($name);
+        if ($baseSlug === '') {
+            $baseSlug = 'kategori';
+        }
+        $baseSlug = Str::substr($baseSlug, 0, 180);
+
+        $slug = $baseSlug;
+        $counter = 2;
+        while (Category::query()->where('slug', $slug)->exists()) {
+            $suffix = '-'.$counter;
+            $slug = Str::substr($baseSlug, 0, 191 - strlen($suffix)).$suffix;
+            $counter++;
+        }
+
+        $nextSortOrder = ((int) Category::query()->max('sort_order')) + 1;
+
+        return Category::query()->create([
+            'name' => Str::substr($name, 0, 120),
+            'slug' => $slug,
+            'sort_order' => min(9999, $nextSortOrder),
+        ]);
     }
 
     /**

@@ -285,12 +285,12 @@ class AdminDashboardService
             ->groupByRaw($igExpr)
             ->pluck('total', 'month_key');
 
-        $videoExpr = $this->monthBucketExpression('created_at');
+        $videoDateExpr = 'COALESCE(video_date, created_at)';
+        $videoExpr = $this->monthBucketExpression($videoDateExpr);
         $videoMonthly = DB::table('videos')
             ->where('status', $published)
             ->where('is_cleared_for_public', true)
-            ->where('created_at', '>=', $startBound)
-            ->where('created_at', '<', $endExclusiveBound)
+            ->whereRaw("{$videoDateExpr} >= ? AND {$videoDateExpr} < ?", [$startBound, $endExclusiveBound])
             ->selectRaw("{$videoExpr} as month_key, COUNT(*) as total")
             ->groupByRaw($videoExpr)
             ->pluck('total', 'month_key');
@@ -547,7 +547,7 @@ class AdminDashboardService
 
         $pendingVideos = $hasPendingVideos
             ? Video::query()
-                ->select(['id', 'title', 'category_label', 'duration', 'status', 'is_cleared_for_public', 'updated_at'])
+                ->select(['id', 'title', 'category_label', 'video_date', 'status', 'is_cleared_for_public', 'created_at', 'updated_at'])
                 ->where(function (Builder $query) use ($draft): void {
                     $query->where('status', $draft)
                         ->orWhere('is_cleared_for_public', false);
@@ -561,7 +561,7 @@ class AdminDashboardService
                     'title' => $video->title,
                     'subtitle' => trim(implode(' · ', array_filter([
                         $video->category_label,
-                        $video->duration,
+                        $video->formatted_video_date,
                     ]))),
                     'status' => $video->status,
                     'is_cleared_for_public' => $video->is_cleared_for_public,

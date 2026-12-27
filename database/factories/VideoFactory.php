@@ -29,8 +29,6 @@ class VideoFactory extends Factory
             'category_label' => $this->faker->randomElement(['Dokumenter', 'Aftermovie', 'Reels/Short', 'Profil']),
             'embed_url' => 'https://www.youtube.com/watch?v=aqz-KE-bpKQ',
             'thumbnail_path' => 'videos/'.$this->faker->uuid().'.webp',
-            'duration' => '03:45',
-            'creator_role' => 'Videografer · Editor',
             'synopsis' => $this->faker->paragraph(),
             'is_featured' => false,
             'status' => PublishStatus::Draft,

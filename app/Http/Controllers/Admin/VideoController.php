@@ -28,19 +28,6 @@ class VideoController extends Controller
 
     private const DEFAULT_PER_PAGE = 9;
 
-    /**
-     * Saran kategori label video default sesuai PRD Bagian 4.
-     *
-     * @var list<string>
-     */
-    private const DEFAULT_CATEGORY_SUGGESTIONS = [
-        'Dokumenter',
-        'Aftermovie',
-        'Reels/Short',
-        'Profil',
-        'Liputan Kegiatan',
-    ];
-
     public function __construct(
         private readonly VideoService $videoService
     ) {}
@@ -61,16 +48,17 @@ class VideoController extends Controller
                 'id',
                 'title',
                 'slug',
+                'category_id',
                 'category_label',
                 'embed_url',
                 'video_path',
                 'thumbnail_path',
-                'duration',
-                'creator_role',
+                'video_date',
                 'is_featured',
                 'status',
                 'is_cleared_for_public',
                 'sort_order',
+                'created_at',
             ])
             ->when($search !== '', function (Builder $query) use ($search): void {
                 $pattern = '%'.addcslashes($search, '\\%_').'%';
@@ -79,7 +67,6 @@ class VideoController extends Controller
                     $subQuery->where('title', 'like', $pattern)
                         ->orWhere('slug', 'like', $pattern)
                         ->orWhere('category_label', 'like', $pattern)
-                        ->orWhere('creator_role', 'like', $pattern)
                         ->orWhere('synopsis', 'like', $pattern);
                 });
             })
@@ -100,7 +87,7 @@ class VideoController extends Controller
             ->paginate($perPage)
             ->withQueryString();
 
-        $categoryLabels = Video::cachedCategoryLabels();
+        $categoryLabels = Video::allCategoryOptions();
 
         return view('admin.videos.index', [
             'videos' => $videos,
@@ -123,6 +110,7 @@ class VideoController extends Controller
 
         return view('admin.videos.create', [
             'nextSortOrder' => $nextSortOrder,
+            'defaultVideoDate' => now()->format('Y-m-d'),
             'categorySuggestions' => $this->categorySuggestions(),
             'currentFeatured' => $currentFeatured,
             'maxUploadKb' => (int) config('media.max_upload_kb', 20480),
@@ -192,15 +180,12 @@ class VideoController extends Controller
     }
 
     /**
+     * Gabungkan seluruh kategori sistem ("Kategori Kegiatan") dan kategori video eksisting.
+     *
      * @return list<string>
      */
     private function categorySuggestions(): array
     {
-        $existing = Video::cachedCategoryLabels()
-            ->map(static fn (mixed $label): string => trim((string) $label))
-            ->filter(static fn (string $label): bool => $label !== '')
-            ->all();
-
-        return array_values(array_unique(array_merge(self::DEFAULT_CATEGORY_SUGGESTIONS, $existing)));
+        return Video::allCategoryOptions();
     }
 }

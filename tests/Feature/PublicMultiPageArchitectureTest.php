@@ -186,20 +186,20 @@ class PublicMultiPageArchitectureTest extends TestCase
             'slug' => 'profil-utama-pembinaan',
             'category_label' => 'Profil',
             'embed_url' => 'https://www.youtube.com/watch?v=aqz-KE-bpKQ',
-            'creator_role' => 'Sutradara Utama · Humas',
+            'video_date' => '2026-12-20',
             'synopsis' => 'Video profil unggulan mengenai pembinaan kemandirian.',
-            'sort_order' => 1,
+            'sort_order' => 99,
         ]);
 
-        // Buat 10 video tambahan untuk menguji pagination (9/halaman) & filter kategori.
+        // Buat 10 video tambahan untuk menguji pagination (8/halaman) & urutan tanggal terbaru (mengabaikan sort_order).
         $docVideo = Video::factory()->published()->create([
             'title' => 'Dokumenter 100%_Karya Batik Tulis',
             'slug' => 'dokumenter-karya-batik',
             'category_label' => 'Dokumenter',
             'embed_url' => 'https://vimeo.com/76979871',
-            'creator_role' => 'Sinematografer Khusus',
+            'video_date' => now()->subDays(20)->format('Y-m-d'),
             'synopsis' => 'Kisah pengerjaan batik pesisir Semarang.',
-            'sort_order' => 2,
+            'sort_order' => 1,
             'created_at' => now()->subDays(20),
         ]);
 
@@ -209,9 +209,9 @@ class PublicMultiPageArchitectureTest extends TestCase
                 'slug' => "liputan-kegiatan-{$i}",
                 'category_label' => 'Liputan',
                 'embed_url' => 'https://youtu.be/ysz5S6PUM-U',
-                'creator_role' => 'Tim Liputan Humas',
+                'video_date' => now()->subDays(15 - $i)->format('Y-m-d'),
                 'synopsis' => "Ringkasan dokumentasi episode {$i}.",
-                'sort_order' => $i + 2,
+                'sort_order' => 50 - $i,
                 'created_at' => now()->subDays(15 - $i),
             ]);
         }
@@ -228,7 +228,7 @@ class PublicMultiPageArchitectureTest extends TestCase
             'category_label' => 'Tertahan',
         ]);
 
-        // 1. Halaman 1 default: Video Unggulan tampil di panggung + 8 video lainnya di grid, 0 <iframe> awal.
+        // 1. Halaman 1 default: Video Unggulan tampil di panggung + 8 video terbaru berdasarkan video_date (terbaru dulu, bukan sort_order).
         $page1 = $this->get(route('video.index'));
         $page1->assertOk();
         $page1->assertSee('Galeri Video Karya Resmi');
@@ -236,23 +236,36 @@ class PublicMultiPageArchitectureTest extends TestCase
         $page1->assertSee('Video Unggulan');
         $page1->assertSee('Video Lainnya');
         $page1->assertSee('aspect-[9/16] editorial-zoom', false);
-        $page1->assertSee($docVideo->title);
-        $page1->assertSee('Liputan Kegiatan Pembinaan Episode 7');
-        $page1->assertDontSee('Liputan Kegiatan Pembinaan Episode 8');
-        $page1->assertDontSee('Liputan Kegiatan Pembinaan Episode 9');
+        $page1->assertSeeInOrder([
+            'Liputan Kegiatan Pembinaan Episode 9',
+            'Liputan Kegiatan Pembinaan Episode 8',
+            'Liputan Kegiatan Pembinaan Episode 2',
+        ]);
+        $page1->assertDontSee('Liputan Kegiatan Pembinaan Episode 1');
+        $page1->assertDontSee($docVideo->title);
         $page1->assertDontSee('Video Draft Internal Terlarang');
         $page1->assertDontSee('Video Publik Belum Izin Tayang');
         $page1->assertDontSee('Rahasia');
         $page1->assertDontSee('<iframe', false);
+        $page1->assertDontSee('Urutan Kurasi');
         $page1->assertSee('editorialFeaturedVideo', false);
         $page1->assertSee('editorialVideoGallery', false);
         $page1->assertSee('<title>Galeri Video Karya Resmi | Portal LPP Semarang</title>', false);
 
-        // 2. Halaman 2 pagination menampilkan video ke-9 & ke-10 lainnya.
+        // 2. Halaman 2 pagination menampilkan video terlama (Episode 1 & Dokumenter 20 hari lalu).
         $page2 = $this->get(route('video.index', ['page' => 2]));
         $page2->assertOk();
-        $page2->assertSee('Liputan Kegiatan Pembinaan Episode 8');
-        $page2->assertSee('Liputan Kegiatan Pembinaan Episode 9');
+        $page2->assertSee('Liputan Kegiatan Pembinaan Episode 1');
+        $page2->assertSee($docVideo->title);
+
+        // 2b. Urutan ?urut=terlama membalik urutan tanggal.
+        $oldestSort = $this->get(route('video.index', ['urut' => 'terlama']));
+        $oldestSort->assertOk();
+        $oldestSort->assertSeeInOrder([
+            $docVideo->title,
+            'Liputan Kegiatan Pembinaan Episode 1',
+            'Liputan Kegiatan Pembinaan Episode 2',
+        ]);
 
         // 3. Filter kategori ?kategori=Profil menemukan Video Unggulan juga!
         $profilFilter = $this->get(route('video.index', ['kategori' => 'Profil']));
@@ -260,11 +273,11 @@ class PublicMultiPageArchitectureTest extends TestCase
         $profilFilter->assertSee($featured->title);
         $profilFilter->assertDontSee($docVideo->title);
 
-        // 4. Pencarian ?q= aman di judul, sinopsis, dan creator_role (termasuk wildcard literal).
-        $searchRole = $this->get(route('video.index', ['q' => 'Sinematografer Khusus']));
-        $searchRole->assertOk();
-        $searchRole->assertSee($docVideo->title);
-        $searchRole->assertDontSee('Liputan Kegiatan Pembinaan Episode 1');
+        // 4. Pencarian ?q= aman di judul, sinopsis, dan category_label (termasuk wildcard literal).
+        $searchSynopsis = $this->get(route('video.index', ['q' => 'pesisir Semarang']));
+        $searchSynopsis->assertOk();
+        $searchSynopsis->assertSee($docVideo->title);
+        $searchSynopsis->assertDontSee('Liputan Kegiatan Pembinaan Episode 1');
 
         $searchWildcard = $this->get(route('video.index', ['q' => '100%_Karya']));
         $searchWildcard->assertOk();

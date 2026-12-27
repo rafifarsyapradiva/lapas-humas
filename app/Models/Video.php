@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
@@ -35,12 +36,12 @@ class Video extends Model
     protected $fillable = [
         'title',
         'slug',
+        'category_id',
         'category_label',
         'embed_url',
         'video_path',
         'thumbnail_path',
-        'duration',
-        'creator_role',
+        'video_date',
         'synopsis',
         'is_featured',
         'status',
@@ -54,6 +55,8 @@ class Video extends Model
     protected function casts(): array
     {
         return [
+            'category_id' => 'integer',
+            'video_date' => 'date',
             'is_featured' => 'boolean',
             'status' => PublishStatus::class,
             'is_cleared_for_public' => 'boolean',
@@ -63,6 +66,12 @@ class Video extends Model
 
     protected static function booted(): void
     {
+        static::creating(static function (Video $video): void {
+            if ($video->video_date === null) {
+                $video->video_date = ($video->created_at ?? now())->startOfDay();
+            }
+        });
+
         $invalidate = static function (): void {
             PublicLandingService::clearStatsCache();
             PublicCacheService::bump(PublicCacheService::DOMAIN_LANDING, PublicCacheService::DOMAIN_VIDEO);
@@ -76,7 +85,15 @@ class Video extends Model
     }
 
     /**
-     * Daftar label kategori unik video ter-cache untuk filter & saran form admin.
+     * @return BelongsTo<Category, $this>
+     */
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(Category::class);
+    }
+
+    /**
+     * Daftar label kategori unik video ter-cache untuk filter daftar video admin.
      *
      * @return Collection<int, string>
      */
@@ -95,6 +112,35 @@ class Video extends Model
         );
 
         return $labels;
+    }
+
+    /**
+     * Daftar gabungan seluruh kategori sistem ("Kategori Kegiatan") dan kategori video eksisting.
+     *
+     * @return list<string>
+     */
+    public static function allCategoryOptions(): array
+    {
+        $byLower = [];
+
+        foreach (Category::cachedOptions() as $category) {
+            $name = trim((string) $category->name);
+            if ($name !== '') {
+                $byLower[mb_strtolower($name)] = $name;
+            }
+        }
+
+        foreach (static::cachedCategoryLabels() as $rawLabel) {
+            $label = trim((string) $rawLabel);
+            if ($label !== '' && ! isset($byLower[mb_strtolower($label)])) {
+                $byLower[mb_strtolower($label)] = $label;
+            }
+        }
+
+        $merged = array_values($byLower);
+        natcasesort($merged);
+
+        return array_values($merged);
     }
 
     public static function clearCategoryLabelsCache(): void
@@ -138,6 +184,39 @@ class Video extends Model
             ->orderByDesc($query->qualifyColumn('is_featured'))
             ->orderBy($query->qualifyColumn('sort_order'))
             ->orderByDesc($query->qualifyColumn('id'));
+    }
+
+    /**
+     * Urutkan video publik berdasarkan tanggal unggah (terbaru atau terlama), bukan urutan angka.
+     *
+     * @param  Builder<Video>  $query
+     * @return Builder<Video>
+     */
+    public function scopeOrderedPublic(Builder $query, string $direction = 'desc'): Builder
+    {
+        if (strtolower($direction) === 'asc') {
+            return $query
+                ->orderBy($query->qualifyColumn('video_date'))
+                ->orderBy($query->qualifyColumn('created_at'))
+                ->orderBy($query->qualifyColumn('id'));
+        }
+
+        return $query
+            ->orderByDesc($query->qualifyColumn('video_date'))
+            ->orderByDesc($query->qualifyColumn('created_at'))
+            ->orderByDesc($query->qualifyColumn('id'));
+    }
+
+    /**
+     * Format tanggal video dalam Bahasa Indonesia dengan fallback aman ke created_at.
+     *
+     * @return Attribute<?string, never>
+     */
+    protected function formattedVideoDate(): Attribute
+    {
+        return Attribute::make(
+            get: fn (): ?string => ($this->video_date ?? $this->created_at)?->translatedFormat('d F Y'),
+        );
     }
 
     public function isPublished(): bool

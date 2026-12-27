@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 
 class Category extends Model
 {
@@ -47,11 +48,47 @@ class Category extends Model
     protected static function booted(): void
     {
         $invalidate = static function (): void {
-            PublicCacheService::bump(PublicCacheService::DOMAIN_LANDING, PublicCacheService::DOMAIN_GALLERY);
+            PublicCacheService::bump(
+                PublicCacheService::DOMAIN_LANDING,
+                PublicCacheService::DOMAIN_GALLERY,
+                PublicCacheService::DOMAIN_VIDEO
+            );
             static::clearOptionsCache();
+            Video::clearCategoryLabelsCache();
             AdminDashboardService::clearCache();
             SitemapController::clearCache();
         };
+
+        static::updated(static function (Category $category): void {
+            if (! $category->wasChanged('name')) {
+                return;
+            }
+
+            $oldName = trim((string) $category->getOriginal('name'));
+            $newName = trim((string) $category->name);
+
+            if ($newName === '') {
+                return;
+            }
+
+            DB::table('videos')
+                ->where('category_id', $category->id)
+                ->update([
+                    'category_label' => $newName,
+                    'updated_at' => now(),
+                ]);
+
+            if ($oldName !== '') {
+                DB::table('videos')
+                    ->whereNull('category_id')
+                    ->whereRaw('LOWER(TRIM(category_label)) = ?', [mb_strtolower($oldName)])
+                    ->update([
+                        'category_id' => $category->id,
+                        'category_label' => $newName,
+                        'updated_at' => now(),
+                    ]);
+            }
+        });
 
         static::saved($invalidate);
         static::deleted($invalidate);
@@ -85,6 +122,14 @@ class Category extends Model
     public function albums(): HasMany
     {
         return $this->hasMany(Album::class);
+    }
+
+    /**
+     * @return HasMany<Video, $this>
+     */
+    public function videos(): HasMany
+    {
+        return $this->hasMany(Video::class);
     }
 
     /**

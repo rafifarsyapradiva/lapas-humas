@@ -14,6 +14,7 @@
             'action' => route('admin.videos.store'),
             'submitLabel' => 'Simpan Video',
             'nextSortOrder' => $nextSortOrder,
+            'defaultVideoDate' => $defaultVideoDate ?? now()->format('Y-m-d'),
         ])
     </div>
 @endsection

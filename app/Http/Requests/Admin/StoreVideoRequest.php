@@ -25,9 +25,9 @@ class StoreVideoRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         $title = is_string($this->input('title')) ? trim($this->input('title')) : '';
+        $categoryId = $this->input('category_id');
         $categoryLabel = is_string($this->input('category_label')) ? trim($this->input('category_label')) : null;
-        $duration = is_string($this->input('duration')) ? trim($this->input('duration')) : null;
-        $creatorRole = is_string($this->input('creator_role')) ? trim($this->input('creator_role')) : null;
+        $videoDate = is_string($this->input('video_date')) ? trim($this->input('video_date')) : null;
         $synopsis = is_string($this->input('synopsis')) ? trim($this->input('synopsis')) : null;
         $rawSortOrder = $this->input('sort_order');
 
@@ -36,10 +36,10 @@ class StoreVideoRequest extends FormRequest
         $this->merge([
             'title' => $title,
             'slug' => $this->resolveSlugInput('videos', $this->input('slug'), $title, 'video'),
+            'category_id' => ($categoryId === null || $categoryId === '') ? null : $categoryId,
             'category_label' => $categoryLabel === '' ? null : $categoryLabel,
             'embed_url' => $rawEmbedUrl === '' ? null : $rawEmbedUrl,
-            'duration' => $duration === '' ? null : $duration,
-            'creator_role' => $creatorRole === '' ? null : $creatorRole,
+            'video_date' => $videoDate === '' ? null : $videoDate,
             'synopsis' => $synopsis === '' ? null : $synopsis,
             'sort_order' => ($rawSortOrder === null || $rawSortOrder === '') ? 0 : $rawSortOrder,
             'is_featured' => $this->boolean('is_featured'),
@@ -70,11 +70,11 @@ class StoreVideoRequest extends FormRequest
                 'regex:/^[a-z0-9]+(?:-[a-z0-9]+)*$/',
                 Rule::unique('videos', 'slug'),
             ],
+            'category_id' => ['nullable', 'integer', Rule::exists('categories', 'id')],
             'category_label' => ['nullable', 'string', 'max:80'],
             'embed_url' => ['nullable', 'string', 'max:500', new WhitelistedVideoUrl],
             'video_file' => ['nullable', 'file', "mimes:{$allowedVideoMimes}", "max:{$maxVideoUploadKb}", new ValidVideoFile],
-            'duration' => ['nullable', 'string', 'max:20'],
-            'creator_role' => ['nullable', 'string', 'max:150'],
+            'video_date' => ['nullable', 'date'],
             'synopsis' => ['nullable', 'string', 'max:5000'],
             'sort_order' => ['required', 'integer', 'min:0', 'max:99999'],
             'thumbnail' => ['nullable', 'file', "mimes:{$allowedMimes}", "max:{$maxUploadKb}", new ValidRasterImage],
@@ -131,13 +131,13 @@ class StoreVideoRequest extends FormRequest
             'slug.regex' => 'Slug video hanya boleh berisi huruf kecil, angka, dan tanda hubung (-).',
             'slug.max' => 'Slug video maksimal 191 karakter.',
             'slug.unique' => 'Slug video ini sudah digunakan. Ubah slug atau kosongkan agar dibuat otomatis.',
+            'category_id.exists' => 'Kategori yang dipilih tidak ditemukan.',
             'category_label.max' => 'Kategori video maksimal 80 karakter.',
             'embed_url.max' => 'URL embed video maksimal 500 karakter.',
             'video_file.file' => 'Berkas video lokal harus berupa file yang valid.',
             'video_file.mimes' => 'Format file video lokal hanya mendukung MP4 atau WebM.',
             'video_file.max' => "Ukuran file video lokal maksimal {$maxVideoMb} MB.",
-            'duration.max' => 'Durasi video maksimal 20 karakter.',
-            'creator_role.max' => 'Peran kreator maksimal 150 karakter.',
+            'video_date.date' => 'Masukkan format tanggal video yang valid.',
             'synopsis.max' => 'Sinopsis video maksimal 5000 karakter.',
             'sort_order.required' => 'Urutan tampil wajib diisi.',
             'sort_order.integer' => 'Urutan tampil harus berupa angka bulat.',

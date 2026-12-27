@@ -25,12 +25,21 @@
             Detail Kategori
         </h2>
         <p class="text-[13px] text-slate-600 leading-relaxed">
-            Dipakai sebagai tab filter di beranda dan galeri publik. Gunakan nama yang singkat dan konsisten.
+            Dipakai sebagai kategori di Album Foto maupun Galeri Video. Mengubah nama kategori otomatis memperbarui seluruh album dan video terkait.
         </p>
 
-        @if ($isEdit && ($category->albums_count ?? 0) > 0)
+        @if ($isEdit && (($category->albums_count ?? 0) > 0 || ($category->videos_count ?? 0) > 0))
             <p class="pt-1 text-[12.5px] text-slate-500">
-                Sedang digunakan oleh <strong class="font-medium text-navy-900">{{ $category->albums_count }} album</strong>.
+                Sedang digunakan oleh
+                @if (($category->albums_count ?? 0) > 0)
+                    <strong class="font-medium text-navy-900">{{ $category->albums_count }} album</strong>
+                @endif
+                @if (($category->albums_count ?? 0) > 0 && ($category->videos_count ?? 0) > 0)
+                    dan
+                @endif
+                @if (($category->videos_count ?? 0) > 0)
+                    <strong class="font-medium text-navy-900">{{ $category->videos_count }} video</strong>
+                @endif.
             </p>
         @endif
     </div>

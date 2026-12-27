@@ -118,7 +118,7 @@
                                 <th scope="col" class="pl-5 pr-3 sm:pl-6 w-20 text-center">Urutan</th>
                                 <th scope="col" class="px-3">Nama</th>
                                 <th scope="col" class="px-3">Slug</th>
-                                <th scope="col" class="px-3 w-28">Album</th>
+                                <th scope="col" class="px-3 w-36">Konten</th>
                                 <th scope="col" class="pl-3 pr-5 sm:pr-6 text-right w-36">Aksi</th>
                             </tr>
                         </thead>
@@ -148,13 +148,25 @@
                                     </td>
 
                                     <td class="px-3 whitespace-nowrap tabular-nums">
-                                        @if ($category->albums_count > 0)
-                                            <a
-                                                href="{{ route('admin.albums.index', ['category_id' => $category->id]) }}"
-                                                class="font-medium text-navy-800 hover:text-navy-950 hover:underline underline-offset-2"
-                                            >
-                                                {{ $category->albums_count }} album
-                                            </a>
+                                        @if ($category->albums_count > 0 || ($category->videos_count ?? 0) > 0)
+                                            <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px]">
+                                                @if ($category->albums_count > 0)
+                                                    <a
+                                                        href="{{ route('admin.albums.index', ['category_id' => $category->id]) }}"
+                                                        class="font-medium text-navy-800 hover:text-navy-950 hover:underline underline-offset-2"
+                                                    >
+                                                        {{ $category->albums_count }} album
+                                                    </a>
+                                                @endif
+                                                @if (($category->videos_count ?? 0) > 0)
+                                                    <a
+                                                        href="{{ route('admin.videos.index', ['category_label' => $category->name]) }}"
+                                                        class="font-medium text-teal-dark hover:text-navy-950 hover:underline underline-offset-2"
+                                                    >
+                                                        {{ $category->videos_count }} video
+                                                    </a>
+                                                @endif
+                                            </div>
                                         @else
                                             <span class="text-slate-400">0</span>
                                         @endif

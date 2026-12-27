@@ -39,8 +39,7 @@
                 ></h3>
                 <p class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] text-white/75">
                     <span x-show="activeVideo?.category_label" x-text="activeVideo?.category_label"></span>
-                    <span x-show="activeVideo?.duration" class="tabular-nums" x-text="activeVideo?.duration"></span>
-                    <span x-show="activeVideo?.creator_role" x-text="activeVideo?.creator_role"></span>
+                    <span x-show="activeVideo?.release_date" x-text="activeVideo?.release_date"></span>
                 </p>
             </div>
 

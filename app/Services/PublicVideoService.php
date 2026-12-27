@@ -56,8 +56,8 @@ class PublicVideoService
 
         $rawSort = is_string($rawFilters['urut'] ?? null)
             ? strtolower(trim($rawFilters['urut']))
-            : 'kurasi';
-        $sort = in_array($rawSort, ['kurasi', 'terbaru', 'terlama'], true) ? $rawSort : 'kurasi';
+            : 'terbaru';
+        $sort = in_array($rawSort, ['terbaru', 'terlama'], true) ? $rawSort : 'terbaru';
 
         // 1 query agregasi tunggal ter-cache untuk menghitung total video publik + daftar kategori unik & jumlahnya.
         $categoryRows = PublicCacheService::remember(
@@ -103,13 +103,13 @@ class PublicVideoService
         }
 
         $isUnknownCategory = $rawCategory !== '' && $activeCategory === null;
-        $hasActiveFilters = $rawCategory !== '' || $keyword !== '' || $sort !== 'kurasi';
+        $hasActiveFilters = $rawCategory !== '' || $keyword !== '' || $sort !== 'terbaru';
         $currentPage = max(1, $page);
 
         $videoColumns = [
             'id', 'title', 'slug', 'category_label', 'embed_url', 'video_path',
-            'thumbnail_path', 'duration', 'creator_role', 'synopsis',
-            'is_featured', 'sort_order', 'created_at',
+            'thumbnail_path', 'video_date', 'synopsis',
+            'is_featured', 'created_at',
         ];
 
         // Panggung Video Unggulan tampil penuh pada halaman 1 saat belum ada filter/pencarian aktif (ter-cache).
@@ -122,7 +122,7 @@ class PublicVideoService
                     ->published()
                     ->select($videoColumns)
                     ->orderByDesc('is_featured')
-                    ->orderByDesc('id')
+                    ->orderedPublic('desc')
                     ->first()
             );
         }
@@ -143,7 +143,7 @@ class PublicVideoService
                     }
                     $total = (clone $videosQuery)->count();
                     $items = $total > 0
-                        ? $videosQuery->ordered()->forPage($currentPage, self::PER_PAGE)->get()
+                        ? $videosQuery->orderedPublic('desc')->forPage($currentPage, self::PER_PAGE)->get()
                         : collect();
 
                     return [
@@ -183,20 +183,14 @@ class PublicVideoService
                         $subQuery
                             ->whereRaw("title LIKE ? ESCAPE '!'", [$pattern])
                             ->orWhereRaw("synopsis LIKE ? ESCAPE '!'", [$pattern])
-                            ->orWhereRaw("creator_role LIKE ? ESCAPE '!'", [$pattern]);
+                            ->orWhereRaw("category_label LIKE ? ESCAPE '!'", [$pattern]);
                     });
                 }
 
-                if ($sort === 'terbaru') {
-                    $videosQuery
-                        ->orderByDesc('created_at')
-                        ->orderByDesc('id');
-                } elseif ($sort === 'terlama') {
-                    $videosQuery
-                        ->orderBy('created_at')
-                        ->orderBy('id');
+                if ($sort === 'terlama') {
+                    $videosQuery->orderedPublic('asc');
                 } else {
-                    $videosQuery->ordered();
+                    $videosQuery->orderedPublic('desc');
                 }
             }
 

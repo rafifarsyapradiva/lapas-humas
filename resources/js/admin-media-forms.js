@@ -699,101 +699,167 @@ function registerAdminMediaForms() {
      * Video Create/Edit form controller: auto-slug, real-time YouTube/Vimeo whitelist inspector,
      * facade click-to-preview player, shared live preview state, featured warning, and FR-13 clearance check.
      */
-    window.Alpine.data('editorialVideoForm', (config = {}) => ({
-        source: typeof config.source === 'string' ? config.source : '',
-        slug: typeof config.slug === 'string' ? config.slug : '',
-        manual: Boolean(config.locked || (typeof config.slug === 'string' && config.slug.trim() !== '')),
-        embedUrl: typeof config.embedUrl === 'string' ? config.embedUrl : '',
-        categoryLabel: typeof config.categoryLabel === 'string' ? config.categoryLabel : '',
-        duration: typeof config.duration === 'string' ? config.duration : '',
-        creatorRole: typeof config.creatorRole === 'string' ? config.creatorRole : '',
-        synopsis: typeof config.synopsis === 'string' ? config.synopsis : '',
-        sortOrder: config.sortOrder !== undefined && config.sortOrder !== null ? String(config.sortOrder) : '',
-        thumbPreviewUrl: typeof config.thumbPreviewUrl === 'string' ? config.thumbPreviewUrl : '',
-        hasLocalFile: Boolean(config.hasLocalFile),
-        isFeatured: Boolean(config.isFeatured),
-        status: typeof config.status === 'string' ? config.status : 'draft',
-        cleared: Boolean(config.cleared),
-        previewPlaying: false,
+    window.Alpine.data('editorialVideoForm', (config = {}) => {
+        const categoryOptions = Array.isArray(config.categoryOptions)
+            ? config.categoryOptions.map((item) => String(item || '').trim()).filter(Boolean)
+            : [];
+        const initialCategory = typeof config.categoryLabel === 'string' ? config.categoryLabel.trim() : '';
+        const hasInitialInOptions = initialCategory === '' || categoryOptions.includes(initialCategory);
 
-        init() {
-            this.$watch('embedUrl', () => {
-                this.previewPlaying = false;
-            });
-        },
+        return {
+            source: typeof config.source === 'string' ? config.source : '',
+            slug: typeof config.slug === 'string' ? config.slug : '',
+            manual: Boolean(config.locked || (typeof config.slug === 'string' && config.slug.trim() !== '')),
+            embedUrl: typeof config.embedUrl === 'string' ? config.embedUrl : '',
+            categoryOptions,
+            categoryLabel: initialCategory,
+            originalCategoryLabel: typeof config.originalCategoryLabel === 'string' ? config.originalCategoryLabel.trim() : '',
+            categoryMode: hasInitialInOptions ? 'select' : 'manual',
+            selectedCategoryOption: hasInitialInOptions ? initialCategory : '__manual__',
+            renameCategoryGlobally: Boolean(config.renameCategoryGlobally),
+            videoDate: typeof config.videoDate === 'string' ? config.videoDate : '',
+            synopsis: typeof config.synopsis === 'string' ? config.synopsis : '',
+            sortOrder: config.sortOrder !== undefined && config.sortOrder !== null ? String(config.sortOrder) : '',
+            thumbPreviewUrl: typeof config.thumbPreviewUrl === 'string' ? config.thumbPreviewUrl : '',
+            hasLocalFile: Boolean(config.hasLocalFile),
+            isFeatured: Boolean(config.isFeatured),
+            status: typeof config.status === 'string' ? config.status : 'draft',
+            cleared: Boolean(config.cleared),
+            previewPlaying: false,
 
-        get embedInfo() {
-            return inspectVideoUrl(this.embedUrl);
-        },
+            init() {
+                this.$watch('embedUrl', () => {
+                    this.previewPlaying = false;
+                });
+            },
 
-        get activePreviewThumb() {
-            return this.thumbPreviewUrl || this.embedInfo.fallbackThumbnailUrl || '';
-        },
+            get embedInfo() {
+                return inspectVideoUrl(this.embedUrl);
+            },
 
-        get previewSourceText() {
-            const providerLabel = this.embedInfo.providerLabel || (this.hasLocalFile ? 'Video Lokal' : '');
-            if (!providerLabel) {
-                return 'Belum ada sumber';
-            }
-            if (this.hasLocalFile && providerLabel !== 'Video Lokal') {
-                return `${providerLabel} · MP4 Lokal`;
-            }
-            return providerLabel;
-        },
+            get activePreviewThumb() {
+                return this.thumbPreviewUrl || this.embedInfo.fallbackThumbnailUrl || '';
+            },
 
-        get previewMetaLine() {
-            return [
-                this.isFeatured ? 'Unggulan' : '',
-                this.categoryLabel.trim(),
-                this.creatorRole.trim(),
-            ]
-                .filter(Boolean)
-                .join(' · ');
-        },
-
-        get needsClearanceWarning() {
-            return this.status === 'published' && !this.cleared;
-        },
-
-        onSourceInput() {
-            if (!this.manual) {
-                this.slug = slugifyText(this.source);
-            }
-        },
-
-        onSlugInput() {
-            this.manual = this.slug.trim() !== '';
-        },
-
-        regenerate() {
-            this.manual = false;
-            this.slug = slugifyText(this.source);
-        },
-
-        playPreview() {
-            if (this.embedInfo.state === 'valid') {
-                this.previewPlaying = true;
-
-                if (this.embedInfo.provider === 'instagram') {
-                    this.$nextTick(() => {
-                        mountAdminInstagramEmbed(
-                            this.$refs.instagramPreviewHost,
-                            this.embedInfo.externalUrl,
-                            this.embedInfo.embedUrl,
-                            this.source || 'Pratinjau pemutar video Instagram'
-                        );
-                    });
+            get previewSourceText() {
+                const providerLabel = this.embedInfo.providerLabel || (this.hasLocalFile ? 'Video Lokal' : '');
+                if (!providerLabel) {
+                    return 'Belum ada sumber';
                 }
-            }
-        },
+                if (this.hasLocalFile && providerLabel !== 'Video Lokal') {
+                    return `${providerLabel} · MP4 Lokal`;
+                }
+                return providerLabel;
+            },
 
-        stopPreview() {
-            this.previewPlaying = false;
-            if (this.$refs.instagramPreviewHost instanceof HTMLElement) {
-                this.$refs.instagramPreviewHost.replaceChildren();
-            }
-        },
-    }));
+            get formattedVideoDate() {
+                if (!this.videoDate) {
+                    return '';
+                }
+                const parts = this.videoDate.split('-');
+                if (parts.length !== 3) {
+                    return this.videoDate;
+                }
+                const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+                return `${parseInt(parts[2], 10)} ${months[parseInt(parts[1], 10) - 1] || parts[1]} ${parts[0]}`;
+            },
+
+            get previewMetaLine() {
+                return [
+                    this.isFeatured ? 'Unggulan' : '',
+                    this.categoryLabel.trim(),
+                ]
+                    .filter(Boolean)
+                    .join(' · ');
+            },
+
+            get needsClearanceWarning() {
+                return this.status === 'published' && !this.cleared;
+            },
+
+            onCategorySelectChange(event) {
+                const value = String(event?.target?.value || '');
+                if (value === '__manual__') {
+                    this.categoryMode = 'manual';
+                    this.$nextTick(() => {
+                        this.$refs.categoryManualInput?.focus();
+                        this.$refs.categoryManualInput?.select();
+                    });
+                    return;
+                }
+
+                this.categoryLabel = value;
+                this.renameCategoryGlobally = false;
+            },
+
+            toggleCategoryMode() {
+                if (this.categoryMode === 'manual') {
+                    const trimmed = this.categoryLabel.trim();
+                    const matched = this.categoryOptions.find(
+                        (opt) => opt.toLowerCase() === trimmed.toLowerCase()
+                    );
+                    if (matched) {
+                        this.categoryLabel = matched;
+                        this.selectedCategoryOption = matched;
+                    } else if (trimmed === '') {
+                        this.selectedCategoryOption = '';
+                    } else {
+                        this.selectedCategoryOption = '';
+                        this.categoryLabel = '';
+                    }
+                    this.renameCategoryGlobally = false;
+                    this.categoryMode = 'select';
+                    return;
+                }
+
+                this.categoryMode = 'manual';
+                this.selectedCategoryOption = '__manual__';
+                this.$nextTick(() => {
+                    this.$refs.categoryManualInput?.focus();
+                    this.$refs.categoryManualInput?.select();
+                });
+            },
+
+            onSourceInput() {
+                if (!this.manual) {
+                    this.slug = slugifyText(this.source);
+                }
+            },
+
+            onSlugInput() {
+                this.manual = this.slug.trim() !== '';
+            },
+
+            regenerate() {
+                this.manual = false;
+                this.slug = slugifyText(this.source);
+            },
+
+            playPreview() {
+                if (this.embedInfo.state === 'valid') {
+                    this.previewPlaying = true;
+
+                    if (this.embedInfo.provider === 'instagram') {
+                        this.$nextTick(() => {
+                            mountAdminInstagramEmbed(
+                                this.$refs.instagramPreviewHost,
+                                this.embedInfo.externalUrl,
+                                this.embedInfo.embedUrl,
+                                this.source || 'Pratinjau pemutar video Instagram'
+                            );
+                        });
+                    }
+                }
+            },
+
+            stopPreview() {
+                this.previewPlaying = false;
+                if (this.$refs.instagramPreviewHost instanceof HTMLElement) {
+                    this.$refs.instagramPreviewHost.replaceChildren();
+                }
+            },
+        };
+    });
 
     /**
      * Accessible 5-tab WAI-ARIA settings controller (role="tablist"/"tab"/"tabpanel")

@@ -162,7 +162,7 @@
                             type="search"
                             value="{{ $filters['search'] }}"
                             aria-label="Cari video"
-                            placeholder="Cari judul, kategori, atau kreator..."
+                            placeholder="Cari judul atau kategori..."
                             class="editorial-field !rounded-full min-h-[38px] pl-9 pr-4 py-1.5 text-[13.5px] placeholder:text-slate-400"
                         >
                     </div>
@@ -220,7 +220,7 @@
                                 <th scope="col" class="pl-5 pr-3 sm:pl-6 w-20 text-center">Urutan</th>
                                 <th scope="col" class="px-3">Video</th>
                                 <th scope="col" class="px-3">Kategori</th>
-                                <th scope="col" class="px-3">Durasi</th>
+                                <th scope="col" class="px-3">Tanggal</th>
                                 <th scope="col" class="px-3">Status</th>
                                 <th scope="col" class="pl-3 pr-5 sm:pr-6 text-right">Aksi</th>
                             </tr>
@@ -231,7 +231,6 @@
                                     $metaParts = array_filter([
                                         $video->provider_label ?? $video->slug,
                                         ($video->has_local_video && $video->provider_label !== 'Video Lokal') ? 'MP4 Lokal' : null,
-                                        (is_string($video->creator_role) && trim($video->creator_role) !== '') ? trim($video->creator_role) : null,
                                     ], static fn (?string $part): bool => $part !== null && $part !== '');
                                 @endphp
                                 <tr>
@@ -290,8 +289,8 @@
                                         {{ is_string($video->category_label) && trim($video->category_label) !== '' ? $video->category_label : '-' }}
                                     </td>
 
-                                    <td class="px-3 whitespace-nowrap text-slate-600 tabular-nums">
-                                        {{ $video->duration ?: '-' }}
+                                    <td class="px-3 whitespace-nowrap text-slate-600 tabular-nums text-[13px]">
+                                        {{ $video->formatted_video_date ?? '-' }}
                                     </td>
 
                                     <td class="px-3 whitespace-nowrap">
@@ -342,7 +341,6 @@
                         @foreach ($videos as $video)
                             @php
                                 $hasCategory = is_string($video->category_label) && trim($video->category_label) !== '';
-                                $hasCreator = is_string($video->creator_role) && trim($video->creator_role) !== '';
                                 $sourceLabel = $video->provider_label ?? 'Video';
                                 if ($video->has_local_video && $video->provider_label !== 'Video Lokal') {
                                     $sourceLabel .= ' · MP4 Lokal';
@@ -371,12 +369,6 @@
                                             </svg>
                                         </div>
                                     @endif
-
-                                    @if ($video->duration)
-                                        <span class="absolute bottom-2 right-2 rounded-full bg-slate-950/82 border border-white/20 px-2 py-0.5 text-[11px] font-medium text-white tabular-nums">
-                                            {{ $video->duration }}
-                                        </span>
-                                    @endif
                                 </a>
 
                                 <div class="p-3.5 flex-1 flex flex-col gap-2">
@@ -393,12 +385,12 @@
                                             {{ $video->title }}
                                         </a>
 
-                                        @if ($hasCategory || $hasCreator || $video->is_featured)
+                                        @if ($hasCategory || $video->formatted_video_date || $video->is_featured)
                                             <p class="text-[12px] text-slate-500 truncate">
                                                 {{ implode(' · ', array_filter([
                                                     $video->is_featured ? 'Unggulan' : null,
                                                     $hasCategory ? trim($video->category_label) : null,
-                                                    $hasCreator ? trim($video->creator_role) : null,
+                                                    $video->formatted_video_date,
                                                 ])) }}
                                             </p>
                                         @endif

@@ -360,8 +360,7 @@ class DemoContentSeeder extends Seeder
                 'title' => 'Profil Pembinaan Kemandirian & Layanan Publik Lapas Perempuan Semarang',
                 'category_label' => 'Profil',
                 'embed_url' => 'https://www.youtube.com/watch?v=aqz-KE-bpKQ',
-                'duration' => '04:32',
-                'creator_role' => 'Videografer · Editor · Colorist',
+                'video_date' => '2026-11-20',
                 'synopsis' => 'Dari Lapas siap jadi barista kalcer merintis di coffeeshop kecil 🫡Warga Binaan Lapas Perempuan Semarang lagi upgrade skill lewat pelatihan barista!Penasaran sama keseruannya? Gas, tonton sampai habis![@ditjenpas](https://www.instagram.com/ditjenpas/) [@kemenimipas](https://www.instagram.com/kemenimipas/) [@bbpvp_semarang](https://www.instagram.com/bbpvp_semarang/)[#lppsemarang](https://www.instagram.com/explore/tags/lppsemarang/)[#ditjenpas](https://www.instagram.com/explore/tags/ditjenpas/)[#pemasyarakatan](https://www.instagram.com/explore/tags/pemasyarakatan/)[#bbpvpsemarang](https://www.instagram.com/explore/tags/bbpvpsemarang/)[#barista](https://www.instagram.com/explore/tags/barista/)',
                 'is_featured' => true,
                 'sort_order' => 1,
@@ -372,8 +371,7 @@ class DemoContentSeeder extends Seeder
                 'title' => 'Coffeeshop Sekar Maheswari Lapas Perempuan Kelas IIA Semarang',
                 'category_label' => 'Reels',
                 'embed_url' => 'https://www.instagram.com/reel/Dg6ULoSx9mt/?dmpr=MzRlODBiNWFlZA==&avpt=MzRlODBiNWFlZA==',
-                'duration' => '00:00',
-                'creator_role' => 'Tim Humas Lapas Perempuan Semarang',
+                'video_date' => '2026-11-12',
                 'synopsis' => 'Suasana penuh keseruan dan kehangatan hadir di Coffeeshop Sekar Maheswari Lapas Perempuan Kelas IIA Semarang. Di balik secangkir kopi yang tersaji, ada semangat dan keterampilan warga binaan yang turut mewarnai aktivitas hari ini. Ada yang sibuk meracik dan menyiapkan kopi, ada yang sigap bertugas sebagai kasir mencatat setiap pesanan, hingga ada yang dengan ramah mengantarkan pesanan kepada para pegawai dan pengunjung lapas.Bukan sekadar menikmati kopi, Coffeeshop Sekar Maheswari juga menjadi ruang bagi warga binaan untuk belajar, berlatih, dan mengembangkan keterampilan di bidang pelayanan dan kewirausahaan. Dari meracik hingga menyajikan, setiap proses menjadi pengalaman berharga untuk membangun kepercayaan diri dan mempersiapkan bekal kemandirian. Karena di sini, setiap cangkir kopi punya cerita tentang semangat, kreativitas, dan kesempatan untuk menjadi lebih baik[#pemasyarakatan](https://www.instagram.com/explore/tags/pemasyarakatan/)[#kemandirian](https://www.instagram.com/explore/tags/kemandirian/)[#coffeeshop](https://www.instagram.com/explore/tags/coffeeshop/)[#barista](https://www.instagram.com/explore/tags/barista/)',
                 'is_featured' => false,
                 'sort_order' => 2,
@@ -384,8 +382,7 @@ class DemoContentSeeder extends Seeder
                 'title' => 'Kain Batik Hasil Karya Warga Binaan Lapas Perempuan Kelas IIA Semarang',
                 'category_label' => 'Reels',
                 'embed_url' => 'https://www.instagram.com/reel/Dg9tw7zxjwM/?bqrl=MzRlODBiNWFlZA==&avpt=MzRlODBiNWFlZA==',
-                'duration' => '00:00',
-                'creator_role' => 'Tim Humas Lapas Perempuan Semarang',
+                'video_date' => '2026-11-01',
                 'synopsis' => 'Keindahan batik bukan hanya terletak pada motif dan warnanya, tetapi juga pada cerita dan proses di balik pembuatannya. Inilah kain batik hasil karya warga binaan Lapas Perempuan Kelas IIA Semarang yang dibuat dengan penuh kreativitas, ketekunan, dan keterampilan melalui program pembinaan kemandirian. Setiap helai kain menjadi bukti bahwa warga binaan mampu terus berkarya, mengembangkan potensi, dan menghasilkan produk yang bernilai.[#lapas](https://www.instagram.com/explore/tags/lapas/)[#pemasyarakatan](https://www.instagram.com/explore/tags/pemasyarakatan/)[#kainbatik](https://www.instagram.com/explore/tags/kainbatik/)[#outfitcheck](https://www.instagram.com/explore/tags/outfitcheck/)',
                 'is_featured' => false,
                 'sort_order' => 3,
@@ -397,14 +394,14 @@ class DemoContentSeeder extends Seeder
 
         for ($i = count($videos) + 1; $i <= 15; $i++) {
             $num = str_pad((string) $i, 2, '0', STR_PAD_LEFT);
+            $day = str_pad((string) max(1, 28 - $i), 2, '0', STR_PAD_LEFT);
 
             $videos[] = [
                 'slug' => "simulasi-video-dummy-{$num}",
                 'title' => "Simulasi Video Karya Dummy #{$num}",
                 'category_label' => $videoCategories[($i - 1) % count($videoCategories)],
                 'embed_url' => 'https://www.youtube.com/watch?v=aqz-KE-bpKQ',
-                'duration' => sprintf('0%d:%02d', ($i % 5) + 1, ($i * 7) % 60),
-                'creator_role' => 'Tim Humas (Dummy)',
+                'video_date' => "2026-10-{$day}",
                 'synopsis' => "Caption dan sinopsis dummy video simulasi #{$num} untuk pengujian pagination galeri video.",
                 'is_featured' => false,
                 'sort_order' => $i,
@@ -430,8 +427,7 @@ class DemoContentSeeder extends Seeder
                     'category_label' => $item['category_label'],
                     'embed_url' => $item['embed_url'],
                     'thumbnail_path' => $thumbPath,
-                    'duration' => $item['duration'],
-                    'creator_role' => $item['creator_role'],
+                    'video_date' => $item['video_date'],
                     'synopsis' => $item['synopsis'],
                     'is_featured' => $item['is_featured'],
                     'status' => PublishStatus::Published,

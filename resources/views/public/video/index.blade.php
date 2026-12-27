@@ -35,7 +35,7 @@
             $params['q'] = $filters['q'];
         }
 
-        if ($filters['urut'] !== 'kurasi') {
+        if ($filters['urut'] !== 'terbaru') {
             $params['urut'] = $filters['urut'];
         }
 
@@ -43,7 +43,6 @@
     };
 
     $sortLabels = [
-        'kurasi' => 'urutan kurasi',
         'terbaru' => 'urutan terbaru',
         'terlama' => 'urutan terlama',
     ];
@@ -185,7 +184,7 @@
 
                         <div class="md:col-span-6 lg:col-span-7">
                             <label for="video-search" class="block text-[13px] font-medium text-ink-muted mb-1.5">
-                                Cari Judul, Sinopsis, atau Peran Kreator
+                                Cari Judul, Kategori, atau Sinopsis
                             </label>
                             <div class="relative">
                                 <span
@@ -203,7 +202,7 @@
                                     type="search"
                                     value="{{ $filters['q'] }}"
                                     maxlength="100"
-                                    placeholder="Contoh: dokumenter, profil pembinaan, videografer..."
+                                    placeholder="Contoh: dokumenter, profil pembinaan, batik..."
                                     class="liquid-glass-field pl-10 pr-3.5 py-2.5 text-[15px] placeholder:text-ink-muted/70"
                                 >
                             </div>
@@ -219,7 +218,6 @@
                                 data-async-filter-sort
                                 class="liquid-glass-field px-3.5 py-2.5 pr-10 text-[15px]"
                             >
-                                <option value="kurasi" @selected($filters['urut'] === 'kurasi')>Urutan Kurasi</option>
                                 <option value="terbaru" @selected($filters['urut'] === 'terbaru')>Terbaru</option>
                                 <option value="terlama" @selected($filters['urut'] === 'terlama')>Terlama</option>
                             </select>
@@ -310,7 +308,7 @@
                         @if ($filters['q'] !== '')
                             untuk kata kunci <strong class="font-medium text-navy-900">&ldquo;{{ $filters['q'] }}&rdquo;</strong>
                         @endif
-                        ({{ $sortLabels[$filters['urut']] ?? 'urutan kurasi' }}).
+                        ({{ $sortLabels[$filters['urut']] ?? 'urutan terbaru' }}).
                     </p>
 
                     <a

@@ -33,7 +33,7 @@ class CategoryController extends Controller
 
         $categories = Category::query()
             ->select(['id', 'name', 'slug', 'description', 'sort_order'])
-            ->withCount('albums')
+            ->withCount(['albums', 'videos'])
             ->when($search !== '', function (Builder $query) use ($search): void {
                 $pattern = '%'.addcslashes($search, '\\%_').'%';
 
@@ -76,7 +76,7 @@ class CategoryController extends Controller
 
     public function edit(Category $category): View
     {
-        $category->loadCount('albums');
+        $category->loadCount(['albums', 'videos']);
 
         return view('admin.categories.edit', [
             'category' => $category,

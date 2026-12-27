@@ -115,10 +115,11 @@ class PublicLandingService
                     ->published()
                     ->select([
                         'id', 'title', 'slug', 'category_label', 'embed_url', 'video_path',
-                        'thumbnail_path', 'duration', 'creator_role', 'synopsis',
-                        'is_featured', 'sort_order', 'created_at',
+                        'thumbnail_path', 'video_date', 'synopsis',
+                        'is_featured', 'created_at',
                     ])
-                    ->ordered()
+                    ->orderByDesc('is_featured')
+                    ->orderedPublic('desc')
                     ->limit(self::VIDEOS_LIMIT)
                     ->get();
 
@@ -142,7 +143,7 @@ class PublicLandingService
 
         /** @var Video|null $featuredVideo */
         $featuredVideo = $publishedVideos->firstWhere('is_featured', true)
-            ?? $publishedVideos->sortByDesc('id')->first();
+            ?? $publishedVideos->first();
 
         /** @var Collection<int, Video> $otherVideos */
         $otherVideos = $featuredVideo !== null
@@ -533,12 +534,10 @@ class PublicLandingService
             'id' => (int) $video->id,
             'title' => $video->title,
             'category_label' => trim((string) ($video->category_label ?? '')),
-            'duration' => trim((string) ($video->duration ?? '')),
-            'creator_role' => trim((string) ($video->creator_role ?? '')),
             'synopsis' => trim((string) ($video->synopsis ?? '')),
             'provider' => $video->provider ?? '',
             'provider_label' => $video->provider_label ?? '',
-            'release_date' => $video->created_at?->translatedFormat('d F Y') ?? '',
+            'release_date' => $video->formatted_video_date ?? '',
             'thumbnail_url' => $video->thumbnail_url,
             'video_file_url' => $video->video_file_url,
             'autoplay_embed_src' => $video->autoplay_embed_src,

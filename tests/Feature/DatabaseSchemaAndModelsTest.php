@@ -46,8 +46,8 @@ class DatabaseSchemaAndModelsTest extends TestCase
                 'sort_order', 'status', 'is_cleared_for_public', 'clicks_count', 'created_at', 'updated_at',
             ],
             'videos' => [
-                'id', 'title', 'slug', 'category_label', 'embed_url', 'video_path', 'thumbnail_path', 'duration',
-                'creator_role', 'synopsis', 'is_featured', 'status', 'is_cleared_for_public', 'sort_order', 'created_at', 'updated_at',
+                'id', 'title', 'slug', 'category_id', 'category_label', 'embed_url', 'video_path', 'thumbnail_path',
+                'video_date', 'synopsis', 'is_featured', 'status', 'is_cleared_for_public', 'sort_order', 'created_at', 'updated_at',
             ],
             'site_settings' => ['id', 'key', 'value', 'group', 'created_at', 'updated_at'],
         ];

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Tests\Feature;
 
 use App\Enums\PublishStatus;
+use App\Models\Category;
 use App\Models\User;
 use App\Models\Video;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -35,14 +36,15 @@ class AdminVideoCrudTest extends TestCase
         Video::factory()->published()->featured()->create([
             'title' => 'Profil Pembinaan Kemandirian',
             'category_label' => 'Profil',
-            'creator_role' => 'Videografer · Editor',
+            'video_date' => '2026-11-10',
             'sort_order' => 1,
         ]);
 
         Video::factory()->draft()->create([
             'title' => 'Aftermovie Pelatihan Batik',
             'category_label' => 'Aftermovie',
-            'creator_role' => 'Colorist',
+            'synopsis' => 'Dokumentasi khusus pelatihan batik pesisir.',
+            'video_date' => '2026-11-12',
             'sort_order' => 2,
         ]);
 
@@ -59,10 +61,12 @@ class AdminVideoCrudTest extends TestCase
             ->assertOk()
             ->assertSee('Profil Pembinaan Kemandirian')
             ->assertSee('Video Unggulan')
-            ->assertSee('Aftermovie Pelatihan Batik');
+            ->assertSee('Aftermovie Pelatihan Batik')
+            ->assertDontSee('Peran Kreator')
+            ->assertDontSee('<th>Durasi</th>', false);
 
         $this->actingAs($admin)
-            ->get(route('admin.videos.index', ['search' => 'Colorist']))
+            ->get(route('admin.videos.index', ['search' => 'batik pesisir']))
             ->assertOk()
             ->assertSee('Aftermovie Pelatihan Batik')
             ->assertDontSee('Profil Pembinaan Kemandirian');
@@ -134,8 +138,7 @@ class AdminVideoCrudTest extends TestCase
                 'slug' => '',
                 'category_label' => 'Aftermovie',
                 'embed_url' => 'https://youtu.be/aqz-KE-bpKQ?si=test123',
-                'duration' => '03:20',
-                'creator_role' => 'Videografer · Editor',
+                'video_date' => '2026-11-25',
                 'synopsis' => 'Rangkuman acara peringatan Hari Bakti Pemasyarakatan.',
                 'sort_order' => 1,
                 'is_featured' => '0',
@@ -148,6 +151,7 @@ class AdminVideoCrudTest extends TestCase
         $video = Video::query()->firstOrFail();
         $this->assertSame('liputan-hari-bakti-pemasyarakatan', $video->slug);
         $this->assertSame('https://www.youtube-nocookie.com/embed/aqz-KE-bpKQ?rel=0', $video->embed_url);
+        $this->assertSame('2026-11-25', $video->video_date?->format('Y-m-d'));
         $this->assertNull($video->thumbnail_path);
         $this->assertSame('https://i.ytimg.com/vi/aqz-KE-bpKQ/hqdefault.jpg', $video->thumbnail_url);
 
@@ -158,8 +162,7 @@ class AdminVideoCrudTest extends TestCase
                 'slug' => '',
                 'category_label' => 'Dokumenter',
                 'embed_url' => 'https://vimeo.com/76979871',
-                'duration' => '05:10',
-                'creator_role' => 'Sutradara',
+                'video_date' => '2026-11-26',
                 'sort_order' => 2,
                 'thumbnail' => UploadedFile::fake()->image('video-cover-1.jpg', 1600, 900),
                 'is_featured' => '0',
@@ -185,8 +188,7 @@ class AdminVideoCrudTest extends TestCase
                 'slug' => $secondVideo->slug,
                 'category_label' => 'Dokumenter',
                 'embed_url' => 'https://vimeo.com/76979871',
-                'duration' => '05:15',
-                'creator_role' => 'Sutradara · Editor',
+                'video_date' => '2026-11-27',
                 'sort_order' => 2,
                 'thumbnail' => UploadedFile::fake()->image('video-cover-2.png', 1280, 720),
                 'is_featured' => '0',
@@ -340,8 +342,7 @@ class AdminVideoCrudTest extends TestCase
                 'slug' => '',
                 'category_label' => 'Reels/Short',
                 'embed_url' => 'https://www.instagram.com/reel/DgcPzWSRdSU/',
-                'duration' => '00:58',
-                'creator_role' => 'Tim Humas Media',
+                'video_date' => '2026-12-01',
                 'synopsis' => 'Cuplikan Reels kegiatan pembinaan kemandirian.',
                 'sort_order' => 1,
                 'thumbnail' => UploadedFile::fake()->image('reels-poster.jpg', 1080, 1920),
@@ -370,8 +371,7 @@ class AdminVideoCrudTest extends TestCase
                 'slug' => $video->slug,
                 'category_label' => 'Reels/Short',
                 'embed_url' => $video->embed_url,
-                'duration' => '01:00',
-                'creator_role' => 'Tim Humas Media',
+                'video_date' => '2026-12-02',
                 'synopsis' => 'Cuplikan Reels diperbarui.',
                 'sort_order' => 1,
                 'thumbnail' => UploadedFile::fake()->image('square-poster.png', 1200, 1200),
@@ -459,8 +459,7 @@ class AdminVideoCrudTest extends TestCase
                 'category_label' => 'Reels/Short',
                 'embed_url' => 'https://www.instagram.com/reel/DgcPzWSRdSU/',
                 'video_file' => UploadedFile::fake()->createWithContent('barista.mp4', $validMp4Bytes),
-                'duration' => '01:15',
-                'creator_role' => 'Tim Humas',
+                'video_date' => '2026-12-05',
                 'sort_order' => 1,
                 'is_featured' => '1',
                 'status' => PublishStatus::Published->value,
@@ -519,5 +518,97 @@ class AdminVideoCrudTest extends TestCase
 
         $this->assertDatabaseMissing('videos', ['id' => $video->id]);
         Storage::disk('public')->assertMissing($secondVideoPath);
+    }
+
+    public function test_video_categories_sync_with_master_categories_and_rename_updates_all_related_videos(): void
+    {
+        $admin = User::factory()->create();
+
+        $masterCategory = Category::factory()->create([
+            'name' => 'Kerohanian',
+            'slug' => 'kerohanian',
+            'sort_order' => 1,
+        ]);
+
+        // 1. Form tambah/edit video menampilkan seluruh kategori sistem dari Kategori Kegiatan, tanpa Durasi & Peran Kreator.
+        $this->actingAs($admin)
+            ->get(route('admin.videos.create'))
+            ->assertOk()
+            ->assertSee('Kerohanian')
+            ->assertSee('name="video_date"', false)
+            ->assertDontSee('name="duration"', false)
+            ->assertDontSee('name="creator_role"', false);
+
+        // 2. Simpan video dengan kategori manual baru ("Liputan Khusus") dan tanpa video_date -> auto tanggal hari ini + auto masuk Kategori Kegiatan.
+        $this->actingAs($admin)
+            ->post(route('admin.videos.store'), [
+                'title' => 'Video Kategori Baru',
+                'category_label' => 'Liputan Khusus',
+                'embed_url' => 'https://www.youtube.com/watch?v=aqz-KE-bpKQ',
+                'sort_order' => 1,
+                'is_featured' => '0',
+                'status' => PublishStatus::Published->value,
+                'is_cleared_for_public' => '1',
+            ])
+            ->assertRedirect(route('admin.videos.index'));
+
+        $this->assertDatabaseHas('categories', ['name' => 'Liputan Khusus']);
+        $newCategory = Category::query()->where('name', 'Liputan Khusus')->firstOrFail();
+
+        $videoA = Video::query()->where('title', 'Video Kategori Baru')->firstOrFail();
+        $this->assertSame($newCategory->id, $videoA->category_id);
+        $this->assertSame('Liputan Khusus', $videoA->category_label);
+        $this->assertSame(now()->format('Y-m-d'), $videoA->video_date?->format('Y-m-d'));
+
+        // Video kedua dengan kategori sama ("Liputan Khusus").
+        $videoB = Video::factory()->published()->create([
+            'title' => 'Video Kedua Kategori Sama',
+            'category_id' => $newCategory->id,
+            'category_label' => 'Liputan Khusus',
+        ]);
+
+        // Video ketiga legacy tanpa category_id tapi label sama.
+        $videoC = Video::factory()->published()->create([
+            'title' => 'Video Legacy Label Sama',
+            'category_id' => null,
+            'category_label' => 'Liputan Khusus',
+        ]);
+
+        // 3. Ubah nama kategori di menu Kategori Kegiatan -> SEMUA video terkait otomatis terupdate!
+        $this->actingAs($admin)
+            ->put(route('admin.categories.update', $newCategory), [
+                'name' => 'Liputan Utama',
+                'slug' => $newCategory->slug,
+                'sort_order' => $newCategory->sort_order,
+            ])
+            ->assertRedirect(route('admin.categories.index'));
+
+        $this->assertSame('Liputan Utama', $videoA->fresh()->category_label);
+        $this->assertSame('Liputan Utama', $videoB->fresh()->category_label);
+        $this->assertSame('Liputan Utama', $videoC->fresh()->category_label);
+        $this->assertSame($newCategory->id, $videoC->fresh()->category_id);
+
+        // 4. Ubah kategori secara manual dari Edit Video dengan rename_category_globally=1 -> semua video & kategori ikut terupdate!
+        $this->actingAs($admin)
+            ->put(route('admin.videos.update', $videoA), [
+                'title' => $videoA->title,
+                'slug' => $videoA->slug,
+                'category_label' => 'Dokumentasi Khusus',
+                'rename_category_globally' => '1',
+                'embed_url' => $videoA->embed_url,
+                'video_date' => '2026-12-20',
+                'sort_order' => 1,
+                'is_featured' => '0',
+                'status' => PublishStatus::Published->value,
+                'is_cleared_for_public' => '1',
+            ])
+            ->assertRedirect(route('admin.videos.index'));
+
+        $this->assertDatabaseHas('categories', ['id' => $newCategory->id, 'name' => 'Dokumentasi Khusus']);
+        $this->assertSame('Dokumentasi Khusus', $videoA->fresh()->category_label);
+        $this->assertSame('Dokumentasi Khusus', $videoB->fresh()->category_label);
+        $this->assertSame('Dokumentasi Khusus', $videoC->fresh()->category_label);
+        $this->assertSame('2026-12-20', $videoA->fresh()->video_date?->format('Y-m-d'));
+        $this->assertNotNull($masterCategory);
     }
 }

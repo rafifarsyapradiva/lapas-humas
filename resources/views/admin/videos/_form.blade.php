@@ -7,9 +7,14 @@
     $initialTitle = (string) old('title', $isEdit ? $video->title : '');
     $initialSlug = (string) old('slug', $isEdit ? $video->slug : '');
     $initialCategoryLabel = (string) old('category_label', $isEdit ? ($video->category_label ?? '') : '');
+    $initialRenameCategoryGlobally = filter_var(old('rename_category_globally', false), FILTER_VALIDATE_BOOLEAN);
     $initialEmbedUrl = (string) old('embed_url', $isEdit ? ($video->embed_url ?? '') : '');
-    $initialDuration = (string) old('duration', $isEdit ? ($video->duration ?? '') : '');
-    $initialCreatorRole = (string) old('creator_role', $isEdit ? ($video->creator_role ?? '') : '');
+    $initialVideoDate = (string) old(
+        'video_date',
+        $isEdit
+            ? ($video->video_date?->format('Y-m-d') ?? $video->created_at?->format('Y-m-d') ?? now()->format('Y-m-d'))
+            : ($defaultVideoDate ?? now()->format('Y-m-d'))
+    );
     $initialSynopsis = (string) old('synopsis', $isEdit ? ($video->synopsis ?? '') : '');
     $initialSortOrder = (string) old('sort_order', $isEdit ? $video->sort_order : ($nextSortOrder ?? 1));
     $initialFeatured = filter_var(
@@ -57,8 +62,10 @@
         'locked' => $isEdit || $initialSlug !== '',
         'embedUrl' => $initialEmbedUrl,
         'categoryLabel' => $initialCategoryLabel,
-        'duration' => $initialDuration,
-        'creatorRole' => $initialCreatorRole,
+        'originalCategoryLabel' => $isEdit ? ($video->category_label ?? '') : '',
+        'categoryOptions' => $categorySuggestions,
+        'renameCategoryGlobally' => $initialRenameCategoryGlobally,
+        'videoDate' => $initialVideoDate,
         'synopsis' => $initialSynopsis,
         'sortOrder' => $initialSortOrder,
         'thumbPreviewUrl' => $existingCustomThumbUrl,
@@ -134,30 +141,88 @@
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div>
-                    <x-form-input
-                        name="category_label"
-                        label="Kategori"
-                        :value="$initialCategoryLabel"
-                        x-model="categoryLabel"
-                        list="video-category-suggestions"
-                        placeholder="Dokumenter"
-                        maxlength="80"
-                    />
-                    <datalist id="video-category-suggestions">
+                <div class="space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                        <label
+                            :for="categoryMode === 'manual' ? 'category_label' : 'video-category-select'"
+                            class="block text-[14px] font-medium text-ink-900"
+                        >
+                            Kategori
+                        </label>
+                        <button
+                            type="button"
+                            @click="toggleCategoryMode()"
+                            class="text-[12.5px] font-medium text-navy-700 hover:text-navy-950 underline underline-offset-2 cursor-pointer"
+                            x-text="categoryMode === 'manual' ? 'Pilih dari daftar' : 'Input manual'"
+                        ></button>
+                    </div>
+
+                    <select
+                        id="video-category-select"
+                        x-show="categoryMode !== 'manual'"
+                        x-model="selectedCategoryOption"
+                        @change="onCategorySelectChange($event)"
+                        class="editorial-field px-3.5 py-2.5 pr-10 text-base sm:text-[15px]"
+                    >
+                        <option value="">Tanpa kategori</option>
                         @foreach ($categorySuggestions as $suggestion)
-                            <option value="{{ $suggestion }}"></option>
+                            <option value="{{ $suggestion }}">{{ $suggestion }}</option>
                         @endforeach
-                    </datalist>
+                        <option value="__manual__">+ Tambah / ubah manual...</option>
+                    </select>
+
+                    <div x-show="categoryMode === 'manual'" x-cloak class="space-y-2">
+                        <input
+                            x-ref="categoryManualInput"
+                            id="category_label"
+                            name="category_label"
+                            type="text"
+                            value="{{ $initialCategoryLabel }}"
+                            x-model="categoryLabel"
+                            maxlength="80"
+                            placeholder="Ketik nama kategori baru..."
+                            @if ($errors->has('category_label')) aria-invalid="true" aria-describedby="category_label-error" @endif
+                            class="editorial-field px-3.5 py-2.5 text-base sm:text-[15px] placeholder:text-ink-muted/70"
+                        >
+
+                        @if ($isEdit)
+                            <div
+                                x-show="originalCategoryLabel !== '' && categoryLabel.trim() !== '' && categoryLabel.trim().toLowerCase() !== originalCategoryLabel.toLowerCase()"
+                                x-cloak
+                                class="rounded-[12px] border border-navy-900/10 bg-navy-900/[0.03] p-2.5"
+                            >
+                                <input type="hidden" name="rename_category_globally" value="0">
+                                <label for="rename_category_globally" class="flex items-start gap-2 text-[12px] text-navy-900 leading-snug cursor-pointer">
+                                    <input
+                                        id="rename_category_globally"
+                                        name="rename_category_globally"
+                                        type="checkbox"
+                                        value="1"
+                                        x-model="renameCategoryGlobally"
+                                        class="mt-0.5 h-3.5 w-3.5 shrink-0 rounded border-slate-300 text-navy focus:ring-navy/30 cursor-pointer"
+                                    >
+                                    <span>
+                                        Perbarui semua video berkategori &ldquo;<strong x-text="originalCategoryLabel"></strong>&rdquo; &amp; Kategori Kegiatan ke nama ini
+                                    </span>
+                                </label>
+                            </div>
+                        @endif
+                    </div>
+
+                    @error('category_label')
+                        <p id="category_label-error" role="alert" class="text-[13px] font-medium text-danger leading-snug">
+                            {{ $message }}
+                        </p>
+                    @enderror
                 </div>
 
                 <x-form-input
-                    name="duration"
-                    label="Durasi"
-                    :value="$initialDuration"
-                    x-model="duration"
-                    placeholder="04:32"
-                    maxlength="20"
+                    name="video_date"
+                    type="date"
+                    label="Tanggal"
+                    :value="$initialVideoDate"
+                    x-model="videoDate"
+                    :required="true"
                 />
 
                 <x-form-input
@@ -171,15 +236,6 @@
                     :required="true"
                 />
             </div>
-
-            <x-form-input
-                name="creator_role"
-                label="Peran Kreator"
-                :value="$initialCreatorRole"
-                x-model="creatorRole"
-                placeholder="Videografer · Editor"
-                maxlength="150"
-            />
 
             <x-form-textarea
                 name="synopsis"
@@ -590,13 +646,6 @@
                         </svg>
                     </div>
                 </template>
-
-                <span
-                    x-show="duration.trim() !== ''"
-                    x-cloak
-                    class="absolute bottom-2 right-2 rounded-full bg-slate-950/82 border border-white/20 px-2 py-0.5 text-[11px] font-medium text-white tabular-nums"
-                    x-text="duration"
-                ></span>
             </div>
 
             <div class="p-3.5 space-y-1.5">
@@ -608,7 +657,7 @@
                 <p class="text-[12.5px] text-slate-600 leading-relaxed line-clamp-2" x-show="synopsis.trim() !== ''" x-text="synopsis"></p>
 
                 <div class="flex items-center justify-between gap-2 text-[11.5px] text-slate-500 pt-2 border-t border-navy-900/[0.06]">
-                    <span>Status</span>
+                    <span x-text="formattedVideoDate || 'Tanggal otomatis'"></span>
                     <span x-text="status === 'published' ? (cleared ? 'Publik' : 'Belum izin') : 'Draft'"></span>
                 </div>
             </div>

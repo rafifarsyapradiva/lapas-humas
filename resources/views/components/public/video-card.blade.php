@@ -14,9 +14,8 @@
     $useClientFilter = filter_var($clientFilter, FILTER_VALIDATE_BOOLEAN);
     $isPriority = filter_var($priority, FILTER_VALIDATE_BOOLEAN);
     $itemCategoryLabel = trim((string) ($video->category_label ?? ''));
-    $itemDuration = trim((string) ($video->duration ?? ''));
-    $itemCreatorRole = trim((string) ($video->creator_role ?? ''));
     $itemSynopsis = trim((string) ($video->synopsis ?? ''));
+    $itemDateObj = $video->video_date ?? $video->created_at;
     $itemPlayable = $video->video_file_url !== null || $video->autoplay_embed_src !== null;
     $thumbUrl = $video->thumbnail_url;
     $thumbSrcset = public_image_srcset($thumbUrl, [420]);
@@ -70,12 +69,6 @@
                         </svg>
                     </span>
                 </span>
-
-                @if ($itemDuration !== '')
-                    <span class="ios-bevel-ring absolute bottom-2.5 right-2.5 rounded-full bg-navy-950/75 md:bg-navy-950/40 md:backdrop-blur-md px-2.5 py-0.5 text-[12px] font-medium text-white tabular-nums shadow-[0_0_0_0.5px_rgba(10,25,43,0.28),0_6px_14px_-4px_rgba(10,25,43,0.45)]">
-                        {{ $itemDuration }}
-                    </span>
-                @endif
             </button>
         @else
             <div class="h-full w-full flex items-center justify-center bg-navy-900 text-white/70 text-[13px]">
@@ -96,12 +89,12 @@
                 </span>
             @endif
 
-            @if ($video->created_at !== null)
+            @if ($itemDateObj !== null)
                 <time
-                    datetime="{{ $video->created_at->format('Y-m-d') }}"
+                    datetime="{{ $itemDateObj->format('Y-m-d') }}"
                     class="text-ink-muted whitespace-nowrap"
                 >
-                    {{ $video->created_at->translatedFormat('d F Y') }}
+                    {{ $itemDateObj->translatedFormat('d F Y') }}
                 </time>
             @endif
         </div>
@@ -128,7 +121,7 @@
 
         <div class="mt-auto pt-4 border-t border-navy-900/[0.08] flex items-center justify-between gap-3 text-[13px]">
             <span class="text-ink-muted truncate">
-                {{ $itemCreatorRole !== '' ? $itemCreatorRole : ($video->provider_label ?? 'Karya Video') }}
+                {{ $video->provider_label ?? 'Karya Video' }}
             </span>
 
             @if ($itemPlayable)

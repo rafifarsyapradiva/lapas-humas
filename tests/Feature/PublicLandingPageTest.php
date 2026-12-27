@@ -103,10 +103,9 @@ class PublicLandingPageTest extends TestCase
             'category_label' => 'Profil',
             'embed_url' => 'https://www.youtube.com/watch?v=aqz-KE-bpKQ',
             'thumbnail_path' => 'videos/featured-profil.webp',
-            'duration' => '04:32',
-            'creator_role' => 'Videografer · Editor · Colorist',
+            'video_date' => '2026-12-15',
             'synopsis' => 'Sinopsis lengkap video profil resmi pembinaan.',
-            'sort_order' => 1,
+            'sort_order' => 3,
         ]);
 
         $otherVideo1 = Video::factory()->published()->create([
@@ -115,8 +114,7 @@ class PublicLandingPageTest extends TestCase
             'category_label' => 'Dokumenter',
             'embed_url' => 'https://vimeo.com/76979871',
             'thumbnail_path' => 'videos/dokumenter-batik.webp',
-            'duration' => '06:15',
-            'creator_role' => 'Sutradara · Videografer',
+            'video_date' => '2026-12-14',
             'synopsis' => 'Kisah di balik karya batik warga binaan.',
             'sort_order' => 2,
         ]);
@@ -127,10 +125,9 @@ class PublicLandingPageTest extends TestCase
             'category_label' => 'Aftermovie',
             'embed_url' => 'https://youtu.be/ysz5S6PUM-U',
             'thumbnail_path' => 'videos/aftermovie-hbp.webp',
-            'duration' => '02:48',
-            'creator_role' => 'Videografer · Editor',
+            'video_date' => '2026-12-10',
             'synopsis' => 'Rangkuman momen upacara dan bakti sosial.',
-            'sort_order' => 3,
+            'sort_order' => 1,
         ]);
 
         $response = $this->get('/');
@@ -364,13 +361,15 @@ class PublicLandingPageTest extends TestCase
         $olderVideo = Video::factory()->published()->create([
             'title' => 'Video Dokumentasi Lama',
             'is_featured' => false,
+            'video_date' => '2026-01-10',
             'sort_order' => 1,
         ]);
 
         $newestVideo = Video::factory()->published()->create([
             'title' => 'Video Dokumentasi Terbaru Fallback',
             'is_featured' => false,
-            'sort_order' => 2,
+            'video_date' => '2026-12-20',
+            'sort_order' => 99,
         ]);
 
         $data = app(PublicLandingService::class)->getLandingData();
