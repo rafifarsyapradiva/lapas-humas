@@ -1400,61 +1400,61 @@
         transform-origin: left center;
         animation: heroAccentGrow 560ms var(--ease-enter) 80ms both;
     }
+}
 
-    /* Scroll Reveal (one-time Blur-In focus pull: fast opacity reveal + smooth optical blur pull) */
-    html.m-reveal [data-reveal-item]:not(.is-revealed),
-    html.m-reveal [data-gsap-header]:not(.is-revealed),
-    html.m-reveal [data-gsap-curtain]:not(.is-revealed) {
-        opacity: 0;
-        filter: blur(var(--reveal-blur));
-        transform: translate3d(0, var(--reveal-y), 0) scale(var(--reveal-scale));
-        will-change: opacity, filter, transform;
-    }
+/* Scroll Reveal (one-time Blur-In focus pull: fast opacity reveal + smooth optical blur pull) */
+html.m-reveal [data-reveal-item]:not(.is-revealed),
+html.m-reveal [data-gsap-header]:not(.is-revealed),
+html.m-reveal [data-gsap-curtain]:not(.is-revealed) {
+    opacity: 0;
+    filter: blur(var(--reveal-blur));
+    transform: translate3d(0, var(--reveal-y), 0) scale(var(--reveal-scale));
+    will-change: opacity, filter, transform;
+}
 
-    [data-reveal-item]:not(.is-reveal-settled),
-    [data-gsap-header]:not(.is-reveal-settled),
-    [data-gsap-curtain]:not(.is-reveal-settled) {
-        transition:
-            opacity var(--reveal-opacity-duration) ease-out var(--reveal-delay, 0ms),
-            filter var(--reveal-duration) var(--ease-blur-pull) var(--reveal-delay, 0ms),
-            transform var(--reveal-duration) var(--ease-enter) var(--reveal-delay, 0ms);
-    }
+[data-reveal-item]:not(.is-reveal-settled),
+[data-gsap-header]:not(.is-reveal-settled),
+[data-gsap-curtain]:not(.is-reveal-settled) {
+    transition:
+        opacity var(--reveal-opacity-duration) ease-out var(--reveal-delay, 0ms),
+        filter var(--reveal-duration) var(--ease-blur-pull) var(--reveal-delay, 0ms),
+        transform var(--reveal-duration) var(--ease-enter) var(--reveal-delay, 0ms);
+}
 
-    [data-reveal-item].is-revealed,
-    [data-gsap-header].is-revealed,
-    [data-gsap-curtain].is-revealed {
-        opacity: 1;
-        filter: blur(0px);
-        transform: translate3d(0, 0, 0) scale(1);
-    }
+[data-reveal-item].is-revealed,
+[data-gsap-header].is-revealed,
+[data-gsap-curtain].is-revealed {
+    opacity: 1;
+    filter: blur(0px);
+    transform: translate3d(0, 0, 0) scale(1);
+}
 
-    /* Clear filter/transform after transition settles so Liquid Glass backdrop-filter & card hover stay crisp */
-    [data-reveal-item].is-reveal-settled,
-    [data-gsap-header].is-reveal-settled,
-    [data-gsap-curtain].is-reveal-settled {
-        filter: none;
-        transform: none;
-        will-change: auto;
-    }
+/* Clear filter/transform after transition settles so Liquid Glass backdrop-filter & card hover stay crisp */
+[data-reveal-item].is-reveal-settled,
+[data-gsap-header].is-reveal-settled,
+[data-gsap-curtain].is-reveal-settled {
+    filter: none;
+    transform: none;
+    will-change: auto;
+}
 
-    [data-reveal-stagger]:nth-child(3n+2),
-    [data-gsap-curtain]:nth-child(3n+2) {
-        --reveal-delay: 60ms;
-    }
+[data-reveal-stagger]:nth-child(3n+2),
+[data-gsap-curtain]:nth-child(3n+2) {
+    --reveal-delay: 60ms;
+}
 
-    [data-reveal-stagger]:nth-child(3n+3),
-    [data-gsap-curtain]:nth-child(3n+3) {
-        --reveal-delay: 120ms;
-    }
+[data-reveal-stagger]:nth-child(3n+3),
+[data-gsap-curtain]:nth-child(3n+3) {
+    --reveal-delay: 120ms;
+}
 
-    html.m-reveal [data-reveal-line]:not(.is-revealed) {
-        transform: scaleX(0);
-    }
+html.m-reveal [data-reveal-line]:not(.is-revealed) {
+    transform: scaleX(0);
+}
 
-    [data-reveal-line] {
-        transform-origin: left center;
-        transition: transform 560ms var(--ease-enter) var(--reveal-delay, 100ms);
-    }
+[data-reveal-line] {
+    transform-origin: left center;
+    transition: transform 560ms var(--ease-enter) var(--reveal-delay, 100ms);
 }
 
 /* Keyframes (100% GPU-composited: transform & opacity only) */
@@ -1641,18 +1641,11 @@
     .ios-glass-icon-btn,
     .editorial-accent-line,
     .liquid-glass-play,
-    [data-enter] [data-enter-item],
-    [data-reveal-item],
-    [data-reveal-line],
-    [data-gsap-header],
-    [data-gsap-curtain] {
+    [data-enter] [data-enter-item] {
         animation: none !important;
         transition-property: color, background-color, border-color, opacity !important;
         transition-duration: 0ms !important;
-        filter: none !important;
-        opacity: 1 !important;
         transform: none !important;
-        will-change: auto !important;
     }
 
     .liquid-glass-control,

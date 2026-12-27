@@ -293,10 +293,7 @@ function revealElement(el) {
 
     el.classList.add('is-revealed');
 
-    if (
-        el.hasAttribute('data-reveal-line')
-        || window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
+    if (el.hasAttribute('data-reveal-line')) {
         settleRevealedElement(el);
         return;
     }
@@ -332,9 +329,7 @@ function initScrollReveals() {
     }
     window.__editorialRevealInitialized = true;
 
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+    if (!('IntersectionObserver' in window)) {
         const revealAll = (root = document) => {
             const scope = root instanceof Element || root instanceof Document ? root : document;
             scope.querySelectorAll(REVEAL_SELECTOR).forEach((el) => {

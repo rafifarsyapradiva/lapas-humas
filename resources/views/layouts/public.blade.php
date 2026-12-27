@@ -190,9 +190,7 @@
                     window.addEventListener('load', activateFonts, { once: true });
                 }
             }
-            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-                document.documentElement.classList.add('m-reveal');
-            }
+            document.documentElement.classList.add('m-reveal');
         })();
     </script>
 
