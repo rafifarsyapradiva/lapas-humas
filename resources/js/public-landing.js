@@ -1073,7 +1073,7 @@ function registerPublicLandingComponents() {
                     );
                     if (videoEl) {
                         host.replaceChildren(videoEl);
-                        videoEl.play().catch(() => {});
+                        videoEl.play().catch(() => { });
                         return;
                     }
                 }
@@ -1312,7 +1312,7 @@ function registerPublicLandingComponents() {
                                     }
                                 }, { once: true });
                                 host.replaceChildren(videoEl);
-                                videoEl.play().catch(() => {});
+                                videoEl.play().catch(() => { });
                             }
                         } else if (video.provider === 'instagram') {
                             mountOfficialInstagramEmbed(

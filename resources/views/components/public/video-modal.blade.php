@@ -21,7 +21,7 @@
     x-transition:leave="transition ease-in duration-150"
     x-transition:leave-start="opacity-100"
     x-transition:leave-end="opacity-0"
-    class="fixed inset-0 z-[60] flex items-center justify-center p-2.5 sm:p-5 bg-navy-950/35 backdrop-blur-md"
+    class="fixed inset-0 z-[60] flex items-center justify-center p-2 sm:p-4 md:p-5 bg-navy-950/35 backdrop-blur-md"
     @click.self="closeModal()"
     role="dialog"
     aria-modal="true"
@@ -36,11 +36,10 @@
         x-transition:leave="transition ease-in duration-150"
         x-transition:leave-start="opacity-100 scale-100 translate-y-0"
         x-transition:leave-end="opacity-0 scale-[0.98] translate-y-1"
-        :class="isSplitLayout ? 'editorial-modal-dialog--split' : ''"
-        class="editorial-modal-dialog liquid-glass-modal-light ios-bevel-ring flex flex-col rounded-[22px] sm:rounded-[26px] text-ink-900 overflow-hidden"
+        class="editorial-modal-dialog editorial-modal-dialog--split liquid-glass-modal-light ios-bevel-ring flex flex-col rounded-[22px] sm:rounded-[26px] text-ink-900 overflow-hidden"
     >
         {{-- Header Modal (Frosted White Liquid Glass) --}}
-        <div class="shrink-0 flex items-center justify-between gap-3 sm:gap-4 px-3.5 sm:px-5 py-3 sm:py-3.5 border-b border-navy-900/10 bg-white/35">
+        <div class="editorial-modal-header shrink-0 flex items-center justify-between gap-3 sm:gap-4 px-3.5 sm:px-5 py-2.5 sm:py-3.5 border-b border-navy-900/10 bg-white/35">
             <div class="min-w-0 flex items-center gap-2.5 sm:gap-3.5">
                 <span class="shrink-0 inline-flex items-center justify-center rounded-xl bg-white/75 border border-navy-900/10 px-1.5 sm:px-2 py-1 shadow-[0_4px_12px_-6px_rgba(15,36,62,0.16)]">
                     <img
@@ -101,37 +100,29 @@
         </div>
 
         {{-- Body Modal: 2-Kolom mulai Tablet/Desktop (>=768px), Scroll Halus di Mobile (<768px) --}}
-        <div
-            :class="isSplitLayout
-                ? 'editorial-modal-body--split flex-1 min-h-0 flex flex-col overflow-y-auto overscroll-contain editorial-modal-scroll'
-                : 'flex-1 min-h-0 flex flex-col overflow-y-auto overscroll-contain editorial-modal-scroll'"
-        >
-            {{-- Panggung Pemutar Video --}}
+        <div class="editorial-modal-split-body editorial-modal-scroll">
+            {{-- Kolom Kiri: Panggung Pemutar Video --}}
             <div
-                :class="isSplitLayout
-                    ? 'shrink-0 md:shrink md:h-full md:min-h-0 md:col-span-6 bg-navy-900/[0.035] flex flex-col items-center justify-center p-3 sm:p-4 border-b md:border-b-0 md:border-r border-navy-900/10 overflow-hidden'
-                    : 'editorial-modal-widescreen-stage aspect-video bg-navy-950 w-full shrink-0 relative overflow-hidden'"
+                :class="isWidescreenMedia
+                    ? 'editorial-modal-pane--media-wide bg-navy-950 flex flex-col items-center justify-center p-2.5 sm:p-4 overflow-hidden'
+                    : 'editorial-modal-pane--media bg-navy-900/[0.035] flex flex-col items-center justify-center p-3 sm:p-4 overflow-hidden'"
             >
                 <div
                     x-ref="modalPlayerHost"
-                    :class="isSplitLayout
-                        ? (activeVideo?.video_file_url
-                            ? 'editorial-modal-media-box flex items-center justify-center overflow-hidden rounded-2xl'
-                            : 'editorial-modal-embed-box mx-auto rounded-2xl overflow-y-auto editorial-modal-scroll border border-navy-900/10 bg-white shadow-[0_12px_28px_-14px_rgba(15,36,62,0.22)]')
-                        : 'absolute inset-0 h-full w-full flex items-center justify-center bg-black'"
+                    :class="isWidescreenMedia
+                        ? 'editorial-modal-widescreen-box rounded-xl overflow-hidden bg-black shadow-[0_14px_32px_-14px_rgba(0,0,0,0.45)]'
+                        : (activeVideo?.video_file_url
+                            ? 'editorial-modal-media-box rounded-2xl'
+                            : 'editorial-modal-embed-box mx-auto rounded-2xl overflow-y-auto editorial-modal-scroll border border-navy-900/10 bg-white shadow-[0_12px_28px_-14px_rgba(15,36,62,0.22)]')"
                 ></div>
             </div>
 
-            {{-- Panel Keterangan Video, Hashtag & Tautan Instagram --}}
+            {{-- Kolom Kanan: Panel Keterangan Video, Hashtag & Tautan Instagram --}}
             <div
-                x-show="isSplitLayout || captionData.paragraphs.length > 0 || captionData.mentions.length > 0 || captionData.hashtags.length > 0 || (activeVideo?.provider === 'instagram' && activeVideo?.external_url)"
-                :class="isSplitLayout
-                    ? 'shrink-0 md:shrink md:h-full md:min-h-0 md:col-span-6 flex flex-col justify-between bg-white/20'
-                    : 'shrink-0 flex flex-col border-t border-navy-900/10 bg-white/20'"
+                :class="isWidescreenMedia ? 'editorial-modal-pane--info-narrow' : 'editorial-modal-pane--info'"
+                class="flex flex-col justify-between bg-white/20"
             >
-                <div
-                    :class="isSplitLayout ? 'p-4 sm:p-5 space-y-3.5 md:flex-1 md:min-h-0 md:overflow-y-auto editorial-modal-scroll' : 'p-4 sm:p-5 space-y-3.5'"
-                >
+                <div class="editorial-modal-pane-scroll p-4 sm:p-5 space-y-3.5 editorial-modal-scroll">
                     <div class="flex items-center justify-between gap-2 pb-3 border-b border-navy-900/10">
                         <span class="text-[13px] font-medium tracking-wide text-gold-dark">
                             Keterangan Video
@@ -145,7 +136,7 @@
 
                     <div
                         x-show="captionData.paragraphs.length > 0"
-                        :class="isSplitLayout ? 'space-y-3' : 'space-y-3 max-w-3xl'"
+                        class="space-y-3"
                     >
                         <template x-for="(paragraph, pIdx) in captionData.paragraphs" :key="pIdx">
                             <p
@@ -201,7 +192,6 @@
                     x-show="activeVideo?.provider === 'instagram' && activeVideo?.external_url"
                     x-cloak
                     class="shrink-0 px-4 sm:px-5 py-3 sm:py-3.5 border-t border-navy-900/10 bg-white/30 flex flex-col gap-2"
-                    :class="isSplitLayout ? '' : 'sm:flex-row sm:items-center sm:justify-between'"
                 >
                     <p
                         class="text-[12.5px] sm:text-[13px] text-ink-muted leading-relaxed"
@@ -211,8 +201,7 @@
                         :href="activeVideo?.external_url || '#'"
                         target="_blank"
                         rel="noopener noreferrer"
-                        :class="isSplitLayout ? 'w-full' : 'w-full sm:w-auto shrink-0'"
-                        class="liquid-glass-pill-active btn-editorial inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full text-white text-[13.5px] font-medium hover:brightness-110"
+                        class="liquid-glass-pill-active btn-editorial w-full inline-flex items-center justify-center gap-2 min-h-[44px] px-5 py-2.5 rounded-full text-white text-[13.5px] font-medium hover:brightness-110"
                     >
                         <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                             <rect x="3" y="3" width="18" height="18" rx="5"/>

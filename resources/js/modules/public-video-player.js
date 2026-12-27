@@ -286,19 +286,23 @@ export function registerVideoPlayer() {
             previousFocus: null,
 
             get isSplitLayout() {
+                return Boolean(this.activeVideo);
+            },
+
+            get isWidescreenMedia() {
                 if (!this.activeVideo) {
                     return false;
                 }
 
                 if (this.activeVideo.provider === 'instagram') {
-                    return true;
+                    return false;
                 }
 
                 if (this.activeVideo.video_file_url) {
-                    return !this.isLandscapeVideo;
+                    return this.isLandscapeVideo;
                 }
 
-                return false;
+                return true;
             },
 
             get captionData() {
@@ -471,7 +475,7 @@ export function registerVideoPlayer() {
                                 video.video_file_url,
                                 video.thumbnail_url || '',
                                 video.title,
-                                'block max-w-full max-h-full w-auto h-auto rounded-xl object-contain bg-black shadow-[0_14px_32px_-14px_rgba(15,36,62,0.32)] ring-1 ring-navy-900/10'
+                                'editorial-modal-media-el rounded-xl object-contain bg-black shadow-[0_14px_32px_-14px_rgba(15,36,62,0.32)] ring-1 ring-navy-900/10'
                             );
                             if (videoEl) {
                                 videoEl.addEventListener('loadedmetadata', () => {
@@ -484,6 +488,7 @@ export function registerVideoPlayer() {
                                         && videoEl.videoWidth > videoEl.videoHeight * 1.15
                                     ) {
                                         this.isLandscapeVideo = true;
+                                        videoEl.className = 'block w-full h-full object-contain bg-black';
                                     }
                                 }, { once: true });
                                 host.replaceChildren(videoEl);

@@ -30,7 +30,7 @@
     role="dialog"
     aria-modal="true"
     aria-labelledby="instagram-modal-title"
-    class="fixed inset-0 z-[60] flex items-center justify-center p-2.5 sm:p-5 bg-navy-950/35 backdrop-blur-md"
+    class="fixed inset-0 z-[60] flex items-center justify-center p-2 sm:p-4 md:p-5 bg-navy-950/35 backdrop-blur-md"
 >
     <div
         x-ref="instagramDialog"
@@ -44,7 +44,7 @@
         class="editorial-modal-dialog editorial-modal-dialog--split liquid-glass-modal-light ios-bevel-ring flex flex-col rounded-[22px] sm:rounded-[26px] text-ink-900 overflow-hidden"
     >
         {{-- Modal Header (Frosted White Liquid Glass — Seragam dengan Modal Video) --}}
-        <div class="shrink-0 flex items-center justify-between gap-3 sm:gap-4 px-3.5 sm:px-5 py-3 sm:py-3.5 border-b border-navy-900/10 bg-white/35">
+        <div class="editorial-modal-header shrink-0 flex items-center justify-between gap-3 sm:gap-4 px-3.5 sm:px-5 py-2.5 sm:py-3.5 border-b border-navy-900/10 bg-white/35">
             <div class="min-w-0 flex items-center gap-2.5 sm:gap-3.5">
                 <span class="shrink-0 inline-flex items-center justify-center rounded-xl bg-white/75 border border-navy-900/10 px-1.5 sm:px-2 py-1 shadow-[0_4px_12px_-6px_rgba(15,36,62,0.16)]">
                     <img
@@ -102,14 +102,14 @@
             </button>
         </div>
 
-        {{-- Modal Body (2 Kolom mulai Tablet/Desktop >=768px, Scroll Halus di Mobile <768px) --}}
-        <div class="editorial-modal-body--split flex-1 min-h-0 flex flex-col overflow-y-auto overscroll-contain editorial-modal-scroll">
+        {{-- Modal Body (2 Kolom Kiri-Kanan pada Tablet/Desktop & Mobile Landscape, Stack Halus di Mobile Portrait) --}}
+        <div class="editorial-modal-split-body editorial-modal-scroll">
             {{-- Kolom Kiri: Stage Pratinjau Foto Lokal vs Embed Instagram On-Demand --}}
-            <div class="shrink-0 md:shrink md:h-full md:min-h-0 md:col-span-6 bg-navy-900/[0.035] flex flex-col items-center justify-center gap-2.5 sm:gap-3 p-3 sm:p-4 border-b md:border-b-0 md:border-r border-navy-900/10 overflow-hidden">
+            <div class="editorial-modal-pane--media bg-navy-900/[0.035] flex flex-col items-center justify-center gap-2.5 sm:gap-3 p-3 sm:p-4 overflow-hidden">
                 {{-- Mode 1: Pratinjau Foto Lokal WebP (Instan & Tidak Pernah Blank) --}}
                 <div
                     x-show="mode === 'preview'"
-                    class="editorial-modal-media-box flex items-center justify-center overflow-hidden rounded-2xl"
+                    class="editorial-modal-media-box rounded-2xl"
                 >
                     <template x-if="activeItem && activeItem.thumbnail_url">
                         <img
@@ -118,8 +118,18 @@
                             width="720"
                             height="900"
                             decoding="async"
-                            class="block max-w-full max-h-full w-auto h-auto rounded-xl object-contain border border-white/80 shadow-[0_14px_32px_-14px_rgba(15,36,62,0.26)]"
+                            class="editorial-modal-media-el rounded-xl object-contain border border-white/80 shadow-[0_14px_32px_-14px_rgba(15,36,62,0.26)]"
                         >
+                    </template>
+                    <template x-if="activeItem && !activeItem.thumbnail_url">
+                        <div class="flex flex-col items-center justify-center gap-2 p-6 text-center text-ink-muted">
+                            <svg class="h-10 w-10 text-navy-700/50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                                <rect x="3" y="3" width="18" height="18" rx="5"/>
+                                <circle cx="12" cy="12" r="4"/>
+                                <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+                            </svg>
+                            <span class="text-[13px]">Pratinjau foto tidak tersedia.</span>
+                        </div>
                     </template>
                 </div>
 
@@ -182,8 +192,8 @@
             </div>
 
             {{-- Kolom Kanan: Caption Lengkap, Hashtag Pil & CTA Fallback Langsung ke Instagram --}}
-            <div class="shrink-0 md:shrink md:h-full md:min-h-0 md:col-span-6 flex flex-col justify-between bg-white/20">
-                <div class="p-4 sm:p-5 space-y-3.5 md:flex-1 md:min-h-0 md:overflow-y-auto editorial-modal-scroll">
+            <div class="editorial-modal-pane--info flex flex-col justify-between bg-white/20">
+                <div class="editorial-modal-pane-scroll p-4 sm:p-5 space-y-3.5 editorial-modal-scroll">
                     <div class="flex items-center justify-between gap-2 pb-3 border-b border-navy-900/10">
                         <span class="text-[13px] font-medium tracking-wide text-gold-dark">
                             Keterangan Unggahan
