@@ -356,15 +356,14 @@
                         <button
                             x-ref="menuToggle"
                             type="button"
-                            @click="toggle($event)"
+                            @click="toggle()"
                             :aria-expanded="mobileMenuOpen.toString()"
                             aria-controls="public-mobile-nav"
                             :aria-label="mobileMenuOpen ? 'Tutup menu navigasi' : 'Buka menu navigasi'"
-                            title="Menu navigasi layar penuh"
-                            class="ios-glass-icon-btn inline-flex h-10 w-10 items-center justify-center rounded-full text-navy-900 cursor-pointer"
+                            class="ios-glass-icon-btn lg:hidden inline-flex h-10 w-10 items-center justify-center rounded-full text-navy-900 cursor-pointer"
                         >
                             <svg x-show="!mobileMenuOpen" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 8.5h16M4 15.5h16"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16"/>
                             </svg>
                             <svg x-show="mobileMenuOpen" x-cloak class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18"/>
@@ -373,181 +372,58 @@
                     </div>
                 </div>
             </div>
-        </div>
 
-        {{-- Full-Screen Manus-Style Circle Reveal Menu Overlay (all devices, teleported to body) --}}
-        <template x-teleport="body">
+            {{-- Mobile Navigation Drawer (Floating iOS Liquid Glass Sheet) --}}
             <div
                 id="public-mobile-nav"
-                x-ref="fullscreenNav"
+                x-show="mobileMenuOpen"
                 x-cloak
-                role="dialog"
-                aria-modal="true"
-                aria-label="Menu navigasi utama"
-                :aria-hidden="(!mobileMenuOpen).toString()"
-                :inert="!mobileMenuOpen"
-                :class="{
-                    'is-open': mobileMenuOpen,
-                    'is-closing': isClosing
-                }"
-                @keydown.tab="trapFocus($event)"
-                @transitionend="handleOverlayTransitionEnd($event)"
-                class="manus-fullscreen-nav"
-                data-surface="dark"
+                x-transition:enter="transition ease-out duration-250"
+                x-transition:enter-start="opacity-0 -translate-y-2 scale-[0.98]"
+                x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+                x-transition:leave="transition ease-in duration-150"
+                x-transition:leave-start="opacity-100 translate-y-0 scale-100"
+                x-transition:leave-end="opacity-0 -translate-y-2 scale-[0.98]"
+                class="editorial-mobile-drawer ios-liquid-refract ios-bevel-ring lg:hidden mt-2.5 rounded-3xl max-h-[calc(100svh-var(--nav-height)-24px)] overflow-y-auto"
             >
-                <div class="manus-nav-scroll">
-                    {{-- Top Bar aligned with sticky navbar trigger coordinates --}}
-                    <div class="editorial-wrap shrink-0">
-                        <div class="manus-nav-topbar flex items-center justify-between gap-3 sm:gap-4 px-4 sm:px-5 lg:px-6">
+                <nav aria-label="Navigasi seluler" class="px-4 py-4">
+                <ul class="space-y-1.5">
+                    @foreach ($navItems as $item)
+                        <li>
                             <a
-                                href="{{ $homeHref }}"
+                                href="{{ $item['href'] }}"
                                 @click="close(false)"
-                                class="inline-flex items-center gap-2.5 sm:gap-3 min-w-0 max-w-[240px] sm:max-w-[360px] rounded-full"
+                                @if ($item['active']) aria-current="page" @endif
+                                class="flex items-center justify-between min-h-[48px] px-4 rounded-2xl text-[15.5px] font-medium transition-colors duration-200 {{ $item['active'] ? 'bg-white/80 text-navy-900 shadow-[0_0_0_0.75px_rgba(255,255,255,0.95),0_4px_14px_-6px_rgba(15,36,62,0.18)]' : 'text-ink-700 hover:bg-white/50 hover:text-navy-900' }}"
                             >
-                                <span class="shrink-0 inline-flex items-center justify-center rounded-xl bg-white/95 px-2 py-1 shadow-[0_4px_14px_rgba(0,0,0,0.28)]">
-                                    <img
-                                        src="{{ $publicLogoUrl }}"
-                                        @if ($publicLogoSrcset !== null)
-                                            srcset="{{ $publicLogoSrcset }}"
-                                            sizes="80px"
-                                        @endif
-                                        alt="Logo {{ $siteName }}"
-                                        width="75"
-                                        height="44"
-                                        decoding="async"
-                                        class="h-8 sm:h-9 w-auto max-w-[120px] object-contain"
-                                    >
-                                </span>
-                                <span class="min-w-0">
-                                    <span class="block font-editorial text-[15px] sm:text-[16px] font-semibold leading-tight text-white truncate">
-                                        {{ $siteName }}
-                                    </span>
-                                    <span class="block text-[11.5px] leading-tight text-gold-light/90 truncate mt-0.5">
-                                        Navigasi Portal
-                                    </span>
-                                </span>
+                                <span>{{ $item['label'] }}</span>
+                                @if ($item['active'])
+                                    <span class="h-2 w-2 rounded-full bg-gold shadow-[0_0_8px_rgba(184,145,70,0.55)]" aria-hidden="true"></span>
+                                @endif
                             </a>
+                        </li>
+                    @endforeach
+                </ul>
 
-                            <button
-                                x-ref="overlayCloseBtn"
-                                type="button"
-                                @click="close(true)"
-                                aria-label="Tutup menu navigasi"
-                                class="manus-close-btn inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white cursor-pointer"
-                            >
-                                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18"/>
-                                </svg>
-                            </button>
-                        </div>
-                    </div>
-
-                    {{-- Main Full-Screen Navigation Content --}}
-                    <div class="editorial-wrap flex-1 flex flex-col justify-center py-6 sm:py-10 lg:py-12">
-                        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-end">
-                            <nav aria-label="Navigasi layar penuh" class="lg:col-span-7">
-                                <p class="manus-nav-meta text-[12px] font-semibold uppercase tracking-[0.16em] text-gold-light/85 mb-3 sm:mb-4">
-                                    Menu Utama
-                                </p>
-                                <ul class="divide-y divide-white/10 border-y border-white/10">
-                                    @foreach ($navItems as $item)
-                                        <li class="manus-nav-item" style="--menu-index: {{ $loop->index }}">
-                                            <a
-                                                href="{{ $item['href'] }}"
-                                                @click="close(false)"
-                                                @if ($item['active']) aria-current="page" @endif
-                                                class="manus-nav-link group flex items-center justify-between gap-4 py-3.5 sm:py-4.5 lg:py-5 {{ $item['active'] ? 'text-white' : 'text-white/75 hover:text-white' }}"
-                                            >
-                                                <span class="flex items-baseline gap-3.5 sm:gap-5 min-w-0">
-                                                    <span class="text-[12px] sm:text-[13px] font-medium tabular-nums {{ $item['active'] ? 'text-gold-light' : 'text-white/40 group-hover:text-gold-light/85' }}">
-                                                        {{ str_pad((string) ($loop->index + 1), 2, '0', STR_PAD_LEFT) }}
-                                                    </span>
-                                                    <span class="font-editorial text-[clamp(1.65rem,3vw+0.8rem,3rem)] leading-[1.15] font-normal tracking-tight truncate">
-                                                        {{ $item['label'] }}
-                                                    </span>
-                                                </span>
-
-                                                <span class="flex items-center gap-3 shrink-0">
-                                                    @if ($item['active'])
-                                                        <span class="inline-flex items-center gap-1.5 rounded-full bg-white/12 px-2.5 py-1 text-[11.5px] font-medium text-gold-light ring-1 ring-white/15">
-                                                            <span class="h-1.5 w-1.5 rounded-full bg-gold-light" aria-hidden="true"></span>
-                                                            <span>Aktif</span>
-                                                        </span>
-                                                    @endif
-                                                    <svg class="manus-nav-link-arrow h-5 w-5 sm:h-6 sm:w-6 {{ $item['active'] ? 'text-gold-light opacity-100' : 'text-white/45 opacity-70 group-hover:text-white' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14m-6-6l6 6-6 6"/>
-                                                    </svg>
-                                                </span>
-                                            </a>
-                                        </li>
-                                    @endforeach
-                                </ul>
-                            </nav>
-
-                            <div class="manus-nav-meta lg:col-span-5">
-                                <div class="rounded-3xl bg-white/[0.05] border border-white/12 p-5 sm:p-7 space-y-5 shadow-[inset_0_1px_0_rgba(255,255,255,0.14)]">
-                                    <div class="space-y-2">
-                                        <p class="text-[12px] font-semibold uppercase tracking-[0.14em] text-gold-light">
-                                            Kanal Resmi &amp; Informasi
-                                        </p>
-                                        @if ($siteTagline !== '')
-                                            <p class="text-[14.5px] text-white/80 leading-relaxed">
-                                                {{ $siteTagline }}
-                                            </p>
-                                        @else
-                                            <p class="text-[14.5px] text-white/80 leading-relaxed">
-                                                Dokumentasi kegiatan pembinaan, berita humas, dan arsip visual resmi {{ $siteName }}.
-                                            </p>
-                                        @endif
-                                    </div>
-
-                                    <a
-                                        href="{{ $instagramHref }}"
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        @click="close(false)"
-                                        class="ios-liquid-cta inline-flex w-full items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 text-center rounded-full text-white text-[15px] font-medium"
-                                    >
-                                        <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                                            <rect x="3" y="3" width="18" height="18" rx="5"/>
-                                            <circle cx="12" cy="12" r="4"/>
-                                            <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
-                                        </svg>
-                                        <span>Ikuti Instagram ({{ $instagramHandle }})</span>
-                                    </a>
-
-                                    @if ($contactEmail !== '' || ($contactWhatsapp !== '' && $contactWhatsappDigits !== ''))
-                                        <div class="pt-4 border-t border-white/10 space-y-2.5 text-[13.5px] text-white/75">
-                                            @if ($contactEmail !== '')
-                                                <a href="mailto:{{ $contactEmail }}" class="flex items-center gap-2.5 hover:text-white transition-colors break-all">
-                                                    <svg class="h-4 w-4 shrink-0 text-gold-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                                                        <rect x="3" y="5" width="18" height="14" rx="2"/>
-                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M3 7l9 6 9-6"/>
-                                                    </svg>
-                                                    <span>{{ $contactEmail }}</span>
-                                                </a>
-                                            @endif
-                                            @if ($contactWhatsapp !== '' && $contactWhatsappDigits !== '')
-                                                <a href="https://wa.me/{{ $contactWhatsappDigits }}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2.5 hover:text-white transition-colors">
-                                                    <svg class="h-4 w-4 shrink-0 text-gold-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                                                        <path stroke-linecap="round" stroke-linejoin="round" d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/>
-                                                    </svg>
-                                                    <span>{{ $contactWhatsapp }}</span>
-                                                </a>
-                                            @endif
-                                        </div>
-                                    @endif
-
-                                    <p class="hidden lg:block text-[12px] text-white/45">
-                                        Tekan <kbd class="px-1.5 py-0.5 rounded bg-white/10 text-white/75 font-sans">Esc</kbd> untuk menutup menu.
-                                    </p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                <div class="pt-3.5 mt-3.5 border-t border-navy-900/10">
+                    <a
+                        href="{{ $instagramHref }}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        @click="close(false)"
+                        class="ios-liquid-cta inline-flex w-full items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 text-center rounded-full text-white text-[15px] font-medium"
+                    >
+                        <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+                            <rect x="3" y="3" width="18" height="18" rx="5"/>
+                            <circle cx="12" cy="12" r="4"/>
+                            <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+                        </svg>
+                        <span>Ikuti Instagram ({{ $instagramHandle }})</span>
+                    </a>
                 </div>
+            </nav>
             </div>
-        </template>
+        </div>
     </header>
 
     {{-- Main Content Area --}}
