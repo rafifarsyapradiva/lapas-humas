@@ -163,7 +163,7 @@ function buildConvertedFilename(originalName) {
  * @returns {Promise<{ file: File, converted: boolean, originalName: string }>}
  */
 export async function convertHeicFileIfNeeded(file, options = {}) {
-    const maxBytes = Number(options.maxBytes) > 0 ? Number(options.maxBytes) : 10 * 1024 * 1024;
+    const maxBytes = Number(options.maxBytes) > 0 ? Number(options.maxBytes) : 20 * 1024 * 1024;
     const baseQuality = typeof options.quality === 'number' ? options.quality : 0.92;
     const looksHeic = isHeicByMetadata(file);
     const hasHeicHeader = await hasHeicBinaryHeader(file);

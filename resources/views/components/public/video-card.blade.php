@@ -1,5 +1,5 @@
 {{--
-    Kartu video karya publik (16:9 Facade trigger membuka Modal Cinema pada parent Alpine `editorialVideoGallery`).
+    Kartu video karya publik (9:16 Facade trigger membuka Modal Cinema pada parent Alpine `editorialVideoGallery`).
     Mendukung `clientFilter` opsional untuk tab instan di Beranda maupun mode SSR penuh di /video.
 --}}
 @props([
@@ -26,7 +26,7 @@
     @if ($useClientFilter) x-show="matchesCategory(@js($itemCategoryLabel))" @endif
     {{ $attributes->merge(['class' => 'editorial-card liquid-glass-card group flex flex-col rounded-[22px] overflow-hidden']) }}
 >
-    <div class="aspect-video-stage editorial-zoom bg-navy-950 relative">
+    <div class="aspect-[9/16] editorial-zoom bg-navy-950 relative">
         @if ($itemPlayable)
             <button
                 type="button"
@@ -39,11 +39,11 @@
                         src="{{ $thumbUrl }}"
                         @if ($thumbSrcset !== null)
                             srcset="{{ $thumbSrcset }}"
-                            sizes="(min-width: 1024px) 390px, (min-width: 768px) 46vw, 94vw"
+                            sizes="(min-width: 1024px) 390px, (min-width: 640px) 46vw, 94vw"
                         @endif
                         alt="{{ $video->title }}"
-                        width="720"
-                        height="405"
+                        width="540"
+                        height="960"
                         @if ($isPriority)
                             fetchpriority="high"
                             decoding="async"
@@ -51,7 +51,7 @@
                             loading="lazy"
                             decoding="async"
                         @endif
-                        class="h-full w-full object-contain"
+                        class="h-full w-full object-cover"
                     >
                 @else
                     <div class="h-full w-full bg-navy-900 flex flex-col items-center justify-end pb-5 px-4 text-center" aria-hidden="true">

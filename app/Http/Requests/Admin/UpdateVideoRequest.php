@@ -63,7 +63,7 @@ class UpdateVideoRequest extends FormRequest
         /** @var Video|null $video */
         $video = $this->route('video');
         $allowedMimes = implode(',', (array) config('media.allowed_mimes', ['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif']));
-        $maxUploadKb = max(1, (int) config('media.max_upload_kb', 10240));
+        $maxUploadKb = max(1, (int) config('media.max_upload_kb', 20480));
         $allowedVideoMimes = implode(',', (array) config('media.video.allowed_mimes', ['mp4', 'webm']));
         $maxVideoUploadKb = max(1, (int) config('media.video.max_upload_kb', 30720));
 
@@ -139,7 +139,7 @@ class UpdateVideoRequest extends FormRequest
      */
     public function messages(): array
     {
-        $maxMb = (int) round(((int) config('media.max_upload_kb', 10240)) / 1024);
+        $maxMb = (int) round(((int) config('media.max_upload_kb', 20480)) / 1024);
         $maxVideoMb = (int) round(((int) config('media.video.max_upload_kb', 30720)) / 1024);
 
         return [

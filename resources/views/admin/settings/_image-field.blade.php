@@ -2,7 +2,7 @@
     $aspectClass = $aspectClass ?? 'aspect-editorial-card';
     $fitClass = $fitClass ?? 'object-cover';
     $previewContainerClass = $previewContainerClass ?? 'bg-slate-100';
-    $maxMb = (int) round(($maxUploadKb ?? 10240) / 1024);
+    $maxMb = (int) round(($maxUploadKb ?? 20480) / 1024);
     $removeChecked = filter_var(old($removeField, false), FILTER_VALIDATE_BOOLEAN);
     $hasCurrentImage = is_string($currentUrl) && trim($currentUrl) !== '';
     $allowRemove = $allowRemove ?? $hasCurrentImage;
@@ -13,7 +13,7 @@
     class="admin-subcard p-4"
     x-data="editorialImageField(@js([
         'initialUrl' => $hasCurrentImage ? $currentUrl : '',
-        'maxUploadKb' => $maxUploadKb ?? 10240,
+        'maxUploadKb' => $maxUploadKb ?? 20480,
         'removeChecked' => $removeChecked,
     ]))"
 >

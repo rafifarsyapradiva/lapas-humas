@@ -234,6 +234,8 @@ class PublicMultiPageArchitectureTest extends TestCase
         $page1->assertSee('Galeri Video Karya Resmi');
         $page1->assertSee($featured->title);
         $page1->assertSee('Video Unggulan');
+        $page1->assertSee('Video Lainnya');
+        $page1->assertSee('aspect-[9/16] editorial-zoom', false);
         $page1->assertSee($docVideo->title);
         $page1->assertSee('Liputan Kegiatan Pembinaan Episode 7');
         $page1->assertDontSee('Liputan Kegiatan Pembinaan Episode 8');

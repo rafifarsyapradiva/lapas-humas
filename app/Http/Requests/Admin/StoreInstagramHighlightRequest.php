@@ -46,7 +46,7 @@ class StoreInstagramHighlightRequest extends FormRequest
     public function rules(): array
     {
         $allowedMimes = implode(',', (array) config('media.allowed_mimes', ['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif']));
-        $maxUploadKb = max(1, (int) config('media.max_upload_kb', 10240));
+        $maxUploadKb = max(1, (int) config('media.max_upload_kb', 20480));
 
         return [
             'post_url' => ['required', 'string', 'max:500', new InstagramUrl(requirePostPath: true)],
@@ -88,7 +88,7 @@ class StoreInstagramHighlightRequest extends FormRequest
      */
     public function messages(): array
     {
-        $maxMb = (int) round(((int) config('media.max_upload_kb', 10240)) / 1024);
+        $maxMb = (int) round(((int) config('media.max_upload_kb', 20480)) / 1024);
 
         return [
             'post_url.required' => 'URL postingan Instagram wajib diisi.',

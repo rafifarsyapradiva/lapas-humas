@@ -419,7 +419,7 @@ class AdminAlbumAndPhotoCrudTest extends TestCase
         $this->actingAs($admin)
             ->postJson(route('admin.albums.photos.store', $album), [
                 'photos' => [
-                    UploadedFile::fake()->create('terlalu-besar.jpg', 10241, 'image/jpeg'),
+                    UploadedFile::fake()->create('terlalu-besar.jpg', 20481, 'image/jpeg'),
                 ],
             ])
             ->assertUnprocessable()
@@ -448,5 +448,7 @@ class AdminAlbumAndPhotoCrudTest extends TestCase
         $response->assertDontSee('admin-charts', false);
         $response->assertSee('Izin publikasi sudah diverifikasi', false);
         $response->assertSee('Pilih Foto dari Perangkat', false);
+        $response->assertSee('20 MB', false);
+        $response->assertSee('"maxUploadKb":20480', false);
     }
 }

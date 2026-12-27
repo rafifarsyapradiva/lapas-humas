@@ -196,7 +196,7 @@
                     </p>
 
                     <p class="mt-1 text-[13px] text-slate-500">
-                        JPG, PNG, WebP, HEIC &middot; Maks. <span x-text="maxUploadMb + ' MB'">10 MB</span> per foto
+                        JPG, PNG, WebP, HEIC &middot; Maks. <span x-text="maxUploadMb + ' MB'">20 MB</span> per foto
                     </p>
 
                     <div class="mt-5 flex flex-wrap items-center justify-center gap-3">

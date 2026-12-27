@@ -51,7 +51,7 @@ function dispatchToast(message, type = 'success', title = '') {
 
 function createAlbumPhotoManager() {
     const config = readManagerConfig() || {};
-    const maxUploadKb = Number(config.maxUploadKb) > 0 ? Number(config.maxUploadKb) : 10240;
+    const maxUploadKb = Number(config.maxUploadKb) > 0 ? Number(config.maxUploadKb) : 20480;
     const maxUploadBytes = maxUploadKb * 1024;
 
     return {

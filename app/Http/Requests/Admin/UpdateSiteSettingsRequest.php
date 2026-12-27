@@ -119,7 +119,7 @@ class UpdateSiteSettingsRequest extends FormRequest
     public function rules(): array
     {
         $allowedMimes = implode(',', (array) config('media.allowed_mimes', ['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif']));
-        $maxUploadKb = max(1, (int) config('media.max_upload_kb', 10240));
+        $maxUploadKb = max(1, (int) config('media.max_upload_kb', 20480));
         $imageRules = ['nullable', 'file', "mimes:{$allowedMimes}", "max:{$maxUploadKb}", new ValidRasterImage];
 
         return [
@@ -207,7 +207,7 @@ class UpdateSiteSettingsRequest extends FormRequest
      */
     public function messages(): array
     {
-        $maxMb = (int) round(((int) config('media.max_upload_kb', 10240)) / 1024);
+        $maxMb = (int) round(((int) config('media.max_upload_kb', 20480)) / 1024);
 
         return [
             'site_name.required' => 'Nama website wajib diisi.',

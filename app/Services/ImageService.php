@@ -142,7 +142,7 @@ class ImageService
     }
 
     /**
-     * Validasi fail-fast file gambar unggahan (validitas upload, ukuran maks 10 MB,
+     * Validasi fail-fast file gambar unggahan (validitas upload, ukuran maks 20 MB,
      * MIME aktual via finfo, tipe raster, dan batas dimensi anti-decompression bomb).
      *
      * @throws InvalidArgumentException
@@ -158,7 +158,7 @@ class ImageService
             throw new InvalidArgumentException('File unggahan tidak memiliki path fisik yang dapat dibaca.');
         }
 
-        $maxKb = max(1, (int) config('media.max_upload_kb', 10240));
+        $maxKb = max(1, (int) config('media.max_upload_kb', 20480));
         $maxBytes = $maxKb * 1024;
         $fileSize = $file->getSize();
         if (! is_int($fileSize) || $fileSize <= 0) {

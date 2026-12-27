@@ -37,7 +37,7 @@
 
     $existingVideoFileUrl = $isEdit ? ($video->video_file_url ?? '') : '';
 
-    $maxMb = (int) round(($maxUploadKb ?? 10240) / 1024);
+    $maxMb = (int) round(($maxUploadKb ?? 20480) / 1024);
     $maxVideoMb = (int) round(($maxVideoUploadKb ?? 30720) / 1024);
 @endphp
 
@@ -357,7 +357,7 @@
             class="pt-5 border-t border-navy-900/[0.07] space-y-3"
             x-data="editorialImageField(@js([
                 'initialUrl' => $existingCustomThumbUrl,
-                'maxUploadKb' => $maxUploadKb ?? 10240,
+                'maxUploadKb' => $maxUploadKb ?? 20480,
                 'removeChecked' => $initialRemoveThumbnail,
             ]))"
             x-effect="$dispatch('video-thumb', activePreviewUrl)"
@@ -392,7 +392,7 @@
                 >
 
                 <p id="video-thumb-hint" class="mt-2 text-[12px] text-slate-500">
-                    JPG, PNG, WebP, atau HEIC (maks. {{ $maxMb }} MB). YouTube memakai thumbnail otomatis jika kosong.
+                    JPG, PNG, WebP, atau HEIC (maks. {{ $maxMb }} MB). Rasio ideal 9:16; YouTube memakai thumbnail otomatis jika kosong.
                 </p>
             </div>
 
@@ -560,7 +560,7 @@
         </div>
     </div>
 
-    {{-- Kolom Kanan: Pratinjau Kartu 16:9 (langsung terhubung ke state form tanpa event window per keystroke) --}}
+    {{-- Kolom Kanan: Pratinjau Kartu 9:16 (langsung terhubung ke state form tanpa event window per keystroke) --}}
     <aside
         aria-label="Pratinjau kartu"
         class="xl:col-span-4 xl:sticky xl:top-24"
@@ -571,15 +571,15 @@
                 <span class="text-slate-500 tabular-nums shrink-0" x-show="sortOrder !== ''" x-text="'#' + sortOrder"></span>
             </div>
 
-            <div class="relative aspect-video-stage w-full flex items-center justify-center overflow-hidden" :class="activePreviewThumb !== '' ? 'bg-slate-900' : 'bg-slate-100'">
+            <div class="relative aspect-[9/16] w-full flex items-center justify-center overflow-hidden" :class="activePreviewThumb !== '' ? 'bg-slate-900' : 'bg-slate-100'">
                 <template x-if="activePreviewThumb !== ''">
                     <img
                         :src="activePreviewThumb"
                         alt="Pratinjau thumbnail"
                         width="360"
-                        height="202"
+                        height="640"
                         decoding="async"
-                        class="h-full w-full object-contain"
+                        class="h-full w-full object-cover"
                     >
                 </template>
                 <template x-if="activePreviewThumb === ''">

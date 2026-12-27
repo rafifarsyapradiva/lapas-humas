@@ -148,7 +148,7 @@ class AlbumController extends Controller
             'album' => $album,
             'categories' => $categories,
             'initialPhotos' => $initialPhotos,
-            'maxUploadKb' => (int) config('media.max_upload_kb', 10240),
+            'maxUploadKb' => (int) config('media.max_upload_kb', 20480),
         ]);
     }
 

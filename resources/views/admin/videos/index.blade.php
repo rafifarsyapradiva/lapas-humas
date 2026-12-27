@@ -243,7 +243,7 @@
                                         <div class="flex items-center gap-3.5">
                                             <a
                                                 href="{{ route('admin.videos.edit', $video) }}"
-                                                class="admin-thumb shrink-0 flex items-center justify-center w-24 aspect-video-stage {{ $video->thumbnail_url ? 'bg-slate-900' : '' }}"
+                                                class="admin-thumb shrink-0 flex items-center justify-center w-14 aspect-[9/16] {{ $video->thumbnail_url ? 'bg-slate-900' : '' }}"
                                                 tabindex="-1"
                                                 aria-hidden="true"
                                             >
@@ -251,11 +251,11 @@
                                                     <img
                                                         src="{{ $video->thumbnail_url }}"
                                                         alt=""
-                                                        width="96"
-                                                        height="54"
+                                                        width="56"
+                                                        height="100"
                                                         loading="lazy"
                                                         decoding="async"
-                                                        class="h-full w-full object-contain"
+                                                        class="h-full w-full object-cover"
                                                     >
                                                 @else
                                                     <svg class="h-5 w-5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
@@ -351,17 +351,17 @@
                             <article class="admin-ig-grid-card flex flex-col">
                                 <a
                                     href="{{ route('admin.videos.edit', $video) }}"
-                                    class="relative block aspect-video-stage overflow-hidden {{ $video->thumbnail_url ? 'bg-slate-900' : 'bg-slate-100' }}"
+                                    class="relative block aspect-[9/16] overflow-hidden {{ $video->thumbnail_url ? 'bg-slate-900' : 'bg-slate-100' }}"
                                 >
                                     @if ($video->thumbnail_url)
                                         <img
                                             src="{{ $video->thumbnail_url }}"
                                             alt="{{ $video->title }}"
                                             width="320"
-                                            height="180"
+                                            height="569"
                                             loading="lazy"
                                             decoding="async"
-                                            class="h-full w-full object-contain"
+                                            class="h-full w-full object-cover"
                                         >
                                     @else
                                         <div class="h-full w-full flex items-center justify-center text-slate-400">

@@ -57,7 +57,7 @@
             href="{{ $lcpVideoThumb }}"
             @if ($lcpVideoSrcset !== null)
                 imagesrcset="{{ $lcpVideoSrcset }}"
-                imagesizes="(min-width: 1024px) 390px, (min-width: 768px) 46vw, 94vw"
+                imagesizes="(min-width: 1024px) 390px, (min-width: 640px) 46vw, 94vw"
             @endif
             fetchpriority="high"
         >
@@ -343,7 +343,7 @@
                         </span>
                     </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7">
                         @foreach ($videos as $item)
                             <x-public.video-card
                                 :video="$item"

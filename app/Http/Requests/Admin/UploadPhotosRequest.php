@@ -19,7 +19,7 @@ class UploadPhotosRequest extends FormRequest
      */
     public function rules(): array
     {
-        $maxKb = max(1, (int) config('media.max_upload_kb', 10240));
+        $maxKb = max(1, (int) config('media.max_upload_kb', 20480));
         $allowedMimes = implode(',', (array) config('media.allowed_mimes', ['jpg', 'jpeg', 'png', 'webp', 'heic', 'heif']));
         $allowedMimeTypes = implode(',', (array) config('media.allowed_mime_types', [
             'image/jpeg',
@@ -49,7 +49,7 @@ class UploadPhotosRequest extends FormRequest
      */
     public function messages(): array
     {
-        $maxMb = (int) round(max(1, (int) config('media.max_upload_kb', 10240)) / 1024);
+        $maxMb = (int) round(max(1, (int) config('media.max_upload_kb', 20480)) / 1024);
 
         return [
             'photos.required' => 'Pilih minimal satu file foto untuk diunggah.',

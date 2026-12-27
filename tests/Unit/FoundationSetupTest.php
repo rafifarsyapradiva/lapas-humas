@@ -18,7 +18,7 @@ class FoundationSetupTest extends TestCase
         $this->assertSame('id', config('app.locale'));
         $this->assertSame('id', config('app.fallback_locale'));
         $this->assertSame('public', config('filesystems.default'));
-        $this->assertSame(10240, config('media.max_upload_kb'));
+        $this->assertSame(20480, config('media.max_upload_kb'));
         $this->assertSame(720, config('media.sizes.thumb.max_width'));
         $this->assertSame(1500, config('media.sizes.large.max_width'));
     }

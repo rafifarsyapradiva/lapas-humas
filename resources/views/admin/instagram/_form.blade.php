@@ -30,7 +30,7 @@
         $postTypeOptions[$type->value] = $type->label();
     }
 
-    $maxMb = (int) round(($maxUploadKb ?? 10240) / 1024);
+    $maxMb = (int) round(($maxUploadKb ?? 20480) / 1024);
 @endphp
 
 @if ($errors->any())
@@ -161,7 +161,7 @@
             class="pt-5 border-t border-navy-900/[0.07] space-y-3"
             x-data="editorialImageField(@js([
                 'initialUrl' => $isEdit ? ($highlight->thumbnail_url ?? '') : '',
-                'maxUploadKb' => $maxUploadKb ?? 10240,
+                'maxUploadKb' => $maxUploadKb ?? 20480,
             ]))"
             x-effect="$dispatch('ig-thumb', activePreviewUrl)"
         >

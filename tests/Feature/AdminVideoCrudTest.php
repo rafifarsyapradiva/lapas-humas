@@ -387,19 +387,22 @@ class AdminVideoCrudTest extends TestCase
         $this->assertSame(1200, $storedSquare->width());
         $this->assertSame(1200, $storedSquare->height());
 
-        // 4. Daftar admin menampilkan label platform Instagram & form edit tetap valid.
+        // 4. Daftar admin menampilkan label platform Instagram & kartu thumbnail 9:16 + form edit tetap valid.
         $this->actingAs($admin)
             ->get(route('admin.videos.index'))
             ->assertOk()
             ->assertSee('Instagram')
-            ->assertSee('object-contain', false);
+            ->assertSee('aspect-[9/16]', false)
+            ->assertSee('object-cover', false);
 
         $this->actingAs($admin)
             ->get(route('admin.videos.edit', $video))
             ->assertOk()
-            ->assertSee('URL Video YouTube / Vimeo / Instagram');
+            ->assertSee('URL Video YouTube / Vimeo / Instagram')
+            ->assertSee('aspect-[9/16]', false)
+            ->assertSee('object-cover', false);
 
-        // 5. Halaman publik /video menampilkan video Instagram dengan 0 <iframe> awal, object-contain, & fallback URL.
+        // 5. Halaman publik /video menampilkan video Instagram dengan 0 <iframe> awal, rasio 9:16, & fallback URL.
         $this->seed(\Database\Seeders\SiteSettingSeeder::class);
         $publicResponse = $this->get(route('video.index'));
         $publicResponse->assertOk();
@@ -407,7 +410,8 @@ class AdminVideoCrudTest extends TestCase
         $publicResponse->assertSee('Reels Karya Pembinaan Warga Binaan');
         $publicResponse->assertSee('Instagram');
         $publicResponse->assertSee('https://www.instagram.com/reel/DgcPzWSRdSU/', false);
-        $publicResponse->assertSee('object-contain', false);
+        $publicResponse->assertSee('aspect-[9/16]', false);
+        $publicResponse->assertSee('object-cover', false);
     }
 
     public function test_video_crud_supports_local_mp4_upload_hybrid_with_instagram_and_rejects_fake_video_files(): void

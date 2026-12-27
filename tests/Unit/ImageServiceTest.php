@@ -134,14 +134,14 @@ class ImageServiceTest extends TestCase
             $this->assertStringContainsString('Format gambar', $e->getMessage());
         }
 
-        // 2. File melebihi batas maksimal 10 MB (10241 KB) wajib ditolak sebelum pemrosesan.
-        $oversized = UploadedFile::fake()->create('terlalu-besar.jpg', 10241, 'image/jpeg');
+        // 2. File melebihi batas maksimal 20 MB (20481 KB) wajib ditolak sebelum pemrosesan.
+        $oversized = UploadedFile::fake()->create('terlalu-besar.jpg', 20481, 'image/jpeg');
 
         try {
             $service->processAlbumPhoto($oversized, 'albums/reject');
-            $this->fail('File melebihi 10 MB seharusnya ditolak.');
+            $this->fail('File melebihi 20 MB seharusnya ditolak.');
         } catch (InvalidArgumentException $e) {
-            $this->assertStringContainsString('10 MB', $e->getMessage());
+            $this->assertStringContainsString('20 MB', $e->getMessage());
         }
 
         $this->assertSame([], Storage::disk('public')->allFiles(), 'Tidak boleh ada file orphan tertulis saat validasi gagal.');

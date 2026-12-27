@@ -204,7 +204,7 @@ class AdminSiteSettingService
             'settings' => $settings,
             'imageUrls' => $imageUrls,
             'autoStats' => $autoStats,
-            'maxUploadKb' => (int) config('media.max_upload_kb', 10240),
+            'maxUploadKb' => (int) config('media.max_upload_kb', 20480),
         ];
     }
 

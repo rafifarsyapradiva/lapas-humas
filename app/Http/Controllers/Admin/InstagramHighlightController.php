@@ -107,7 +107,7 @@ class InstagramHighlightController extends Controller
             'postTypes' => InstagramPostType::cases(),
             'nextSortOrder' => $nextSortOrder,
             'defaultPostedAt' => now()->format('Y-m-d'),
-            'maxUploadKb' => (int) config('media.max_upload_kb', 10240),
+            'maxUploadKb' => (int) config('media.max_upload_kb', 20480),
         ]);
     }
 
@@ -128,7 +128,7 @@ class InstagramHighlightController extends Controller
         return view('admin.instagram.edit', [
             'highlight' => $instagram,
             'postTypes' => InstagramPostType::cases(),
-            'maxUploadKb' => (int) config('media.max_upload_kb', 10240),
+            'maxUploadKb' => (int) config('media.max_upload_kb', 20480),
         ]);
     }
 

@@ -125,7 +125,7 @@ class VideoController extends Controller
             'nextSortOrder' => $nextSortOrder,
             'categorySuggestions' => $this->categorySuggestions(),
             'currentFeatured' => $currentFeatured,
-            'maxUploadKb' => (int) config('media.max_upload_kb', 10240),
+            'maxUploadKb' => (int) config('media.max_upload_kb', 20480),
             'maxVideoUploadKb' => (int) config('media.video.max_upload_kb', 30720),
         ]);
     }
@@ -157,7 +157,7 @@ class VideoController extends Controller
             'video' => $video,
             'categorySuggestions' => $this->categorySuggestions(),
             'currentFeatured' => $currentFeatured,
-            'maxUploadKb' => (int) config('media.max_upload_kb', 10240),
+            'maxUploadKb' => (int) config('media.max_upload_kb', 20480),
             'maxVideoUploadKb' => (int) config('media.video.max_upload_kb', 30720),
         ]);
     }

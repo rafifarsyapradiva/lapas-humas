@@ -397,7 +397,7 @@ function registerAdminMediaForms() {
      */
     window.Alpine.data('editorialImageField', (config = {}) => ({
         initialUrl: typeof config.initialUrl === 'string' ? config.initialUrl : '',
-        maxUploadKb: Number(config.maxUploadKb) > 0 ? Number(config.maxUploadKb) : 10240,
+        maxUploadKb: Number(config.maxUploadKb) > 0 ? Number(config.maxUploadKb) : 20480,
         previewUrl: '',
         fileName: '',
         fileSizeText: '',
