@@ -2,14 +2,16 @@ import Alpine from 'alpinejs';
 import { initAsyncFilters } from './modules/public-async-filter';
 
 /**
- * Sticky Public Navigation responsive mobile drawer & zero-reflow scroll progress controller.
+ * Sticky Public Navigation responsive mobile drawer with circle reveal & zero-reflow scroll progress controller.
  */
 Alpine.data('editorialPublicNav', () => ({
     mobileMenuOpen: false,
+    isDrawerClosing: false,
     scrolled: false,
     scrollProgress: 0,
     _scrollTicking: false,
     _maxScroll: 0,
+    _drawerCloseTimer: null,
 
     init() {
         this.$watch('mobileMenuOpen', (isOpen) => {
@@ -54,6 +56,38 @@ Alpine.data('editorialPublicNav', () => ({
         this.scrollProgress = Math.max(0, Math.min(1, ratio));
     },
 
+    updateDrawerRevealOrigin() {
+        const drawer = this.$refs.mobileDrawer || document.getElementById('public-mobile-nav');
+        if (!(drawer instanceof HTMLElement)) {
+            return;
+        }
+
+        const drawerRect = drawer.getBoundingClientRect();
+        if (drawerRect.width <= 0 || drawerRect.height <= 0) {
+            return;
+        }
+
+        const toggle = this.$refs.menuToggle;
+        let originX = Math.max(0, drawerRect.width - 34);
+        let originY = -22;
+
+        if (toggle instanceof HTMLElement) {
+            const toggleRect = toggle.getBoundingClientRect();
+            if (toggleRect.width > 0 && toggleRect.height > 0) {
+                originX = (toggleRect.left + (toggleRect.width / 2)) - drawerRect.left;
+                originY = (toggleRect.top + (toggleRect.height / 2)) - drawerRect.top;
+            }
+        }
+
+        const maxX = Math.max(Math.abs(originX), Math.abs(drawerRect.width - originX));
+        const maxY = Math.max(Math.abs(originY), Math.abs(drawerRect.height - originY));
+        const maxRadius = Math.ceil(Math.hypot(maxX, maxY)) + 56;
+
+        drawer.style.setProperty('--reveal-x', `${originX.toFixed(1)}px`);
+        drawer.style.setProperty('--reveal-y', `${originY.toFixed(1)}px`);
+        drawer.style.setProperty('--reveal-r', `${maxRadius}px`);
+    },
+
     toggle() {
         if (this.mobileMenuOpen) {
             this.close(false);
@@ -63,7 +97,26 @@ Alpine.data('editorialPublicNav', () => ({
     },
 
     open() {
-        this.mobileMenuOpen = true;
+        if (this.mobileMenuOpen) {
+            return;
+        }
+
+        if (this._drawerCloseTimer !== null) {
+            window.clearTimeout(this._drawerCloseTimer);
+            this._drawerCloseTimer = null;
+        }
+
+        this.isDrawerClosing = false;
+        this.updateDrawerRevealOrigin();
+
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            this.mobileMenuOpen = true;
+            return;
+        }
+
+        window.requestAnimationFrame(() => {
+            this.mobileMenuOpen = true;
+        });
     },
 
     close(restoreFocus = false) {
@@ -71,7 +124,23 @@ Alpine.data('editorialPublicNav', () => ({
             return;
         }
 
+        if (this._drawerCloseTimer !== null) {
+            window.clearTimeout(this._drawerCloseTimer);
+            this._drawerCloseTimer = null;
+        }
+
+        this.updateDrawerRevealOrigin();
         this.mobileMenuOpen = false;
+
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            this.isDrawerClosing = false;
+        } else {
+            this.isDrawerClosing = true;
+            this._drawerCloseTimer = window.setTimeout(() => {
+                this.isDrawerClosing = false;
+                this._drawerCloseTimer = null;
+            }, 460);
+        }
 
         if (restoreFocus) {
             this.$nextTick(() => {
@@ -80,9 +149,35 @@ Alpine.data('editorialPublicNav', () => ({
         }
     },
 
+    handleDrawerTransitionEnd(event) {
+        const drawer = this.$refs.mobileDrawer || document.getElementById('public-mobile-nav');
+        if (
+            event.target === drawer
+            && event.propertyName === 'clip-path'
+            && !this.mobileMenuOpen
+            && this.isDrawerClosing
+        ) {
+            if (this._drawerCloseTimer !== null) {
+                window.clearTimeout(this._drawerCloseTimer);
+                this._drawerCloseTimer = null;
+            }
+            this.isDrawerClosing = false;
+        }
+    },
+
     handleResize() {
-        if (window.innerWidth >= 1024 && this.mobileMenuOpen) {
-            this.close(false);
+        if (window.innerWidth >= 1024 && (this.mobileMenuOpen || this.isDrawerClosing)) {
+            if (this._drawerCloseTimer !== null) {
+                window.clearTimeout(this._drawerCloseTimer);
+                this._drawerCloseTimer = null;
+            }
+            this.mobileMenuOpen = false;
+            this.isDrawerClosing = false;
+            return;
+        }
+
+        if (this.mobileMenuOpen) {
+            this.updateDrawerRevealOrigin();
         }
     },
 }));

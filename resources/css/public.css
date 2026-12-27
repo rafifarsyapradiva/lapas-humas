@@ -1204,7 +1204,7 @@
         filter: drop-shadow(0 2px 6px rgba(10, 25, 43, 0.45));
     }
 
-    /* Mobile Floating iOS Liquid Glass Sheet Drawer */
+    /* Mobile Floating iOS Liquid Glass Sheet Drawer with Circle Reveal */
     .editorial-mobile-drawer {
         border: 0;
         background: linear-gradient(
@@ -1218,6 +1218,45 @@
             0 0 0 0.5px rgba(15, 36, 62, 0.12),
             var(--glass-specular-top),
             0 24px 48px -18px rgba(15, 36, 62, 0.28);
+        clip-path: circle(0px at var(--reveal-x, calc(100% - 34px)) var(--reveal-y, -22px));
+        visibility: hidden;
+        pointer-events: none;
+        will-change: clip-path;
+    }
+
+    .editorial-mobile-drawer.is-open {
+        visibility: visible;
+        pointer-events: auto;
+        clip-path: circle(var(--reveal-r, 140%) at var(--reveal-x, calc(100% - 34px)) var(--reveal-y, -22px));
+        transition: clip-path 420ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .editorial-mobile-drawer.is-closing {
+        visibility: visible;
+        pointer-events: none;
+        clip-path: circle(0px at var(--reveal-x, calc(100% - 34px)) var(--reveal-y, -22px));
+        transition: clip-path 300ms cubic-bezier(0.65, 0, 0.35, 1) 40ms;
+    }
+
+    .editorial-drawer-item {
+        opacity: 0;
+        transform: translate3d(0, 8px, 0);
+    }
+
+    .editorial-mobile-drawer.is-open .editorial-drawer-item {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+        transition:
+            opacity 260ms var(--ease-enter) calc(80ms + (var(--drawer-idx, 0) * 35ms)),
+            transform 320ms var(--ease-enter) calc(80ms + (var(--drawer-idx, 0) * 35ms));
+    }
+
+    .editorial-mobile-drawer.is-closing .editorial-drawer-item {
+        opacity: 0;
+        transform: translate3d(0, 4px, 0);
+        transition:
+            opacity 110ms ease-in 0ms,
+            transform 130ms ease-in 0ms;
     }
 
     /* iOS 26/27 Liquid Glass Modals */
@@ -1641,11 +1680,27 @@ html.m-reveal [data-reveal-line]:not(.is-revealed) {
     .ios-glass-icon-btn,
     .editorial-accent-line,
     .liquid-glass-play,
+    .editorial-mobile-drawer,
+    .editorial-drawer-item,
     [data-enter] [data-enter-item] {
         animation: none !important;
         transition-property: color, background-color, border-color, opacity !important;
         transition-duration: 0ms !important;
         transform: none !important;
+        will-change: auto !important;
+    }
+
+    .editorial-mobile-drawer {
+        clip-path: none !important;
+        opacity: 0 !important;
+    }
+
+    .editorial-mobile-drawer.is-open {
+        opacity: 1 !important;
+    }
+
+    .editorial-mobile-drawer.is-open .editorial-drawer-item {
+        opacity: 1 !important;
     }
 
     .liquid-glass-control,

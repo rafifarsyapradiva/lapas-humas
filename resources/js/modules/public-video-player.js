@@ -1,4 +1,4 @@
-import { FOCUSABLE_SELECTOR, bindInstagramMeasureListener, measureSlidingPill } from './public-utils';
+import { FOCUSABLE_SELECTOR, bindInstagramMeasureListener, measureSlidingPill, parseVideoCaption } from './public-utils';
 
 const ALLOWED_VIDEO_EMBED_ORIGINS = [
     'https://www.youtube-nocookie.com/',
@@ -282,7 +282,28 @@ export function registerVideoPlayer() {
             selectedCategory: 'all',
             modalOpen: false,
             activeVideo: null,
+            isLandscapeVideo: false,
             previousFocus: null,
+
+            get isSplitLayout() {
+                if (!this.activeVideo) {
+                    return false;
+                }
+
+                if (this.activeVideo.provider === 'instagram') {
+                    return true;
+                }
+
+                if (this.activeVideo.video_file_url) {
+                    return !this.isLandscapeVideo;
+                }
+
+                return false;
+            },
+
+            get captionData() {
+                return parseVideoCaption(this.activeVideo?.synopsis || '');
+            },
             pillReady: false,
             pillAnimated: false,
             pillSliding: false,
@@ -439,6 +460,7 @@ export function registerVideoPlayer() {
                     : (document.activeElement instanceof HTMLElement ? document.activeElement : null);
 
                 this.activeVideo = video;
+                this.isLandscapeVideo = false;
                 this.modalOpen = true;
 
                 this.$nextTick(() => {
@@ -449,9 +471,21 @@ export function registerVideoPlayer() {
                                 video.video_file_url,
                                 video.thumbnail_url || '',
                                 video.title,
-                                'block w-full h-full max-h-[72svh] object-contain bg-black'
+                                'block max-w-full max-h-full w-auto h-auto rounded-lg object-contain bg-black'
                             );
                             if (videoEl) {
+                                videoEl.addEventListener('loadedmetadata', () => {
+                                    if (
+                                        this.activeVideo
+                                        && this.activeVideo.id === video.id
+                                        && this.activeVideo.provider !== 'instagram'
+                                        && videoEl.videoWidth > 0
+                                        && videoEl.videoHeight > 0
+                                        && videoEl.videoWidth > videoEl.videoHeight * 1.15
+                                    ) {
+                                        this.isLandscapeVideo = true;
+                                    }
+                                }, { once: true });
                                 host.replaceChildren(videoEl);
                                 videoEl.play().catch(() => {});
                             }
@@ -489,6 +523,7 @@ export function registerVideoPlayer() {
 
                 this.modalOpen = false;
                 this.activeVideo = null;
+                this.isLandscapeVideo = false;
 
                 this.$nextTick(() => {
                     if (this.previousFocus && document.contains(this.previousFocus)) {

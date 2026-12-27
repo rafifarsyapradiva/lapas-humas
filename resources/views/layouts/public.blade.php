@@ -285,7 +285,7 @@
         :class="scrolled ? 'is-scrolled' : ''"
         class="editorial-header sticky top-0 z-40 w-full"
     >
-        <div class="editorial-wrap">
+        <div class="editorial-wrap relative">
             <div class="editorial-nav-shell ios-liquid-refract ios-bevel-ring">
                 <div
                     class="editorial-scroll-progress"
@@ -373,23 +373,24 @@
                 </div>
             </div>
 
-            {{-- Mobile Navigation Drawer (Floating iOS Liquid Glass Sheet) --}}
+            {{-- Mobile Navigation Drawer (Floating iOS Liquid Glass Sheet with Circle Reveal) --}}
             <div
                 id="public-mobile-nav"
-                x-show="mobileMenuOpen"
+                x-ref="mobileDrawer"
                 x-cloak
-                x-transition:enter="transition ease-out duration-250"
-                x-transition:enter-start="opacity-0 -translate-y-2 scale-[0.98]"
-                x-transition:enter-end="opacity-100 translate-y-0 scale-100"
-                x-transition:leave="transition ease-in duration-150"
-                x-transition:leave-start="opacity-100 translate-y-0 scale-100"
-                x-transition:leave-end="opacity-0 -translate-y-2 scale-[0.98]"
-                class="editorial-mobile-drawer ios-liquid-refract ios-bevel-ring lg:hidden mt-2.5 rounded-3xl max-h-[calc(100svh-var(--nav-height)-24px)] overflow-y-auto"
+                :aria-hidden="(!mobileMenuOpen).toString()"
+                :inert="!mobileMenuOpen"
+                :class="{
+                    'is-open': mobileMenuOpen,
+                    'is-closing': isDrawerClosing
+                }"
+                @transitionend="handleDrawerTransitionEnd($event)"
+                class="editorial-mobile-drawer ios-liquid-refract ios-bevel-ring lg:hidden absolute inset-x-0 top-full mt-2.5 rounded-3xl max-h-[calc(100svh-var(--nav-height)-24px)] overflow-y-auto"
             >
                 <nav aria-label="Navigasi seluler" class="px-4 py-4">
                 <ul class="space-y-1.5">
                     @foreach ($navItems as $item)
-                        <li>
+                        <li class="editorial-drawer-item" style="--drawer-idx: {{ $loop->index }}">
                             <a
                                 href="{{ $item['href'] }}"
                                 @click="close(false)"
@@ -405,7 +406,7 @@
                     @endforeach
                 </ul>
 
-                <div class="pt-3.5 mt-3.5 border-t border-navy-900/10">
+                <div class="editorial-drawer-item pt-3.5 mt-3.5 border-t border-navy-900/10" style="--drawer-idx: {{ count($navItems) }}">
                     <a
                         href="{{ $instagramHref }}"
                         target="_blank"

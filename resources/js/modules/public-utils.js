@@ -65,3 +65,48 @@ export function bindInstagramMeasureListener() {
         }
     });
 }
+
+/**
+ * Pisahkan paragraf sinopsis/caption dari blok hashtag di bagian akhir
+ * agar modal video dapat menampilkan teks editorial dan tag secara rapi.
+ *
+ * @param {string} rawText
+ * @returns {{ paragraphs: string[], hashtags: string[] }}
+ */
+export function parseVideoCaption(rawText) {
+    if (typeof rawText !== 'string') {
+        return { paragraphs: [], hashtags: [] };
+    }
+
+    const normalized = rawText.replace(/\r\n?/g, '\n').trim();
+    if (normalized === '') {
+        return { paragraphs: [], hashtags: [] };
+    }
+
+    let body = normalized;
+    let hashtags = [];
+
+    const trailingMatch = normalized.match(/(?:^|\s)((?:#[\p{L}\p{N}_]+)(?:\s+#[\p{L}\p{N}_]+)*)$/u);
+    if (trailingMatch) {
+        const rawTags = trailingMatch[1] || '';
+        const parsedTags = rawTags
+            .trim()
+            .split(/\s+/)
+            .filter((tag) => tag.startsWith('#'));
+
+        if (parsedTags.length > 0) {
+            hashtags = Array.from(new Set(parsedTags));
+            const prefixEnd = trailingMatch.index ?? normalized.length;
+            body = normalized.slice(0, prefixEnd).trim();
+        }
+    }
+
+    const paragraphs = body === ''
+        ? []
+        : body
+            .split(/\n{2,}/)
+            .map((part) => part.trim())
+            .filter((part) => part !== '');
+
+    return { paragraphs, hashtags };
+}
