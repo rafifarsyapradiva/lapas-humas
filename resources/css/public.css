@@ -100,10 +100,12 @@
     --m-close: 120ms;
     --m-image: 600ms;
     --m-image-out: 400ms;
-    --reveal-blur: 10px;
-    --reveal-y: 12px;
-    --reveal-scale: 0.985;
-    --reveal-duration: 580ms;
+    --reveal-blur: 18px;
+    --reveal-y: 16px;
+    --reveal-scale: 0.975;
+    --reveal-opacity-duration: 320ms;
+    --reveal-duration: 820ms;
+    --ease-blur-pull: cubic-bezier(0.25, 0.46, 0.45, 0.94);
 
     /* iOS 26/27 Liquid Glass Tokens */
     --glass-bg-clear: rgba(255, 255, 255, 0.32);
@@ -1383,8 +1385,9 @@
    & Blur-In Optical Focus-Pull Scroll Reveal */
 @media (max-width: 767px) {
     :root {
-        --reveal-blur: 7px;
-        --reveal-y: 10px;
+        --reveal-blur: 12px;
+        --reveal-y: 12px;
+        --reveal-duration: 720ms;
     }
 }
 
@@ -1398,7 +1401,7 @@
         animation: heroAccentGrow 560ms var(--ease-enter) 80ms both;
     }
 
-    /* Scroll Reveal (one-time Blur-In focus pull: opacity + blur + subtle lift/scale) */
+    /* Scroll Reveal (one-time Blur-In focus pull: fast opacity reveal + smooth optical blur pull) */
     html.m-reveal [data-reveal-item]:not(.is-revealed),
     html.m-reveal [data-gsap-header]:not(.is-revealed),
     html.m-reveal [data-gsap-curtain]:not(.is-revealed) {
@@ -1412,8 +1415,8 @@
     [data-gsap-header]:not(.is-reveal-settled),
     [data-gsap-curtain]:not(.is-reveal-settled) {
         transition:
-            opacity var(--reveal-duration) var(--ease-enter) var(--reveal-delay, 0ms),
-            filter var(--reveal-duration) var(--ease-enter) var(--reveal-delay, 0ms),
+            opacity var(--reveal-opacity-duration) ease-out var(--reveal-delay, 0ms),
+            filter var(--reveal-duration) var(--ease-blur-pull) var(--reveal-delay, 0ms),
             transform var(--reveal-duration) var(--ease-enter) var(--reveal-delay, 0ms);
     }
 

@@ -317,13 +317,13 @@ function revealElement(el) {
     };
 
     const onTransitionEnd = (event) => {
-        if (event.target === el && (event.propertyName === 'filter' || event.propertyName === 'opacity')) {
+        if (event.target === el && event.propertyName === 'filter') {
             finalize();
         }
     };
 
     el.addEventListener('transitionend', onTransitionEnd);
-    fallbackTimer = window.setTimeout(finalize, 950);
+    fallbackTimer = window.setTimeout(finalize, 1450);
 }
 
 function initScrollReveals() {
@@ -363,8 +363,8 @@ function initScrollReveals() {
             });
         },
         {
-            rootMargin: '0px 0px -16px 0px',
-            threshold: 0.01,
+            rootMargin: '0px 0px -56px 0px',
+            threshold: 0.04,
         }
     );
 
@@ -385,6 +385,30 @@ function initScrollReveals() {
     // Zero synchronous getBoundingClientRect() calls: IntersectionObserver delivers
     // initial in-viewport intersections asynchronously without forcing layout reflow.
     observeTargets(document, false);
+
+    // Ensure elements near the very bottom of the page always reveal when scrolling to page bottom.
+    let bottomCheckTicking = false;
+    window.addEventListener('scroll', () => {
+        if (bottomCheckTicking) {
+            return;
+        }
+        bottomCheckTicking = true;
+        window.requestAnimationFrame(() => {
+            bottomCheckTicking = false;
+            const docEl = document.documentElement;
+            if ((window.innerHeight + window.scrollY) >= (docEl.scrollHeight - 64)) {
+                document.querySelectorAll(REVEAL_SELECTOR).forEach((el) => {
+                    if (!el.classList.contains('is-revealed') && !el.classList.contains('is-swept')) {
+                        const rect = el.getBoundingClientRect();
+                        if (rect.top < window.innerHeight && rect.bottom > 0) {
+                            revealElement(el);
+                            observer.unobserve(el);
+                        }
+                    }
+                });
+            }
+        });
+    }, { passive: true });
 
     window.addEventListener('editorial:refresh-reveals', (event) => {
         observeTargets(event.detail?.root || document, true);
