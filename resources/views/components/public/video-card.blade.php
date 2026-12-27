@@ -14,7 +14,11 @@
     $useClientFilter = filter_var($clientFilter, FILTER_VALIDATE_BOOLEAN);
     $isPriority = filter_var($priority, FILTER_VALIDATE_BOOLEAN);
     $itemCategoryLabel = trim((string) ($video->category_label ?? ''));
-    $itemSynopsis = trim((string) ($video->synopsis ?? ''));
+    $rawSynopsis = trim((string) ($video->synopsis ?? ''));
+    $itemSynopsis = trim((string) (preg_replace('/(?:\s+#[\p{L}\p{N}_-]+)+$/u', '', $rawSynopsis) ?? $rawSynopsis));
+    if ($itemSynopsis === '') {
+        $itemSynopsis = $rawSynopsis;
+    }
     $itemDateObj = $video->video_date ?? $video->created_at;
     $itemPlayable = $video->video_file_url !== null || $video->autoplay_embed_src !== null;
     $thumbUrl = $video->thumbnail_url;

@@ -160,7 +160,7 @@ function mountOfficialInstagramEmbed(host, permalinkUrl, fallbackEmbedUrl, title
     blockquote.style.margin = '0 auto';
     blockquote.style.width = '100%';
     blockquote.style.maxWidth = '350px';
-    blockquote.style.minWidth = '320px';
+    blockquote.style.minWidth = '0';
 
     const link = document.createElement('a');
     link.href = safePermalink;
@@ -471,7 +471,7 @@ export function registerVideoPlayer() {
                                 video.video_file_url,
                                 video.thumbnail_url || '',
                                 video.title,
-                                'block max-w-full max-h-full w-auto h-auto rounded-lg object-contain bg-black'
+                                'block max-w-full max-h-full w-auto h-auto rounded-xl object-contain bg-black shadow-[0_14px_32px_-14px_rgba(15,36,62,0.32)] ring-1 ring-navy-900/10'
                             );
                             if (videoEl) {
                                 videoEl.addEventListener('loadedmetadata', () => {

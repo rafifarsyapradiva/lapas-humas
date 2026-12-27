@@ -67,37 +67,75 @@ export function bindInstagramMeasureListener() {
 }
 
 /**
- * Pisahkan paragraf sinopsis/caption dari blok hashtag di bagian akhir
- * agar modal video dapat menampilkan teks editorial dan tag secara rapi.
+ * Pisahkan paragraf sinopsis/caption dari blok mention (@akun) dan tagar (#hashtag) di bagian akhir
+ * agar modal berita & video dapat menampilkan teks editorial dan tagar secara rapi berkelompok.
  *
  * @param {string} rawText
- * @returns {{ paragraphs: string[], hashtags: string[] }}
+ * @returns {{ paragraphs: string[], mentions: string[], hashtags: string[] }}
  */
 export function parseVideoCaption(rawText) {
     if (typeof rawText !== 'string') {
-        return { paragraphs: [], hashtags: [] };
+        return { paragraphs: [], mentions: [], hashtags: [] };
     }
 
-    const normalized = rawText.replace(/\r\n?/g, '\n').trim();
-    if (normalized === '') {
-        return { paragraphs: [], hashtags: [] };
+    let body = rawText.replace(/\r\n?/g, '\n').trim();
+    if (body === '') {
+        return { paragraphs: [], mentions: [], hashtags: [] };
     }
 
-    let body = normalized;
-    let hashtags = [];
+    const hashtags = [];
+    const seenTags = new Set();
+    const mentions = [];
+    const seenMentions = new Set();
 
-    const trailingMatch = normalized.match(/(?:^|\s)((?:#[\p{L}\p{N}_]+)(?:\s+#[\p{L}\p{N}_]+)*)$/u);
-    if (trailingMatch) {
-        const rawTags = trailingMatch[1] || '';
-        const parsedTags = rawTags
-            .trim()
-            .split(/\s+/)
-            .filter((tag) => tag.startsWith('#'));
+    const addTags = (segment) => {
+        const matches = segment.match(/#[\p{L}\p{N}_-]+/gu) || [];
+        matches.forEach((tag) => {
+            const key = tag.toLowerCase();
+            if (!seenTags.has(key)) {
+                seenTags.add(key);
+                hashtags.push(tag);
+            }
+        });
+    };
 
-        if (parsedTags.length > 0) {
-            hashtags = Array.from(new Set(parsedTags));
-            const prefixEnd = trailingMatch.index ?? normalized.length;
-            body = normalized.slice(0, prefixEnd).trim();
+    const addMentions = (segment) => {
+        const matches = segment.match(/@[\p{L}\p{N}._-]+/gu) || [];
+        matches.forEach((mention) => {
+            const key = mention.toLowerCase();
+            if (!seenMentions.has(key)) {
+                seenMentions.add(key);
+                mentions.push(mention);
+            }
+        });
+    };
+
+    for (let pass = 0; pass < 2; pass++) {
+        let changed = false;
+
+        const trailingTagsMatch = body.match(/(?:^|\s)((?:#[\p{L}\p{N}_-]+)+(?:[\s,]+(?:#[\p{L}\p{N}_-]+)+)*)$/u);
+        if (trailingTagsMatch) {
+            addTags(trailingTagsMatch[1] || '');
+            body = body.slice(0, trailingTagsMatch.index ?? body.length).trim();
+            changed = true;
+        }
+
+        const trailingOwnLineMentions = body.match(/(?:^|\n)((?:@[\p{L}\p{N}._-]+)(?:[\s,]+@[\p{L}\p{N}._-]+)*)$/u);
+        if (trailingOwnLineMentions) {
+            addMentions(trailingOwnLineMentions[1] || '');
+            body = body.slice(0, trailingOwnLineMentions.index ?? body.length).trim();
+            changed = true;
+        } else {
+            const trailingMultiMentions = body.match(/(?:^|\s)((?:@[\p{L}\p{N}._-]+)(?:[\s,]+@[\p{L}\p{N}._-]+)+)$/u);
+            if (trailingMultiMentions) {
+                addMentions(trailingMultiMentions[1] || '');
+                body = body.slice(0, trailingMultiMentions.index ?? body.length).trim();
+                changed = true;
+            }
+        }
+
+        if (!changed) {
+            break;
         }
     }
 
@@ -108,5 +146,5 @@ export function parseVideoCaption(rawText) {
             .map((part) => part.trim())
             .filter((part) => part !== '');
 
-    return { paragraphs, hashtags };
+    return { paragraphs, mentions, hashtags };
 }

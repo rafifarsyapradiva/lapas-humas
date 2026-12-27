@@ -375,6 +375,7 @@
              LIGHTBOX INTERAKTIF AKSESIBEL (FR-03 + PRD Fase 2 #foto-{id} + WAI-ARIA Dialog)
              ========================================================================= --}}
         @if ($photosCount > 0)
+            <template x-teleport="body">
             <div
                 x-ref="lightboxDialog"
                 x-show="isOpen"
@@ -389,7 +390,7 @@
                 aria-modal="true"
                 :aria-label="dialogLabel"
                 data-surface="dark"
-                class="fixed inset-0 z-50 flex flex-col bg-navy-950/90 backdrop-blur-md text-white"
+                class="fixed inset-0 z-[60] flex flex-col bg-navy-950/90 backdrop-blur-md text-white"
             >
                 {{-- Top Bar Lightbox (Floating Dark iOS 26/27 Liquid Glass Bar) --}}
                 <div class="shrink-0 px-3 sm:px-6 pt-3 sm:pt-4">
@@ -566,6 +567,7 @@
                     </div>
                 </div>
             </div>
+            </template>
         @endif
     </div>
 @endsection

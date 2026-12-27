@@ -1263,16 +1263,16 @@
     .liquid-glass-modal-light {
         background: linear-gradient(
             155deg,
-            rgba(255, 255, 255, 0.90) 0%,
-            rgba(244, 248, 253, 0.82) 100%
+            rgba(255, 255, 255, 0.78) 0%,
+            rgba(244, 248, 253, 0.66) 100%
         );
-        -webkit-backdrop-filter: blur(22px) saturate(200%) brightness(1.03);
-        backdrop-filter: blur(22px) saturate(200%) brightness(1.03);
+        -webkit-backdrop-filter: blur(24px) saturate(190%) brightness(1.04);
+        backdrop-filter: blur(24px) saturate(190%) brightness(1.04);
         box-shadow:
             0 0 0 0.75px rgba(255, 255, 255, 0.94),
             0 0 0 1.5px rgba(15, 36, 62, 0.10),
             inset 0 1.75px 2px rgba(255, 255, 255, 0.98),
-            0 32px 72px -18px rgba(10, 25, 43, 0.50);
+            0 32px 72px -18px rgba(10, 25, 43, 0.42);
     }
 
     .liquid-glass-modal-dark {
@@ -1288,6 +1288,101 @@
             0 0 0 1.5px rgba(0, 0, 0, 0.45),
             inset 0 1.75px 1.5px rgba(255, 255, 255, 0.34),
             0 36px 80px -16px rgba(0, 0, 0, 0.76);
+    }
+
+    .editorial-modal-scroll {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(15, 36, 62, 0.22) transparent;
+    }
+
+    .editorial-modal-scroll::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+    }
+
+    .editorial-modal-scroll::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    .editorial-modal-scroll::-webkit-scrollbar-thumb {
+        border-radius: 9999px;
+        background-color: rgba(15, 36, 62, 0.20);
+    }
+
+    .editorial-modal-scroll::-webkit-scrollbar-thumb:hover {
+        background-color: rgba(15, 36, 62, 0.34);
+    }
+
+    /* Responsive Editorial Media Modal Sizing (Video & Berita) */
+    .editorial-modal-dialog {
+        width: 100%;
+        max-width: 560px;
+        max-height: 88dvh;
+        max-height: min(88dvh, calc(100dvh - 24px));
+    }
+
+    .editorial-modal-media-box {
+        width: 100%;
+        height: clamp(200px, 36dvh, 320px);
+    }
+
+    .editorial-modal-embed-box {
+        width: 100%;
+        max-width: 350px;
+        height: clamp(240px, 40dvh, 360px);
+    }
+
+    .editorial-modal-widescreen-stage {
+        max-height: clamp(200px, 42dvh, 410px);
+    }
+
+    @media (min-width: 640px) and (max-width: 1023px) {
+        .editorial-modal-media-box {
+            height: clamp(230px, 38dvh, 360px);
+        }
+
+        .editorial-modal-embed-box {
+            height: clamp(270px, 42dvh, 400px);
+        }
+    }
+
+    @media (min-width: 1024px) {
+        .editorial-modal-dialog {
+            max-width: 780px;
+            max-height: 86dvh;
+        }
+
+        .editorial-modal-dialog--split {
+            max-width: 800px;
+            height: min(580px, 84dvh);
+        }
+
+        .editorial-modal-body--split {
+            display: grid;
+            grid-template-columns: repeat(12, minmax(0, 1fr));
+            grid-template-rows: minmax(0, 1fr);
+            overflow: hidden;
+        }
+
+        .editorial-modal-media-box,
+        .editorial-modal-embed-box {
+            flex: 1 1 0%;
+            min-height: 0;
+            height: auto;
+            max-height: none;
+        }
+    }
+
+    @media (max-height: 540px) {
+        .editorial-modal-dialog--split {
+            height: auto;
+            max-height: 92dvh;
+        }
+
+        .editorial-modal-media-box,
+        .editorial-modal-embed-box {
+            height: 185px;
+        }
     }
 
     /* Photo frame subtle zoom (1.025x) inside fixed overflow-hidden frame (no permanent GPU will-change) */

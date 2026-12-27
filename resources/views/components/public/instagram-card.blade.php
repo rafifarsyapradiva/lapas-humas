@@ -17,8 +17,12 @@
         ? route('go.instagram.highlight', ['highlight' => $highlight->id])
         : $highlight->post_url;
     $trimmedCaption = trim((string) ($highlight->caption ?? ''));
-    $igAltText = $trimmedCaption !== ''
-        ? Str::limit($trimmedCaption, 110)
+    $cardCaption = trim((string) (preg_replace('/(?:\s+#[\p{L}\p{N}_-]+)+$/u', '', $trimmedCaption) ?? $trimmedCaption));
+    if ($cardCaption === '') {
+        $cardCaption = $trimmedCaption;
+    }
+    $igAltText = $cardCaption !== ''
+        ? Str::limit($cardCaption, 110)
         : sprintf('Unggahan %s %s', $highlight->post_type_label, $handle);
     $thumbUrl = $highlight->thumbnail_url;
     $thumbSrcset = public_image_srcset($thumbUrl, [420]);
@@ -75,9 +79,9 @@
             @endif
         </div>
 
-        @if ($trimmedCaption !== '')
+        @if ($cardCaption !== '')
             <p class="mt-3 mb-4 text-[15px] leading-relaxed text-ink-700 line-clamp-2">
-                {{ $trimmedCaption }}
+                {{ $cardCaption }}
             </p>
         @endif
 

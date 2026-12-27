@@ -1,4 +1,4 @@
-import { FOCUSABLE_SELECTOR, bindInstagramMeasureListener } from './public-utils';
+import { FOCUSABLE_SELECTOR, bindInstagramMeasureListener, parseVideoCaption } from './public-utils';
 
 function createSafeInstagramIframe(embedSrc, title) {
     if (typeof embedSrc !== 'string' || !embedSrc.startsWith('https://www.instagram.com/')) {
@@ -56,6 +56,10 @@ export function registerInstagramShowcase() {
             embedFailed: false,
             embedTimeout: null,
             previousFocus: null,
+
+            get captionData() {
+                return parseVideoCaption(this.activeItem?.caption || '');
+            },
 
             init() {
                 this.$watch('modalOpen', (isOpen) => {
