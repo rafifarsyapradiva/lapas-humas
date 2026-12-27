@@ -186,8 +186,8 @@ class AdminPerformanceOptimizationTest extends TestCase
 
         $videoResp = $this->actingAs($admin)->get(route('admin.videos.index'));
         $videoResp->assertOk();
-        $videoResp->assertSee('width="96"', false);
-        $videoResp->assertSee('height="54"', false);
+        $videoResp->assertSee('width="56"', false);
+        $videoResp->assertSee('height="100"', false);
         $videoResp->assertSee('decoding="async"', false);
         $videoResp->assertSee('<template x-if="viewMode === \'grid\'">', false);
     }
