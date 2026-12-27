@@ -6,6 +6,7 @@
     'handle' => '@lapasperempuansemarang',
 ])
 
+<template x-teleport="body">
 <div
     x-show="modalOpen"
     x-cloak
@@ -214,3 +215,4 @@
         </div>
     </div>
 </div>
+</template>
