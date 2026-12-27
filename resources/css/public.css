@@ -1204,20 +1204,124 @@
         filter: drop-shadow(0 2px 6px rgba(10, 25, 43, 0.45));
     }
 
-    /* Mobile Floating iOS Liquid Glass Sheet Drawer */
-    .editorial-mobile-drawer {
-        border: 0;
-        background: linear-gradient(
-            180deg,
-            rgba(255, 255, 255, 0.84) 0%,
-            rgba(248, 247, 244, 0.78) 100%
-        );
-        -webkit-backdrop-filter: var(--glass-blur-lg);
-        backdrop-filter: var(--glass-blur-lg);
+    /* Manus-style Full-Screen Circle Reveal Navigation Overlay (all devices) */
+    .manus-fullscreen-nav {
+        position: fixed;
+        inset: 0;
+        z-index: 55;
+        width: 100%;
+        height: 100vh;
+        height: 100dvh;
+        color: #ffffff;
+        background:
+            radial-gradient(920px 620px at 88% 12%, rgba(42, 111, 119, 0.24) 0%, transparent 60%),
+            radial-gradient(760px 560px at 14% 86%, rgba(184, 145, 70, 0.16) 0%, transparent 62%),
+            radial-gradient(980px 720px at 50% 45%, rgba(22, 50, 82, 0.44) 0%, transparent 72%),
+            linear-gradient(162deg, #071220 0%, #0a192b 46%, #0f243e 100%);
+        clip-path: circle(0px at var(--reveal-x, calc(100% - 40px)) var(--reveal-y, 45px));
+        visibility: hidden;
+        pointer-events: none;
+        overflow: hidden;
+        will-change: clip-path;
+    }
+
+    .manus-fullscreen-nav.is-open {
+        visibility: visible;
+        pointer-events: auto;
+        clip-path: circle(var(--reveal-r, 150vmax) at var(--reveal-x, calc(100% - 40px)) var(--reveal-y, 45px));
+        transition: clip-path 580ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .manus-fullscreen-nav.is-closing {
+        visibility: visible;
+        pointer-events: none;
+        clip-path: circle(0px at var(--reveal-x, calc(100% - 40px)) var(--reveal-y, 45px));
+        transition: clip-path 440ms cubic-bezier(0.65, 0, 0.35, 1) 70ms;
+    }
+
+    .manus-nav-scroll {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        -webkit-overflow-scrolling: touch;
+        padding-top: max(12px, env(safe-area-inset-top));
+        padding-bottom: max(28px, env(safe-area-inset-bottom));
+    }
+
+    .manus-nav-topbar {
+        height: 66px;
+        flex-shrink: 0;
+    }
+
+    .manus-nav-item,
+    .manus-nav-meta {
+        opacity: 0;
+        transform: translate3d(0, 22px, 0);
+    }
+
+    .manus-fullscreen-nav.is-open .manus-nav-item {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+        transition:
+            opacity 380ms var(--ease-enter) calc(140ms + (var(--menu-index, 0) * 52ms)),
+            transform 520ms var(--ease-enter) calc(140ms + (var(--menu-index, 0) * 52ms));
+    }
+
+    .manus-fullscreen-nav.is-open .manus-nav-meta {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+        transition:
+            opacity 420ms var(--ease-enter) 320ms,
+            transform 540ms var(--ease-enter) 320ms;
+    }
+
+    .manus-fullscreen-nav.is-closing .manus-nav-item,
+    .manus-fullscreen-nav.is-closing .manus-nav-meta {
+        opacity: 0;
+        transform: translate3d(0, 10px, 0);
+        transition:
+            opacity 140ms ease-in 0ms,
+            transform 180ms ease-in 0ms;
+    }
+
+    .manus-nav-link {
+        position: relative;
+        transition:
+            color 180ms var(--ease-ui),
+            padding-left 260ms var(--ease-ios-spring);
+    }
+
+    .manus-nav-link-arrow {
+        transition:
+            transform 260ms var(--ease-ios-spring),
+            color 180ms var(--ease-ui),
+            opacity 180ms var(--ease-ui);
+    }
+
+    .manus-close-btn {
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.06) 100%);
+        border: 1px solid rgba(255, 255, 255, 0.24);
         box-shadow:
-            0 0 0 0.5px rgba(15, 36, 62, 0.12),
-            var(--glass-specular-top),
-            0 24px 48px -18px rgba(15, 36, 62, 0.28);
+            inset 0 1px 0 rgba(255, 255, 255, 0.34),
+            0 10px 24px -8px rgba(0, 0, 0, 0.50);
+        transition:
+            transform 260ms var(--ease-ios-spring),
+            background-color 180ms var(--ease-liquid),
+            border-color 180ms var(--ease-liquid);
+    }
+
+    .manus-close-btn:hover {
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, rgba(255, 255, 255, 0.10) 100%);
+        border-color: rgba(255, 255, 255, 0.42);
+        transform: rotate(90deg) scale(1.05);
+    }
+
+    .manus-close-btn:active {
+        transform: scale(0.92);
     }
 
     /* iOS 26/27 Liquid Glass Modals */
@@ -1598,10 +1702,27 @@ html.m-reveal [data-reveal-line]:not(.is-revealed) {
     }
 }
 
+html.manus-nav-lock {
+    overflow: hidden;
+    scrollbar-gutter: stable;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .manus-nav-link:hover,
+    .manus-nav-link:focus-visible {
+        padding-left: 10px;
+    }
+
+    .manus-nav-link:hover .manus-nav-link-arrow,
+    .manus-nav-link:focus-visible .manus-nav-link-arrow {
+        transform: translateX(4px);
+        opacity: 1;
+    }
+}
+
 /* Graceful fallback when backdrop-filter is unsupported */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .editorial-nav-shell,
-    .editorial-mobile-drawer,
     .liquid-glass-track,
     .liquid-glass-panel,
     .liquid-glass-card,
@@ -1641,11 +1762,32 @@ html.m-reveal [data-reveal-line]:not(.is-revealed) {
     .ios-glass-icon-btn,
     .editorial-accent-line,
     .liquid-glass-play,
+    .manus-fullscreen-nav,
+    .manus-nav-item,
+    .manus-nav-meta,
+    .manus-nav-link,
+    .manus-nav-link-arrow,
+    .manus-close-btn,
     [data-enter] [data-enter-item] {
         animation: none !important;
         transition-property: color, background-color, border-color, opacity !important;
         transition-duration: 0ms !important;
         transform: none !important;
+        will-change: auto !important;
+    }
+
+    .manus-fullscreen-nav {
+        clip-path: none !important;
+        opacity: 0 !important;
+    }
+
+    .manus-fullscreen-nav.is-open {
+        opacity: 1 !important;
+    }
+
+    .manus-fullscreen-nav.is-open .manus-nav-item,
+    .manus-fullscreen-nav.is-open .manus-nav-meta {
+        opacity: 1 !important;
     }
 
     .liquid-glass-control,

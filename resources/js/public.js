@@ -2,18 +2,23 @@ import Alpine from 'alpinejs';
 import { initAsyncFilters } from './modules/public-async-filter';
 
 /**
- * Sticky Public Navigation responsive mobile drawer & zero-reflow scroll progress controller.
+ * Sticky Public Navigation full-screen Manus-style circle reveal & zero-reflow scroll progress controller.
  */
 Alpine.data('editorialPublicNav', () => ({
     mobileMenuOpen: false,
+    isClosing: false,
     scrolled: false,
     scrollProgress: 0,
     _scrollTicking: false,
     _maxScroll: 0,
+    _lastTriggerEl: null,
+    _closeTimer: null,
 
     init() {
         this.$watch('mobileMenuOpen', (isOpen) => {
-            document.documentElement.classList.toggle('overflow-hidden', isOpen && window.innerWidth < 1024);
+            if (isOpen) {
+                document.documentElement.classList.add('manus-nav-lock');
+            }
         });
 
         window.addEventListener('scroll', () => {
@@ -54,16 +59,90 @@ Alpine.data('editorialPublicNav', () => ({
         this.scrollProgress = Math.max(0, Math.min(1, ratio));
     },
 
-    toggle() {
+    updateRevealOrigin(triggerEl = null) {
+        const overlay = this.$refs.fullscreenNav || document.getElementById('public-mobile-nav');
+        if (!(overlay instanceof HTMLElement)) {
+            return;
+        }
+
+        const target = triggerEl instanceof HTMLElement
+            ? triggerEl
+            : (this._lastTriggerEl instanceof HTMLElement ? this._lastTriggerEl : this.$refs.menuToggle);
+
+        const vw = window.innerWidth || document.documentElement.clientWidth || 390;
+        const vh = window.innerHeight || document.documentElement.clientHeight || 844;
+
+        let originX = vw - 40;
+        let originY = 45;
+
+        if (target instanceof HTMLElement) {
+            const rect = target.getBoundingClientRect();
+            if (rect.width > 0 && rect.height > 0) {
+                originX = rect.left + (rect.width / 2);
+                originY = rect.top + (rect.height / 2);
+            }
+        }
+
+        const maxX = Math.max(originX, vw - originX);
+        const maxY = Math.max(originY, vh - originY);
+        const maxRadius = Math.ceil(Math.hypot(maxX, maxY)) + 8;
+
+        overlay.style.setProperty('--reveal-x', `${originX.toFixed(1)}px`);
+        overlay.style.setProperty('--reveal-y', `${originY.toFixed(1)}px`);
+        overlay.style.setProperty('--reveal-r', `${maxRadius}px`);
+    },
+
+    toggle(event = null) {
+        const triggerEl = event?.currentTarget instanceof HTMLElement
+            ? event.currentTarget
+            : this.$refs.menuToggle;
+
         if (this.mobileMenuOpen) {
             this.close(false);
         } else {
-            this.open();
+            this.open(triggerEl);
         }
     },
 
-    open() {
-        this.mobileMenuOpen = true;
+    open(triggerEl = null) {
+        if (this.mobileMenuOpen) {
+            return;
+        }
+
+        if (this._closeTimer !== null) {
+            window.clearTimeout(this._closeTimer);
+            this._closeTimer = null;
+        }
+
+        this.isClosing = false;
+        this._lastTriggerEl = triggerEl instanceof HTMLElement ? triggerEl : this.$refs.menuToggle;
+        this.updateRevealOrigin(this._lastTriggerEl);
+
+        const commitOpen = () => {
+            this.mobileMenuOpen = true;
+            this.$nextTick(() => {
+                window.requestAnimationFrame(() => {
+                    this.$refs.overlayCloseBtn?.focus({ preventScroll: true });
+                });
+            });
+        };
+
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            commitOpen();
+            return;
+        }
+
+        window.requestAnimationFrame(commitOpen);
+    },
+
+    finishClose() {
+        if (this._closeTimer !== null) {
+            window.clearTimeout(this._closeTimer);
+            this._closeTimer = null;
+        }
+
+        this.isClosing = false;
+        document.documentElement.classList.remove('manus-nav-lock');
     },
 
     close(restoreFocus = false) {
@@ -71,18 +150,79 @@ Alpine.data('editorialPublicNav', () => ({
             return;
         }
 
+        if (this._closeTimer !== null) {
+            window.clearTimeout(this._closeTimer);
+            this._closeTimer = null;
+        }
+
+        this.updateRevealOrigin(this._lastTriggerEl);
         this.mobileMenuOpen = false;
 
+        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            this.finishClose();
+        } else {
+            this.isClosing = true;
+            this._closeTimer = window.setTimeout(() => {
+                this.finishClose();
+            }, 640);
+        }
+
         if (restoreFocus) {
+            const returnTarget = this._lastTriggerEl instanceof HTMLElement
+                ? this._lastTriggerEl
+                : this.$refs.menuToggle;
+
             this.$nextTick(() => {
-                this.$refs.menuToggle?.focus();
+                returnTarget?.focus({ preventScroll: true });
             });
         }
     },
 
+    handleOverlayTransitionEnd(event) {
+        const overlay = this.$refs.fullscreenNav || document.getElementById('public-mobile-nav');
+        if (
+            event.target === overlay
+            && event.propertyName === 'clip-path'
+            && !this.mobileMenuOpen
+            && this.isClosing
+        ) {
+            this.finishClose();
+        }
+    },
+
     handleResize() {
-        if (window.innerWidth >= 1024 && this.mobileMenuOpen) {
-            this.close(false);
+        if (this.mobileMenuOpen || this.isClosing) {
+            this.updateRevealOrigin(this._lastTriggerEl);
+        }
+    },
+
+    trapFocus(event) {
+        if (!this.mobileMenuOpen) {
+            return;
+        }
+
+        const overlay = this.$refs.fullscreenNav || document.getElementById('public-mobile-nav');
+        if (!(overlay instanceof HTMLElement)) {
+            return;
+        }
+
+        const focusables = Array.from(
+            overlay.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])')
+        ).filter((el) => el instanceof HTMLElement && el.offsetParent !== null);
+
+        if (focusables.length === 0) {
+            return;
+        }
+
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+
+        if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
         }
     },
 }));
