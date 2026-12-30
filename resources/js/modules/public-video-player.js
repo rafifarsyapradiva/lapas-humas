@@ -1,4 +1,4 @@
-import { FOCUSABLE_SELECTOR, bindInstagramMeasureListener, measureSlidingPill, parseVideoCaption } from './public-utils';
+import { FOCUSABLE_SELECTOR, bindInstagramMeasureListener, measureSlidingPill, parseVideoCaption, setBodyScrollLock } from './public-utils';
 
 const ALLOWED_VIDEO_EMBED_ORIGINS = [
     'https://www.youtube-nocookie.com/',
@@ -319,7 +319,7 @@ export function registerVideoPlayer() {
 
             init() {
                 this.$watch('modalOpen', (isOpen) => {
-                    document.documentElement.classList.toggle('overflow-hidden', isOpen);
+                    setBodyScrollLock('video-modal', isOpen);
                 });
 
                 this.$watch('selectedCategory', () => {
@@ -351,6 +351,8 @@ export function registerVideoPlayer() {
             },
 
             destroy() {
+                teardownPlayerHost(this.$refs.modalPlayerHost);
+                setBodyScrollLock('video-modal', false);
                 if (this._pillViewportObserver) {
                     this._pillViewportObserver.disconnect();
                     this._pillViewportObserver = null;

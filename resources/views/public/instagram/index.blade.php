@@ -325,6 +325,7 @@
                         'handle' => $instagram['handle'],
                         'highlights' => $instagram['highlights_json'],
                     ]))"
+                    @editorial-instagram-modal-close.window="closeModal()"
                     @keydown.window="handleModalKeydown($event)"
                     class="space-y-8"
                 >

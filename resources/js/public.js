@@ -1,5 +1,6 @@
 import Alpine from 'alpinejs';
 import { initAsyncFilters } from './modules/public-async-filter';
+import { setBodyScrollLock } from './modules/public-utils';
 
 /**
  * Sticky Public Navigation responsive mobile drawer with circle reveal & zero-reflow scroll progress controller.
@@ -15,7 +16,7 @@ Alpine.data('editorialPublicNav', () => ({
 
     init() {
         this.$watch('mobileMenuOpen', (isOpen) => {
-            document.documentElement.classList.toggle('overflow-hidden', isOpen && window.innerWidth < 1024);
+            setBodyScrollLock('mobile-nav', isOpen && window.innerWidth < 1024);
         });
 
         window.addEventListener('scroll', () => {
@@ -729,13 +730,52 @@ function initLazyAlpineTrees() {
     });
 }
 
-function bootPublicFrontend() {
+function hasPendingPageModuleScript() {
+    if (window.__editorialPageScriptExecuted) {
+        return false;
+    }
+
+    return Boolean(document.querySelector(
+        'script[src*="public-home"], script[src*="public-instagram"], script[src*="public-video"], script[src*="public-gallery"]'
+    ));
+}
+
+function startAlpineAndLazyTrees() {
     if (!window.__editorialAlpineStarted) {
         window.__editorialAlpineStarted = true;
         Alpine.start();
     }
 
     initLazyAlpineTrees();
+}
+
+function bootPublicFrontend() {
+    if (window.__editorialBootStarted) {
+        return;
+    }
+    window.__editorialBootStarted = true;
+
+    if (hasPendingPageModuleScript()) {
+        let started = false;
+        let fallbackTimer = null;
+        const startOnce = () => {
+            if (started) {
+                return;
+            }
+            started = true;
+            if (fallbackTimer !== null) {
+                window.clearTimeout(fallbackTimer);
+                fallbackTimer = null;
+            }
+            startAlpineAndLazyTrees();
+        };
+
+        window.addEventListener('editorial:components-registered', startOnce, { once: true });
+        fallbackTimer = window.setTimeout(startOnce, 1500);
+    } else {
+        startAlpineAndLazyTrees();
+    }
+
     initAsyncFilters();
 
     window.requestAnimationFrame(() => {

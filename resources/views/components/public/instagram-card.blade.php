@@ -33,7 +33,7 @@
         type="button"
         @click="openById({{ $highlight->id }}, $event.currentTarget)"
         aria-label="Pratinjau unggahan {{ $highlight->post_type_label }} {{ $handle }}{{ $trimmedCaption !== '' ? ': ' . Str::limit($trimmedCaption, 70) : '' }}"
-        class="aspect-instagram editorial-zoom bg-warm-stone relative block w-full text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-inset"
+        class="aspect-instagram editorial-zoom bg-warm-stone relative z-10 block w-full text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy focus-visible:ring-inset"
     >
         @if ($thumbUrl !== null)
             <img
@@ -85,11 +85,11 @@
             </p>
         @endif
 
-        <div class="mt-auto pt-3 border-t border-navy-900/[0.08] flex items-center justify-between gap-2">
+        <div class="mt-auto pt-3 border-t border-navy-900/[0.08] flex items-center justify-between gap-2 relative z-10">
             <button
                 type="button"
                 @click="openById({{ $highlight->id }}, $event.currentTarget)"
-                class="inline-flex items-center gap-1.5 min-h-[44px] pr-2 text-[14px] font-medium text-ink-700 hover:text-navy-900 whitespace-nowrap cursor-pointer transition-colors duration-150"
+                class="relative z-10 inline-flex items-center gap-1.5 min-h-[44px] pr-2 text-[14px] font-medium text-ink-700 hover:text-navy-900 whitespace-nowrap cursor-pointer transition-colors duration-150"
             >
                 <svg class="h-4 w-4 shrink-0 text-gold-dark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/>

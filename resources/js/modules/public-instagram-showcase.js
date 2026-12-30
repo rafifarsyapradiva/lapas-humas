@@ -1,4 +1,4 @@
-import { FOCUSABLE_SELECTOR, bindInstagramMeasureListener, parseVideoCaption } from './public-utils';
+import { FOCUSABLE_SELECTOR, bindInstagramMeasureListener, parseVideoCaption, setBodyScrollLock } from './public-utils';
 
 function createSafeInstagramIframe(embedSrc, title) {
     if (typeof embedSrc !== 'string' || !embedSrc.startsWith('https://www.instagram.com/')) {
@@ -10,7 +10,7 @@ function createSafeInstagramIframe(embedSrc, title) {
     const iframe = document.createElement('iframe');
     iframe.src = embedSrc;
     iframe.title = title || 'Pratinjau Embed Instagram';
-    iframe.className = 'w-full h-full min-h-[440px] border-0 bg-white';
+    iframe.className = 'block w-full h-full min-h-[340px] sm:min-h-[440px] border-0 bg-white';
     iframe.allow = 'autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share';
     iframe.allowFullscreen = true;
     iframe.referrerPolicy = 'strict-origin-when-cross-origin';
@@ -63,8 +63,13 @@ export function registerInstagramShowcase() {
 
             init() {
                 this.$watch('modalOpen', (isOpen) => {
-                    document.documentElement.classList.toggle('overflow-hidden', isOpen);
+                    setBodyScrollLock('instagram-modal', isOpen);
                 });
+            },
+
+            destroy() {
+                this.clearEmbed();
+                setBodyScrollLock('instagram-modal', false);
             },
 
             openById(highlightId, triggerEl = null) {

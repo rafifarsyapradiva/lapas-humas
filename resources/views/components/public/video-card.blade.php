@@ -123,7 +123,7 @@
             </p>
         @endif
 
-        <div class="mt-auto pt-4 border-t border-navy-900/[0.08] flex items-center justify-between gap-3 text-[13px]">
+        <div class="mt-auto pt-4 border-t border-navy-900/[0.08] flex items-center justify-between gap-3 text-[13px] relative z-10">
             <span class="text-ink-muted truncate">
                 {{ $video->provider_label ?? 'Karya Video' }}
             </span>
@@ -132,7 +132,7 @@
                 <button
                     type="button"
                     @click="openVideoById({{ $video->id }}, $event.currentTarget)"
-                    class="editorial-link inline-flex items-center gap-1 min-h-[44px] py-1 font-medium text-navy-900 whitespace-nowrap cursor-pointer shrink-0"
+                    class="editorial-link relative z-10 inline-flex items-center gap-1 min-h-[44px] py-1 font-medium text-navy-900 whitespace-nowrap cursor-pointer shrink-0"
                 >
                     <span>Tonton</span>
                     <svg class="editorial-arrow h-3.5 w-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
