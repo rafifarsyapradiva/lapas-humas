@@ -30,7 +30,7 @@
     role="dialog"
     aria-modal="true"
     aria-labelledby="instagram-modal-title"
-    class="fixed inset-0 z-[60] flex items-center justify-center p-2 sm:p-4 md:p-5 bg-navy-950/35 backdrop-blur-md"
+    class="fixed inset-0 z-[100] flex items-center justify-center p-2 sm:p-4 md:p-5 bg-navy-950/45 backdrop-blur-md overscroll-contain"
 >
     <div
         x-ref="instagramDialog"
@@ -41,7 +41,7 @@
         x-transition:leave="transition ease-in duration-150"
         x-transition:leave-start="opacity-100 scale-100 translate-y-0"
         x-transition:leave-end="opacity-0 scale-[0.98] translate-y-1"
-        class="editorial-modal-dialog editorial-modal-dialog--split liquid-glass-modal-light ios-bevel-ring flex flex-col rounded-[22px] sm:rounded-[26px] text-ink-900 overflow-hidden"
+        class="editorial-modal-dialog editorial-modal-dialog--split liquid-glass-modal-light ios-bevel-ring flex flex-col rounded-[22px] sm:rounded-[26px] text-ink-900 overflow-hidden overscroll-contain"
     >
         {{-- Modal Header (Frosted White Liquid Glass — Seragam dengan Modal Video) --}}
         <div class="editorial-modal-header shrink-0 flex items-center justify-between gap-3 sm:gap-4 px-3.5 sm:px-5 py-2.5 sm:py-3.5 border-b border-navy-900/10 bg-white/35">
@@ -64,7 +64,7 @@
                 <div class="min-w-0 space-y-0.5 sm:space-y-1">
                     <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11.5px] sm:text-[12px] text-ink-muted">
                         <span
-                            class="inline-flex items-center rounded-full bg-navy-900/[0.06] border border-navy-900/10 px-2 py-0.5 text-[11px] sm:text-[11.5px] font-medium text-navy-800"
+                            class="inline-flex items-center rounded-full bg-navy-50 border border-navy-900/20 px-2.5 py-0.5 text-[11px] sm:text-[11.5px] font-semibold text-navy-900 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]"
                             x-text="activeItem?.post_type_label || 'Post'"
                         ></span>
                         <span
@@ -94,7 +94,7 @@
                 type="button"
                 @click="closeModal()"
                 aria-label="Tutup pratinjau unggahan Instagram"
-                class="liquid-glass-squircle shrink-0 inline-flex h-10 w-10 items-center justify-center rounded-full text-navy-900 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy cursor-pointer"
+                class="liquid-glass-squircle relative z-10 shrink-0 inline-flex h-10 w-10 items-center justify-center rounded-full text-navy-900 hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy cursor-pointer"
             >
                 <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18"/>
@@ -154,11 +154,11 @@
                         </div>
 
                         <blockquote
-                            class="instagram-media m-0 w-full h-full"
+                            class="instagram-media m-0 w-full h-full min-h-[340px] sm:min-h-[420px]"
                             :data-instgrm-permalink="activeItem?.post_url || ''"
                             data-instgrm-version="14"
                         >
-                            <div x-ref="instagramEmbedHost" class="w-full h-full min-h-[260px]"></div>
+                            <div x-ref="instagramEmbedHost" class="w-full h-full min-h-[340px] sm:min-h-[420px]"></div>
                         </blockquote>
                     </div>
                 </div>
@@ -166,7 +166,7 @@
                 {{-- Saklar Mode Pratinjau / Embed Instagram --}}
                 <div
                     x-show="activeItem?.embed_iframe_url"
-                    class="liquid-glass-pill-idle shrink-0 inline-flex items-center rounded-full p-1 gap-1"
+                    class="liquid-glass-pill-idle shrink-0 inline-flex flex-nowrap items-center rounded-full p-1 gap-1 whitespace-nowrap"
                     role="group"
                     aria-label="Mode tampilan pratinjau Instagram"
                 >
@@ -175,7 +175,7 @@
                         @click="switchMode('preview')"
                         :aria-pressed="(mode === 'preview').toString()"
                         :class="mode === 'preview' ? 'liquid-glass-pill-active text-white' : 'text-ink-700 hover:text-navy-900'"
-                        class="min-h-[36px] px-4 rounded-full text-[13px] font-medium transition-colors duration-150 cursor-pointer"
+                        class="min-h-[36px] px-3.5 sm:px-4 rounded-full text-[13px] font-medium whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer"
                     >
                         Pratinjau
                     </button>
@@ -184,7 +184,7 @@
                         @click="switchMode('embed')"
                         :aria-pressed="(mode === 'embed').toString()"
                         :class="mode === 'embed' ? 'liquid-glass-pill-active text-white' : 'text-ink-700 hover:text-navy-900'"
-                        class="min-h-[36px] px-4 rounded-full text-[13px] font-medium transition-colors duration-150 cursor-pointer"
+                        class="min-h-[36px] px-3.5 sm:px-4 rounded-full text-[13px] font-medium whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer"
                     >
                         Instagram
                     </button>
@@ -199,7 +199,7 @@
                             Keterangan Unggahan
                         </span>
                         <span
-                            class="inline-flex items-center rounded-full bg-navy-900/[0.06] border border-navy-900/10 px-2.5 py-0.5 text-[12px] font-medium text-navy-800 shrink-0"
+                            class="inline-flex items-center rounded-full bg-navy-50 border border-navy-900/20 px-2.5 py-0.5 text-[12px] font-semibold text-navy-900 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] shrink-0"
                             x-text="activeItem?.post_type_label || 'Post'"
                         ></span>
                     </div>

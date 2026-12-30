@@ -32,22 +32,22 @@
         ],
         'featured', 'unggulan' => [
             'label' => 'Unggulan',
-            'classes' => 'bg-gold-soft/90 text-gold-dark ring-1 ring-inset ring-gold/30 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]',
+            'classes' => 'bg-gold-soft text-gold-dark ring-1 ring-inset ring-gold/45 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]',
             'dot' => 'bg-gold',
         ],
         'post' => [
             'label' => 'Post',
-            'classes' => 'bg-navy-50/85 text-navy-900 ring-1 ring-inset ring-navy-900/12 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]',
+            'classes' => 'bg-navy-50 text-navy-900 ring-1 ring-inset ring-navy-900/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]',
             'dot' => null,
         ],
         'carousel' => [
             'label' => 'Carousel',
-            'classes' => 'bg-teal-soft/90 text-teal-dark ring-1 ring-inset ring-teal/22 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]',
+            'classes' => 'bg-teal-soft text-teal-dark ring-1 ring-inset ring-teal/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]',
             'dot' => null,
         ],
         'reels' => [
             'label' => 'Reels',
-            'classes' => 'bg-gold-soft/90 text-gold-dark ring-1 ring-inset ring-gold/28 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]',
+            'classes' => 'bg-gold-soft text-gold-dark ring-1 ring-inset ring-gold/40 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]',
             'dot' => null,
         ],
         default => $rawStatus !== null ? [

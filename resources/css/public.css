@@ -1317,7 +1317,8 @@
     .editorial-modal-dialog {
         width: 100%;
         max-width: min(520px, calc(100vw - 16px));
-        max-height: calc(100dvh - 16px);
+        max-height: min(90dvh, calc(100dvh - 16px));
+        overscroll-behavior: contain;
     }
 
     .editorial-modal-split-body {
@@ -1345,6 +1346,7 @@
 
     .editorial-modal-media-box {
         width: 100%;
+        min-height: 320px;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -1369,15 +1371,16 @@
     .editorial-modal-embed-box {
         width: 100%;
         max-width: 360px;
-        height: min(50dvh, 440px);
+        min-height: 320px;
+        height: min(46dvh, 420px);
     }
 
     @media (min-width: 768px), (min-width: 560px) and (max-height: 560px) {
         .editorial-modal-dialog,
         .editorial-modal-dialog--split {
             max-width: min(980px, calc(100vw - 32px));
-            height: min(680px, calc(100dvh - 32px));
-            max-height: calc(100dvh - 32px);
+            height: min(680px, 90dvh);
+            max-height: min(90dvh, calc(100dvh - 32px));
         }
 
         .editorial-modal-split-body {
@@ -1419,6 +1422,7 @@
             flex: 1 1 0%;
             min-height: 0;
             overflow-y: auto;
+            overscroll-behavior: contain;
         }
 
         .editorial-modal-media-box {
@@ -1443,8 +1447,8 @@
         .editorial-modal-dialog,
         .editorial-modal-dialog--split {
             max-width: min(1040px, calc(100vw - 48px));
-            height: min(700px, calc(100dvh - 48px));
-            max-height: calc(100dvh - 48px);
+            height: min(700px, 90dvh);
+            max-height: min(90dvh, calc(100dvh - 48px));
         }
     }
 

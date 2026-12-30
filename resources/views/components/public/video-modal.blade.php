@@ -21,7 +21,7 @@
     x-transition:leave="transition ease-in duration-150"
     x-transition:leave-start="opacity-100"
     x-transition:leave-end="opacity-0"
-    class="fixed inset-0 z-[60] flex items-center justify-center p-2 sm:p-4 md:p-5 bg-navy-950/35 backdrop-blur-md"
+    class="fixed inset-0 z-[100] flex items-center justify-center p-2 sm:p-4 md:p-5 bg-navy-950/45 backdrop-blur-md overscroll-contain"
     @click.self="closeModal()"
     role="dialog"
     aria-modal="true"
@@ -36,7 +36,7 @@
         x-transition:leave="transition ease-in duration-150"
         x-transition:leave-start="opacity-100 scale-100 translate-y-0"
         x-transition:leave-end="opacity-0 scale-[0.98] translate-y-1"
-        class="editorial-modal-dialog editorial-modal-dialog--split liquid-glass-modal-light ios-bevel-ring flex flex-col rounded-[22px] sm:rounded-[26px] text-ink-900 overflow-hidden"
+        class="editorial-modal-dialog editorial-modal-dialog--split liquid-glass-modal-light ios-bevel-ring flex flex-col rounded-[22px] sm:rounded-[26px] text-ink-900 overflow-hidden overscroll-contain"
     >
         {{-- Header Modal (Frosted White Liquid Glass) --}}
         <div class="editorial-modal-header shrink-0 flex items-center justify-between gap-3 sm:gap-4 px-3.5 sm:px-5 py-2.5 sm:py-3.5 border-b border-navy-900/10 bg-white/35">
@@ -64,7 +64,7 @@
                         <span
                             x-show="activeVideo?.category_label"
                             x-text="activeVideo?.category_label"
-                            class="inline-flex items-center rounded-full bg-navy-900/[0.06] border border-navy-900/10 px-2 py-0.5 text-[11px] sm:text-[11.5px] font-medium text-navy-800"
+                            class="inline-flex items-center rounded-full bg-navy-50 border border-navy-900/20 px-2.5 py-0.5 text-[11px] sm:text-[11.5px] font-semibold text-navy-900 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)]"
                         ></span>
                         <span
                             x-show="activeVideo?.category_label && activeVideo?.release_date"
@@ -130,7 +130,7 @@
                         <span
                             x-show="activeVideo?.provider_label"
                             x-text="activeVideo?.provider_label"
-                            class="inline-flex items-center rounded-full bg-navy-900/[0.06] border border-navy-900/10 px-2.5 py-0.5 text-[12px] font-medium text-navy-800 shrink-0"
+                            class="inline-flex items-center rounded-full bg-navy-50 border border-navy-900/20 px-2.5 py-0.5 text-[12px] font-semibold text-navy-900 shadow-[inset_0_1px_0_rgba(255,255,255,0.9)] shrink-0"
                         ></span>
                     </div>
 

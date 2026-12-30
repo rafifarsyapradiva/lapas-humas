@@ -390,7 +390,7 @@
                 aria-modal="true"
                 :aria-label="dialogLabel"
                 data-surface="dark"
-                class="fixed inset-0 z-[60] flex flex-col bg-navy-950/90 backdrop-blur-md text-white"
+                class="fixed inset-0 z-[100] flex flex-col bg-navy-950/90 backdrop-blur-md text-white overscroll-contain"
             >
                 {{-- Top Bar Lightbox (Floating Dark iOS 26/27 Liquid Glass Bar) --}}
                 <div class="shrink-0 px-3 sm:px-6 pt-3 sm:pt-4">

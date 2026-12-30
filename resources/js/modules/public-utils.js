@@ -8,6 +8,30 @@ export const FOCUSABLE_SELECTOR = [
     '[tabindex]:not([tabindex="-1"])',
 ].join(', ');
 
+/**
+ * Koordinasi scroll lock body/html lintas komponen (nav drawer, modal IG, modal video, lightbox)
+ * agar penutupan satu komponen tidak membuka scroll saat modal lain masih aktif.
+ */
+export function setBodyScrollLock(lockKey, locked) {
+    if (typeof lockKey !== 'string' || lockKey.trim() === '') {
+        return;
+    }
+
+    if (!(window.__editorialScrollLocks instanceof Set)) {
+        window.__editorialScrollLocks = new Set();
+    }
+
+    if (locked) {
+        window.__editorialScrollLocks.add(lockKey);
+    } else {
+        window.__editorialScrollLocks.delete(lockKey);
+    }
+
+    const hasLocks = window.__editorialScrollLocks.size > 0;
+    document.documentElement.classList.toggle('overflow-hidden', hasLocks);
+    document.body?.classList.toggle('overflow-hidden', hasLocks);
+}
+
 export function measureSlidingPill(trackEl, activeTabEl) {
     if (!(trackEl instanceof HTMLElement) || !(activeTabEl instanceof HTMLElement)) {
         return null;

@@ -751,16 +751,15 @@
 
             @if ($instagram['highlights']->isNotEmpty())
                 <div
-                    x-ignore
-                    data-lazy-alpine
                     x-data="editorialInstagramShowcase(@js([
                         'handle' => $instagram['handle'],
                         'highlights' => $instagram['highlights_json'],
                     ]))"
+                    @editorial-instagram-modal-close.window="closeModal()"
                     @keydown.window="handleModalKeydown($event)"
                     class="mt-8 sm:mt-10"
                 >
-                    <div class="public-cv-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7">
                         @foreach ($instagram['highlights'] as $igIndex => $highlight)
                             <div
                                 data-gsap-curtain
@@ -858,7 +857,7 @@
                 @endphp
 
                 {{-- 6A. Etalase 3 Video Portrait 9:16 langsung di atas bidang section (swipe horizontal di mobile, 3 kolom di desktop) --}}
-                <div class="public-cv-auto mt-8 sm:mt-10" x-ignore data-lazy-alpine>
+                <div class="mt-8 sm:mt-10">
                     <div
                         data-gsap-video-showcase
                         class="editorial-pill-scroll flex md:grid md:grid-cols-3 gap-5 sm:gap-6 lg:gap-8 overflow-x-auto md:overflow-visible snap-x snap-mandatory pb-1 md:pb-0"
@@ -894,8 +893,6 @@
                 @if ($remainingVideos->isNotEmpty())
                     <div
                         class="mt-12 sm:mt-14"
-                        x-ignore
-                        data-lazy-alpine
                         x-data="editorialVideoGallery(@js([
                             'categories' => $remainingVideoFilterTabs,
                             'videos' => $remainingVideosJson,
@@ -976,7 +973,7 @@
                             @endif
                         </div>
 
-                        <div class="public-cv-auto mt-6 sm:mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7">
+                        <div class="mt-6 sm:mt-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7">
                             @foreach ($remainingVideos as $item)
                                 <x-public.video-card
                                     :video="$item"

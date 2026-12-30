@@ -577,7 +577,16 @@ function registerHomeComponents() {
     });
 }
 
+const notifyHomeComponentsReady = () => {
+    registerHomeComponents();
+    window.__editorialPageScriptExecuted = true;
+    window.dispatchEvent(new CustomEvent('editorial:components-registered'));
+};
+
 document.addEventListener('alpine:init', registerHomeComponents, { once: true });
 if (window.Alpine && window.__editorialAlpineStarted) {
-    registerHomeComponents();
+    notifyHomeComponentsReady();
+} else {
+    window.__editorialPageScriptExecuted = true;
+    window.dispatchEvent(new CustomEvent('editorial:components-registered'));
 }

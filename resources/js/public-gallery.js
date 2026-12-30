@@ -1,3 +1,5 @@
+import { setBodyScrollLock } from './modules/public-utils';
+
 const FOCUSABLE_SELECTOR = [
     'a[href]',
     'button:not([disabled])',
@@ -172,11 +174,14 @@ function registerPublicGalleryComponents() {
 
             init() {
                 this.$watch('isOpen', (open) => {
-                    document.documentElement.classList.toggle('overflow-hidden', open);
-                    document.body.classList.toggle('overflow-hidden', open);
+                    setBodyScrollLock('gallery-lightbox', open);
                 });
 
                 this.syncFromHash(true);
+            },
+
+            destroy() {
+                setBodyScrollLock('gallery-lightbox', false);
             },
 
             parsePhotoIdFromHash(hashValue) {
@@ -653,3 +658,5 @@ document.addEventListener('alpine:init', registerPublicGalleryComponents, { once
 if (window.Alpine && window.__editorialAlpineStarted) {
     registerPublicGalleryComponents();
 }
+window.__editorialPageScriptExecuted = true;
+window.dispatchEvent(new CustomEvent('editorial:components-registered'));

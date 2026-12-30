@@ -223,6 +223,7 @@ async function applyAsyncFilter(targetUrl, { pushHistory = true, focusStrategy =
 
         // Close any open cinema/preview modal cleanly before replacing result DOM.
         window.dispatchEvent(new CustomEvent('editorial-video-modal-close'));
+        window.dispatchEvent(new CustomEvent('editorial-instagram-modal-close'));
 
         const featuredChanged = featured instanceof HTMLElement
             && nextFeatured instanceof HTMLElement
