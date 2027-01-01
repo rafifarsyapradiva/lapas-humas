@@ -143,7 +143,7 @@ class SiteSettingSeeder extends Seeder
                 'group' => 'social',
             ],
             'instagram_section_description' => [
-                'value' => 'Kurasi unggahan terbaru dari kanal resmi @lapasperempuansemarang seputar kegiatan pembinaan, karya warga binaan, dan informasi publik.',
+                'value' => null,
                 'group' => 'social',
             ],
             'instagram_profile_clicks' => [

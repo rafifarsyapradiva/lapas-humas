@@ -868,13 +868,19 @@ function registerAdminMediaForms() {
     window.Alpine.data('editorialSettingsTabs', (config = {}) => ({
         tabs: Array.isArray(config.tabs) && config.tabs.length > 0
             ? config.tabs
-            : ['hero', 'stats', 'about', 'social_contact', 'seo_media'],
+            : ['hero', 'home_sections', 'stats', 'about', 'social_contact', 'seo_media'],
         activeTab: typeof config.initialTab === 'string' && config.initialTab !== ''
             ? config.initialTab
             : 'hero',
         statsMode: typeof config.statsMode === 'string' && config.statsMode !== ''
             ? config.statsMode
             : 'auto',
+        gallerySectionTitle: typeof config.gallerySectionTitle === 'string' ? config.gallerySectionTitle : '',
+        gallerySectionSubtitle: typeof config.gallerySectionSubtitle === 'string' ? config.gallerySectionSubtitle : '',
+        instagramSectionTitle: typeof config.instagramSectionTitle === 'string' ? config.instagramSectionTitle : '',
+        instagramSectionDescription: typeof config.instagramSectionDescription === 'string' ? config.instagramSectionDescription : '',
+        videoSectionTitle: typeof config.videoSectionTitle === 'string' ? config.videoSectionTitle : '',
+        videoSectionSubtitle: typeof config.videoSectionSubtitle === 'string' ? config.videoSectionSubtitle : '',
         seoMetaTitle: typeof config.seoMetaTitle === 'string' ? config.seoMetaTitle : '',
         seoMetaDescription: typeof config.seoMetaDescription === 'string' ? config.seoMetaDescription : '',
         watermarkEnabled: Boolean(config.watermarkEnabled),
