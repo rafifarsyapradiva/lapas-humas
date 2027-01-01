@@ -20,9 +20,12 @@
 
 @section('content')
     @php
-        $hasActiveFilters = $filters['search'] !== ''
+        $hasNarrowingFilters = $filters['search'] !== ''
             || $filters['category_id'] !== null
-            || $filters['status'] !== ''
+            || $filters['status'] !== '';
+
+        $hasActiveFilters = $hasNarrowingFilters
+            || $filters['sort'] !== 'desc'
             || $filters['per_page'] !== $defaultPerPage;
 
         $statusTabs = [
@@ -37,11 +40,21 @@
                 'search' => $filters['search'] !== '' ? $filters['search'] : null,
                 'category_id' => $filters['category_id'],
                 'status' => $statusValue !== '' ? $statusValue : null,
+                'sort' => $filters['sort'] !== 'desc' ? $filters['sort'] : null,
                 'per_page' => $filters['per_page'],
             ], static fn ($value) => $value !== null && $value !== '');
 
             return route('admin.albums.index', $params);
         };
+
+        $nextSort = $filters['sort'] === 'desc' ? 'asc' : 'desc';
+        $toggleSortUrl = route('admin.albums.index', array_filter([
+            'search' => $filters['search'] !== '' ? $filters['search'] : null,
+            'category_id' => $filters['category_id'],
+            'status' => $filters['status'] !== '' ? $filters['status'] : null,
+            'sort' => $nextSort !== 'desc' ? $nextSort : null,
+            'per_page' => $filters['per_page'],
+        ], static fn ($value) => $value !== null && $value !== ''));
     @endphp
 
     <div class="space-y-5">
@@ -116,12 +129,12 @@
                         >
                     </div>
 
-                    <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
+                    <div class="flex flex-wrap xl:flex-nowrap items-center gap-2">
                         <select
                             id="album-category-filter"
                             name="category_id"
                             aria-label="Filter kategori"
-                            class="editorial-field !rounded-full sm:w-[196px] min-h-[38px] px-3.5 py-1.5 pr-8 text-[13.5px]"
+                            class="editorial-field !rounded-full w-full sm:w-[186px] min-h-[38px] px-3.5 py-1.5 pr-8 text-[13.5px]"
                         >
                             <option value="">Semua Kategori</option>
                             @foreach ($categories as $category)
@@ -135,10 +148,21 @@
                         </select>
 
                         <select
+                            id="album-sort"
+                            name="sort"
+                            aria-label="Urutkan berdasarkan tanggal"
+                            @change="$el.form?.requestSubmit ? $el.form.requestSubmit() : $el.form?.submit()"
+                            class="editorial-field !rounded-full w-[calc(50%-0.25rem)] sm:w-[164px] shrink-0 min-h-[38px] px-3.5 py-1.5 pr-8 text-[13.5px]"
+                        >
+                            <option value="desc" @selected($filters['sort'] === 'desc')>Urutan: Terbaru</option>
+                            <option value="asc" @selected($filters['sort'] === 'asc')>Urutan: Terlama</option>
+                        </select>
+
+                        <select
                             id="album-per-page"
                             name="per_page"
                             aria-label="Jumlah baris per halaman"
-                            class="editorial-field !rounded-full w-[126px] shrink-0 min-h-[38px] px-3.5 py-1.5 pr-8 text-[13.5px] tabular-nums"
+                            class="editorial-field !rounded-full w-[calc(50%-0.25rem)] sm:w-[120px] shrink-0 min-h-[38px] px-3.5 py-1.5 pr-8 text-[13.5px] tabular-nums"
                         >
                             @foreach ($perPageOptions as $option)
                                 <option value="{{ $option }}" @selected($filters['per_page'] === $option)>
@@ -167,7 +191,7 @@
                             <tr>
                                 <th scope="col" class="pl-5 pr-3 sm:pl-6">Album</th>
                                 <th scope="col" class="px-3">Kategori</th>
-                                <th scope="col" class="px-3">Tanggal</th>
+                                <x-admin-date-sort-header :href="$toggleSortUrl" :sort="$filters['sort']" label="Tanggal" />
                                 <th scope="col" class="px-3">Foto</th>
                                 <th scope="col" class="px-3">Status</th>
                                 <th scope="col" class="pl-3 pr-5 sm:pr-6 text-right">Aksi</th>
@@ -222,7 +246,11 @@
                                     </td>
 
                                     <td class="px-3 whitespace-nowrap text-slate-600 tabular-nums">
-                                        {{ $album->formatted_event_date ?? '-' }}
+                                        @if ($album->formatted_event_date)
+                                            <span>{{ $album->formatted_event_date }}</span>
+                                        @else
+                                            <span class="text-slate-400">Belum diatur</span>
+                                        @endif
                                     </td>
 
                                     <td class="px-3 whitespace-nowrap tabular-nums">
@@ -295,7 +323,7 @@
                                 Ke Halaman Terakhir
                             </x-button>
                         </x-empty-state>
-                    @elseif ($hasActiveFilters)
+                    @elseif ($hasNarrowingFilters)
                         <x-empty-state
                             title="Album tidak ditemukan"
                             description="Tidak ada album yang cocok dengan filter saat ini."

@@ -81,6 +81,12 @@
                     'active' => request()->is('admin/videos') || request()->is('admin/videos/*'),
                     'icon' => 'videos',
                 ],
+                [
+                    'label' => 'Media Sosial',
+                    'href' => $resolveAdminHref('admin.social-links.index', '/admin/social-links'),
+                    'active' => request()->is('admin/social-links') || request()->is('admin/social-links/*'),
+                    'icon' => 'social',
+                ],
             ],
         ],
         [
@@ -252,6 +258,15 @@
                                                 <svg class="h-[17px] w-[17px] shrink-0 {{ $item['active'] ? 'text-gold-light' : 'text-white/62' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
                                                     <rect x="3" y="5" width="18" height="14" rx="2"/>
                                                     <path stroke-linecap="round" stroke-linejoin="round" d="M10 9.5l5 2.5-5 2.5v-5z"/>
+                                                </svg>
+                                                @break
+
+                                            @case('social')
+                                                <svg class="h-[17px] w-[17px] shrink-0 {{ $item['active'] ? 'text-gold-light' : 'text-white/62' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
+                                                    <circle cx="18" cy="5" r="3"/>
+                                                    <circle cx="6" cy="12" r="3"/>
+                                                    <circle cx="18" cy="19" r="3"/>
+                                                    <path stroke-linecap="round" stroke-linejoin="round" d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/>
                                                 </svg>
                                                 @break
 

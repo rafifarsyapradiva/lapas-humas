@@ -68,6 +68,8 @@ function createSafeLocalVideoElement(videoFileUrl, posterUrl, title, extraClass 
     video.controls = true;
     video.autoplay = true;
     video.playsInline = true;
+    video.setAttribute('playsinline', '');
+    video.setAttribute('webkit-playsinline', '');
     video.preload = 'metadata';
     video.setAttribute('controlsList', 'nodownload');
     video.setAttribute('aria-label', title || 'Pemutar Video');
@@ -459,6 +461,7 @@ export function registerVideoPlayer() {
                     return;
                 }
 
+                window.dispatchEvent(new CustomEvent('editorial-mobile-nav-close'));
                 window.dispatchEvent(new CustomEvent('editorial-stop-featured-video'));
 
                 this.previousFocus = triggerEl instanceof HTMLElement
@@ -467,6 +470,7 @@ export function registerVideoPlayer() {
 
                 this.activeVideo = video;
                 this.isLandscapeVideo = false;
+                setBodyScrollLock('video-modal', true);
                 this.modalOpen = true;
 
                 this.$nextTick(() => {
@@ -516,25 +520,27 @@ export function registerVideoPlayer() {
                     }
 
                     if (this.$refs.closeVideoModal instanceof HTMLElement) {
-                        this.$refs.closeVideoModal.focus();
+                        this.$refs.closeVideoModal.focus({ preventScroll: true });
                     }
                 });
             },
 
             closeModal() {
                 if (!this.modalOpen) {
+                    setBodyScrollLock('video-modal', false);
                     return;
                 }
 
                 teardownPlayerHost(this.$refs.modalPlayerHost);
 
                 this.modalOpen = false;
+                setBodyScrollLock('video-modal', false);
                 this.activeVideo = null;
                 this.isLandscapeVideo = false;
 
                 this.$nextTick(() => {
                     if (this.previousFocus && document.contains(this.previousFocus)) {
-                        this.previousFocus.focus();
+                        this.previousFocus.focus({ preventScroll: true });
                     }
                     this.previousFocus = null;
                 });

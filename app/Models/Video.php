@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Enums\PublishStatus;
 use App\Http\Controllers\Public\SitemapController;
+use App\Models\Concerns\SortsByDateColumn;
 use App\Services\AdminDashboardService;
 use App\Services\PublicCacheService;
 use App\Services\PublicLandingService;
@@ -25,6 +26,7 @@ class Video extends Model
 {
     /** @use HasFactory<VideoFactory> */
     use HasFactory;
+    use SortsByDateColumn;
 
     public const CATEGORY_LABELS_CACHE_KEY = 'lapas_humas.admin.video_category_labels';
 
@@ -184,6 +186,17 @@ class Video extends Model
             ->orderByDesc($query->qualifyColumn('is_featured'))
             ->orderBy($query->qualifyColumn('sort_order'))
             ->orderByDesc($query->qualifyColumn('id'));
+    }
+
+    /**
+     * Urutkan video berdasarkan tanggal video (video_date) untuk daftar Admin.
+     *
+     * @param  Builder<Video>  $query
+     * @return Builder<Video>
+     */
+    public function scopeOrderedByDate(Builder $query, string $direction = 'desc'): Builder
+    {
+        return $this->applyDateSort($query, 'video_date', $direction);
     }
 
     /**

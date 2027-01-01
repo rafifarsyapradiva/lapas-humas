@@ -20,9 +20,12 @@
 
 @section('content')
     @php
-        $hasActiveFilters = $filters['search'] !== ''
+        $hasNarrowingFilters = $filters['search'] !== ''
             || $filters['category_label'] !== ''
-            || $filters['status'] !== ''
+            || $filters['status'] !== '';
+
+        $hasActiveFilters = $hasNarrowingFilters
+            || $filters['sort'] !== 'desc'
             || $filters['per_page'] !== $defaultPerPage;
 
         $statusTabs = [
@@ -37,11 +40,21 @@
                 'search' => $filters['search'] !== '' ? $filters['search'] : null,
                 'category_label' => $filters['category_label'] !== '' ? $filters['category_label'] : null,
                 'status' => $statusValue !== '' ? $statusValue : null,
+                'sort' => $filters['sort'] !== 'desc' ? $filters['sort'] : null,
                 'per_page' => $filters['per_page'],
             ], static fn ($value) => $value !== null && $value !== '');
 
             return route('admin.videos.index', $params);
         };
+
+        $nextSort = $filters['sort'] === 'desc' ? 'asc' : 'desc';
+        $toggleSortUrl = route('admin.videos.index', array_filter([
+            'search' => $filters['search'] !== '' ? $filters['search'] : null,
+            'category_label' => $filters['category_label'] !== '' ? $filters['category_label'] : null,
+            'status' => $filters['status'] !== '' ? $filters['status'] : null,
+            'sort' => $nextSort !== 'desc' ? $nextSort : null,
+            'per_page' => $filters['per_page'],
+        ], static fn ($value) => $value !== null && $value !== ''));
     @endphp
 
     <div
@@ -167,12 +180,12 @@
                         >
                     </div>
 
-                    <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
+                    <div class="flex flex-wrap xl:flex-nowrap items-center gap-2">
                         <select
                             id="video-category-filter"
                             name="category_label"
                             aria-label="Filter kategori video"
-                            class="editorial-field !rounded-full sm:w-[186px] min-h-[38px] px-3.5 py-1.5 pr-8 text-[13.5px]"
+                            class="editorial-field !rounded-full w-full sm:w-[176px] min-h-[38px] px-3.5 py-1.5 pr-8 text-[13.5px]"
                         >
                             <option value="">Semua Kategori</option>
                             @foreach ($categoryLabels as $label)
@@ -186,10 +199,21 @@
                         </select>
 
                         <select
+                            id="video-sort"
+                            name="sort"
+                            aria-label="Urutkan berdasarkan tanggal"
+                            @change="$el.form?.requestSubmit ? $el.form.requestSubmit() : $el.form?.submit()"
+                            class="editorial-field !rounded-full w-[calc(50%-0.25rem)] sm:w-[164px] shrink-0 min-h-[38px] px-3.5 py-1.5 pr-8 text-[13.5px]"
+                        >
+                            <option value="desc" @selected($filters['sort'] === 'desc')>Urutan: Terbaru</option>
+                            <option value="asc" @selected($filters['sort'] === 'asc')>Urutan: Terlama</option>
+                        </select>
+
+                        <select
                             id="video-per-page"
                             name="per_page"
                             aria-label="Jumlah baris per halaman"
-                            class="editorial-field !rounded-full w-[126px] shrink-0 min-h-[38px] px-3.5 py-1.5 pr-8 text-[13.5px] tabular-nums"
+                            class="editorial-field !rounded-full w-[calc(50%-0.25rem)] sm:w-[120px] shrink-0 min-h-[38px] px-3.5 py-1.5 pr-8 text-[13.5px] tabular-nums"
                         >
                             @foreach ($perPageOptions as $option)
                                 <option value="{{ $option }}" @selected($filters['per_page'] === $option)>
@@ -220,7 +244,7 @@
                                 <th scope="col" class="pl-5 pr-3 sm:pl-6 w-20 text-center">Urutan</th>
                                 <th scope="col" class="px-3">Video</th>
                                 <th scope="col" class="px-3">Kategori</th>
-                                <th scope="col" class="px-3">Tanggal</th>
+                                <x-admin-date-sort-header :href="$toggleSortUrl" :sort="$filters['sort']" label="Tanggal" />
                                 <th scope="col" class="px-3">Status</th>
                                 <th scope="col" class="pl-3 pr-5 sm:pr-6 text-right">Aksi</th>
                             </tr>
@@ -290,7 +314,14 @@
                                     </td>
 
                                     <td class="px-3 whitespace-nowrap text-slate-600 tabular-nums text-[13px]">
-                                        {{ $video->formatted_video_date ?? '-' }}
+                                        @if ($video->video_date)
+                                            <span>{{ $video->video_date->translatedFormat('d F Y') }}</span>
+                                        @elseif ($video->created_at)
+                                            <span>{{ $video->created_at->translatedFormat('d F Y') }}</span>
+                                            <span class="block text-[11px] text-slate-400">Tanggal input</span>
+                                        @else
+                                            <span class="text-slate-400">Belum diatur</span>
+                                        @endif
                                     </td>
 
                                     <td class="px-3 whitespace-nowrap">
@@ -454,7 +485,7 @@
                                 Ke Halaman Terakhir
                             </x-button>
                         </x-empty-state>
-                    @elseif ($hasActiveFilters)
+                    @elseif ($hasNarrowingFilters)
                         <x-empty-state
                             title="Video tidak ditemukan"
                             description="Tidak ada video yang cocok dengan filter saat ini."

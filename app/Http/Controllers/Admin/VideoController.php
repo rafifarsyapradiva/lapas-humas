@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\PublishStatus;
 use App\Http\Controllers\Admin\Concerns\ResolvesPerPage;
+use App\Http\Controllers\Admin\Concerns\ResolvesSortDirection;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreVideoRequest;
 use App\Http\Requests\Admin\UpdateVideoRequest;
@@ -20,6 +21,7 @@ use Illuminate\View\View;
 class VideoController extends Controller
 {
     use ResolvesPerPage;
+    use ResolvesSortDirection;
 
     /**
      * @var list<int>
@@ -37,6 +39,7 @@ class VideoController extends Controller
         $search = trim((string) $request->query('search', ''));
         $categoryLabel = trim((string) $request->query('category_label', ''));
         $status = strtolower(trim((string) $request->query('status', '')));
+        $sort = $this->resolveSortDirection($request);
         $perPage = $this->resolvePerPage($request, self::PER_PAGE_OPTIONS, self::DEFAULT_PER_PAGE);
 
         if (! in_array($status, ['published', 'draft', 'pending_clearance'], true)) {
@@ -83,7 +86,7 @@ class VideoController extends Controller
                 $query->where('status', PublishStatus::Published->value)
                     ->where('is_cleared_for_public', false);
             })
-            ->ordered()
+            ->orderedByDate($sort)
             ->paginate($perPage)
             ->withQueryString();
 
@@ -98,6 +101,7 @@ class VideoController extends Controller
                 'search' => $search,
                 'category_label' => $categoryLabel,
                 'status' => $status,
+                'sort' => $sort,
                 'per_page' => $perPage,
             ],
         ]);

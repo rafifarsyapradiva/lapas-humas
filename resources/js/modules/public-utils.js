@@ -12,6 +12,12 @@ export const FOCUSABLE_SELECTOR = [
  * Koordinasi scroll lock body/html lintas komponen (nav drawer, modal IG, modal video, lightbox)
  * agar penutupan satu komponen tidak membuka scroll saat modal lain masih aktif.
  */
+function applyBodyScrollLockState() {
+    const hasLocks = window.__editorialScrollLocks instanceof Set && window.__editorialScrollLocks.size > 0;
+    document.documentElement.classList.toggle('overflow-hidden', hasLocks);
+    document.body?.classList.toggle('overflow-hidden', hasLocks);
+}
+
 export function setBodyScrollLock(lockKey, locked) {
     if (typeof lockKey !== 'string' || lockKey.trim() === '') {
         return;
@@ -27,9 +33,31 @@ export function setBodyScrollLock(lockKey, locked) {
         window.__editorialScrollLocks.delete(lockKey);
     }
 
-    const hasLocks = window.__editorialScrollLocks.size > 0;
-    document.documentElement.classList.toggle('overflow-hidden', hasLocks);
-    document.body?.classList.toggle('overflow-hidden', hasLocks);
+    applyBodyScrollLockState();
+}
+
+export function releaseAllScrollLocks() {
+    if (window.__editorialScrollLocks instanceof Set) {
+        window.__editorialScrollLocks.clear();
+    }
+
+    applyBodyScrollLockState();
+}
+
+/**
+ * Hentikan sementara pemutaran <video> inline agar tidak bentrok dengan compositing
+ * dan touch-scroll drawer navigasi mobile di Safari iOS.
+ */
+export function pauseInlineVideos() {
+    document.querySelectorAll('video').forEach((videoEl) => {
+        if (videoEl instanceof HTMLVideoElement && !videoEl.paused && !videoEl.ended) {
+            try {
+                videoEl.pause();
+            } catch {
+                // Abaikan error kontrol media browser
+            }
+        }
+    });
 }
 
 export function measureSlidingPill(trackEl, activeTabEl) {

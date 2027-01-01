@@ -78,6 +78,7 @@ export function registerInstagramShowcase() {
                     return;
                 }
 
+                window.dispatchEvent(new CustomEvent('editorial-mobile-nav-close'));
                 window.dispatchEvent(new CustomEvent('editorial-stop-featured-video'));
                 window.dispatchEvent(new CustomEvent('editorial-video-modal-close'));
 
@@ -90,11 +91,12 @@ export function registerInstagramShowcase() {
                 this.mode = 'preview';
                 this.embedLoading = false;
                 this.embedFailed = false;
+                setBodyScrollLock('instagram-modal', true);
                 this.modalOpen = true;
 
                 this.$nextTick(() => {
                     if (this.$refs.closeInstagramModal instanceof HTMLElement) {
-                        this.$refs.closeInstagramModal.focus();
+                        this.$refs.closeInstagramModal.focus({ preventScroll: true });
                     }
                 });
             },
@@ -180,11 +182,13 @@ export function registerInstagramShowcase() {
 
             closeModal() {
                 if (!this.modalOpen) {
+                    setBodyScrollLock('instagram-modal', false);
                     return;
                 }
 
                 this.clearEmbed();
                 this.modalOpen = false;
+                setBodyScrollLock('instagram-modal', false);
                 this.mode = 'preview';
                 this.embedLoading = false;
                 this.embedFailed = false;
@@ -192,7 +196,7 @@ export function registerInstagramShowcase() {
 
                 this.$nextTick(() => {
                     if (this.previousFocus && document.contains(this.previousFocus)) {
-                        this.previousFocus.focus();
+                        this.previousFocus.focus({ preventScroll: true });
                     }
                     this.previousFocus = null;
                 });

@@ -267,6 +267,8 @@ function registerPublicGalleryComponents() {
                     return;
                 }
 
+                window.dispatchEvent(new CustomEvent('editorial-mobile-nav-close'));
+
                 const safeIndex = Math.max(0, Math.min(this.photos.length - 1, Number(index) || 0));
 
                 if (!this.isOpen) {
@@ -280,6 +282,7 @@ function registerPublicGalleryComponents() {
                 this.imageError = false;
                 this.imageLoading = true;
                 this.resetSwipe();
+                setBodyScrollLock('gallery-lightbox', true);
                 this.isOpen = true;
 
                 const currentPhoto = this.activePhoto;
@@ -293,7 +296,7 @@ function registerPublicGalleryComponents() {
                     this.checkCurrentImageLoaded();
 
                     if (this.$refs.closeButton instanceof HTMLElement) {
-                        this.$refs.closeButton.focus();
+                        this.$refs.closeButton.focus({ preventScroll: true });
                     }
                 });
             },
@@ -345,10 +348,12 @@ function registerPublicGalleryComponents() {
 
             close(options = { clearHash: true }) {
                 if (!this.isOpen) {
+                    setBodyScrollLock('gallery-lightbox', false);
                     return;
                 }
 
                 this.isOpen = false;
+                setBodyScrollLock('gallery-lightbox', false);
                 this.imageLoading = false;
                 this.imageError = false;
                 this.photoCopied = false;
@@ -365,7 +370,7 @@ function registerPublicGalleryComponents() {
 
                 this.$nextTick(() => {
                     if (returnTarget && document.contains(returnTarget)) {
-                        returnTarget.focus();
+                        returnTarget.focus({ preventScroll: true });
                     }
                 });
             },
