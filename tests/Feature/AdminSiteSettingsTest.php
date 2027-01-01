@@ -8,12 +8,14 @@ use App\Models\Album;
 use App\Models\Category;
 use App\Models\InstagramHighlight;
 use App\Models\Photo;
+use App\Models\SiteSetting;
 use App\Models\User;
 use App\Models\Video;
 use App\Services\SiteSettingService;
 use Database\Seeders\SiteSettingSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
@@ -47,15 +49,20 @@ class AdminSiteSettingsTest extends TestCase
         $response->assertSee('role="tab"', false);
         $response->assertSee('role="tabpanel"', false);
         $response->assertSee('id="settings-tab-hero"', false);
+        $response->assertSee('id="settings-tab-home_sections"', false);
         $response->assertSee('id="settings-tab-stats"', false);
         $response->assertSee('id="settings-tab-about"', false);
         $response->assertSee('id="settings-tab-social_contact"', false);
         $response->assertSee('id="settings-tab-seo_media"', false);
         $response->assertSee('id="settings-panel-hero"', false);
+        $response->assertSee('id="settings-panel-home_sections"', false);
         $response->assertSee('id="settings-panel-stats"', false);
         $response->assertSee('id="settings-panel-about"', false);
         $response->assertSee('id="settings-panel-social_contact"', false);
         $response->assertSee('id="settings-panel-seo_media"', false);
+        $response->assertSee('Section Dokumentasi');
+        $response->assertSee('Section Berita');
+        $response->assertSee('Section Video');
         $response->assertSee('admin-media-forms', false);
 
         $autoStats = $response->viewData('autoStats');
@@ -220,6 +227,142 @@ class AdminSiteSettingsTest extends TestCase
         $this->assertSame($heroPathBeforeReset, $freshReader->get('hero_image_path'));
         Storage::disk('public')->assertExists($heroPathBeforeReset);
         $this->assertSame('17', $freshReader->get('instagram_profile_clicks'));
+    }
+
+    public function test_home_sections_crud_handles_empty_news_subtitle_xss_escaping_validation_and_scoped_reset(): void
+    {
+        $this->seed(SiteSettingSeeder::class);
+        $admin = User::factory()->create();
+
+        // 1. Kondisi default sesuai screenshot: Berita tidak punya subjudul dan tidak merender <p> kosong.
+        $initialHome = $this->get(route('home'));
+        $initialHome->assertOk();
+        $initialHome->assertSee('Dokumentasi Lapas Perempuan Semarang');
+        $initialHome->assertSee('Kumpulan arsip foto kegiatan pembinaan, layanan publik, dan agenda resmi yang tersusun rapi dan terbuka untuk masyarakat.');
+        $initialHome->assertSee('Berita Lapas Perempuan Semarang');
+        $initialHome->assertSee('Video Lapas Perempuan Semarang');
+        $initialHome->assertSee('Liputan kegiatan, profil pembinaan, dan karya audio visual pilihan.');
+        $this->assertNull(SiteSetting::query()->where('key', 'instagram_section_description')->value('value'));
+
+        // Pastikan section Berita tidak memiliki tag <p> subjudul saat kosong.
+        $initialHtml = (string) $initialHome->getContent();
+        $this->assertMatchesRegularExpression(
+            '/<h2[^>]*id="heading-instagram"[^>]*>.*?<\/h2>\s*<\/div>/s',
+            $initialHtml
+        );
+
+        // 2. Uji ubah ketiga section (termasuk mengisi subjudul Berita + karakter spesial/XSS payload harus di-escape).
+        $xssTitle = 'Judul <script>alert("xss")</script> & Dokumentasi';
+        $xssSubtitle = '<b>Subjudul</b> dengan "kutip" & 🎉 emoji';
+
+        $this->actingAs($admin)
+            ->put(route('admin.settings.update'), $this->validSettingsPayload([
+                'active_tab' => 'home_sections',
+                'gallery_section_title' => $xssTitle,
+                'gallery_section_subtitle' => $xssSubtitle,
+                'instagram_section_title' => 'Kabar Terbaru Pembinaan',
+                'instagram_section_description' => 'Informasi agenda resmi dan kegiatan harian terkini.',
+                'video_section_title' => 'Galeri Audio Visual Pilihan',
+                'video_section_subtitle' => '   ', // spasi saja dinormalisasi ke null
+            ]))
+            ->assertRedirect(route('admin.settings.edit'))
+            ->assertSessionHas('active_tab', 'home_sections');
+
+        $this->assertNull(SiteSetting::query()->where('key', 'video_section_subtitle')->value('value'));
+
+        $updatedHome = $this->get(route('home'));
+        $updatedHome->assertOk();
+        $updatedHome->assertDontSee('<script>alert("xss")</script>', false);
+        $updatedHome->assertDontSee('<b>Subjudul</b>', false);
+        $updatedHome->assertSee('Judul &lt;script&gt;alert(&quot;xss&quot;)&lt;/script&gt; &amp; Dokumentasi', false);
+        $updatedHome->assertSee('&lt;b&gt;Subjudul&lt;/b&gt; dengan &quot;kutip&quot; &amp; 🎉 emoji', false);
+        $updatedHome->assertSee('Kabar Terbaru Pembinaan');
+        $updatedHome->assertSee('Informasi agenda resmi dan kegiatan harian terkini.');
+        $updatedHome->assertSee('Galeri Audio Visual Pilihan');
+
+        // 3. Kosongkan kembali subjudul Berita -> hilang bersih tanpa menyisakan <p> kosong.
+        $this->actingAs($admin)
+            ->put(route('admin.settings.update'), $this->validSettingsPayload([
+                'active_tab' => 'home_sections',
+                'instagram_section_title' => 'Kabar Terbaru Pembinaan',
+                'instagram_section_description' => '',
+                'video_section_title' => 'Galeri Audio Visual Pilihan',
+            ]))
+            ->assertRedirect(route('admin.settings.edit'));
+
+        $this->assertNull(SiteSetting::query()->where('key', 'instagram_section_description')->value('value'));
+        $clearedNewsHome = $this->get(route('home'));
+        $clearedNewsHome->assertOk();
+        $clearedNewsHome->assertDontSee('Informasi agenda resmi dan kegiatan harian terkini.');
+
+        // 4. Validasi menolak judul kosong, judul > 120 karakter, dan subjudul > 300 karakter.
+        $this->actingAs($admin)
+            ->from(route('admin.settings.edit'))
+            ->put(route('admin.settings.update'), $this->validSettingsPayload([
+                'active_tab' => 'home_sections',
+                'gallery_section_title' => '   ',
+                'instagram_section_title' => str_repeat('A', 121),
+                'video_section_subtitle' => str_repeat('B', 301),
+            ]))
+            ->assertRedirect(route('admin.settings.edit'))
+            ->assertSessionHasErrors([
+                'gallery_section_title',
+                'instagram_section_title',
+                'video_section_subtitle',
+            ]);
+
+        // 5. Reset satu section saja (documentation) tidak menimpa section Berita & Video yang diubah.
+        $this->actingAs($admin)
+            ->post(route('admin.settings.reset', ['scope' => 'documentation']))
+            ->assertRedirect(route('admin.settings.edit'))
+            ->assertSessionHas('active_tab', 'home_sections');
+
+        $fresh = new SiteSettingService;
+        $this->assertSame('Dokumentasi Lapas Perempuan Semarang', $fresh->get('gallery_section_title'));
+        $this->assertSame('Kabar Terbaru Pembinaan', $fresh->get('instagram_section_title'));
+        $this->assertSame('Galeri Audio Visual Pilihan', $fresh->get('video_section_title'));
+
+        // 6. Reset semua section beranda mengembalikan seluruh 3 section ke default (termasuk Berita subtitle = null).
+        $this->actingAs($admin)
+            ->post(route('admin.settings.reset', ['scope' => 'home_sections']))
+            ->assertRedirect(route('admin.settings.edit'))
+            ->assertSessionHas('active_tab', 'home_sections');
+
+        $afterFullReset = new SiteSettingService;
+        $this->assertSame('Berita Lapas Perempuan Semarang', $afterFullReset->get('instagram_section_title'));
+        $this->assertNull($afterFullReset->get('instagram_section_description'));
+        $this->assertSame('Video Lapas Perempuan Semarang', $afterFullReset->get('video_section_title'));
+
+        // Scope reset di luar whitelist harus ditolak validasi.
+        $this->actingAs($admin)
+            ->from(route('admin.settings.edit'))
+            ->post(route('admin.settings.reset', ['scope' => 'arbitrary_key']))
+            ->assertSessionHasErrors(['scope']);
+    }
+
+    public function test_seeder_is_idempotent_and_homepage_falls_back_gracefully_when_settings_table_is_missing(): void
+    {
+        $this->seed(SiteSettingSeeder::class);
+        $countBefore = SiteSetting::query()->count();
+
+        app(SiteSettingService::class)->setMany([
+            'gallery_section_title' => 'Judul Kustom Production',
+        ]);
+
+        // Seeder dijalankan ulang -> tidak membuat duplikat & tidak menimpa data kustom admin.
+        $this->seed(SiteSettingSeeder::class);
+        $this->assertSame($countBefore, SiteSetting::query()->count());
+        $this->assertSame('Judul Kustom Production', (new SiteSettingService)->get('gallery_section_title'));
+
+        // Simulasikan deploy sebelum migrate: tabel site_settings belum ada -> beranda tetap HTTP 200 dengan default.
+        Schema::dropIfExists('site_settings');
+        app(SiteSettingService::class)->clearCache();
+
+        $fallbackHome = $this->get(route('home'));
+        $fallbackHome->assertOk();
+        $fallbackHome->assertSee('Dokumentasi Lapas Perempuan Semarang');
+        $fallbackHome->assertSee('Berita Lapas Perempuan Semarang');
+        $fallbackHome->assertSee('Video Lapas Perempuan Semarang');
     }
 
     /**

@@ -105,7 +105,7 @@
                         id="instagram-page-heading"
                         data-enter-item
                         style="--enter-delay: 50ms"
-                        class="font-editorial text-[clamp(2rem,3vw+1rem,3.125rem)] leading-[1.12] font-normal text-navy-900"
+                        class="font-editorial text-[clamp(2rem,3vw+1rem,3.125rem)] leading-[1.12] font-normal text-navy-900 break-words"
                     >
                         {{ $instagram['title'] }}
                     </h1>
@@ -114,7 +114,7 @@
                         <p
                             data-enter-item
                             style="--enter-delay: 100ms"
-                            class="text-[16px] sm:text-[17px] leading-relaxed text-ink-muted editorial-measure"
+                            class="text-[16px] sm:text-[17px] leading-relaxed text-ink-muted editorial-measure break-words"
                         >
                             {{ $instagram['description'] }}
                         </p>

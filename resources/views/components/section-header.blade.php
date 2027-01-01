@@ -31,13 +31,13 @@
 
         <{{ $tag }}
             @if (is_string($headingId) && trim($headingId) !== '') id="{{ $headingId }}" @endif
-            class="font-editorial font-bold text-navy-900 {{ $headingSizeClasses }}"
+            class="font-editorial font-bold text-navy-900 break-words {{ $headingSizeClasses }}"
         >
             {{ $title }}
         </{{ $tag }}>
 
         @if (is_string($description) && trim($description) !== '')
-            <p class="text-[16px] text-ink-muted leading-relaxed editorial-measure">
+            <p class="text-[16px] text-ink-muted leading-relaxed editorial-measure break-words">
                 {{ $description }}
             </p>
         @endif

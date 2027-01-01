@@ -1,7 +1,7 @@
 @extends('layouts.admin')
 
 @section('page_title', 'Pengaturan Situs')
-@section('page_subtitle', 'Identitas portal, Hero, statistik, Tentang, sosial media, footer, dan SEO.')
+@section('page_subtitle', 'Identitas portal, Hero, Section Beranda, statistik, Tentang, sosial media, footer, dan SEO.')
 
 @section('header_actions')
     <button
@@ -31,7 +31,14 @@
                     'site_name', 'site_tagline', 'site_logo', 'hero_title', 'hero_subtitle',
                     'hero_cta_primary_label', 'hero_cta_secondary_label',
                     'hero_image', 'hero_collage_image_2', 'hero_collage_image_3',
+                ],
+            ],
+            [
+                'id' => 'home_sections',
+                'label' => 'Section Beranda',
+                'fields' => [
                     'gallery_section_title', 'gallery_section_subtitle',
+                    'instagram_section_title', 'instagram_section_description',
                     'video_section_title', 'video_section_subtitle',
                 ],
             ],
@@ -58,7 +65,6 @@
                 'label' => 'Sosial & Footer',
                 'fields' => [
                     'instagram_handle', 'instagram_url',
-                    'instagram_section_title', 'instagram_section_description',
                     'contact_email', 'contact_whatsapp', 'contact_address',
                     'footer_copyright', 'footer_disclaimer',
                 ],
@@ -104,6 +110,12 @@
             $initialStatsMode = 'auto';
         }
 
+        $initialGallerySectionTitle = (string) old('gallery_section_title', $settings['gallery_section_title'] ?? '');
+        $initialGallerySectionSubtitle = (string) old('gallery_section_subtitle', $settings['gallery_section_subtitle'] ?? '');
+        $initialInstagramSectionTitle = (string) old('instagram_section_title', $settings['instagram_section_title'] ?? '');
+        $initialInstagramSectionDescription = (string) old('instagram_section_description', $settings['instagram_section_description'] ?? '');
+        $initialVideoSectionTitle = (string) old('video_section_title', $settings['video_section_title'] ?? '');
+        $initialVideoSectionSubtitle = (string) old('video_section_subtitle', $settings['video_section_subtitle'] ?? '');
         $initialSeoMetaTitle = (string) old('seo_meta_title', $settings['seo_meta_title'] ?? '');
         $initialSeoMetaDescription = (string) old('seo_meta_description', $settings['seo_meta_description'] ?? '');
         $initialWatermarkEnabled = filter_var(
@@ -140,6 +152,12 @@
                 'tabs' => $tabIds,
                 'initialTab' => $initialTab,
                 'statsMode' => $initialStatsMode,
+                'gallerySectionTitle' => $initialGallerySectionTitle,
+                'gallerySectionSubtitle' => $initialGallerySectionSubtitle,
+                'instagramSectionTitle' => $initialInstagramSectionTitle,
+                'instagramSectionDescription' => $initialInstagramSectionDescription,
+                'videoSectionTitle' => $initialVideoSectionTitle,
+                'videoSectionSubtitle' => $initialVideoSectionSubtitle,
                 'seoMetaTitle' => $initialSeoMetaTitle,
                 'seoMetaDescription' => $initialSeoMetaDescription,
                 'watermarkEnabled' => $initialWatermarkEnabled,
@@ -334,46 +352,310 @@
                 <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start pt-6 border-t border-navy-900/[0.07]">
                     <div class="lg:col-span-4 space-y-1 pt-1">
                         <h3 class="text-[15.5px] font-semibold text-navy-950 tracking-tight">
-                            Tajuk Galeri &amp; Video
+                            Tajuk Section Beranda
                         </h3>
                         <p class="text-[13.5px] text-slate-600 leading-relaxed">
-                            Judul section di Beranda, <code class="font-medium text-navy-800">/galeri</code>, dan <code class="font-medium text-navy-800">/video</code>.
+                            Judul dan subjudul Section Dokumentasi, Berita, dan Video dikelola terpusat di tab khusus.
+                        </p>
+                    </div>
+
+                    <div class="lg:col-span-8 admin-card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <p class="text-[13.5px] text-slate-600 leading-relaxed">
+                            Ubah, kosongkan subjudul, atau reset default judul section langsung dari tab <strong class="font-semibold text-navy-950">Section Beranda</strong>.
+                        </p>
+                        <button
+                            type="button"
+                            @click="selectTab('home_sections', true)"
+                            class="admin-glass-pill-btn shrink-0 inline-flex items-center justify-center min-h-[38px] px-4 py-1.5 text-[13px] font-medium text-navy-900 cursor-pointer"
+                        >
+                            Buka Section Beranda
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            {{-- TAB 2: SECTION BERANDA (DOKUMENTASI, BERITA, VIDEO) --}}
+            <section
+                id="settings-panel-home_sections"
+                role="tabpanel"
+                aria-labelledby="settings-tab-home_sections"
+                tabindex="0"
+                x-show="activeTab === 'home_sections'"
+                x-cloak
+                class="space-y-6 focus:outline-none"
+            >
+                <div class="admin-card p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div class="space-y-1 min-w-0">
+                        <h2 class="text-[16px] font-semibold text-navy-950 tracking-tight">
+                            Judul &amp; Subjudul Section Beranda
+                        </h2>
+                        <p class="text-[13.5px] text-slate-600 leading-relaxed">
+                            Kelola tajuk tiga section utama di halaman beranda sekaligus halaman arsip terkait. Perubahan langsung diterapkan di beranda setelah disimpan.
+                        </p>
+                    </div>
+
+                    <button
+                        type="button"
+                        @click="$dispatch('open-confirm-modal', {
+                            name: 'reset-settings',
+                            action: @js(route('admin.settings.reset', ['scope' => 'home_sections'])),
+                            method: 'POST',
+                            title: 'Reset Default Ketiga Section Beranda?',
+                            message: 'Judul dan subjudul Section Dokumentasi, Section Berita, dan Section Video akan dikembalikan ke nilai bawaan awal.',
+                            confirmText: 'Ya, Reset Default',
+                            variant: 'primary',
+                        })"
+                        class="admin-glass-pill-btn shrink-0 inline-flex items-center justify-center min-h-[38px] px-4 py-1.5 text-[13px] font-medium text-navy-900 cursor-pointer"
+                    >
+                        Reset Default Semua
+                    </button>
+                </div>
+
+                {{-- Kartu 1: Section Dokumentasi --}}
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start">
+                    <div class="lg:col-span-4 space-y-2 pt-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h3 class="text-[15.5px] font-semibold text-navy-950 tracking-tight">
+                                Section Dokumentasi
+                            </h3>
+                            <span class="inline-flex items-center rounded-full bg-navy-900/[0.06] px-2.5 py-0.5 text-[11.5px] font-medium text-navy-800">
+                                Beranda &amp; /galeri
+                            </span>
+                        </div>
+                        <p class="text-[13.5px] text-slate-600 leading-relaxed">
+                            Menampilkan judul dan deskripsi pengantar pada etalase dokumentasi foto kegiatan.
                         </p>
                     </div>
 
                     <div class="lg:col-span-8 admin-card p-5 sm:p-6 space-y-5">
-                        <x-form-input
-                            name="gallery_section_title"
-                            label="Judul Galeri Foto"
-                            :value="$settings['gallery_section_title'] ?? ''"
-                            maxlength="120"
-                            :required="true"
-                        />
+                        <div class="flex items-center justify-between gap-3 pb-3 border-b border-navy-900/[0.07]">
+                            <span class="text-[12.5px] font-medium text-slate-500">
+                                Tampil langsung di Section Dokumentasi Beranda
+                            </span>
+                            <button
+                                type="button"
+                                @click="$dispatch('open-confirm-modal', {
+                                    name: 'reset-settings',
+                                    action: @js(route('admin.settings.reset', ['scope' => 'documentation'])),
+                                    method: 'POST',
+                                    title: 'Reset Default Section Dokumentasi?',
+                                    message: 'Judul dan subjudul Section Dokumentasi akan dikembalikan ke nilai bawaan awal.',
+                                    confirmText: 'Ya, Reset Section Ini',
+                                    variant: 'primary',
+                                })"
+                                class="text-[12.5px] font-medium text-navy-800 hover:text-navy-950 underline underline-offset-2 cursor-pointer"
+                            >
+                                Reset Default
+                            </button>
+                        </div>
 
-                        <x-form-textarea
-                            name="gallery_section_subtitle"
-                            label="Subjudul Galeri Foto"
-                            :value="$settings['gallery_section_subtitle'] ?? ''"
-                            :rows="2"
-                            maxlength="400"
-                        />
-
-                        <div class="pt-4 border-t border-navy-900/[0.07] space-y-5">
+                        <div class="space-y-1.5">
                             <x-form-input
-                                name="video_section_title"
-                                label="Judul Galeri Video"
-                                :value="$settings['video_section_title'] ?? ''"
+                                name="gallery_section_title"
+                                label="Judul Section Dokumentasi"
+                                :value="$initialGallerySectionTitle"
+                                x-model="gallerySectionTitle"
                                 maxlength="120"
+                                placeholder="Dokumentasi Lapas Perempuan Semarang"
                                 :required="true"
                             />
+                            <div class="flex items-center justify-between text-[12px] text-slate-500 tabular-nums">
+                                <span>Wajib diisi, maksimal 120 karakter</span>
+                                <span x-text="`${gallerySectionTitle.length} / 120`"></span>
+                            </div>
+                        </div>
 
+                        <div class="space-y-1.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[12px] text-slate-500">Opsional</span>
+                                <button
+                                    type="button"
+                                    x-show="gallerySectionSubtitle.trim() !== ''"
+                                    x-cloak
+                                    @click="gallerySectionSubtitle = ''"
+                                    class="text-[12px] font-medium text-red-700 hover:text-red-800 underline underline-offset-2 cursor-pointer"
+                                >
+                                    Kosongkan Subjudul
+                                </button>
+                            </div>
+                            <x-form-textarea
+                                name="gallery_section_subtitle"
+                                label="Subjudul Section Dokumentasi"
+                                :value="$initialGallerySectionSubtitle"
+                                x-model="gallerySectionSubtitle"
+                                :rows="2"
+                                maxlength="300"
+                                hint="Kosongkan subjudul jika tidak ingin menampilkannya di beranda."
+                            />
+                            <div class="flex items-center justify-end text-[12px] text-slate-500 tabular-nums">
+                                <span x-text="`${gallerySectionSubtitle.length} / 300`"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Kartu 2: Section Berita --}}
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start pt-6 border-t border-navy-900/[0.07]">
+                    <div class="lg:col-span-4 space-y-2 pt-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h3 class="text-[15.5px] font-semibold text-navy-950 tracking-tight">
+                                Section Berita
+                            </h3>
+                            <span class="inline-flex items-center rounded-full bg-navy-900/[0.06] px-2.5 py-0.5 text-[11.5px] font-medium text-navy-800">
+                                Beranda &amp; /instagram
+                            </span>
+                        </div>
+                        <p class="text-[13.5px] text-slate-600 leading-relaxed">
+                            Menampilkan judul dan subjudul opsional pada section Berita / Sorotan Instagram resmi.
+                        </p>
+                    </div>
+
+                    <div class="lg:col-span-8 admin-card p-5 sm:p-6 space-y-5">
+                        <div class="flex items-center justify-between gap-3 pb-3 border-b border-navy-900/[0.07]">
+                            <span class="text-[12.5px] font-medium text-slate-500">
+                                Tampil langsung di Section Berita Beranda
+                            </span>
+                            <button
+                                type="button"
+                                @click="$dispatch('open-confirm-modal', {
+                                    name: 'reset-settings',
+                                    action: @js(route('admin.settings.reset', ['scope' => 'news'])),
+                                    method: 'POST',
+                                    title: 'Reset Default Section Berita?',
+                                    message: 'Judul Section Berita akan dikembalikan ke bawaan dan subjudul dikosongkan sesuai default.',
+                                    confirmText: 'Ya, Reset Section Ini',
+                                    variant: 'primary',
+                                })"
+                                class="text-[12.5px] font-medium text-navy-800 hover:text-navy-950 underline underline-offset-2 cursor-pointer"
+                            >
+                                Reset Default
+                            </button>
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <x-form-input
+                                name="instagram_section_title"
+                                label="Judul Section Berita"
+                                :value="$initialInstagramSectionTitle"
+                                x-model="instagramSectionTitle"
+                                maxlength="120"
+                                placeholder="Berita Lapas Perempuan Semarang"
+                                :required="true"
+                            />
+                            <div class="flex items-center justify-between text-[12px] text-slate-500 tabular-nums">
+                                <span>Wajib diisi, maksimal 120 karakter</span>
+                                <span x-text="`${instagramSectionTitle.length} / 120`"></span>
+                            </div>
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[12px] text-slate-500">Opsional (bawaan kosong)</span>
+                                <button
+                                    type="button"
+                                    x-show="instagramSectionDescription.trim() !== ''"
+                                    x-cloak
+                                    @click="instagramSectionDescription = ''"
+                                    class="text-[12px] font-medium text-red-700 hover:text-red-800 underline underline-offset-2 cursor-pointer"
+                                >
+                                    Kosongkan Subjudul
+                                </button>
+                            </div>
+                            <x-form-textarea
+                                name="instagram_section_description"
+                                label="Subjudul Section Berita"
+                                :value="$initialInstagramSectionDescription"
+                                x-model="instagramSectionDescription"
+                                :rows="2"
+                                maxlength="300"
+                                hint="Kosongkan subjudul jika tidak ingin menampilkannya di beranda (tidak meninggalkan ruang kosong)."
+                            />
+                            <div class="flex items-center justify-end text-[12px] text-slate-500 tabular-nums">
+                                <span x-text="`${instagramSectionDescription.length} / 300`"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                {{-- Kartu 3: Section Video --}}
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-8 items-start pt-6 border-t border-navy-900/[0.07]">
+                    <div class="lg:col-span-4 space-y-2 pt-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h3 class="text-[15.5px] font-semibold text-navy-950 tracking-tight">
+                                Section Video
+                            </h3>
+                            <span class="inline-flex items-center rounded-full bg-navy-900/[0.06] px-2.5 py-0.5 text-[11.5px] font-medium text-navy-800">
+                                Beranda &amp; /video
+                            </span>
+                        </div>
+                        <p class="text-[13.5px] text-slate-600 leading-relaxed">
+                            Menampilkan judul dan deskripsi pengantar pada etalase galeri video kegiatan.
+                        </p>
+                    </div>
+
+                    <div class="lg:col-span-8 admin-card p-5 sm:p-6 space-y-5">
+                        <div class="flex items-center justify-between gap-3 pb-3 border-b border-navy-900/[0.07]">
+                            <span class="text-[12.5px] font-medium text-slate-500">
+                                Tampil langsung di Section Video Beranda
+                            </span>
+                            <button
+                                type="button"
+                                @click="$dispatch('open-confirm-modal', {
+                                    name: 'reset-settings',
+                                    action: @js(route('admin.settings.reset', ['scope' => 'video'])),
+                                    method: 'POST',
+                                    title: 'Reset Default Section Video?',
+                                    message: 'Judul dan subjudul Section Video akan dikembalikan ke nilai bawaan awal.',
+                                    confirmText: 'Ya, Reset Section Ini',
+                                    variant: 'primary',
+                                })"
+                                class="text-[12.5px] font-medium text-navy-800 hover:text-navy-950 underline underline-offset-2 cursor-pointer"
+                            >
+                                Reset Default
+                            </button>
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <x-form-input
+                                name="video_section_title"
+                                label="Judul Section Video"
+                                :value="$initialVideoSectionTitle"
+                                x-model="videoSectionTitle"
+                                maxlength="120"
+                                placeholder="Video Lapas Perempuan Semarang"
+                                :required="true"
+                            />
+                            <div class="flex items-center justify-between text-[12px] text-slate-500 tabular-nums">
+                                <span>Wajib diisi, maksimal 120 karakter</span>
+                                <span x-text="`${videoSectionTitle.length} / 120`"></span>
+                            </div>
+                        </div>
+
+                        <div class="space-y-1.5">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="text-[12px] text-slate-500">Opsional</span>
+                                <button
+                                    type="button"
+                                    x-show="videoSectionSubtitle.trim() !== ''"
+                                    x-cloak
+                                    @click="videoSectionSubtitle = ''"
+                                    class="text-[12px] font-medium text-red-700 hover:text-red-800 underline underline-offset-2 cursor-pointer"
+                                >
+                                    Kosongkan Subjudul
+                                </button>
+                            </div>
                             <x-form-textarea
                                 name="video_section_subtitle"
-                                label="Subjudul Galeri Video"
-                                :value="$settings['video_section_subtitle'] ?? ''"
+                                label="Subjudul Section Video"
+                                :value="$initialVideoSectionSubtitle"
+                                x-model="videoSectionSubtitle"
                                 :rows="2"
-                                maxlength="400"
+                                maxlength="300"
+                                hint="Kosongkan subjudul jika tidak ingin menampilkannya di beranda."
                             />
+                            <div class="flex items-center justify-end text-[12px] text-slate-500 tabular-nums">
+                                <span x-text="`${videoSectionSubtitle.length} / 300`"></span>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -679,21 +961,18 @@
                             />
                         </div>
 
-                        <x-form-input
-                            name="instagram_section_title"
-                            label="Judul Section"
-                            :value="$settings['instagram_section_title'] ?? ''"
-                            maxlength="120"
-                            :required="true"
-                        />
-
-                        <x-form-textarea
-                            name="instagram_section_description"
-                            label="Deskripsi Section"
-                            :value="$settings['instagram_section_description'] ?? ''"
-                            :rows="3"
-                            maxlength="600"
-                        />
+                        <div class="pt-4 border-t border-navy-900/[0.07] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <p class="text-[13px] text-slate-600">
+                                Judul &amp; subjudul Section Berita dikelola di tab <strong class="font-semibold text-navy-950">Section Beranda</strong>.
+                            </p>
+                            <button
+                                type="button"
+                                @click="selectTab('home_sections', true)"
+                                class="admin-glass-pill-btn shrink-0 inline-flex items-center justify-center min-h-[36px] px-3.5 py-1 text-[12.5px] font-medium text-navy-900 cursor-pointer"
+                            >
+                                Atur Judul Section Berita
+                            </button>
+                        </div>
                     </div>
                 </div>
 

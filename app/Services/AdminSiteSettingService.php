@@ -128,6 +128,37 @@ class AdminSiteSettingService
     ];
 
     /**
+     * Peta scope reset khusus 3 section beranda beserta label flash message-nya.
+     *
+     * @var array<string, array{keys: list<string>, label: string}>
+     */
+    public const HOME_SECTION_SCOPES = [
+        'documentation' => [
+            'keys' => ['gallery_section_title', 'gallery_section_subtitle'],
+            'label' => 'Section Dokumentasi',
+        ],
+        'news' => [
+            'keys' => ['instagram_section_title', 'instagram_section_description'],
+            'label' => 'Section Berita',
+        ],
+        'video' => [
+            'keys' => ['video_section_title', 'video_section_subtitle'],
+            'label' => 'Section Video',
+        ],
+        'home_sections' => [
+            'keys' => [
+                'gallery_section_title',
+                'gallery_section_subtitle',
+                'instagram_section_title',
+                'instagram_section_description',
+                'video_section_title',
+                'video_section_subtitle',
+            ],
+            'label' => 'ketiga Section Beranda',
+        ],
+    ];
+
+    /**
      * Key yang sengaja tidak ditimpa ketika admin menjalankan "Reset Pengaturan Teks ke Default".
      *
      * @var list<string>
@@ -210,7 +241,8 @@ class AdminSiteSettingService
             } elseif (in_array($key, ['stats_albums_manual', 'stats_photos_manual', 'stats_videos_manual'], true)) {
                 $value = (string) max(0, (int) $rawValue);
             } else {
-                $value = $rawValue === null ? '' : trim((string) $rawValue);
+                $trimmed = $rawValue === null ? '' : trim((string) $rawValue);
+                $value = $trimmed === '' ? null : $trimmed;
             }
 
             $payload[$key] = [
@@ -297,6 +329,33 @@ class AdminSiteSettingService
         $this->siteSettingService->setMany($payload);
         $this->siteSettingService->clearCache();
         SitemapController::clearCache();
+    }
+
+    /**
+     * Kembalikan judul dan subjudul section beranda (satu section atau ketiga section sekaligus) ke default.
+     */
+    public function resetHomeSectionsToDefaults(string $scope = 'home_sections'): string
+    {
+        $configScope = self::HOME_SECTION_SCOPES[$scope] ?? self::HOME_SECTION_SCOPES['home_sections'];
+        $defaults = SiteSettingSeeder::defaults();
+        $payload = [];
+
+        foreach ($configScope['keys'] as $key) {
+            if (! isset($defaults[$key])) {
+                continue;
+            }
+
+            $payload[$key] = [
+                'value' => $defaults[$key]['value'],
+                'group' => $defaults[$key]['group'],
+            ];
+        }
+
+        $this->siteSettingService->setMany($payload);
+        $this->siteSettingService->clearCache();
+        SitemapController::clearCache();
+
+        return $configScope['label'];
     }
 
     private function resolveImageUrl(?string $path): ?string
