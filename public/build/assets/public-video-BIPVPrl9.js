@@ -1,1 +1,0 @@
-import{r as e}from"./public-video-player-BRDA-SX0.js";import"./public-utils-BoKPAt1Y.js";document.addEventListener("alpine:init",e,{once:!0});window.Alpine&&window.__editorialAlpineStarted&&e();window.__editorialPageScriptExecuted=!0;window.dispatchEvent(new CustomEvent("editorial:components-registered"));
