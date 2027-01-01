@@ -1,1 +1,0 @@
-import{r as e}from"./public-video-player-hPvh-cpY.js";import"./public-utils-BWXZohnm.js";document.addEventListener("alpine:init",e,{once:!0});window.Alpine&&window.__editorialAlpineStarted&&e();window.__editorialPageScriptExecuted=!0;window.dispatchEvent(new CustomEvent("editorial:components-registered"));
