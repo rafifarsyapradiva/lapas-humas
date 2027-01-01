@@ -42,12 +42,12 @@
     "isDynamicEntry": true
   },
   "resources/css/admin.css": {
-    "file": "assets/admin-D8GxA4Q5.css",
+    "file": "assets/admin-C_LEggxM.css",
     "src": "resources/css/admin.css",
     "isEntry": true
   },
   "resources/css/app.css": {
-    "file": "assets/app-BRXar9rR.css",
+    "file": "assets/app-Kqqgc_6h.css",
     "src": "resources/css/app.css",
     "isEntry": true
   },
@@ -85,7 +85,7 @@
     ]
   },
   "resources/js/admin-media-forms.js": {
-    "file": "assets/admin-media-forms-wcrfiPYP.js",
+    "file": "assets/admin-media-forms-C_Iwxunv.js",
     "name": "admin-media-forms",
     "src": "resources/js/admin-media-forms.js",
     "isEntry": true,
