@@ -25,9 +25,12 @@
         $instagramHandle = trim((string) site_setting('instagram_handle', '@lapasperempuansemarang')) ?: '@lapasperempuansemarang';
         $instagramProfileUrl = trim((string) site_setting('instagram_url', 'https://www.instagram.com/lapasperempuansemarang/')) ?: 'https://www.instagram.com/lapasperempuansemarang/';
 
-        $hasActiveFilters = $filters['search'] !== ''
+        $hasNarrowingFilters = $filters['search'] !== ''
             || $filters['post_type'] !== ''
-            || $filters['status'] !== ''
+            || $filters['status'] !== '';
+
+        $hasActiveFilters = $hasNarrowingFilters
+            || $filters['sort'] !== 'desc'
             || $filters['per_page'] !== $defaultPerPage;
 
         $statusTabs = [
@@ -42,11 +45,21 @@
                 'search' => $filters['search'] !== '' ? $filters['search'] : null,
                 'post_type' => $filters['post_type'] !== '' ? $filters['post_type'] : null,
                 'status' => $statusValue !== '' ? $statusValue : null,
+                'sort' => $filters['sort'] !== 'desc' ? $filters['sort'] : null,
                 'per_page' => $filters['per_page'],
             ], static fn ($value) => $value !== null && $value !== '');
 
             return route('admin.instagram.index', $params);
         };
+
+        $nextSort = $filters['sort'] === 'desc' ? 'asc' : 'desc';
+        $toggleSortUrl = route('admin.instagram.index', array_filter([
+            'search' => $filters['search'] !== '' ? $filters['search'] : null,
+            'post_type' => $filters['post_type'] !== '' ? $filters['post_type'] : null,
+            'status' => $filters['status'] !== '' ? $filters['status'] : null,
+            'sort' => $nextSort !== 'desc' ? $nextSort : null,
+            'per_page' => $filters['per_page'],
+        ], static fn ($value) => $value !== null && $value !== ''));
 
         $formatShortPermalink = static function (string $url): string {
             $clean = preg_replace('#^https?://(?:www\.)?#i', '', $url) ?? $url;
@@ -189,12 +202,12 @@
                         >
                     </div>
 
-                    <div class="flex flex-wrap sm:flex-nowrap items-center gap-2">
+                    <div class="flex flex-wrap xl:flex-nowrap items-center gap-2">
                         <select
                             id="instagram-type-filter"
                             name="post_type"
                             aria-label="Filter tipe konten"
-                            class="editorial-field !rounded-full sm:w-[160px] min-h-[38px] px-3.5 py-1.5 pr-8 text-[13.5px]"
+                            class="editorial-field !rounded-full w-full sm:w-[156px] min-h-[38px] px-3.5 py-1.5 pr-8 text-[13.5px]"
                         >
                             <option value="">Semua Tipe</option>
                             @foreach ($postTypes as $type)
@@ -208,10 +221,21 @@
                         </select>
 
                         <select
+                            id="instagram-sort"
+                            name="sort"
+                            aria-label="Urutkan berdasarkan tanggal"
+                            @change="$el.form?.requestSubmit ? $el.form.requestSubmit() : $el.form?.submit()"
+                            class="editorial-field !rounded-full w-[calc(50%-0.25rem)] sm:w-[164px] shrink-0 min-h-[38px] px-3.5 py-1.5 pr-8 text-[13.5px]"
+                        >
+                            <option value="desc" @selected($filters['sort'] === 'desc')>Urutan: Terbaru</option>
+                            <option value="asc" @selected($filters['sort'] === 'asc')>Urutan: Terlama</option>
+                        </select>
+
+                        <select
                             id="instagram-per-page"
                             name="per_page"
                             aria-label="Jumlah baris per halaman"
-                            class="editorial-field !rounded-full w-[126px] shrink-0 min-h-[38px] px-3.5 py-1.5 pr-8 text-[13.5px] tabular-nums"
+                            class="editorial-field !rounded-full w-[calc(50%-0.25rem)] sm:w-[120px] shrink-0 min-h-[38px] px-3.5 py-1.5 pr-8 text-[13.5px] tabular-nums"
                         >
                             @foreach ($perPageOptions as $option)
                                 <option value="{{ $option }}" @selected($filters['per_page'] === $option)>
@@ -242,7 +266,7 @@
                                 <th scope="col" class="pl-5 pr-3 sm:pl-6 w-20 text-center">Urutan</th>
                                 <th scope="col" class="px-3">Postingan</th>
                                 <th scope="col" class="px-3">Tipe</th>
-                                <th scope="col" class="px-3">Tanggal</th>
+                                <x-admin-date-sort-header :href="$toggleSortUrl" :sort="$filters['sort']" label="Tanggal" />
                                 <th scope="col" class="px-3">Status</th>
                                 <th scope="col" class="pl-3 pr-5 sm:pr-6 text-right">Aksi</th>
                             </tr>
@@ -312,7 +336,16 @@
                                     </td>
 
                                     <td class="px-3 whitespace-nowrap text-slate-600 tabular-nums text-[13px]">
-                                        {{ $item->formatted_posted_at ?? '-' }}
+                                        @if ($item->formatted_posted_at)
+                                            <span>{{ $item->formatted_posted_at }}</span>
+                                        @else
+                                            <span class="text-slate-400">Belum diatur</span>
+                                            @if ($item->created_at)
+                                                <span class="block text-[11px] text-slate-400">
+                                                    Input: {{ $item->created_at->translatedFormat('d M Y') }}
+                                                </span>
+                                            @endif
+                                        @endif
                                     </td>
 
                                     <td class="px-3 whitespace-nowrap">
@@ -399,6 +432,8 @@
                                         </div>
                                         @if ($item->formatted_posted_at)
                                             <span class="tabular-nums whitespace-nowrap">{{ $item->formatted_posted_at }}</span>
+                                        @else
+                                            <span class="text-slate-400 whitespace-nowrap">Belum diatur</span>
                                         @endif
                                     </div>
 
@@ -464,7 +499,7 @@
                                 Ke Halaman Terakhir
                             </x-button>
                         </x-empty-state>
-                    @elseif ($hasActiveFilters)
+                    @elseif ($hasNarrowingFilters)
                         <x-empty-state
                             title="Highlight tidak ditemukan"
                             description="Tidak ada postingan yang cocok dengan filter saat ini."

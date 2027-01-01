@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
             AdminUserSeeder::class,
             CategorySeeder::class,
             SiteSettingSeeder::class,
+            SocialLinkSeeder::class,
         ]);
     }
 }

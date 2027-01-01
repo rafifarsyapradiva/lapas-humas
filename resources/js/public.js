@@ -1,25 +1,28 @@
 import Alpine from 'alpinejs';
 import { initAsyncFilters } from './modules/public-async-filter';
-import { setBodyScrollLock } from './modules/public-utils';
+import { pauseInlineVideos, setBodyScrollLock } from './modules/public-utils';
 
 /**
- * Sticky Public Navigation responsive mobile drawer with circle reveal & zero-reflow scroll progress controller.
+ * Fixed Public Navigation responsive mobile drawer & zero-reflow scroll progress controller.
  */
 Alpine.data('editorialPublicNav', () => ({
     mobileMenuOpen: false,
-    isDrawerClosing: false,
+    socialPopoverOpen: false,
     scrolled: false,
     scrollProgress: 0,
     _scrollTicking: false,
     _maxScroll: 0,
-    _drawerCloseTimer: null,
+    _onScroll: null,
+    _onResize: null,
+    _onPageShow: null,
+    _onPageHide: null,
 
     init() {
         this.$watch('mobileMenuOpen', (isOpen) => {
             setBodyScrollLock('mobile-nav', isOpen && window.innerWidth < 1024);
         });
 
-        window.addEventListener('scroll', () => {
+        this._onScroll = () => {
             if (this._scrollTicking) {
                 return;
             }
@@ -28,11 +31,47 @@ Alpine.data('editorialPublicNav', () => ({
                 this.updateScrollState();
                 this._scrollTicking = false;
             });
-        }, { passive: true });
+        };
+        window.addEventListener('scroll', this._onScroll, { passive: true });
 
-        window.addEventListener('resize', () => {
+        this._onResize = () => {
             this._maxScroll = 0;
-        }, { passive: true });
+        };
+        window.addEventListener('resize', this._onResize, { passive: true });
+
+        this._onPageShow = (event) => {
+            if (event.persisted) {
+                this.close(false);
+            } else if (!this.mobileMenuOpen || window.innerWidth >= 1024) {
+                setBodyScrollLock('mobile-nav', false);
+            }
+        };
+        window.addEventListener('pageshow', this._onPageShow);
+
+        this._onPageHide = () => {
+            this.close(false);
+        };
+        window.addEventListener('pagehide', this._onPageHide);
+    },
+
+    destroy() {
+        setBodyScrollLock('mobile-nav', false);
+        if (this._onScroll) {
+            window.removeEventListener('scroll', this._onScroll);
+            this._onScroll = null;
+        }
+        if (this._onResize) {
+            window.removeEventListener('resize', this._onResize);
+            this._onResize = null;
+        }
+        if (this._onPageShow) {
+            window.removeEventListener('pageshow', this._onPageShow);
+            this._onPageShow = null;
+        }
+        if (this._onPageHide) {
+            window.removeEventListener('pagehide', this._onPageHide);
+            this._onPageHide = null;
+        }
     },
 
     updateScrollState() {
@@ -57,38 +96,6 @@ Alpine.data('editorialPublicNav', () => ({
         this.scrollProgress = Math.max(0, Math.min(1, ratio));
     },
 
-    updateDrawerRevealOrigin() {
-        const drawer = this.$refs.mobileDrawer || document.getElementById('public-mobile-nav');
-        if (!(drawer instanceof HTMLElement)) {
-            return;
-        }
-
-        const drawerRect = drawer.getBoundingClientRect();
-        if (drawerRect.width <= 0 || drawerRect.height <= 0) {
-            return;
-        }
-
-        const toggle = this.$refs.menuToggle;
-        let originX = Math.max(0, drawerRect.width - 34);
-        let originY = -22;
-
-        if (toggle instanceof HTMLElement) {
-            const toggleRect = toggle.getBoundingClientRect();
-            if (toggleRect.width > 0 && toggleRect.height > 0) {
-                originX = (toggleRect.left + (toggleRect.width / 2)) - drawerRect.left;
-                originY = (toggleRect.top + (toggleRect.height / 2)) - drawerRect.top;
-            }
-        }
-
-        const maxX = Math.max(Math.abs(originX), Math.abs(drawerRect.width - originX));
-        const maxY = Math.max(Math.abs(originY), Math.abs(drawerRect.height - originY));
-        const maxRadius = Math.ceil(Math.hypot(maxX, maxY)) + 56;
-
-        drawer.style.setProperty('--reveal-x', `${originX.toFixed(1)}px`);
-        drawer.style.setProperty('--reveal-y', `${originY.toFixed(1)}px`);
-        drawer.style.setProperty('--reveal-r', `${maxRadius}px`);
-    },
-
     toggle() {
         if (this.mobileMenuOpen) {
             this.close(false);
@@ -98,87 +105,44 @@ Alpine.data('editorialPublicNav', () => ({
     },
 
     open() {
-        if (this.mobileMenuOpen) {
+        if (this.mobileMenuOpen || window.innerWidth >= 1024) {
             return;
         }
 
-        if (this._drawerCloseTimer !== null) {
-            window.clearTimeout(this._drawerCloseTimer);
-            this._drawerCloseTimer = null;
-        }
+        this.socialPopoverOpen = false;
+        pauseInlineVideos();
+        setBodyScrollLock('mobile-nav', true);
+        this.mobileMenuOpen = true;
 
-        this.isDrawerClosing = false;
-        this.updateDrawerRevealOrigin();
-
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            this.mobileMenuOpen = true;
-            return;
-        }
-
-        window.requestAnimationFrame(() => {
-            this.mobileMenuOpen = true;
+        this.$nextTick(() => {
+            if (this.$refs.mobileDrawerScroll instanceof HTMLElement) {
+                this.$refs.mobileDrawerScroll.scrollTop = 0;
+            }
         });
     },
 
     close(restoreFocus = false) {
-        if (!this.mobileMenuOpen) {
-            return;
-        }
-
-        if (this._drawerCloseTimer !== null) {
-            window.clearTimeout(this._drawerCloseTimer);
-            this._drawerCloseTimer = null;
-        }
-
-        this.updateDrawerRevealOrigin();
+        const wasOpen = this.mobileMenuOpen;
         this.mobileMenuOpen = false;
+        this.socialPopoverOpen = false;
+        setBodyScrollLock('mobile-nav', false);
 
-        if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-            this.isDrawerClosing = false;
-        } else {
-            this.isDrawerClosing = true;
-            this._drawerCloseTimer = window.setTimeout(() => {
-                this.isDrawerClosing = false;
-                this._drawerCloseTimer = null;
-            }, 460);
+        if (!wasOpen) {
+            return;
         }
 
         if (restoreFocus) {
             this.$nextTick(() => {
-                this.$refs.menuToggle?.focus();
+                this.$refs.menuToggle?.focus({ preventScroll: true });
             });
         }
     },
 
-    handleDrawerTransitionEnd(event) {
-        const drawer = this.$refs.mobileDrawer || document.getElementById('public-mobile-nav');
-        if (
-            event.target === drawer
-            && event.propertyName === 'clip-path'
-            && !this.mobileMenuOpen
-            && this.isDrawerClosing
-        ) {
-            if (this._drawerCloseTimer !== null) {
-                window.clearTimeout(this._drawerCloseTimer);
-                this._drawerCloseTimer = null;
-            }
-            this.isDrawerClosing = false;
-        }
-    },
-
     handleResize() {
-        if (window.innerWidth >= 1024 && (this.mobileMenuOpen || this.isDrawerClosing)) {
-            if (this._drawerCloseTimer !== null) {
-                window.clearTimeout(this._drawerCloseTimer);
-                this._drawerCloseTimer = null;
-            }
-            this.mobileMenuOpen = false;
-            this.isDrawerClosing = false;
-            return;
-        }
-
-        if (this.mobileMenuOpen) {
-            this.updateDrawerRevealOrigin();
+        this._maxScroll = 0;
+        this.socialPopoverOpen = false;
+        if (window.innerWidth >= 1024) {
+            this.close(false);
         }
     },
 }));

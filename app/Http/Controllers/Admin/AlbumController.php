@@ -6,6 +6,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\PublishStatus;
 use App\Http\Controllers\Admin\Concerns\ResolvesPerPage;
+use App\Http\Controllers\Admin\Concerns\ResolvesSortDirection;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreAlbumRequest;
 use App\Http\Requests\Admin\UpdateAlbumRequest;
@@ -21,6 +22,7 @@ use Illuminate\View\View;
 class AlbumController extends Controller
 {
     use ResolvesPerPage;
+    use ResolvesSortDirection;
 
     /**
      * @var list<int>
@@ -39,6 +41,7 @@ class AlbumController extends Controller
         $rawCategoryId = $request->query('category_id');
         $categoryId = is_numeric($rawCategoryId) && (int) $rawCategoryId > 0 ? (int) $rawCategoryId : null;
         $status = strtolower(trim((string) $request->query('status', '')));
+        $sort = $this->resolveSortDirection($request);
         $perPage = $this->resolvePerPage($request, self::PER_PAGE_OPTIONS, self::DEFAULT_PER_PAGE);
 
         if (! in_array($status, ['published', 'draft', 'pending_clearance'], true)) {
@@ -56,6 +59,7 @@ class AlbumController extends Controller
                 'cover_photo_path',
                 'status',
                 'is_cleared_for_public',
+                'created_at',
             ])
             ->with('category:id,name')
             ->withCount('photos')
@@ -82,7 +86,7 @@ class AlbumController extends Controller
                 $query->where('status', PublishStatus::Published->value)
                     ->where('is_cleared_for_public', false);
             })
-            ->ordered()
+            ->orderedByDate($sort)
             ->paginate($perPage)
             ->withQueryString();
 
@@ -97,6 +101,7 @@ class AlbumController extends Controller
                 'search' => $search,
                 'category_id' => $categoryId,
                 'status' => $status,
+                'sort' => $sort,
                 'per_page' => $perPage,
             ],
         ]);

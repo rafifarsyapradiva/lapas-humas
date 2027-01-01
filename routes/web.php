@@ -10,6 +10,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\InstagramHighlightController;
 use App\Http\Controllers\Admin\ProfileController;
 use App\Http\Controllers\Admin\SiteSettingController;
+use App\Http\Controllers\Admin\SocialLinkController;
 use App\Http\Controllers\Admin\VideoController;
 use App\Http\Controllers\Public\AboutPageController;
 use App\Http\Controllers\Public\GalleryController;
@@ -84,6 +85,9 @@ Route::prefix('admin')->name('admin.')->group(function (): void {
 
         Route::resource('instagram', InstagramHighlightController::class)->except(['show']);
         Route::resource('videos', VideoController::class)->except(['show']);
+        Route::resource('social-links', SocialLinkController::class)->except(['show']);
+        Route::patch('/social-links/{social_link}/toggle', [SocialLinkController::class, 'toggle'])
+            ->name('social-links.toggle');
 
         Route::get('/settings', [SiteSettingController::class, 'edit'])->name('settings.edit');
         Route::put('/settings', [SiteSettingController::class, 'update'])->name('settings.update');

@@ -55,19 +55,23 @@
     $twitterCard = $yieldPlain('twitter_card', 'summary_large_image');
     $cspNonce = Vite::cspNonce();
 
-    $instagramHandle = trim((string) site_setting('instagram_handle', '@lapasperempuansemarang'));
-    if ($instagramHandle === '') {
-        $instagramHandle = '@lapasperempuansemarang';
-    }
+    $activeSocialLinks = ($socialLinks ?? collect())
+        ->filter(static function ($item): bool {
+            if (! is_object($item)) {
+                return false;
+            }
 
-    $instagramUrl = trim((string) site_setting('instagram_url', 'https://www.instagram.com/lapasperempuansemarang/'));
-    if ($instagramUrl === '') {
-        $instagramUrl = 'https://www.instagram.com/lapasperempuansemarang/';
-    }
+            $url = trim((string) ($item->url ?? ''));
+            $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
 
-    $instagramHref = Route::has('go.instagram.profile')
-        ? route('go.instagram.profile')
-        : $instagramUrl;
+            return (bool) ($item->is_active ?? false)
+                && $url !== ''
+                && in_array($scheme, ['http', 'https'], true);
+        })
+        ->values();
+
+    $headerPrimarySocialLinks = $activeSocialLinks->take(5);
+    $headerOverflowSocialLinks = $activeSocialLinks->slice(5)->values();
 
     $contactEmail = trim((string) site_setting('contact_email', ''));
     $contactWhatsapp = trim((string) site_setting('contact_whatsapp', ''));
@@ -277,16 +281,34 @@
 
     <a href="#konten-utama" class="skip-link">Lewati ke konten utama</a>
 
-    {{-- Sticky Floating iOS 26/27 Liquid Glass Pill Navigation Bar (Zero Layout Shift) --}}
+    {{-- Fixed Floating iOS 26/27 Liquid Glass Pill Navigation Bar (immune to scroll-lock & sticky quirks on Safari iOS) --}}
     <header
         x-data="editorialPublicNav()"
         @keydown.escape.window="close(true)"
         @resize.window="handleResize()"
+        @orientationchange.window="handleResize()"
+        @hashchange.window="close(false)"
+        @editorial-mobile-nav-close.window="close(false)"
         :class="scrolled ? 'is-scrolled' : ''"
-        class="editorial-header sticky top-0 z-40 w-full"
+        class="editorial-header fixed top-0 inset-x-0 z-40 w-full"
     >
-        <div class="editorial-wrap relative">
-            <div class="editorial-nav-shell ios-liquid-refract ios-bevel-ring">
+        {{-- Backdrop luar menu mobile untuk menutup dropdown saat area luar disentuh (tetap di bawah modal z-[100]) --}}
+        <div
+            x-show="mobileMenuOpen"
+            x-cloak
+            x-transition:enter="transition-opacity ease-out duration-200"
+            x-transition:enter-start="opacity-0"
+            x-transition:enter-end="opacity-100"
+            x-transition:leave="transition-opacity ease-in duration-150"
+            x-transition:leave-start="opacity-100"
+            x-transition:leave-end="opacity-0"
+            @click="close(false)"
+            aria-hidden="true"
+            class="lg:hidden fixed inset-0 z-0 bg-navy-950/20 pointer-events-auto touch-none overscroll-none"
+        ></div>
+
+        <div class="editorial-wrap relative z-10">
+            <div class="editorial-nav-shell ios-liquid-refract ios-bevel-ring z-30">
                 <div
                     class="editorial-scroll-progress"
                     :style="`transform: scaleX(${scrollProgress})`"
@@ -296,7 +318,7 @@
                     {{-- Site Identity --}}
                     <a
                         href="{{ $homeHref }}"
-                        class="group inline-flex items-center gap-2.5 sm:gap-3 min-w-0 max-w-[240px] sm:max-w-[340px] lg:max-w-[300px] xl:max-w-[440px] rounded-full"
+                        class="group inline-flex items-center gap-2.5 sm:gap-3 min-w-0 max-w-[230px] sm:max-w-[320px] lg:max-w-[225px] xl:max-w-[360px] rounded-full"
                     >
                         <span class="shrink-0 inline-flex items-center justify-center rounded-xl px-1 py-0.5 transition-transform duration-300 group-hover:scale-[1.03]">
                             <img
@@ -325,33 +347,59 @@
                     </a>
 
                     {{-- Desktop Navigation (iOS Floating Pill Links) --}}
-                    <nav aria-label="Navigasi utama" class="editorial-nav-pill-group hidden lg:flex items-center gap-1">
+                    <nav aria-label="Navigasi utama" class="editorial-nav-pill-group hidden lg:flex items-center gap-0.5 xl:gap-1">
                         @foreach ($navItems as $item)
                             <a
                                 href="{{ $item['href'] }}"
                                 @if ($item['active']) aria-current="page" @endif
-                                class="editorial-nav-item whitespace-nowrap px-3.5 py-2 rounded-full text-[14px] font-medium {{ $item['active'] ? 'is-active text-navy-900' : 'text-ink-700 hover:text-navy-900' }}"
+                                class="editorial-nav-item whitespace-nowrap px-2.5 xl:px-3.5 py-2 rounded-full text-[13.5px] xl:text-[14px] font-medium {{ $item['active'] ? 'is-active text-navy-900' : 'text-ink-700 hover:text-navy-900' }}"
                             >
                                 {{ $item['label'] }}
                             </a>
                         @endforeach
                     </nav>
 
-                    {{-- Right Actions (Instagram CTA + Mobile Hamburger) --}}
+                    {{-- Right Actions (Dynamic Social Icons + Mobile Hamburger) --}}
                     <div class="flex items-center gap-2 shrink-0">
-                        <a
-                            href="{{ $instagramHref }}"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="ios-liquid-cta hidden sm:inline-flex items-center justify-center gap-2 h-10 px-4 rounded-full bg-navy text-white text-[13.5px] font-medium whitespace-nowrap"
-                        >
-                            <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                                <rect x="3" y="3" width="18" height="18" rx="5"/>
-                                <circle cx="12" cy="12" r="4"/>
-                                <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
-                            </svg>
-                            <span>Ikuti Instagram</span>
-                        </a>
+                        @if ($activeSocialLinks->isNotEmpty())
+                            <div
+                                aria-label="Tautan media sosial resmi"
+                                class="hidden sm:inline-flex items-center gap-1 rounded-full bg-white/55 border border-navy-900/10 p-1 shadow-[inset_0_1px_0_rgba(255,255,255,0.88),0_4px_12px_-6px_rgba(15,36,62,0.14)] whitespace-nowrap"
+                            >
+                                @foreach ($headerPrimarySocialLinks as $socialLink)
+                                    @php
+                                        $socialLabel = trim((string) $socialLink->label);
+                                        $socialHandle = trim((string) ($socialLink->handle ?? ''));
+                                        $socialAria = $socialHandle !== ''
+                                            ? "{$socialLabel} ({$socialHandle}) — buka di tab baru"
+                                            : "{$socialLabel} — buka di tab baru";
+                                    @endphp
+                                    <a
+                                        href="{{ $socialLink->url }}"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        title="{{ $socialHandle !== '' ? "{$socialLabel} · {$socialHandle}" : $socialLabel }}"
+                                        aria-label="{{ $socialAria }}"
+                                        class="inline-flex h-8 w-8 xl:h-9 xl:w-9 shrink-0 items-center justify-center rounded-full text-navy-900 hover:bg-navy hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-navy transition-colors duration-150"
+                                    >
+                                        <x-social-icon :platform="$socialLink->platform" class="h-4 w-4" />
+                                    </a>
+                                @endforeach
+
+                                @if ($headerOverflowSocialLinks->isNotEmpty())
+                                    <button
+                                        type="button"
+                                        @click.stop="socialPopoverOpen = !socialPopoverOpen"
+                                        :aria-expanded="socialPopoverOpen.toString()"
+                                        aria-controls="public-social-overflow-popover"
+                                        aria-label="Tampilkan {{ $headerOverflowSocialLinks->count() }} media sosial lainnya"
+                                        class="inline-flex h-8 xl:h-9 px-2.5 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold text-navy-900 bg-navy-900/6 hover:bg-navy hover:text-white transition-colors duration-150 cursor-pointer"
+                                    >
+                                        +{{ $headerOverflowSocialLinks->count() }}
+                                    </button>
+                                @endif
+                            </div>
+                        @endif
 
                         <button
                             x-ref="menuToggle"
@@ -373,24 +421,76 @@
                 </div>
             </div>
 
-            {{-- Mobile Navigation Drawer (Floating iOS Liquid Glass Sheet with Circle Reveal) --}}
+            {{-- Desktop Overflow Social Links Popover (di luar .editorial-nav-shell agar tidak terpotong overflow-hidden) --}}
+            @if ($headerOverflowSocialLinks->isNotEmpty())
+                <div
+                    id="public-social-overflow-popover"
+                    x-show="socialPopoverOpen"
+                    x-cloak
+                    @click.outside="socialPopoverOpen = false"
+                    x-transition:enter="transition ease-out duration-150"
+                    x-transition:enter-start="opacity-0 translate-y-1 scale-95"
+                    x-transition:enter-end="opacity-100 translate-y-0 scale-100"
+                    x-transition:leave="transition ease-in duration-100"
+                    x-transition:leave-start="opacity-100 translate-y-0 scale-100"
+                    x-transition:leave-end="opacity-0 translate-y-1 scale-95"
+                    class="hidden sm:block absolute right-0 top-full mt-2 w-64 rounded-2xl bg-white/95 backdrop-blur-xl border border-navy-900/12 p-2 shadow-[0_18px_40px_-14px_rgba(15,36,62,0.28)] z-40"
+                >
+                    <p class="px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+                        Kanal Media Sosial Lainnya
+                    </p>
+                    <ul class="space-y-1">
+                        @foreach ($headerOverflowSocialLinks as $overflowLink)
+                            @php
+                                $overflowLabel = trim((string) $overflowLink->label);
+                                $overflowHandle = trim((string) ($overflowLink->handle ?? ''));
+                            @endphp
+                            <li>
+                                <a
+                                    href="{{ $overflowLink->url }}"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    @click="socialPopoverOpen = false"
+                                    class="flex items-center gap-2.5 rounded-xl px-2.5 py-2 text-[13px] font-medium text-navy-900 hover:bg-navy-50 transition-colors"
+                                >
+                                    <span class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-navy-900/6 text-navy-900">
+                                        <x-social-icon :platform="$overflowLink->platform" class="h-3.5 w-3.5" />
+                                    </span>
+                                    <span class="min-w-0 flex-1">
+                                        <span class="block truncate">{{ $overflowLabel }}</span>
+                                        @if ($overflowHandle !== '')
+                                            <span class="block text-[11.5px] text-ink-muted truncate">{{ $overflowHandle }}</span>
+                                        @endif
+                                    </span>
+                                </a>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
+
+            {{-- Mobile Navigation Drawer (Floating iOS Liquid Glass Sheet, mengembang ke bawah di bawah header) --}}
             <div
                 id="public-mobile-nav"
                 x-ref="mobileDrawer"
+                x-show="mobileMenuOpen"
                 x-cloak
+                x-transition:enter="transition-[opacity,transform] ease-out duration-200"
+                x-transition:enter-start="opacity-0 -translate-y-2"
+                x-transition:enter-end="opacity-100 translate-y-0"
+                x-transition:leave="transition-[opacity,transform] ease-in duration-150"
+                x-transition:leave-start="opacity-100 translate-y-0"
+                x-transition:leave-end="opacity-0 -translate-y-1.5"
                 :aria-hidden="(!mobileMenuOpen).toString()"
                 :inert="!mobileMenuOpen"
-                :class="{
-                    'is-open': mobileMenuOpen,
-                    'is-closing': isDrawerClosing
-                }"
-                @transitionend="handleDrawerTransitionEnd($event)"
-                class="editorial-mobile-drawer ios-liquid-refract ios-bevel-ring lg:hidden absolute inset-x-0 top-full mt-2.5 rounded-3xl max-h-[calc(100svh-var(--nav-height)-24px)] overflow-y-auto"
+                class="editorial-mobile-drawer lg:hidden absolute inset-x-0 top-full mt-2.5 z-20 origin-top rounded-3xl"
             >
-                <nav aria-label="Navigasi seluler" class="px-4 py-4">
+                <div class="editorial-mobile-drawer-glass ios-bevel-ring pointer-events-none absolute inset-0 rounded-3xl overflow-hidden" aria-hidden="true"></div>
+
+                <nav x-ref="mobileDrawerScroll" aria-label="Navigasi seluler" class="editorial-mobile-drawer-scroll relative z-10 max-h-[calc(100dvh-6rem-env(safe-area-inset-top,0px))] overflow-y-auto overscroll-contain touch-pan-y rounded-3xl px-4 py-4">
                 <ul class="space-y-1.5">
                     @foreach ($navItems as $item)
-                        <li class="editorial-drawer-item" style="--drawer-idx: {{ $loop->index }}">
+                        <li>
                             <a
                                 href="{{ $item['href'] }}"
                                 @click="close(false)"
@@ -406,26 +506,54 @@
                     @endforeach
                 </ul>
 
-                <div class="editorial-drawer-item pt-3.5 mt-3.5 border-t border-navy-900/10" style="--drawer-idx: {{ count($navItems) }}">
-                    <a
-                        href="{{ $instagramHref }}"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        @click="close(false)"
-                        class="ios-liquid-cta inline-flex w-full items-center justify-center gap-2 min-h-[48px] px-5 py-2.5 text-center rounded-full text-white text-[15px] font-medium"
-                    >
-                        <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
-                            <rect x="3" y="3" width="18" height="18" rx="5"/>
-                            <circle cx="12" cy="12" r="4"/>
-                            <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
-                        </svg>
-                        <span>Ikuti Instagram ({{ $instagramHandle }})</span>
-                    </a>
-                </div>
+                @if ($activeSocialLinks->isNotEmpty())
+                    <div class="pt-3.5 mt-3.5 border-t border-navy-900/10 space-y-2.5">
+                        <p class="px-1 text-[11.5px] font-semibold uppercase tracking-[0.06em] text-ink-muted">
+                            Kanal Media Sosial Resmi
+                        </p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                            @foreach ($activeSocialLinks as $socialLink)
+                                @php
+                                    $socialLabel = trim((string) $socialLink->label);
+                                    $socialHandle = trim((string) ($socialLink->handle ?? ''));
+                                    $socialAria = $socialHandle !== ''
+                                        ? "{$socialLabel} ({$socialHandle}) — buka di tab baru"
+                                        : "{$socialLabel} — buka di tab baru";
+                                @endphp
+                                <a
+                                    href="{{ $socialLink->url }}"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    @click="close(false)"
+                                    aria-label="{{ $socialAria }}"
+                                    class="flex items-center gap-3 min-h-[46px] px-3.5 py-2 rounded-2xl bg-white/70 border border-navy-900/10 text-navy-900 hover:bg-white shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_4px_12px_-6px_rgba(15,36,62,0.14)] transition-colors duration-150"
+                                >
+                                    <span class="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-navy text-white shadow-xs" aria-hidden="true">
+                                        <x-social-icon :platform="$socialLink->platform" class="h-4 w-4" />
+                                    </span>
+                                    <span class="min-w-0 flex-1">
+                                        <span class="block text-[14px] font-semibold leading-tight text-navy-900 truncate">
+                                            {{ $socialLabel }}
+                                        </span>
+                                        @if ($socialHandle !== '')
+                                            <span class="block text-[12px] leading-tight text-ink-muted truncate mt-0.5">
+                                                {{ $socialHandle }}
+                                            </span>
+                                        @endif
+                                    </span>
+                                    <svg class="h-3.5 w-3.5 shrink-0 text-ink-muted" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">
+                                        <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M9 7h8v8"/>
+                                    </svg>
+                                </a>
+                            @endforeach
+                        </div>
+                    </div>
+                @endif
             </nav>
             </div>
         </div>
     </header>
+    <div class="editorial-header-spacer shrink-0" aria-hidden="true"></div>
 
     {{-- Main Content Area --}}
     <main id="konten-utama" tabindex="-1" class="relative z-10 flex-1 focus:outline-none">
@@ -510,23 +638,34 @@
                     <h3 class="text-[14px] font-medium text-gold-light">Kanal Resmi &amp; Kontak</h3>
 
                     <ul class="space-y-3 text-[15px] text-white/85">
-                        <li>
-                            <a
-                                href="{{ $instagramHref }}"
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                class="group inline-flex items-center gap-3 text-white hover:text-gold-light transition-colors duration-150"
-                            >
-                                <span class="liquid-glass-footer-icon inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-gold-light group-hover:scale-105 transition-transform duration-200" aria-hidden="true">
-                                    <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                                        <rect x="3" y="3" width="18" height="18" rx="5"/>
-                                        <circle cx="12" cy="12" r="4"/>
-                                        <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
-                                    </svg>
-                                </span>
-                                <span class="editorial-link">{{ $instagramHandle }}</span>
-                            </a>
-                        </li>
+                        @foreach ($activeSocialLinks as $socialLink)
+                            @php
+                                $socialLabel = trim((string) $socialLink->label);
+                                $socialHandle = trim((string) ($socialLink->handle ?? ''));
+                                $socialAria = $socialHandle !== ''
+                                    ? "{$socialLabel} ({$socialHandle}) — buka di tab baru"
+                                    : "{$socialLabel} — buka di tab baru";
+                            @endphp
+                            <li>
+                                <a
+                                    href="{{ $socialLink->url }}"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    aria-label="{{ $socialAria }}"
+                                    class="group inline-flex items-center gap-3 text-white hover:text-gold-light transition-colors duration-150 min-w-0 max-w-full"
+                                >
+                                    <span class="liquid-glass-footer-icon inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-gold-light group-hover:scale-105 transition-transform duration-200" aria-hidden="true">
+                                        <x-social-icon :platform="$socialLink->platform" class="h-4 w-4" />
+                                    </span>
+                                    <span class="min-w-0">
+                                        <span class="editorial-link font-medium text-white group-hover:text-gold-light">{{ $socialLabel }}</span>
+                                        @if ($socialHandle !== '')
+                                            <span class="text-white/70 text-[13.5px] ml-1.5 break-all">{{ $socialHandle }}</span>
+                                        @endif
+                                    </span>
+                                </a>
+                            </li>
+                        @endforeach
 
                         @if ($contactEmail !== '')
                             <li class="flex items-center gap-3">
@@ -581,17 +720,23 @@
             {{-- Bottom Legal & Copyright Row --}}
             <div class="mt-10 pt-6 border-t border-white/12 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-[13px] text-white/70">
                 <p>{{ $footerCopyright }}</p>
-                <p>
-                    Kanal resmi:
-                    <a
-                        href="{{ $instagramHref }}"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="text-white/90 hover:text-gold-light underline underline-offset-4 decoration-white/30 hover:decoration-gold-light transition-colors duration-150"
-                    >
-                        {{ $instagramHandle }}
-                    </a>
-                </p>
+                @if ($activeSocialLinks->isNotEmpty())
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-1.5">
+                        <span class="text-white/60">Kanal resmi:</span>
+                        @foreach ($activeSocialLinks as $socialLink)
+                            <a
+                                href="{{ $socialLink->url }}"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                aria-label="{{ $socialLink->label }} — buka di tab baru"
+                                class="inline-flex items-center gap-1.5 text-white/90 hover:text-gold-light underline underline-offset-4 decoration-white/30 hover:decoration-gold-light transition-colors duration-150"
+                            >
+                                <x-social-icon :platform="$socialLink->platform" class="h-3.5 w-3.5 shrink-0" />
+                                <span>{{ $socialLink->label }}</span>
+                            </a>
+                        @endforeach
+                    </div>
+                @endif
             </div>
             </div>
         </div>

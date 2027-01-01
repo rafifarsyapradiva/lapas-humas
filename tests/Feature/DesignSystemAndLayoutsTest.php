@@ -7,9 +7,11 @@ namespace Tests\Feature;
 use App\Enums\InstagramPostType;
 use App\Enums\PublishStatus;
 use App\Models\SiteSetting;
+use App\Models\SocialLink;
 use App\Models\User;
 use App\Services\SiteSettingService;
 use Database\Seeders\SiteSettingSeeder;
+use Database\Seeders\SocialLinkSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -24,6 +26,7 @@ class DesignSystemAndLayoutsTest extends TestCase
     public function test_public_layout_renders_dynamic_site_settings_seo_nav_and_footer_without_admin_charts(): void
     {
         $this->seed(SiteSettingSeeder::class);
+        $this->seed(SocialLinkSeeder::class);
 
         app(SiteSettingService::class)->setMany([
             'site_name' => 'Arsip Humas Lapas Perempuan Semarang',
@@ -69,7 +72,11 @@ class DesignSystemAndLayoutsTest extends TestCase
         $view->assertSee('href="'.route('video.index').'"', false);
         $view->assertSee('href="'.route('about.index').'"', false);
         $view->assertSee('aria-current="page"', false);
-        $view->assertSee('Ikuti Instagram', false);
+        $view->assertSee('https://www.instagram.com/lapasperempuansemarang/', false);
+        $view->assertSee('https://www.tiktok.com/@lppsemarang', false);
+        $view->assertSee('https://twitter.com/LPP_Semarang', false);
+        $view->assertSee('https://www.youtube.com/channel/UCelFb0lzKkQhuFRzvQooCdA', false);
+        $view->assertDontSee('Threads', false);
         $view->assertSee('target="_blank"', false);
         $view->assertSee('rel="noopener noreferrer"', false);
         $view->assertSee('aria-controls="public-mobile-nav"', false);
@@ -84,6 +91,8 @@ class DesignSystemAndLayoutsTest extends TestCase
     public function test_public_layout_uses_dedicated_page_routes_on_gallery_route_and_safe_fallbacks_when_settings_empty(): void
     {
         SiteSetting::query()->delete();
+        SocialLink::query()->delete();
+        SocialLink::clearPublicCache();
         app(SiteSettingService::class)->clearCache();
 
         $this->app->instance('request', Request::create('/galeri', 'GET'));
@@ -102,7 +111,7 @@ class DesignSystemAndLayoutsTest extends TestCase
         $view->assertSee('href="'.route('video.index').'"', false);
         $view->assertSee('href="'.route('about.index').'"', false);
         $view->assertSee('aria-current="page"', false);
-        $view->assertSee('@lapasperempuansemarang', false);
+        $view->assertDontSee('Kanal Media Sosial Resmi', false);
     }
 
     public function test_admin_layout_renders_sidebar_active_state_topbar_logout_and_flash_toast_without_global_charts(): void
@@ -134,6 +143,7 @@ class DesignSystemAndLayoutsTest extends TestCase
         $view->assertDontSee('&amp;amp;', false);
         $view->assertSee('Highlight Instagram', false);
         $view->assertSee('Galeri Video', false);
+        $view->assertSee('Media Sosial', false);
         $view->assertSee('Pengaturan Situs', false);
         $view->assertSee('Profil Admin', false);
         $view->assertSee('Lihat Website Publik', false);

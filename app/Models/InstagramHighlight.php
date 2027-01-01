@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Enums\InstagramPostType;
 use App\Enums\PublishStatus;
 use App\Http\Controllers\Public\SitemapController;
+use App\Models\Concerns\SortsByDateColumn;
 use App\Services\AdminDashboardService;
 use App\Services\PublicCacheService;
 use Database\Factories\InstagramHighlightFactory;
@@ -21,6 +22,7 @@ class InstagramHighlight extends Model
 {
     /** @use HasFactory<InstagramHighlightFactory> */
     use HasFactory;
+    use SortsByDateColumn;
 
     /**
      * @var list<string>
@@ -89,6 +91,17 @@ class InstagramHighlight extends Model
             ->orderBy($query->qualifyColumn('sort_order'))
             ->orderByDesc($query->qualifyColumn('posted_at'))
             ->orderByDesc($query->qualifyColumn('id'));
+    }
+
+    /**
+     * Urutkan highlight berdasarkan tanggal posting (posted_at) untuk daftar Admin.
+     *
+     * @param  Builder<InstagramHighlight>  $query
+     * @return Builder<InstagramHighlight>
+     */
+    public function scopeOrderedByDate(Builder $query, string $direction = 'desc'): Builder
+    {
+        return $this->applyDateSort($query, 'posted_at', $direction);
     }
 
     public function isPublished(): bool

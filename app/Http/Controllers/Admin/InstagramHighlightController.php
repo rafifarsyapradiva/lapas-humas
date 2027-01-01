@@ -7,6 +7,7 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\InstagramPostType;
 use App\Enums\PublishStatus;
 use App\Http\Controllers\Admin\Concerns\ResolvesPerPage;
+use App\Http\Controllers\Admin\Concerns\ResolvesSortDirection;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\StoreInstagramHighlightRequest;
 use App\Http\Requests\Admin\UpdateInstagramHighlightRequest;
@@ -21,6 +22,7 @@ use Illuminate\View\View;
 class InstagramHighlightController extends Controller
 {
     use ResolvesPerPage;
+    use ResolvesSortDirection;
 
     /**
      * @var list<int>
@@ -38,6 +40,7 @@ class InstagramHighlightController extends Controller
         $search = trim((string) $request->query('search', ''));
         $postType = strtolower(trim((string) $request->query('post_type', '')));
         $status = strtolower(trim((string) $request->query('status', '')));
+        $sort = $this->resolveSortDirection($request);
         $perPage = $this->resolvePerPage($request, self::PER_PAGE_OPTIONS, self::DEFAULT_PER_PAGE);
 
         if (! in_array($postType, InstagramPostType::values(), true)) {
@@ -59,6 +62,7 @@ class InstagramHighlightController extends Controller
                 'sort_order',
                 'status',
                 'is_cleared_for_public',
+                'created_at',
             ])
             ->when($search !== '', function (Builder $query) use ($search): void {
                 $pattern = '%'.addcslashes($search, '\\%_').'%';
@@ -81,7 +85,7 @@ class InstagramHighlightController extends Controller
                 $query->where('status', PublishStatus::Published->value)
                     ->where('is_cleared_for_public', false);
             })
-            ->ordered()
+            ->orderedByDate($sort)
             ->paginate($perPage)
             ->withQueryString();
 
@@ -94,6 +98,7 @@ class InstagramHighlightController extends Controller
                 'search' => $search,
                 'post_type' => $postType,
                 'status' => $status,
+                'sort' => $sort,
                 'per_page' => $perPage,
             ],
         ]);

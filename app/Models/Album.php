@@ -6,6 +6,7 @@ namespace App\Models;
 
 use App\Enums\PublishStatus;
 use App\Http\Controllers\Public\SitemapController;
+use App\Models\Concerns\SortsByDateColumn;
 use App\Services\AdminDashboardService;
 use App\Services\PublicCacheService;
 use App\Services\PublicLandingService;
@@ -23,6 +24,7 @@ class Album extends Model
 {
     /** @use HasFactory<AlbumFactory> */
     use HasFactory;
+    use SortsByDateColumn;
 
     /**
      * @var list<string>
@@ -106,6 +108,17 @@ class Album extends Model
         return $query
             ->orderByDesc($query->qualifyColumn('event_date'))
             ->orderByDesc($query->qualifyColumn('id'));
+    }
+
+    /**
+     * Urutkan album berdasarkan tanggal kegiatan (event_date) untuk daftar Admin.
+     *
+     * @param  Builder<Album>  $query
+     * @return Builder<Album>
+     */
+    public function scopeOrderedByDate(Builder $query, string $direction = 'desc'): Builder
+    {
+        return $this->applyDateSort($query, 'event_date', $direction);
     }
 
     /**
