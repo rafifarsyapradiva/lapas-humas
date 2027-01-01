@@ -6,6 +6,7 @@ namespace Tests\Feature;
 
 use App\Models\Album;
 use App\Models\Category;
+use App\Models\InstagramHighlight;
 use App\Models\Photo;
 use App\Models\User;
 use App\Models\Video;
@@ -35,6 +36,8 @@ class AdminSiteSettingsTest extends TestCase
         $category = Category::factory()->create();
         $album = Album::factory()->for($category)->published()->create();
         Photo::factory()->count(5)->for($album)->create();
+        InstagramHighlight::factory()->published()->count(3)->create();
+        InstagramHighlight::factory()->draft()->count(2)->create();
         Video::factory()->published()->count(2)->create();
 
         $response = $this->actingAs($admin)->get(route('admin.settings.edit'));
@@ -57,7 +60,7 @@ class AdminSiteSettingsTest extends TestCase
 
         $autoStats = $response->viewData('autoStats');
         $this->assertSame(1, $autoStats['albums']);
-        $this->assertSame(5, $autoStats['photos']);
+        $this->assertSame(3, $autoStats['news']);
         $this->assertSame(2, $autoStats['videos']);
     }
 
