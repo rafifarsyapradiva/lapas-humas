@@ -406,15 +406,15 @@
                             </p>
                             <div class="grid grid-cols-3 gap-3">
                                 <div class="admin-subcard p-3.5">
-                                    <p class="text-[12px] text-slate-500">Album</p>
+                                    <p class="text-[12px] text-slate-500">Dokumentasi</p>
                                     <p class="mt-1 text-[26px] font-semibold text-navy-950 leading-none tabular-nums">
                                         {{ number_format($autoStats['albums'], 0, ',', '.') }}
                                     </p>
                                 </div>
                                 <div class="admin-subcard p-3.5">
-                                    <p class="text-[12px] text-slate-500">Foto</p>
+                                    <p class="text-[12px] text-slate-500">Berita</p>
                                     <p class="mt-1 text-[26px] font-semibold text-navy-950 leading-none tabular-nums">
-                                        {{ number_format($autoStats['photos'], 0, ',', '.') }}
+                                        {{ number_format($autoStats['news'], 0, ',', '.') }}
                                     </p>
                                 </div>
                                 <div class="admin-subcard p-3.5">
@@ -486,7 +486,7 @@
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start">
                                 <x-form-input
                                     name="stats_albums_label"
-                                    label="Label Album"
+                                    label="Label Dokumentasi"
                                     :value="$settings['stats_albums_label'] ?? ''"
                                     maxlength="60"
                                     placeholder="Dokumentasi"
@@ -497,7 +497,7 @@
                                     <x-form-input
                                         name="stats_albums_manual"
                                         type="number"
-                                        label="Override Album"
+                                        label="Override Dokumentasi"
                                         :value="$settings['stats_albums_manual'] ?? '0'"
                                         min="0"
                                         max="9999999"
@@ -508,7 +508,7 @@
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-start pt-4 border-t border-navy-900/[0.05]">
                                 <x-form-input
                                     name="stats_photos_label"
-                                    label="Label Foto"
+                                    label="Label Berita"
                                     :value="$settings['stats_photos_label'] ?? ''"
                                     maxlength="60"
                                     placeholder="Berita"
@@ -519,7 +519,7 @@
                                     <x-form-input
                                         name="stats_photos_manual"
                                         type="number"
-                                        label="Override Foto"
+                                        label="Override Berita"
                                         :value="$settings['stats_photos_manual'] ?? '0'"
                                         min="0"
                                         max="9999999"

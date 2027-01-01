@@ -283,11 +283,11 @@ class PublicLandingPageTest extends TestCase
         $response->assertDontSee('Video Draft Unggulan Terlarang');
         $response->assertDontSee('Video Belum Izin Tayang Terlarang');
 
-        // Verifikasi juga statistik otomatis hanya menghitung konten publik (1 album, 2 foto, 1 video)
+        // Verifikasi juga statistik otomatis hanya menghitung konten publik (1 album, 1 berita IG, 1 video)
         $stats = app(PublicLandingService::class)->getPublishedStats();
         $this->assertSame('auto', $stats['mode']);
         $this->assertSame(1, $stats['items'][0]['value']);
-        $this->assertSame(2, $stats['items'][1]['value']);
+        $this->assertSame(1, $stats['items'][1]['value']);
         $this->assertSame(1, $stats['items'][2]['value']);
 
         // Endpoint JSON filter kategori juga tidak boleh membocorkan draft/uncleared
@@ -304,30 +304,46 @@ class PublicLandingPageTest extends TestCase
 
         $category = Category::factory()->create();
         $album = Album::factory()->published()->create(['category_id' => $category->id]);
-        $photos = Photo::factory()->count(3)->create(['album_id' => $album->id]);
+        Photo::factory()->count(3)->create(['album_id' => $album->id]);
+        $highlightA = InstagramHighlight::factory()->published()->create();
+        $highlightB = InstagramHighlight::factory()->published()->create();
         $video = Video::factory()->published()->create();
 
-        // Warm cache pada mode auto
+        // Warm cache pada mode auto (1 album, 2 berita IG, 1 video)
         $service = app(PublicLandingService::class);
         $initialStats = $service->getPublishedStats();
         $this->assertSame(1, $initialStats['items'][0]['value']);
-        $this->assertSame(3, $initialStats['items'][1]['value']);
+        $this->assertSame(2, $initialStats['items'][1]['value']);
         $this->assertSame(1, $initialStats['items'][2]['value']);
 
-        // Tambah album & video publik -> cache wajib langsung ter-invalidate via model event
+        // Tambah foto di dalam album tidak boleh menggelembungkan angka Berita
+        Photo::factory()->count(10)->create(['album_id' => $album->id]);
+        $afterPhotosStats = $service->getPublishedStats();
+        $this->assertSame(2, $afterPhotosStats['items'][1]['value']);
+
+        // Tambah album, berita IG, & video publik -> cache wajib langsung ter-invalidate via model event
         Album::factory()->published()->create(['category_id' => $category->id]);
+        $highlightC = InstagramHighlight::factory()->published()->create();
         Video::factory()->published()->create();
 
         $afterCreateStats = $service->getPublishedStats();
         $this->assertSame(2, $afterCreateStats['items'][0]['value']);
+        $this->assertSame(3, $afterCreateStats['items'][1]['value']);
         $this->assertSame(2, $afterCreateStats['items'][2]['value']);
 
-        // Bulk delete foto lewat AlbumPhotoService -> cache wajib ter-invalidate
-        app(AlbumPhotoService::class)->bulkDeletePhotos($album, [$photos[0]->id, $photos[1]->id]);
-        $afterBulkDeleteStats = $service->getPublishedStats();
-        $this->assertSame(1, $afterBulkDeleteStats['items'][1]['value']);
+        // Ubah status berita IG menjadi draft atau belum izin publik -> angka Berita turun
+        $highlightC->update(['status' => PublishStatus::Draft]);
+        $this->assertSame(2, $service->getPublishedStats()['items'][1]['value']);
 
-        // Hapus video -> cache wajib ter-invalidate
+        $highlightB->update(['is_cleared_for_public' => false]);
+        $this->assertSame(1, $service->getPublishedStats()['items'][1]['value']);
+
+        // Hapus berita IG & video -> angka turun hingga 0 tanpa fallback palsu
+        $highlightA->delete();
+        $afterNewsDeleteStats = $service->getPublishedStats();
+        $this->assertSame(0, $afterNewsDeleteStats['items'][1]['value']);
+        $this->assertSame('0', $afterNewsDeleteStats['items'][1]['formatted']);
+
         $video->delete();
         $afterVideoDeleteStats = $service->getPublishedStats();
         $this->assertSame(1, $afterVideoDeleteStats['items'][2]['value']);
@@ -343,7 +359,7 @@ class PublicLandingPageTest extends TestCase
         $autoEnforcedStats = $service->getPublishedStats();
         $this->assertSame('auto', $autoEnforcedStats['mode']);
         $this->assertSame(2, $autoEnforcedStats['items'][0]['value']);
-        $this->assertSame(1, $autoEnforcedStats['items'][1]['value']);
+        $this->assertSame(0, $autoEnforcedStats['items'][1]['value']);
         $this->assertSame(1, $autoEnforcedStats['items'][2]['value']);
 
         $response = $this->get('/');

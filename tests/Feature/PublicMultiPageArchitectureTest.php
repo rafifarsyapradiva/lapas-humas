@@ -305,6 +305,7 @@ class PublicMultiPageArchitectureTest extends TestCase
         $category = Category::factory()->create();
         $album = Album::factory()->published()->create(['category_id' => $category->id]);
         Photo::factory()->count(5)->create(['album_id' => $album->id]);
+        InstagramHighlight::factory()->published()->count(3)->create();
         Video::factory()->published()->count(2)->create();
 
         app(SiteSettingService::class)->setMany([
@@ -351,7 +352,7 @@ class PublicMultiPageArchitectureTest extends TestCase
         DB::disableQueryLog();
         $this->assertCount(0, $warmQueries, 'Warm request GET /tentang seharusnya mengeksekusi 0 query SQL.');
 
-        // 3. Meskipun stats_mode=manual tersimpan, /tentang tetap memakai statistik otomatis CMS (1 album, 5 foto, 2 video)
+        // 3. Meskipun stats_mode=manual tersimpan, /tentang tetap memakai statistik otomatis CMS (1 album, 3 berita IG, 2 video)
         //    serta tidak merender baris kontak opsional yang dikosongkan.
         app(SiteSettingService::class)->setMany([
             'stats_mode' => 'manual',

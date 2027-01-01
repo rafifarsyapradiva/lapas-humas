@@ -91,7 +91,7 @@ class AdminPerformanceOptimizationTest extends TestCase
         );
 
         // Mutasi Album wajib mengosongkan cache dashboard DAN cache stats publik
-        Cache::put(PublicLandingService::STATS_CACHE_KEY, ['albums' => 1, 'photos' => 3, 'videos' => 0], 300);
+        Cache::put(PublicLandingService::STATS_CACHE_KEY, ['albums' => 1, 'news' => 3, 'videos' => 0], 300);
         Album::factory()->for($category)->draft()->create(['title' => 'Album Draft Baru']);
 
         $this->assertFalse(Cache::has(AdminDashboardService::CACHE_KEY));
@@ -103,9 +103,11 @@ class AdminPerformanceOptimizationTest extends TestCase
         $this->assertSame(2, $third->viewData('metrics')['albums']['total']);
         $this->assertSame(1, $third->viewData('metrics')['albums']['draft']);
 
-        // Mutasi Instagram & Video juga mengosongkan cache dashboard
+        // Mutasi Instagram & Video juga mengosongkan cache dashboard DAN cache stats publik
+        Cache::put(PublicLandingService::STATS_CACHE_KEY, ['albums' => 1, 'news' => 3, 'videos' => 0], 300);
         InstagramHighlight::factory()->published()->create();
         $this->assertFalse(Cache::has(AdminDashboardService::CACHE_KEY));
+        $this->assertFalse(Cache::has(PublicLandingService::STATS_CACHE_KEY));
 
         $this->actingAs($admin)->get(route('admin.dashboard'))->assertOk();
         $this->assertTrue(Cache::has(AdminDashboardService::CACHE_KEY));

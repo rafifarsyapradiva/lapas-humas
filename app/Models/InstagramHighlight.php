@@ -10,6 +10,7 @@ use App\Http\Controllers\Public\SitemapController;
 use App\Models\Concerns\SortsByDateColumn;
 use App\Services\AdminDashboardService;
 use App\Services\PublicCacheService;
+use App\Services\PublicLandingService;
 use Database\Factories\InstagramHighlightFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
@@ -57,6 +58,7 @@ class InstagramHighlight extends Model
     protected static function booted(): void
     {
         $invalidate = static function (): void {
+            PublicLandingService::clearStatsCache();
             PublicCacheService::bump(PublicCacheService::DOMAIN_LANDING, PublicCacheService::DOMAIN_INSTAGRAM);
             SitemapController::clearCache();
             AdminDashboardService::clearCache();

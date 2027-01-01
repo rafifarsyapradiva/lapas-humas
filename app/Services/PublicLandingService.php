@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Services;
 
-use App\Enums\PublishStatus;
 use App\Models\Album;
 use App\Models\Category;
 use App\Models\InstagramHighlight;
@@ -12,7 +11,6 @@ use App\Models\Video;
 use App\Services\Concerns\ResolvesPublicSettings;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Str;
 
@@ -20,7 +18,7 @@ class PublicLandingService
 {
     use ResolvesPublicSettings;
 
-    public const STATS_CACHE_KEY = 'lapas_humas.public.auto_stats';
+    public const STATS_CACHE_KEY = 'lapas_humas.public.auto_stats.v2';
 
     private const STATS_CACHE_TTL_SECONDS = 300;
 
@@ -444,10 +442,10 @@ class PublicLandingService
                     'formatted' => number_format($counts['albums'], 0, ',', '.'),
                 ],
                 [
-                    'key' => 'photos',
+                    'key' => 'news',
                     'label' => $resolvedSettings['stats_photos_label'],
-                    'value' => $counts['photos'],
-                    'formatted' => number_format($counts['photos'], 0, ',', '.'),
+                    'value' => $counts['news'],
+                    'formatted' => number_format($counts['news'], 0, ',', '.'),
                 ],
                 [
                     'key' => 'videos',
@@ -546,27 +544,22 @@ class PublicLandingService
     }
 
     /**
-     * @return array{albums: int, photos: int, videos: int}
+     * Hitung jumlah konten terpublikasi & lolos izin publik sebagai single source of truth
+     * bagi pita statistik beranda, halaman tentang, dan pratinjau pengaturan admin.
+     *
+     * @return array{albums: int, news: int, videos: int}
      */
-    private function getAutoStatsCounts(): array
+    public function getAutoStatsCounts(): array
     {
-        /** @var array{albums: int, photos: int, videos: int} $counts */
+        /** @var array{albums: int, news: int, videos: int} $counts */
         $counts = Cache::flexible(
             self::STATS_CACHE_KEY,
             [self::STATS_CACHE_TTL_SECONDS, self::STATS_CACHE_TTL_SECONDS * 2],
-            static function (): array {
-                $published = PublishStatus::Published->value;
-
-                return [
-                    'albums' => Album::query()->published()->count(),
-                    'photos' => (int) DB::table('photos')
-                        ->join('albums', 'photos.album_id', '=', 'albums.id')
-                        ->where('albums.status', $published)
-                        ->where('albums.is_cleared_for_public', true)
-                        ->count(),
-                    'videos' => Video::query()->published()->count(),
-                ];
-            }
+            static fn (): array => [
+                'albums' => Album::query()->published()->count(),
+                'news' => InstagramHighlight::query()->published()->count(),
+                'videos' => Video::query()->published()->count(),
+            ]
         );
 
         return $counts;
